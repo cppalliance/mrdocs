@@ -38,9 +38,9 @@ class DeprecatedOptionTests(unittest.TestCase):
         marked = {
             name for name, value in properties.items()
             if value.get("deprecated")}
-        self.assertIn("report", marked)
+        self.assertIn("tagfile", marked)
         self.assertIn("extract-friends", marked)
-        self.assertNotIn("log-level", marked)
+        self.assertNotIn("output-tagfile", marked)
 
 
 if __name__ == "__main__":

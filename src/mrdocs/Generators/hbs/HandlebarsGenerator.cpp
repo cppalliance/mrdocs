@@ -98,13 +98,13 @@ createExecutors(
 
 /** Return where a generator writes its tagfile, or an empty string for none.
 
-    A string `tagfile` in the options block of the generator wins over the
-    global option. A relative value resolves against the folder of the
+    A string `output-tagfile` in the options block of the generator wins over
+    the global option. A relative value resolves against the folder of the
     generator, and an absolute one is used as given:
 
     @code{.cpp}
-    // `output: out` and `tagfile: tags/lib.tag.xml`, with the generators
-    // `html` and `adoc`, where `outputDir` is `out/html`
+    // `output: out` and `output-tagfile: tags/lib.tag.xml`, with the
+    // generators `html` and `adoc`, where `outputDir` is `out/html`
     Expected<std::string> path = tagfilePath(gen, config, params, outputDir);
     assert(*path == "out/html/tags/lib.tag.xml");
     @endcode
@@ -125,13 +125,13 @@ tagfilePath(
     dom::Object const& generatorOptions,
     std::string_view const outputDir)
 {
-    std::string value = config.tagfile;
-    dom::Value const own = generatorOptions.get("tagfile");
+    std::string value = config.outputTagfile;
+    dom::Value const own = generatorOptions.get("output-tagfile");
     bool const global = own.isUndefined();
     if (!global)
     {
         MRDOCS_CHECK(own.isString() || own.isNull(), formatError(
-            "`generator-options.{}.tagfile` option: expected a string",
+            "`generator-options.{}.output-tagfile` option: expected a string",
             gen.id()));
         value = own.isNull()
             ? std::string()

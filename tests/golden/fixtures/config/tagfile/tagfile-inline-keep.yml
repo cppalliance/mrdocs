@@ -1,7 +1,0 @@
-multipage: true
-generator: html
-tagfile: reference.tag.xml
-# keep: the tagfile has a compound for the inline namespace, with the members
-# in it, and the namespace around it lists the inline namespace and the
-# hoisted names of its members, as Doxygen writes them.
-inline-namespace-members: keep

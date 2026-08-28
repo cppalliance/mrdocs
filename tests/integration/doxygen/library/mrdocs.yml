@@ -3,5 +3,5 @@ source-root: .
 generator: html
 multipage: true
 inline-namespace-members: move
-tagfile: lib.tag.xml
+output-tagfile: lib.tag.xml
 warn-if-undocumented: false

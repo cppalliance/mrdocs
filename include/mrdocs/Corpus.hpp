@@ -22,6 +22,7 @@
 #include <mrdocs/Config.hpp>
 #include <mrdocs/detail/Corpus/SymbolSet.hpp>
 #include <mrdocs/detail/Corpus/UndocumentedSymbol.hpp>
+#include <mrdocs/detail/TagfileIndex.hpp>
 #include <mrdocs/Dom.hpp>
 #include <mrdocs/Metadata.hpp>
 #include <mrdocs/Support/Error/Error.hpp>
@@ -77,6 +78,9 @@ class MRDOCS_DECL
     // finalization can suppress them if there's something that
     // justifies the lack of documentation.
     detail::UndocumentedSymbolSet undocumented_;
+
+    // Symbols documented elsewhere, read from the configured tagfiles.
+    detail::TagfileIndex externalSymbols_;
 
     friend class BaseMembersFinalizer;
     friend class HiddenFriendsFinalizer;
@@ -254,6 +258,23 @@ public:
 
     Expected<Symbol const&>
     lookup(SymbolID const& context, std::string_view name);
+
+    /** Return where a name this corpus does not hold is documented.
+
+        The name, without any template arguments or parameter list, is
+        looked up qualified by each scope enclosing the context, innermost
+        first, and finally on its own. A name written with a leading `::`
+        is looked up only as written.
+
+        @param context The context the name is written in.
+        @param name The name of the symbol to look up.
+        @return The tagfile's configured location joined with the page,
+            which is a URL or a path, as described for
+            `doc::ReferenceInline::href`, or an error if no tagfile
+            documents the name.
+    */
+    Expected<std::string>
+    externalUrl(SymbolID const& context, std::string_view name) const;
 
     /** Return true if a Symbol with the specified symbol ID exists.
     */

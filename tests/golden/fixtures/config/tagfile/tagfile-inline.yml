@@ -1,4 +1,0 @@
-multipage: true
-generator: html
-inline-namespace-members: move
-tagfile: reference.tag.xml
