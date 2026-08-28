@@ -69,10 +69,10 @@ class DocCommentTests(unittest.TestCase):
 
     def test_deprecation_comes_from_the_field(self):
         self.assertIn(
-            "Deprecated: Use `log-level` instead.",
-            option_comment(self.header, "report"))
+            "Deprecated: Use `output-tagfile` instead.",
+            option_comment(self.header, "tagfile"))
         self.assertNotIn(
-            "Deprecated", option_comment(self.header, "logLevel"))
+            "Deprecated", option_comment(self.header, "outputTagfile"))
 
 
 if __name__ == "__main__":

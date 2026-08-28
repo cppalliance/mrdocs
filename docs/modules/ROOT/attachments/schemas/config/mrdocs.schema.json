@@ -447,6 +447,15 @@
       "title": "Input directories to extract symbols from",
       "type": "array"
     },
+    "input-tagfiles": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "default": {},
+      "description": "Each key is a tagfile path, and its value is the location, a URL or a path, where the documentation that tagfile describes is published. A reference in a doc comment that names no symbol in this corpus, such as `@ref std::vector`, becomes a link into that documentation when one of these tagfiles lists the name. The name is resolved from the scope it is written in outward, as any other reference is. As in Doxygen's `TAGFILES`, a location is a URL, a path from the server root, or a path relative to the output directory. Relative tagfile paths are resolved against the directory of the configuration file. On the command line, each entry is passed as `--input-tagfiles=<path>=<location>`, which may be repeated. Doxygen writes a tagfile for its own output with `GENERATE_TAGFILE`, MrDocs with the `output-tagfile` option.",
+      "title": "Tagfiles of other documentation sets to link against",
+      "type": "object"
+    },
     "legible-names": {
       "default": true,
       "description": "Use legible names for IDs in the documentation. When set to true, MrDocs uses legible names for symbol anchors in the corpus. These are symbols that are legible but still safe for URLs. When the option is set to false, MrDocs uses a hash of the symbol ID to avoid conflicts.",
@@ -550,6 +559,12 @@
       "default": "<config-dir>/reference-output",
       "description": "The directory MrDocs generators write the documentation to, resolved relative to the configuration file. Each generator ultimately decides how to interpret this path. Multipage generators will typically use it as a directory. Single-page generators will typically also allow this to represent a file.",
       "title": "Output directory for the generated documentation",
+      "type": "string"
+    },
+    "output-tagfile": {
+      "default": "reference.tag.xml",
+      "description": "Where the generated tagfile is saved. A relative value resolves against the output folder of each generator, so `tags/lib.tag.xml` with `output: out` writes `out/tags/lib.tag.xml`. An absolute value is used as given. When several generators run, an absolute value, or one that climbs out of the folder with `..`, would make them overwrite each other, so each writes the file name alone in its own folder. If left empty, no tagfile will be generated. A generator takes its own value in `generator-options`. The tagfiles of other documentation sets are read with the `input-tagfiles` option.",
+      "title": "Path for the tagfile",
       "type": "string"
     },
     "overloads": {
@@ -741,7 +756,8 @@
     },
     "tagfile": {
       "default": "reference.tag.xml",
-      "description": "Where the generated tagfile is saved. A relative value resolves against the output folder of each generator, so `tags/lib.tag.xml` with `output: out` writes `out/tags/lib.tag.xml`. An absolute value is used as given. When several generators run, an absolute value, or one that climbs out of the folder with `..`, would make them overwrite each other, so each writes the file name alone in its own folder. If left empty, no tagfile will be generated. A generator takes its own value in `generator-options`.",
+      "deprecated": true,
+      "description": "The old name for `output-tagfile`. Setting it still sets that option.",
       "title": "Path for the tagfile",
       "type": "string"
     },

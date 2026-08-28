@@ -738,6 +738,11 @@ DocCommentFinalizer::resolveReference(
     {
         ref.id = resRef->id;
     }
+    else if (Expected<std::string> url =
+                 corpus_.externalUrl(ctx.id, ref.literal))
+    {
+        ref.href = *std::move(url);
+    }
     else if (
         emitWarning &&
         config_.warnings &&

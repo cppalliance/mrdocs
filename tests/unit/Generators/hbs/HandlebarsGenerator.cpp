@@ -128,7 +128,7 @@ struct HandlebarsGeneratorTest
         for (std::string_view const multipage: {"true", "false"})
         {
             std::string const yaml =
-                "output: $OUT\ntagfile: tags/lib.tag.xml\n"
+                "output: $OUT\noutput-tagfile: tags/lib.tag.xml\n"
                 "multipage: " + std::string(multipage) + "\n";
             Run const one;
             BOOST_TEST(build(one, {"html"}, yaml).has_value());
@@ -145,7 +145,7 @@ struct HandlebarsGeneratorTest
         Run const file;
         BOOST_TEST(build(file, {"html"},
             "output: $OUT/page.html\nmultipage: false\n"
-            "tagfile: tags/lib.tag.xml\n").has_value());
+            "output-tagfile: tags/lib.tag.xml\n").has_value());
         BOOST_TEST(file.wrote("page.html"));
         BOOST_TEST(file.wrote("tags/lib.tag.xml"));
     }
@@ -155,7 +155,7 @@ struct HandlebarsGeneratorTest
     {
         for (std::string_view const folder: {"$ELSEWHERE", "$OUT/kept"})
         {
-            std::string const yaml = "output: $OUT\ntagfile: " +
+            std::string const yaml = "output: $OUT\noutput-tagfile: " +
                 std::string(folder) + "/x.tag.xml\n";
             bool const inside = folder != "$ELSEWHERE";
 
@@ -179,7 +179,7 @@ struct HandlebarsGeneratorTest
     testValueThatClimbsOut()
     {
         std::string const yaml =
-            "output: $OUT/site\ntagfile: ../x.tag.xml\n";
+            "output: $OUT/site\noutput-tagfile: ../x.tag.xml\n";
         Run const one;
         BOOST_TEST(build(one, {"html"}, yaml).has_value());
         BOOST_TEST(one.wrote("x.tag.xml"));
@@ -210,7 +210,7 @@ struct HandlebarsGeneratorTest
         Run const page;
         BOOST_TEST(build(page, {"html", "adoc"},
             "output: $OUT/page.html\nmultipage: false\n"
-            "tagfile: tags/lib.tag.xml\n").has_value());
+            "output-tagfile: tags/lib.tag.xml\n").has_value());
         BOOST_TEST(page.wrote("page.html/html/tags/lib.tag.xml"));
         BOOST_TEST(page.wrote("page.html/adoc/tags/lib.tag.xml"));
     }
@@ -218,14 +218,18 @@ struct HandlebarsGeneratorTest
     void
     testEmptyGlobalValueWritesNone()
     {
-        Run const file;
-        BOOST_TEST(build(file, {"html"},
-            "output: $OUT\ntagfile: \"\"\n").has_value());
-        BOOST_TEST(!file.wrote("reference.tag.xml"));
+        for (std::string_view const key: {"output-tagfile", "tagfile"})
+        {
+            Run const run;
+            BOOST_TEST(build(run, {"html"},
+                "output: $OUT\n" + std::string(key) + ": \"\"\n")
+                    .has_value());
+            BOOST_TEST(!run.wrote("reference.tag.xml"));
+        }
 
         Run const argument;
         BOOST_TEST(build(argument, {"html"}, "output: $OUT\n",
-            "--tagfile=").has_value());
+            "--output-tagfile=").has_value());
         BOOST_TEST(!argument.wrote("reference.tag.xml"));
     }
 
@@ -239,12 +243,12 @@ struct HandlebarsGeneratorTest
                 "output: $OUT\n"
                 "generator-options:\n"
                 "  html:\n"
-                "    tagfile: " + std::string(value) + "\n");
+                "    output-tagfile: " + std::string(value) + "\n");
             BOOST_TEST(!built.has_value());
             if (!built)
             {
                 BOOST_TEST(built.error().message().find(
-                    "`generator-options.html.tagfile` option: "
+                    "`generator-options.html.output-tagfile` option: "
                     "expected a string") != std::string::npos);
             }
         }
@@ -254,7 +258,7 @@ struct HandlebarsGeneratorTest
             "output: $OUT\n"
             "generator-options:\n"
             "  html:\n"
-            "    tagfile:\n").has_value());
+            "    output-tagfile:\n").has_value());
         BOOST_TEST(!empty.wrote("reference.tag.xml"));
     }
 
@@ -295,7 +299,7 @@ struct HandlebarsGeneratorTest
         BOOST_TEST(files::createDirectory(
             files::appendPath(run.out.path(), "taken")).has_value());
         BOOST_TEST(!build(run, {"html"},
-            "output: $OUT\ntagfile: taken\n").has_value());
+            "output: $OUT\noutput-tagfile: taken\n").has_value());
     }
 
     void
@@ -365,10 +369,10 @@ struct HandlebarsGeneratorTest
     {
         Run const run;
         BOOST_TEST(build(run, {"html", "adoc"},
-            "output: $OUT\ntagfile: global.tag.xml\n"
+            "output: $OUT\noutput-tagfile: global.tag.xml\n"
             "generator-options:\n"
             "  html:\n"
-            "    tagfile: own/html.tag.xml\n").has_value());
+            "    output-tagfile: own/html.tag.xml\n").has_value());
         BOOST_TEST(run.wrote("html/own/html.tag.xml"));
         BOOST_TEST(!run.wrote("html/global.tag.xml"));
         BOOST_TEST(run.wrote("adoc/global.tag.xml"));
@@ -378,17 +382,17 @@ struct HandlebarsGeneratorTest
             "output: $OUT\n"
             "generator-options:\n"
             "  html:\n"
-            "    tagfile: $ELSEWHERE/own.tag.xml\n").has_value());
+            "    output-tagfile: $ELSEWHERE/own.tag.xml\n").has_value());
         BOOST_TEST(files::exists(
             files::appendPath(absolute.elsewhere.path(), "own.tag.xml")));
 
         // With no global tagfile, the block still writes one
         Run const only;
         BOOST_TEST(build(only, {"html"},
-            "output: $OUT\ntagfile: \"\"\n"
+            "output: $OUT\noutput-tagfile: \"\"\n"
             "generator-options:\n"
             "  html:\n"
-            "    tagfile: own.tag.xml\n").has_value());
+            "    output-tagfile: own.tag.xml\n").has_value());
         BOOST_TEST(only.wrote("own.tag.xml"));
     }
 
@@ -400,7 +404,7 @@ struct HandlebarsGeneratorTest
             "output: $OUT\n"
             "generator-options:\n"
             "  html:\n"
-            "    tagfile: \"\"\n").has_value());
+            "    output-tagfile: \"\"\n").has_value());
         BOOST_TEST(!run.wrote("html/reference.tag.xml"));
         BOOST_TEST(run.wrote("adoc/reference.tag.xml"));
     }
