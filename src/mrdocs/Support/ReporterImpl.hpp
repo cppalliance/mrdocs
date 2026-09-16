@@ -92,15 +92,6 @@ public:
     }
 };
 
-//------------------------------------------------
-
-/** Return a level from an integer.
-*/
-MRDOCS_DECL
-Level
-getLevel(
-    unsigned level) noexcept;
-
 } // report
 
 } // mrdocs
