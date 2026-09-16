@@ -2386,7 +2386,7 @@ addMember(OverloadsSymbol& I, Symbol const& Member) const
         addMember(I.Members, Member);
         return;
     }
-    reporter_.error("Cannot push {} of type {} into members of enum {}",
+    reporter_.error("Cannot push {} of type {} into members of overload set {}",
         Member.Name,
         mrdocs::toString(Member.Kind),
         I.Name);
