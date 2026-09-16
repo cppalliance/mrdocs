@@ -200,6 +200,32 @@ struct ConfigTest
         }
     }
 
+    // Without a `source-root`, the sources are looked for in the directory of
+    // the configuration file.
+    void
+    testSourceRootDefaultsToConfigDir()
+    {
+        ScopedTempDirectory dir("mrdocs-config-test");
+        BOOST_TEST(dir);
+        std::string const root(dir.path());
+        // `addons` must name a directory that exists, and nothing reads it
+        // here, so an empty one will do.
+        BOOST_TEST(files::createDirectory(
+            files::appendPath(root, "addons")).has_value());
+        std::string const configPath = files::appendPath(root, "mrdocs.yml");
+        BOOST_TEST(files::writeFileText(configPath, "addons: addons\n")
+            .has_value());
+        ReferenceDirectories dirs;
+        dirs.cwd = root;
+        dirs.mrdocsRoot = root;
+        Config c;
+        report::Reporter reporter;
+        Expected<void> const loaded =
+            Config::loadFile(c, configPath, dirs, reporter);
+        BOOST_TEST(loaded.has_value());
+        BOOST_TEST(c.sourceRoot == files::makePosixStyle(root));
+    }
+
     // The root derives from the file that holds the core. In these tests that
     // is the test executable, which ctest starts as `./mrdocs-unit-tests`
     // from its own directory, so the loader reports it by a relative path.
@@ -229,6 +255,7 @@ struct ConfigTest
         testUnknownKeyUnderWarnAsError();
         testMissingDirectoryUnderWarnAsError();
         testLoadString();
+        testSourceRootDefaultsToConfigDir();
     }
 };
 
