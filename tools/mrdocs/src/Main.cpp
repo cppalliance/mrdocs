@@ -410,7 +410,7 @@ mrdocs_main(int argc, char const** argv)
     auto res = getReferenceDirectories(execPath);
     if (!res)
     {
-        startup.fatal("Failed to determine reference directories: {}", res.error().message());
+        startup.fatal("Failed to determine reference directories: {}", res.error());
         return EXIT_FAILURE;
     }
     auto dirs = *std::move(res);
@@ -418,7 +418,7 @@ mrdocs_main(int argc, char const** argv)
     auto expConfigPath = getConfigPath(dirs, cl);
     if (!expConfigPath)
     {
-        startup.fatal("Failed to determine config path: {}", expConfigPath.error().message());
+        startup.fatal("Failed to determine config path: {}", expConfigPath.error());
         return EXIT_FAILURE;
     }
     auto configPath = *std::move(expConfigPath);

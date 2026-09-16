@@ -70,7 +70,7 @@ buildOutputApi(OutputSink& sink)
                         doAppend);
                     !wrote)
                 {
-                    result = Unexpected(dom::Error(std::string(wrote.error().message())));
+                    result = Unexpected(dom::Error(std::string(wrote.error().reason())));
                 }
                 else
                 {
@@ -148,7 +148,7 @@ build(
     Expected<void> result;
     if (!invoked)
     {
-        result = Unexpected(Error(invoked.error().message()));
+        result = Unexpected(Error(invoked.error().reason()));
     }
     return result;
 }
