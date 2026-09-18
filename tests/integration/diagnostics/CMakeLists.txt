@@ -30,6 +30,10 @@ mrdocs_add_filtered_api_test(mrdocs-warn-filtered-in-public-api
     filtered-in-public-api/mrdocs.yml)
 set_tests_properties(mrdocs-warn-filtered-in-public-api PROPERTIES WILL_FAIL TRUE)
 
+# With the warning turned off, the same run is clean.
+mrdocs_add_filtered_api_test(mrdocs-quiet-filtered-in-public-api
+    filtered-in-public-api/mrdocs.yml --warn-if-filtered-in-public-api=false)
+
 # The failure above is satisfied by any one warning, so each position is also
 # checked on its own, as the declaration in the input that names a filtered
 # symbol there and the symbol it names.
