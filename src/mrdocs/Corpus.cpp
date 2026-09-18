@@ -375,8 +375,7 @@ Corpus::build(
         {
             return Unexpected(err);
         }
-        reporter.warn(
-            "Warning: mapping failed because ", err);
+        reporter.warn("Mapping failed: {}", err);
     }
 
     MRDOCS_TRY(auto results, context.results());
