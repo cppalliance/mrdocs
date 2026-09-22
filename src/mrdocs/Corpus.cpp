@@ -60,6 +60,29 @@ isTransparent(Symbol const& info)
     });
 }
 
+// Determine whether a member of a scope stands for constructors of it.
+//
+// An inheriting constructor does, though it is named after its base.
+bool
+isConstructorOf(Symbol const& member, Symbol const& scope)
+{
+    return visit(member, [&]<typename InfoTy>(InfoTy const& I) -> bool
+    {
+        if constexpr (requires { I.FuncClass; })
+        {
+            return I.FuncClass == FunctionClass::Constructor;
+        }
+        else if constexpr (InfoTy::isUsing())
+        {
+            return isInheritingConstructor(I, scope);
+        }
+        else
+        {
+            return false;
+        }
+    });
+}
+
 SymbolID
 findFirstParentInfo(
     detail::SymbolSet const& info,
@@ -827,6 +850,8 @@ lookupImpl(
         Symbol const* memberPtr = find(memberID);
         MRDOCS_CHECK_OR_CONTINUE(memberPtr);
         Symbol const& member = *memberPtr;
+        bool const matchesName = component.Name ==
+            (isConstructorOf(member, context) ? context.Name : member.Name);
         MatchLevel const memberMatchLevel =
             visit(member, [&]<typename MInfoTy>(MInfoTy const& M)
                 -> MatchLevel
@@ -849,12 +874,12 @@ lookupImpl(
                 }
                 else
                 {
-                    MRDOCS_CHECK_OR(member.Name == component.Name, matchRes);
+                    MRDOCS_CHECK_OR(matchesName, matchRes);
                 }
             }
             else
             {
-                MRDOCS_CHECK_OR(member.Name == component.Name, matchRes);
+                MRDOCS_CHECK_OR(matchesName, matchRes);
             }
             matchRes = MatchLevel::Name;
 

@@ -132,6 +132,27 @@ allMembers(UsingSymbol const& T)
     return T.ShadowDeclarations;
 }
 
+/** Whether a using-declaration in a scope inherits constructors.
+
+    Within a class, `using Base::Base;` names the constructors of `Base`,
+    which the class inherits. The declaration is named after the last
+    component of its qualifier, as written, so its name repeats that
+    component.
+
+    @param U The using-declaration.
+    @param scope The scope that declares it.
+    @return Whether `U` inherits constructors.
+*/
+inline
+bool
+isInheritingConstructor(UsingSymbol const& U, Symbol const& scope)
+{
+    Name const& introduced = *U.IntroducedName;
+    return scope.isRecord() &&
+           introduced.Prefix &&
+           (*introduced.Prefix)->Identifier == introduced.Identifier;
+}
+
 static_assert(SymbolParent<UsingSymbol>);
 
 } // mrdocs
