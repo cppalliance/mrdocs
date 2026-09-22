@@ -368,12 +368,12 @@ struct Dependent
 [cols="1,4"]
 |===
 | Name| Description
-| link:#Dependent-BaseTemplate[`BaseTemplate`] 
+| link:#Dependent-2constructor[`BaseTemplate`] 
 | The constructors of `BaseTemplate`&period;
 |===
 
 
-[#Dependent-BaseTemplate]
+[#Dependent-2constructor]
 == link:#Dependent[Dependent]::BaseTemplate
 
 The constructors of `BaseTemplate`&period;
@@ -417,12 +417,12 @@ struct FromPack
 [cols="1,4"]
 |===
 | Name| Description
-| link:#FromPack-Bases[`Bases`] 
+| link:#FromPack-2constructor[`Bases`] 
 | The constructors of each of `Bases`&period;
 |===
 
 
-[#FromPack-Bases]
+[#FromPack-2constructor]
 == link:#FromPack[FromPack]::Bases
 
 The constructors of each of `Bases`&period;
@@ -466,12 +466,12 @@ struct Mixin
 [cols="1,4"]
 |===
 | Name| Description
-| link:#Mixin-B[`B`] 
+| link:#Mixin-2constructor[`B`] 
 | The constructors of `B`&period;
 |===
 
 
-[#Mixin-B]
+[#Mixin-2constructor]
 == link:#Mixin[Mixin]::B
 
 The constructors of `B`&period;
@@ -572,7 +572,7 @@ struct ViaMemberAlias
 [cols="1,4"]
 |===
 | Name| Description
-| link:#ViaMemberAlias-base_type-0c[`base&lowbar;type`] 
+| link:#ViaMemberAlias-base_type[`base&lowbar;type`] 
 | The base class&period;
 |===
 
@@ -582,12 +582,12 @@ struct ViaMemberAlias
 [cols="1,4"]
 |===
 | Name| Description
-| link:#ViaMemberAlias-base_type-06[`base&lowbar;type`] 
+| link:#ViaMemberAlias-2constructor[`base&lowbar;type`] 
 | The constructors of `base&lowbar;type`&period;
 |===
 
 
-[#ViaMemberAlias-base_type-0c]
+[#ViaMemberAlias-base_type]
 == link:#ViaMemberAlias[ViaMemberAlias]::base&lowbar;type
 
 The base class&period;
@@ -601,7 +601,7 @@ Declared in `&lt;using&hyphen;inheriting&hyphen;constructor&period;cpp&gt;`
 using base&lowbar;type = link:#BaseTemplate[BaseTemplate&lt;T&gt;];
 ----
 
-[#ViaMemberAlias-base_type-06]
+[#ViaMemberAlias-2constructor]
 == link:#ViaMemberAlias[ViaMemberAlias]::base&lowbar;type
 
 The constructors of `base&lowbar;type`&period;
