@@ -854,6 +854,13 @@ lookupImpl(
             }
             else
             {
+                if constexpr (std::same_as<MInfoTy, UsingSymbol>)
+                {
+                    // An inheriting constructor is named after its base,
+                    // and the name still means the base class.
+                    MRDOCS_CHECK_OR(
+                        !isInheritingConstructor(M, context), matchRes);
+                }
                 MRDOCS_CHECK_OR(member.Name == component.Name, matchRes);
             }
             matchRes = MatchLevel::Name;
