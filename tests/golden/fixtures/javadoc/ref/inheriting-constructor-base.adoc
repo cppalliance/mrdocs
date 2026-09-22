@@ -30,7 +30,7 @@
 | link:#makeDerived[`makeDerived`] 
 | Make one&period; See link:#Derived-2constructor[`Derived&colon;&colon;Derived`]&period;
 | link:#useAliasDerived[`useAliasDerived`] 
-| Use one&period; See link:#AliasDerived-base_type-09c[`AliasDerived&colon;&colon;AliasDerived`]&period;
+| Use one&period; See link:#AliasDerived-2constructor[`AliasDerived&colon;&colon;AliasDerived`]&period;
 |===
 
 
@@ -64,7 +64,7 @@ struct AliasDerived
 [cols="1,4"]
 |===
 | Name| Description
-| link:#AliasDerived-base_type-097[`base&lowbar;type`] 
+| link:#AliasDerived-base_type[`base&lowbar;type`] 
 | The base class&period;
 |===
 
@@ -84,7 +84,7 @@ struct AliasDerived
 [cols="1,4"]
 |===
 | Name| Description
-| link:#AliasDerived-base_type-09c[`base&lowbar;type`] 
+| link:#AliasDerived-2constructor[`base&lowbar;type`] 
 | The constructors of `base&lowbar;type`&period;
 |===
 
@@ -95,10 +95,10 @@ struct AliasDerived
 |===
 | Name| Description
 | link:#useAliasDerived[`useAliasDerived`]
-| Use one&period; See link:#AliasDerived-base_type-09c[`AliasDerived&colon;&colon;AliasDerived`]&period;
+| Use one&period; See link:#AliasDerived-2constructor[`AliasDerived&colon;&colon;AliasDerived`]&period;
 |===
 
-[#AliasDerived-base_type-097]
+[#AliasDerived-base_type]
 == link:#AliasDerived[AliasDerived]::base&lowbar;type
 
 The base class&period;
@@ -127,7 +127,7 @@ void
 h();
 ----
 
-[#AliasDerived-base_type-09c]
+[#AliasDerived-2constructor]
 == link:#AliasDerived[AliasDerived]::base&lowbar;type
 
 The constructors of `base&lowbar;type`&period;
@@ -340,7 +340,7 @@ struct DependentDerived
 [cols="1,4"]
 |===
 | Name| Description
-| link:#DependentDerived-BaseTemplate[`BaseTemplate`] 
+| link:#DependentDerived-2constructor[`BaseTemplate`] 
 | The constructors of `BaseTemplate`&period;
 |===
 
@@ -360,7 +360,7 @@ void
 g();
 ----
 
-[#DependentDerived-BaseTemplate]
+[#DependentDerived-2constructor]
 == link:#DependentDerived[DependentDerived]::BaseTemplate
 
 The constructors of `BaseTemplate`&period;
@@ -487,7 +487,7 @@ Inherit the constructors of link:#Base[`Base`]&period;
 [#useAliasDerived]
 == useAliasDerived
 
-Use one&period; See link:#AliasDerived-base_type-09c[`AliasDerived&colon;&colon;AliasDerived`]&period;
+Use one&period; See link:#AliasDerived-2constructor[`AliasDerived&colon;&colon;AliasDerived`]&period;
 
 === Synopsis
 

@@ -105,7 +105,7 @@
 </record>
 <typedef>
   <name>base_type</name>
-  <anchor>base_type-097</anchor>
+  <anchor>base_type</anchor>
   <loc>
     <loc>
       <location>
@@ -213,7 +213,7 @@
 </function>
 <using>
   <name>base_type</name>
-  <anchor>base_type-09c</anchor>
+  <anchor>2constructor</anchor>
   <loc>
     <loc>
       <location>
@@ -691,7 +691,7 @@
 </function>
 <using>
   <name>BaseTemplate</name>
-  <anchor>BaseTemplate</anchor>
+  <anchor>2constructor</anchor>
   <loc>
     <loc>
       <location>
