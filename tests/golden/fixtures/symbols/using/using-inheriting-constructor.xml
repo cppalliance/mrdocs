@@ -758,7 +758,7 @@
 </record>
 <using>
   <name>BaseTemplate</name>
-  <anchor>BaseTemplate</anchor>
+  <anchor>2constructor</anchor>
   <loc>
     <loc>
       <location>
@@ -901,7 +901,7 @@
 </record>
 <using>
   <name>Bases</name>
-  <anchor>Bases</anchor>
+  <anchor>2constructor</anchor>
   <loc>
     <loc>
       <location>
@@ -1025,7 +1025,7 @@
 </record>
 <using>
   <name>B</name>
-  <anchor>B</anchor>
+  <anchor>2constructor</anchor>
   <loc>
     <loc>
       <location>
@@ -1359,7 +1359,7 @@
 </record>
 <typedef>
   <name>base_type</name>
-  <anchor>base_type-0c</anchor>
+  <anchor>base_type</anchor>
   <loc>
     <loc>
       <location>
@@ -1419,7 +1419,7 @@
 </typedef>
 <using>
   <name>base_type</name>
-  <anchor>base_type-06</anchor>
+  <anchor>2constructor</anchor>
   <loc>
     <loc>
       <location>

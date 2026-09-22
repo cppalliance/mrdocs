@@ -6,6 +6,7 @@
 // Copyright (c) 2023 Vinnie Falco (vinnie.falco@gmail.com)
 // Copyright (c) 2023 Krystian Stasiowski (sdkrystian@gmail.com)
 // Copyright (c) 2026 Alan de Freitas (alandefreitas@gmail.com)
+// Copyright (c) 2026 Gennaro Prota (gennaro.prota@gmail.com)
 //
 // Official repository: https://github.com/cppalliance/mrdocs
 //
@@ -27,48 +28,48 @@
 namespace mrdocs {
 namespace {
 
+// All valid C++ identifiers begin with an underscore or
+// alphabetic character, so a numeric prefix ensures no
+// conflicts.
+constexpr
+std::string_view
+func_reserved[] = {
+    "2function",
+    "2constructor",
+    "2conversion",
+    "2destructor"
+};
+
+// The anchor of a function, or of a set of overloads, with no name of its
+// own: the safe name of an overloaded operator, without the reserved
+// prefix, or the name that every function of its class shares.
+std::string
+functionAnchorName(FunctionClass cls, OperatorKind op)
+{
+    std::string result;
+    if (cls == FunctionClass::Normal && op != OperatorKind::None)
+    {
+        result = getSafeOperatorName(op, true);
+    }
+    else
+    {
+        std::size_t const idx = to_underlying(cls);
+        MRDOCS_ASSERT(idx < std::size(func_reserved));
+        result = func_reserved[idx];
+    }
+    return result;
+}
+
 std::string
 getUnnamedInfoName(Symbol const& I)
 {
-    // All valid c++ identifiers begin with
-    // an underscore or alphabetic character,
-    // so a numeric prefix ensures no conflicts
-    if (I.isFunction() || I.isOverloads())
+    if (FunctionSymbol const* FI = I.asFunctionPtr())
     {
-        static
-        constexpr
-        std::string_view
-        func_reserved[] = {
-            "2function",
-            "2constructor",
-            "2conversion",
-            "2destructor"
-        };
-        std::size_t func_idx = 0;
-        if (auto const* FI = I.asFunctionPtr())
-        {
-            // don't use the reserved prefix for overloaded operators
-            if(FI->FuncClass == FunctionClass::Normal &&
-                FI->OverloadedOperator != OperatorKind::None)
-            {
-                return std::string(getSafeOperatorName(
-                    FI->OverloadedOperator, true));
-            }
-            func_idx = to_underlying(FI->FuncClass);
-        }
-        if (auto const* FI = I.asOverloadsPtr())
-        {
-            // don't use the reserved prefix for overloaded operators
-            if(FI->FuncClass == FunctionClass::Normal &&
-                FI->OverloadedOperator != OperatorKind::None)
-            {
-                return std::string(getSafeOperatorName(
-                    FI->OverloadedOperator, true));
-            }
-            func_idx = to_underlying(FI->FuncClass);
-        }
-        MRDOCS_ASSERT(func_idx < std::size(func_reserved));
-        return std::string(func_reserved[func_idx]);
+        return functionAnchorName(FI->FuncClass, FI->OverloadedOperator);
+    }
+    if (OverloadsSymbol const* OI = I.asOverloadsPtr())
+    {
+        return functionAnchorName(OI->FuncClass, OI->OverloadedOperator);
     }
 
     std::size_t const idx = to_underlying(I.Kind) - 1;
@@ -80,6 +81,41 @@ getUnnamedInfoName(Symbol const& I)
     auto const kindStr = std::string(toString(I.Kind));
     res += toKebabCase(kindStr);
     return res;
+}
+
+// A name without the double quotes of a literal operator, `operator""_x`,
+// which are not URL-safe.
+std::string
+withoutDoubleQuotes(std::string_view name)
+{
+    std::string result(name);
+    std::erase(result, '"');
+    return result;
+}
+
+// The anchor of a using-declaration with no target to take one from: the
+// anchor of the operator or conversion it names, or the name itself. An
+// operator spelled with a keyword, such as `operator new`, also starts
+// with "operator ", so operators are recognized before conversions.
+std::string
+usingAnchorName(std::string_view name)
+{
+    std::string result;
+    if (OperatorKind const kind = getOperatorKind(name);
+        kind != OperatorKind::None)
+    {
+        result = functionAnchorName(FunctionClass::Normal, kind);
+    }
+    else if (name.starts_with("operator "))
+    {
+        result = functionAnchorName(
+            FunctionClass::Conversion, OperatorKind::None);
+    }
+    else
+    {
+        result = withoutDoubleQuotes(name);
+    }
+    return result;
 }
 
 // Computes each symbol's unqualified, URL-safe legible name, unique among
@@ -233,15 +269,7 @@ public:
                     {
                         return getUnnamedInfoName(t);
                     }
-                    // User-defined literal operators (operator""_x) carry a
-                    // double quote in their name, which is not URL-safe; strip
-                    // it so the anchor stays a plain identifier (operator_x).
-                    if (t.Name.find('"') != std::string::npos)
-                    {
-                        std::string safe(t.Name);
-                        std::erase(safe, '"');
-                        return safe;
-                    }
+                    return withoutDoubleQuotes(t.Name);
                 }
                 else if constexpr(T::isUsing())
                 {
@@ -249,6 +277,13 @@ public:
                     {
                         return getRawUnqualified(t.ShadowDeclarations.front());
                     }
+                    Symbol const* scope = corpus_.find(t.Parent);
+                    if (scope && isInheritingConstructor(t, *scope))
+                    {
+                        return functionAnchorName(
+                            FunctionClass::Constructor, OperatorKind::None);
+                    }
+                    return usingAnchorName(t.Name);
                 }
                 return t.Name;
             });
