@@ -75,7 +75,7 @@ It has the variants it needs from this list:
 
 The function builds the plugin into an addon root in the build tree. It runs each variant alone with `--addons-supplemental` set to that root, `lua/` or `js/`, and compares the result with the one expected output.
 Each test is named after the example and the variant it runs.
-The tests that are not a variant are the `-cpp-check` test of brief-filler and the `-run-sh` tests of ghostwriter and project-conventions:
+The one test that is not a variant is the `-cpp-check` test of brief-filler:
 
 [source]
 ----
@@ -86,13 +86,25 @@ mrdocs-extension-example-brief-from-name-js
 
 The manual includes the input and the expected output from the example, so no copy of them exists elsewhere.
 
+[#example-tests]
+== Example tests
+
+`mrdocs_add_example`, which `examples/cmake/MrDocsExample.cmake` defines and documents, registers an example that runs the tool with its own `mrdocs.yml`.
+Each one gets a test, `mrdocs-example-<name>`, that runs the example from its own directory.
+The test fails if an output the example commits no longer matches the run.
+An example that commits no output only checks that the run succeeds.
+
+When a change to an output is intended, build `mrdocs-update-example-<name>`, or `mrdocs-update-examples` for all of them, to rewrite the committed files.
+
+The variants in <<extension-examples>> and `examples/library/`, whose program builds against the library, have tests of their own and no update target.
+
 == Build integration
 
 The root build adds `examples/` when `MRDOCS_BUILD_EXAMPLES` is on.
 The option defaults to the value of `MRDOCS_BUILD_TESTS`.
 `examples/CMakeLists.txt` adds six subdirectories, and each one registers the tests that run its examples:
 
-* `generators`, `extensions`, `library`, `configuration`, `getting-started` and `dependencies` each own their `add_test` rules.
+* `generators`, `extensions`, `library`, `configuration`, `getting-started` and `dependencies` each own the tests of their examples.
 * No CMake file reaches `third-party/`, because the examples there are projects that CI clones.
 
 Examples compile as ordinary consumer code under the project's warning flags.

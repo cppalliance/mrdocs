@@ -22,9 +22,9 @@
 #     two scripts of one name cannot share an extensions/ directory.
 #
 # mrdocs_add_extension_example(<name>
-#     [INPUT <dir>] [CONFIG <file>] [MODE report|output|file|xml-check]
+#     [INPUT <dir>] [CONFIG <file>] MODE report|output|file|xml-check
 #     [FILTER <regex>] [EXPECTED <file>] [SORT] [NO_SCRIPT] [GENERATOR <id>]
-#     [OUTPUT_FILE <name>] [CHECK <script>] [PLUGIN_SOURCE <file>] [RUN_SH])
+#     [OUTPUT_FILE <name>] [CHECK <script>] [PLUGIN_SOURCE <file>])
 #
 # Called from examples/extensions/<name>/CMakeLists.txt. Each variant the
 # directory has runs alone and its result is compared with the one committed
@@ -32,8 +32,7 @@
 # with <variant> one of cpp, lua and js. INPUT is a directory of sources to
 # document, CONFIG a configuration file, and PLUGIN_SOURCE the plugin source
 # when it is not plugin/plugin.cpp. NO_SCRIPT is for an example that has only
-# the plugin, and RUN_SH also adds the test ...-run-sh. MODE says what the result
-# is.
+# the plugin. MODE says what the result is.
 #
 #   report     The extension only reports. The lines the run logs that match
 #              FILTER are the result. SORT is for a log whose order is not
@@ -46,7 +45,7 @@
 #              reference.xml it wrote, with XML set to that file. Only the cpp
 #              variant runs, as ...-cpp, and the check is ...-cpp-check.
 function (mrdocs_add_extension_example_impl name)
-    cmake_parse_arguments(PARSE_ARGV 1 arg "SORT;RUN_SH;NO_SCRIPT"
+    cmake_parse_arguments(PARSE_ARGV 1 arg "SORT;NO_SCRIPT"
         "INPUT;CONFIG;MODE;FILTER;EXPECTED;GENERATOR;OUTPUT_FILE;CHECK;PLUGIN_SOURCE" "")
     set(dir "${CMAKE_CURRENT_SOURCE_DIR}")
     set(out "${CMAKE_CURRENT_BINARY_DIR}/output")
@@ -54,21 +53,6 @@ function (mrdocs_add_extension_example_impl name)
     set(compare_log "${PROJECT_SOURCE_DIR}/examples/extensions/CompareLog.cmake")
     set(compare_files "${PROJECT_SOURCE_DIR}/examples/extensions/CompareFiles.cmake")
     set(run_command "${PROJECT_SOURCE_DIR}/utils/cmake/helpers/RunCommand.cmake")
-
-    # RUN_SH adds the test ...-run-sh, which runs run.sh of the example
-    # directory, so that the example is run with its own mrdocs.yml.
-    if (arg_RUN_SH)
-        add_test(NAME ${prefix}-run-sh
-            COMMAND bash run.sh
-                    --output=${out}/run
-                    ${MRDOCS_BUILTIN_DIR_ARGS}
-            WORKING_DIRECTORY "${dir}")
-        set_property(TEST ${prefix}-run-sh PROPERTY
-            ENVIRONMENT "MRDOCS=$<TARGET_FILE:mrdocs>")
-    endif ()
-    if (NOT arg_MODE)
-        return()
-    endif ()
 
     # plugin/plugin.cpp, or PLUGIN_SOURCE.
     set(plugin_source "${dir}/plugin/plugin.cpp")
@@ -205,8 +189,9 @@ function (mrdocs_add_extension_example name)
     endif ()
 endfunction ()
 
-# Each directory defines its own tests, with mrdocs_add_extension_example or
-# written out for a plugin that has a project of its own to run on.
+# Each directory defines its own tests: with mrdocs_add_extension_example, with
+# mrdocs_add_example for a run with the example's own mrdocs.yml, or written out
+# for a plugin that has a project of its own to run on.
 add_subdirectory(brief-filler)
 add_subdirectory(brief-from-name)
 add_subdirectory(count-by-kind)

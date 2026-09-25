@@ -8,5 +8,7 @@
 # Official repository: https://github.com/cppalliance/mrdocs
 #
 
-# A run with the example's own mrdocs.yml, which has to complete.
-mrdocs_add_extension_example(ghostwriter RUN_SH)
+# The run commits the reference it produces, which the Corpus Transforms page
+# includes. It has to run in this directory, because the transform reads
+# external-docs/ relative to the run.
+mrdocs_add_example(DIRECTORY . CONFIG mrdocs.yml OUTPUTS reference.adoc)

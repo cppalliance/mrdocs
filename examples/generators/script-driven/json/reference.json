@@ -18,7 +18,6 @@
     "kind": "namespace",
     "id": "4ZrjxJnU1LA5xSyrWMNuXTvSYKwt",
     "extraction": "regular",
-    "isCopyFromInherited": false,
     "attributes": [],
     "isInline": false,
     "isAnonymous": false,
@@ -74,7 +73,6 @@
     "kind": "record",
     "id": "43E6qXkmkkfeWwCdMLUnhvUC5tmQ",
     "extraction": "regular",
-    "isCopyFromInherited": false,
     "parent": "4ZrjxJnU1LA5xSyrWMNuXTvSYKwt",
     "doc": {
       "$meta": {
@@ -222,7 +220,6 @@
     "id": "GXXakstjmNYc2ajd9fKxmictVSf",
     "access": "public",
     "extraction": "regular",
-    "isCopyFromInherited": false,
     "parent": "43E6qXkmkkfeWwCdMLUnhvUC5tmQ",
     "doc": {
       "$meta": {
