@@ -1213,7 +1213,7 @@ class DocCommentVisitor
                 // An <a> without href (an anchor, or malformed markup) is a
                 // problem in the user's doc comment, not in Mr.Docs: warn
                 // with the location and keep the text instead of failing
-                // the whole run with an internal-error banner.
+                // the whole run.
                 warnOnce(filename, loc.getLine(), r.error().message());
                 emplaceInline<doc::TextInline>(
                     C->hasTrailingNewline(),

@@ -122,7 +122,6 @@ accepted and applied like the mrdocs tool.
     auto ll = ConfigSchema::LogLevel::Info;
     ConfigSchema::fromString(testCliArgs.logLevel, ll);
     report::Reporter reporter(static_cast<report::Level>(ll));
-    reporter.setSourceLocationWarnings(false);
 
     if (!testCliArgs.inputs.empty())
     {
