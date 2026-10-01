@@ -188,9 +188,7 @@ convertStyle(clang::comments::InlineCommandRenderKind k)
 }
 
 static doc::ParamDirection
-convertDirection(
-    clang::comments::ParamCommandPassDirection d,
-    report::Reporter& reporter)
+convertDirection(clang::comments::ParamCommandPassDirection d)
 {
     using D = clang::comments::ParamCommandPassDirection;
     switch (d)
@@ -202,14 +200,11 @@ convertDirection(
     case D::InOut:
         return doc::ParamDirection::inout;
     }
-    reporter.error(
-        "error: unsupported ParamCommandPassDirection <{}>",
-        static_cast<int>(d));
     MRDOCS_UNREACHABLE();
 }
 
 static doc::Parts
-convertCopydoc(unsigned id, report::Reporter& reporter)
+convertCopydoc(unsigned id)
 {
     using T = clang::comments::CommandTraits;
     switch (id)
@@ -221,7 +216,6 @@ convertCopydoc(unsigned id, report::Reporter& reporter)
     case T::KCI_copydetails:
         return doc::Parts::description;
     default:
-        reporter.error("error: unsupported CommandTrait id <{}>", id);
         MRDOCS_UNREACHABLE();
     }
 }
@@ -1455,7 +1449,7 @@ class DocCommentVisitor
             std::string leftover = fixReference(ref, cur);
             bool hasExtra = !leftover.empty();
 
-            doc::Parts parts = convertCopydoc(ID, reporter_);
+            doc::Parts parts = convertCopydoc(ID);
             bool copyBrief = parts == doc::Parts::brief
                              || parts == doc::Parts::all;
             bool copyDetails = parts == doc::Parts::description
@@ -1765,9 +1759,6 @@ class DocCommentVisitor
         case T::KCI_copybrief:
         case T::KCI_copydetails:
         case T::KCI_copydoc:
-            reporter_.error(
-                "error: inline command {} should be handled elsewhere",
-                cmd->Name);
             MRDOCS_UNREACHABLE();
 
         default:
@@ -1828,7 +1819,7 @@ class DocCommentVisitor
 
         if (C->isDirectionExplicit())
         {
-            param.direction = convertDirection(C->getDirection(), reporter_);
+            param.direction = convertDirection(C->getDirection());
         }
 
         if (auto* P = C->getParagraph())
