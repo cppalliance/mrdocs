@@ -751,9 +751,7 @@ lookupImpl(
     Symbol const* curContext = contextPtr;
     for (std::size_t i = 0; i < ref.Components.size(); ++i)
     {
-        ParsedRefComponent const& component = ref.Components[i];
-        bool const isLast = i == ref.Components.size() - 1;
-        curContext = self.lookupImpl(curContext->id, component, ref, isLast);
+        curContext = self.lookupImpl(curContext->id, ref, i);
         if (!curContext)
         {
             break;
@@ -776,10 +774,14 @@ Symbol const*
 Corpus::
 lookupImpl(
     SymbolID const& contextId,
-    ParsedRefComponent const& component,
     ParsedRef const& ref,
-    bool const checkParameters) const
+    std::size_t index) const
 {
+    ParsedRefComponent const& component = ref.Components[index];
+    ParsedRefComponent const* const qualifier =
+        index == 0 ? nullptr : &ref.Components[index - 1];
+    bool const checkParameters = index == ref.Components.size() - 1;
+
     // 1. Find context
     Symbol const* contextPtr = this->find(contextId);
     MRDOCS_CHECK_OR(contextPtr, nullptr);
@@ -794,6 +796,18 @@ lookupImpl(
         MRDOCS_CHECK_OR(contextPtr, nullptr);
     }
     Symbol const& context = *contextPtr;
+
+    // A constructor has no name of its own: within `Widget`, `Widget` names
+    // the class. Only after a qualifier naming the class does a name refer
+    // to the constructors, when it is the name of the class or repeats the
+    // qualifier: `Widget::Widget`, or `Alias::Alias` for an alias of it,
+    // and then no other member matches. A parameter list, as in
+    // `Widget(int)`, can only mean the constructors.
+    bool const namesClass = component.Name == context.Name;
+    bool const namesConstructor = context.isRecord() &&
+        (qualifier ?
+            (namesClass || component.Name == qualifier->Name) :
+            (namesClass && checkParameters && ref.HasFunctionParameters));
 
     // 2. Get a list of members
     llvm::SmallVector<SymbolID, 128> memberIDs;
@@ -850,8 +864,9 @@ lookupImpl(
         Symbol const* memberPtr = find(memberID);
         MRDOCS_CHECK_OR_CONTINUE(memberPtr);
         Symbol const& member = *memberPtr;
-        bool const matchesName = component.Name ==
-            (isConstructorOf(member, context) ? context.Name : member.Name);
+        bool const matchesName = isConstructorOf(member, context) ?
+            namesConstructor :
+            (!namesConstructor && member.Name == component.Name);
         MatchLevel const memberMatchLevel =
             visit(member, [&]<typename MInfoTy>(MInfoTy const& M)
                 -> MatchLevel
@@ -987,7 +1002,7 @@ lookupImpl(
         MRDOCS_CHECK_OR_CONTINUE(memberPtr);
         Symbol const& member = *memberPtr;
         MRDOCS_CHECK_OR_CONTINUE(isTransparent(member));
-        if (Symbol const* r = lookupImpl(member.id, component, ref, checkParameters))
+        if (Symbol const* r = lookupImpl(member.id, ref, index))
         {
             return r;
         }
