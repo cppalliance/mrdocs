@@ -33,7 +33,9 @@ HTMLNamedEntity(char const c)
         // "tilde" (U+007E) although the same glyph might be used to
         // represent both.
         // case '~': return "&tilde;";
-        case '^': return "&circ;";
+        // "&circ;" is the modifier letter circumflex (U+02C6), not
+        // '^' (U+005E), so '^' gets the numeric reference.
+        // case '^': return "&circ;";
         case '_': return "&lowbar;";
         case '*': return "&ast;";
         case '`': return "&grave;";
@@ -46,7 +48,9 @@ HTMLNamedEntity(char const c)
         case '>': return "&gt;";
         case '\\': return "&bsol;";
         case '|': return "&verbar;";
-        case '-': return "&hyphen;";
+        // "&hyphen;" is the hyphen (U+2010), not the hyphen-minus '-'
+        // (U+002D), which has no named entity.
+        // case '-': return "&hyphen;";
         case '=': return "&equals;";
         case '&': return "&amp;";
         case ';': return "&semi;";

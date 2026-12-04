@@ -8,7 +8,7 @@ A class declared with members in deliberately scattered order to show how sortin
 
 === Synopsis
 
-Declared in `&lt;sort&hyphen;members&period;cpp&gt;`
+Declared in `&lt;sort&#45;members&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -39,7 +39,7 @@ Construct a gadget&period;
 
 === Synopsis
 
-Declared in `&lt;sort&hyphen;members&period;cpp&gt;`
+Declared in `&lt;sort&#45;members&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -53,7 +53,7 @@ Destroy the gadget&period;
 
 === Synopsis
 
-Declared in `&lt;sort&hyphen;members&period;cpp&gt;`
+Declared in `&lt;sort&#45;members&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -67,7 +67,7 @@ Hide the gadget&period;
 
 === Synopsis
 
-Declared in `&lt;sort&hyphen;members&period;cpp&gt;`
+Declared in `&lt;sort&#45;members&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -82,7 +82,7 @@ Refresh the gadget&period;
 
 === Synopsis
 
-Declared in `&lt;sort&hyphen;members&period;cpp&gt;`
+Declared in `&lt;sort&#45;members&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -97,7 +97,7 @@ Show the gadget&period;
 
 === Synopsis
 
-Declared in `&lt;sort&hyphen;members&period;cpp&gt;`
+Declared in `&lt;sort&#45;members&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

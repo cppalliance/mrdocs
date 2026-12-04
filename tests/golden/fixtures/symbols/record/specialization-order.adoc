@@ -23,7 +23,7 @@ Primary class template&period;
 
 === Synopsis
 
-Declared in `&lt;specialization&hyphen;order&period;cpp&gt;`
+Declared in `&lt;specialization&#45;order&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -54,7 +54,7 @@ Specialization for two ints&period;
 
 === Synopsis
 
-Declared in `&lt;specialization&hyphen;order&period;cpp&gt;`
+Declared in `&lt;specialization&#45;order&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -69,7 +69,7 @@ Specialization for a reference&period;
 
 === Synopsis
 
-Declared in `&lt;specialization&hyphen;order&period;cpp&gt;`
+Declared in `&lt;specialization&#45;order&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -86,7 +86,7 @@ Specialization for a pointer&period;
 
 === Synopsis
 
-Declared in `&lt;specialization&hyphen;order&period;cpp&gt;`
+Declared in `&lt;specialization&#45;order&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -103,7 +103,7 @@ Class template with deduction guides&period;
 
 === Synopsis
 
-Declared in `&lt;specialization&hyphen;order&period;cpp&gt;`
+Declared in `&lt;specialization&#45;order&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -144,7 +144,7 @@ Constructor&period;
 
 === Synopsis
 
-Declared in `&lt;specialization&hyphen;order&period;cpp&gt;`
+Declared in `&lt;specialization&#45;order&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -167,7 +167,7 @@ Guide taking a pointer&period;
 
 === Synopsis
 
-Declared in `&lt;specialization&hyphen;order&period;cpp&gt;`
+Declared in `&lt;specialization&#45;order&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -182,7 +182,7 @@ Guide deducing a different specialization, so what it deduces decides its place 
 
 === Synopsis
 
-Declared in `&lt;specialization&hyphen;order&period;cpp&gt;`
+Declared in `&lt;specialization&#45;order&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -196,7 +196,7 @@ Guide taking a bool&period;
 
 === Synopsis
 
-Declared in `&lt;specialization&hyphen;order&period;cpp&gt;`
+Declared in `&lt;specialization&#45;order&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -210,7 +210,7 @@ Guide taking a char&period;
 
 === Synopsis
 
-Declared in `&lt;specialization&hyphen;order&period;cpp&gt;`
+Declared in `&lt;specialization&#45;order&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

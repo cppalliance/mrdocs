@@ -8,7 +8,7 @@ A point in 2D&period;
 
 === Synopsis
 
-Declared in `&lt;extract&hyphen;friends&period;cpp&gt;`
+Declared in `&lt;extract&#45;friends&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -39,7 +39,7 @@ struct point;
 
 === Synopsis
 
-Declared in `&lt;extract&hyphen;friends&period;cpp&gt;`
+Declared in `&lt;extract&#45;friends&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -51,7 +51,7 @@ double x;
 
 === Synopsis
 
-Declared in `&lt;extract&hyphen;friends&period;cpp&gt;`
+Declared in `&lt;extract&#45;friends&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -65,7 +65,7 @@ Equality comparison, declared as a friend so it participates in ADL&period;
 
 === Synopsis
 
-Declared in `&lt;extract&hyphen;friends&period;cpp&gt;`
+Declared in `&lt;extract&#45;friends&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

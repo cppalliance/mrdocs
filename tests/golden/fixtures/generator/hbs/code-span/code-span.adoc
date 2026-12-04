@@ -21,7 +21,7 @@ Sets the value pointed to by `target`&period;
 
 === Synopsis
 
-Declared in `&lt;code&hyphen;span&period;cpp&gt;`
+Declared in `&lt;code&#45;span&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -34,6 +34,8 @@ set&lowbar;value(
 === Description
 
 The HTML form `&ast;target` and the Doxygen `new&lowbar;value` command render the same way as the Markdown backticks&period;
+
+Passing `&ast;target &#94; 1` as `new&lowbar;value` flips the low bit&period;
 
 
 [.small]#Created with https://www.mrdocs.com[MrDocs]#

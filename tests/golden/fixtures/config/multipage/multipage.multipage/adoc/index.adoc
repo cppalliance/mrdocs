@@ -28,7 +28,7 @@
 |===
 | Name| Description
 | xref:alpha/use_widget.adoc[`use&lowbar;widget`] 
-| Uses a nested type to force cross&hyphen;page links and asset resolution&period;
+| Uses a nested type to force cross&#45;page links and asset resolution&period;
 |===
 
 

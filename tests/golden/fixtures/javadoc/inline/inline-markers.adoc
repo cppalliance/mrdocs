@@ -21,7 +21,7 @@ Exercise the inline markup kinds (HTML and Markdown forms)&colon; subscript, sup
 
 === Synopsis
 
-Declared in `&lt;inline&hyphen;markers&period;cpp&gt;`
+Declared in `&lt;inline&#45;markers&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -31,9 +31,9 @@ f();
 
 === Description
 
-HTML form (works in tight notation)&colon; H~2~O is water&semi; x^2^ is x squared&period; *Bold*, #highlighted#, [.line-through]#struck&hyphen;through#, and [.line-through]#also struck# text&period;
+HTML form (works in tight notation)&colon; H~2~O is water&semi; x^2^ is x squared&period; *Bold*, #highlighted#, [.line-through]#struck&#45;through#, and [.line-through]#also struck# text&period;
 
-Markdown form (requires whitespace flanks)&colon; Subscript&colon; ~i~ indicates an index&period; Superscript&colon; raise to the ^n^ power&period; Strong&colon; *bold*&period; Highlight&colon; #highlighted#&period; Strikethrough&colon; [.line-through]#struck&hyphen;through#&period;
+Markdown form (requires whitespace flanks)&colon; Subscript&colon; ~i~ indicates an index&period; Superscript&colon; raise to the ^n^ power&period; Strong&colon; *bold*&period; Highlight&colon; #highlighted#&period; Strikethrough&colon; [.line-through]#struck&#45;through#&period;
 
 
 [.small]#Created with https://www.mrdocs.com[MrDocs]#

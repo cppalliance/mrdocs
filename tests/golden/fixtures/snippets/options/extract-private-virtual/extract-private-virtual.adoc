@@ -8,7 +8,7 @@ A circle implementation&period;
 
 === Synopsis
 
-Declared in `&lt;extract&hyphen;private&hyphen;virtual&period;cpp&gt;`
+Declared in `&lt;extract&#45;private&#45;virtual&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -52,7 +52,7 @@ Construct a circle of the given radius&period;
 
 === Synopsis
 
-Declared in `&lt;extract&hyphen;private&hyphen;virtual&period;cpp&gt;`
+Declared in `&lt;extract&#45;private&#45;virtual&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -76,7 +76,7 @@ The private override of `shape&colon;&colon;draw`&period;
 
 === Synopsis
 
-Declared in `&lt;extract&hyphen;private&hyphen;virtual&period;cpp&gt;`
+Declared in `&lt;extract&#45;private&#45;virtual&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -92,7 +92,7 @@ A base class declaring a virtual `draw` method&period;
 
 === Synopsis
 
-Declared in `&lt;extract&hyphen;private&hyphen;virtual&period;cpp&gt;`
+Declared in `&lt;extract&#45;private&#45;virtual&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -126,7 +126,7 @@ Destructor
 
 === Synopsis
 
-Declared in `&lt;extract&hyphen;private&hyphen;virtual&period;cpp&gt;`
+Declared in `&lt;extract&#45;private&#45;virtual&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -142,7 +142,7 @@ Render the shape&period;
 
 === Synopsis
 
-Declared in `&lt;extract&hyphen;private&hyphen;virtual&period;cpp&gt;`
+Declared in `&lt;extract&#45;private&#45;virtual&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

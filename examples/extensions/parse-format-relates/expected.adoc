@@ -8,7 +8,7 @@ An HTTP request as a structured value&period;
 
 === Synopsis
 
-Declared in `&lt;parse&hyphen;format&hyphen;relates&period;cpp&gt;`
+Declared in `&lt;parse&#45;format&#45;relates&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -21,7 +21,7 @@ struct request;
 |===
 | Name| Description
 | link:#format_request[`format&lowbar;request`]
-| Format `r` as the wire&hyphen;format text of an HTTP request&period;
+| Format `r` as the wire&#45;format text of an HTTP request&period;
 | link:#parse_request[`parse&lowbar;request`]
 | Parse `text` into a request&period; Returns a valid request on success&period;
 |===
@@ -33,7 +33,7 @@ A user record&period;
 
 === Synopsis
 
-Declared in `&lt;parse&hyphen;format&hyphen;relates&period;cpp&gt;`
+Declared in `&lt;parse&#45;format&#45;relates&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -46,7 +46,7 @@ struct user;
 |===
 | Name| Description
 | link:#format_user[`format&lowbar;user`]
-| Format `u` as the canonical wire&hyphen;format text of a user&period;
+| Format `u` as the canonical wire&#45;format text of a user&period;
 | link:#parse_user[`parse&lowbar;user`]
 | Parse `text` into a user&period;
 |===
@@ -54,11 +54,11 @@ struct user;
 [#format_request]
 == format&lowbar;request
 
-Format `r` as the wire&hyphen;format text of an HTTP request&period;
+Format `r` as the wire&#45;format text of an HTTP request&period;
 
 === Synopsis
 
-Declared in `&lt;parse&hyphen;format&hyphen;relates&period;cpp&gt;`
+Declared in `&lt;parse&#45;format&#45;relates&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -82,11 +82,11 @@ link:#parse_request[`parse&lowbar;request`]
 [#format_user]
 == format&lowbar;user
 
-Format `u` as the canonical wire&hyphen;format text of a user&period;
+Format `u` as the canonical wire&#45;format text of a user&period;
 
 === Synopsis
 
-Declared in `&lt;parse&hyphen;format&hyphen;relates&period;cpp&gt;`
+Declared in `&lt;parse&#45;format&#45;relates&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -114,7 +114,7 @@ Parse `text` into a request&period; Returns a valid request on success&period;
 
 === Synopsis
 
-Declared in `&lt;parse&hyphen;format&hyphen;relates&period;cpp&gt;`
+Declared in `&lt;parse&#45;format&#45;relates&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -137,7 +137,7 @@ Parse `text` into a user&period;
 
 === Synopsis
 
-Declared in `&lt;parse&hyphen;format&hyphen;relates&period;cpp&gt;`
+Declared in `&lt;parse&#45;format&#45;relates&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

@@ -42,7 +42,7 @@ Greet the user by name&period;
 
 === Synopsis
 
-Declared in `&lt;extract&hyphen;empty&hyphen;namespaces&period;cpp&gt;`
+Declared in `&lt;extract&#45;empty&#45;namespaces&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

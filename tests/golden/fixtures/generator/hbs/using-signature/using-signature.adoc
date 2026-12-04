@@ -10,22 +10,22 @@
 |===
 | Name| Description
 | link:#Base[`Base`] 
-| A base with members to re&hyphen;export&period;
+| A base with members to re&#45;export&period;
 | link:#Concrete[`Concrete`] 
-| Re&hyphen;export the same members of a concrete base&period;
+| Re&#45;export the same members of a concrete base&period;
 | link:#Dependent[`Dependent`] 
-| Re&hyphen;export members of a base that is a template parameter&period;
+| Re&#45;export members of a base that is a template parameter&period;
 |===
 
 
 [#Base]
 == Base
 
-A base with members to re&hyphen;export&period;
+A base with members to re&#45;export&period;
 
 === Synopsis
 
-Declared in `&lt;using&hyphen;signature&period;cpp&gt;`
+Declared in `&lt;using&#45;signature&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -59,7 +59,7 @@ The size type&period;
 
 === Synopsis
 
-Declared in `&lt;using&hyphen;signature&period;cpp&gt;`
+Declared in `&lt;using&#45;signature&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -73,7 +73,7 @@ Return the size&period;
 
 === Synopsis
 
-Declared in `&lt;using&hyphen;signature&period;cpp&gt;`
+Declared in `&lt;using&#45;signature&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -88,11 +88,11 @@ the size&period;
 [#Concrete]
 == Concrete
 
-Re&hyphen;export the same members of a concrete base&period;
+Re&#45;export the same members of a concrete base&period;
 
 === Synopsis
 
-Declared in `&lt;using&hyphen;signature&period;cpp&gt;`
+Declared in `&lt;using&#45;signature&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -119,7 +119,7 @@ A function&period;
 
 === Synopsis
 
-Declared in `&lt;using&hyphen;signature&period;cpp&gt;`
+Declared in `&lt;using&#45;signature&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -142,7 +142,7 @@ A type, so the declaration says `typename`&period;
 
 === Synopsis
 
-Declared in `&lt;using&hyphen;signature&period;cpp&gt;`
+Declared in `&lt;using&#45;signature&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -161,11 +161,11 @@ using typename Base::size&lowbar;type;
 [#Dependent]
 == Dependent
 
-Re&hyphen;export members of a base that is a template parameter&period;
+Re&#45;export members of a base that is a template parameter&period;
 
 === Synopsis
 
-Declared in `&lt;using&hyphen;signature&period;cpp&gt;`
+Declared in `&lt;using&#45;signature&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -194,7 +194,7 @@ A function&period;
 
 === Synopsis
 
-Declared in `&lt;using&hyphen;signature&period;cpp&gt;`
+Declared in `&lt;using&#45;signature&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -208,7 +208,7 @@ A type, so the declaration says `typename`&period;
 
 === Synopsis
 
-Declared in `&lt;using&hyphen;signature&period;cpp&gt;`
+Declared in `&lt;using&#45;signature&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

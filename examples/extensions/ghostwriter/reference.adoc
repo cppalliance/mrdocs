@@ -19,7 +19,7 @@ struct Circle;
 
 A `Circle` is defined entirely by its radius&semi; its center is supplied by the surrounding coordinate system rather than stored here&period; This keeps the type small enough to pass by value&period;
 
-The radius is assumed non&hyphen;negative&period; Passing a negative radius is a precondition violation, not a runtime error, so the geometry helpers do not check for it&period;
+The radius is assumed non&#45;negative&period; Passing a negative radius is a precondition violation, not a runtime error, so the geometry helpers do not check for it&period;
 
 === Member Functions
 
@@ -90,7 +90,7 @@ struct Vec2;
 
 === Description
 
-A `Vec2` stores a pair of Cartesian coordinates and doubles as both a point and a displacement&period; Arithmetic on it follows the usual rules for a 2&hyphen;D vector space, so adding two vectors adds their components and scaling multiplies them&period;
+A `Vec2` stores a pair of Cartesian coordinates and doubles as both a point and a displacement&period; Arithmetic on it follows the usual rules for a 2&#45;D vector space, so adding two vectors adds their components and scaling multiplies them&period;
 
 Prefer `Vec2` over a bare `std&colon;&colon;pair&lt;double, double&gt;` when the values are geometric&colon; the named `x` and `y` members and the geometry helpers make intent obvious at the call site, and keep unrelated pairs from being mixed in by mistake&period;
 
@@ -142,7 +142,7 @@ length() const;
 
 === Return Value
 
-The straight&hyphen;line length of the vector&period;
+The straight&#45;line length of the vector&period;
 
 [#app-Vec2-x]
 == app::link:#app-Vec2[Vec2]::x
@@ -193,11 +193,11 @@ distance(
 
 `distance` returns the Euclidean distance between two points&colon; the length of the straight segment joining them, or equivalently the square root of the summed squared differences of their `x` and `y` components&period;
 
-The value is symmetric in its arguments and is zero exactly when the two points coincide, so it works well as the basis for an equality&hyphen;with&hyphen;tolerance check&period;
+The value is symmetric in its arguments and is zero exactly when the two points coincide, so it works well as the basis for an equality&#45;with&#45;tolerance check&period;
 
 === Return Value
 
-The straight&hyphen;line distance between `a` and `b`&period;
+The straight&#45;line distance between `a` and `b`&period;
 
 === Parameters
 

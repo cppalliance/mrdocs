@@ -8,7 +8,7 @@ A handle whose exact representation is unspecified&period;
 
 === Synopsis
 
-Declared in `&lt;see&hyphen;below&period;cpp&gt;`
+Declared in `&lt;see&#45;below&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

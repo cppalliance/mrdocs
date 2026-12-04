@@ -8,7 +8,7 @@ Returns true if empty&period;
 
 === Synopsis
 
-Declared in `&lt;brief&hyphen;from&hyphen;name&period;cpp&gt;`
+Declared in `&lt;brief&#45;from&#45;name&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -32,7 +32,7 @@ Returns true if palindrome&period;
 
 === Synopsis
 
-Declared in `&lt;brief&hyphen;from&hyphen;name&period;cpp&gt;`
+Declared in `&lt;brief&#45;from&#45;name&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -56,7 +56,7 @@ Returns true if prime&period;
 
 === Synopsis
 
-Declared in `&lt;brief&hyphen;from&hyphen;name&period;cpp&gt;`
+Declared in `&lt;brief&#45;from&#45;name&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

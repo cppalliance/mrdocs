@@ -10,7 +10,7 @@
 |===
 | Name| Description
 | link:#c_state[`c&lowbar;state`] 
-| A C&hyphen;linkage state record&period;
+| A C&#45;linkage state record&period;
 |===
 
 
@@ -29,11 +29,11 @@
 [#c_state]
 == c&lowbar;state
 
-A C&hyphen;linkage state record&period;
+A C&#45;linkage state record&period;
 
 === Synopsis
 
-Declared in `&lt;extern&hyphen;c&period;cpp&gt;`
+Declared in `&lt;extern&#45;c&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -66,7 +66,7 @@ Stored value&period;
 
 === Synopsis
 
-Declared in `&lt;extern&hyphen;c&period;cpp&gt;`
+Declared in `&lt;extern&#45;c&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -80,7 +80,7 @@ Add two integers&period;
 
 === Synopsis
 
-Declared in `&lt;extern&hyphen;c&period;cpp&gt;`
+Declared in `&lt;extern&#45;c&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -112,7 +112,7 @@ Reset a state&period;
 
 === Synopsis
 
-Declared in `&lt;extern&hyphen;c&period;cpp&gt;`
+Declared in `&lt;extern&#45;c&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

@@ -8,7 +8,7 @@ A documented function&period;
 
 === Synopsis
 
-Declared in `&lt;extract&hyphen;all&period;cpp&gt;`
+Declared in `&lt;extract&#45;all&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
