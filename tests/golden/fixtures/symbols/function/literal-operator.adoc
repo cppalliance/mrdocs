@@ -22,20 +22,20 @@
 |===
 | Name| Description
 | link:#app-operator_km[`operator&quot;&quot;&lowbar;km`] 
-| A user&hyphen;defined literal for kilometers&period;
+| A user&#45;defined literal for kilometers&period;
 | link:#app-operator_times[`operator&quot;&quot;&lowbar;times`] 
-| A user&hyphen;defined literal for a repeat count&period;
+| A user&#45;defined literal for a repeat count&period;
 |===
 
 
 [#app-operator_km]
 == link:#app[app]::operator&quot;&quot;&lowbar;km
 
-A user&hyphen;defined literal for kilometers&period;
+A user&#45;defined literal for kilometers&period;
 
 === Synopsis
 
-Declared in `&lt;literal&hyphen;operator&period;cpp&gt;`
+Declared in `&lt;literal&#45;operator&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -46,11 +46,11 @@ operator&quot;&quot;&lowbar;km(long double v);
 [#app-operator_times]
 == link:#app[app]::operator&quot;&quot;&lowbar;times
 
-A user&hyphen;defined literal for a repeat count&period;
+A user&#45;defined literal for a repeat count&period;
 
 === Synopsis
 
-Declared in `&lt;literal&hyphen;operator&period;cpp&gt;`
+Declared in `&lt;literal&#45;operator&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

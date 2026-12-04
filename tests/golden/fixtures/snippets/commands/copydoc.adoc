@@ -4,7 +4,7 @@
 [#b64_encode]
 == b64&lowbar;encode
 
-Encodes a byte sequence as base&hyphen;64&period;
+Encodes a byte sequence as base&#45;64&period;
 
 === Synopsis
 
@@ -20,7 +20,7 @@ b64&lowbar;encode(
 
 === Return Value
 
-A null&hyphen;terminated base&hyphen;64 string&period; Owned by the caller&period;
+A null&#45;terminated base&#45;64 string&period; Owned by the caller&period;
 
 === Parameters
 
@@ -36,7 +36,7 @@ A null&hyphen;terminated base&hyphen;64 string&period; Owned by the caller&perio
 [#base64]
 == base64
 
-Encodes a byte sequence as base&hyphen;64&period;
+Encodes a byte sequence as base&#45;64&period;
 
 === Synopsis
 
@@ -52,7 +52,7 @@ base64(
 
 === Return Value
 
-A null&hyphen;terminated base&hyphen;64 string&period; Owned by the caller&period;
+A null&#45;terminated base&#45;64 string&period; Owned by the caller&period;
 
 === Parameters
 

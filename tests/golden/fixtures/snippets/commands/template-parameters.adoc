@@ -8,7 +8,7 @@ Returns the larger of two values&period;
 
 === Synopsis
 
-Declared in `&lt;template&hyphen;parameters&period;cpp&gt;`
+Declared in `&lt;template&#45;parameters&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

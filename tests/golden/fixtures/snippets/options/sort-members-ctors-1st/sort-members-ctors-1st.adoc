@@ -8,7 +8,7 @@ A class whose constructors should head the rendered member list regardless of wh
 
 === Synopsis
 
-Declared in `&lt;sort&hyphen;members&hyphen;ctors&hyphen;1st&period;cpp&gt;`
+Declared in `&lt;sort&#45;members&#45;ctors&#45;1st&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -35,7 +35,7 @@ Constructors
 
 === Synopses
 
-Declared in `&lt;sort&hyphen;members&hyphen;ctors&hyphen;1st&period;cpp&gt;`
+Declared in `&lt;sort&#45;members&#45;ctors&#45;1st&period;cpp&gt;`
 
 Construct an empty widget&period;
 
@@ -64,7 +64,7 @@ Construct an empty widget&period;
 
 === Synopsis
 
-Declared in `&lt;sort&hyphen;members&hyphen;ctors&hyphen;1st&period;cpp&gt;`
+Declared in `&lt;sort&#45;members&#45;ctors&#45;1st&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -78,7 +78,7 @@ Construct a widget with the given label&period;
 
 === Synopsis
 
-Declared in `&lt;sort&hyphen;members&hyphen;ctors&hyphen;1st&period;cpp&gt;`
+Declared in `&lt;sort&#45;members&#45;ctors&#45;1st&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -101,7 +101,7 @@ Hide the widget&period;
 
 === Synopsis
 
-Declared in `&lt;sort&hyphen;members&hyphen;ctors&hyphen;1st&period;cpp&gt;`
+Declared in `&lt;sort&#45;members&#45;ctors&#45;1st&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -116,7 +116,7 @@ Show the widget&period;
 
 === Synopsis
 
-Declared in `&lt;sort&hyphen;members&hyphen;ctors&hyphen;1st&period;cpp&gt;`
+Declared in `&lt;sort&#45;members&#45;ctors&#45;1st&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

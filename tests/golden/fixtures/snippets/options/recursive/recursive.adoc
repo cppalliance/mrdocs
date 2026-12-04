@@ -4,7 +4,7 @@
 [#cli-parse]
 == cli::parse
 
-Parses command&hyphen;line arguments into an option set&period;
+Parses command&#45;line arguments into an option set&period;
 
 === Synopsis
 

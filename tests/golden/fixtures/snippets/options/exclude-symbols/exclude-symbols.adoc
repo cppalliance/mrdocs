@@ -4,7 +4,7 @@
 [#jzon-validate]
 == jzon::validate
 
-Validate that the document is well&hyphen;formed JSON&period;
+Validate that the document is well&#45;formed JSON&period;
 
 === Synopsis
 
@@ -30,7 +30,7 @@ Parses `source` without constructing a value tree, reporting only whether the in
 |===
 | Name| Description
 | *source*
-| A null&hyphen;terminated UTF&hyphen;8 JSON document&period;
+| A null&#45;terminated UTF&#45;8 JSON document&period;
 |===
 
 

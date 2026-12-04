@@ -8,7 +8,7 @@ A circle&period;
 
 === Synopsis
 
-Declared in `&lt;inherited&hyphen;members&hyphen;never&period;cpp&gt;`
+Declared in `&lt;inherited&#45;members&#45;never&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -41,7 +41,7 @@ Construct a circle of the given radius&period;
 
 === Synopsis
 
-Declared in `&lt;inherited&hyphen;members&hyphen;never&period;cpp&gt;`
+Declared in `&lt;inherited&#45;members&#45;never&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -65,7 +65,7 @@ A drawable shape&period;
 
 === Synopsis
 
-Declared in `&lt;inherited&hyphen;members&hyphen;never&period;cpp&gt;`
+Declared in `&lt;inherited&#45;members&#45;never&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -97,7 +97,7 @@ Render the shape&period;
 
 === Synopsis
 
-Declared in `&lt;inherited&hyphen;members&hyphen;never&period;cpp&gt;`
+Declared in `&lt;inherited&#45;members&#45;never&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

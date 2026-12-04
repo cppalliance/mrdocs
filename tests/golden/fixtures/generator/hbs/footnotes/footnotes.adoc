@@ -35,7 +35,7 @@ A lookup that misses falls through to the backing store^<<fn-lru,lru>>^&period;
 '''
 
 [#fn-lru]
-^lru^ Least&hyphen;recently&hyphen;used entries are evicted first&period;
+^lru^ Least&#45;recently&#45;used entries are evicted first&period;
 
 
 [.small]#Created with https://www.mrdocs.com[MrDocs]#

@@ -8,7 +8,7 @@ A logger mixin&period;
 
 === Synopsis
 
-Declared in `&lt;extract&hyphen;private&hyphen;bases&period;cpp&gt;`
+Declared in `&lt;extract&#45;private&#45;bases&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -31,7 +31,7 @@ Write a message to the log&period;
 
 === Synopsis
 
-Declared in `&lt;extract&hyphen;private&hyphen;bases&period;cpp&gt;`
+Declared in `&lt;extract&#45;private&#45;bases&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -46,7 +46,7 @@ A widget that privately inherits from `logger` for the logging implementation&pe
 
 === Synopsis
 
-Declared in `&lt;extract&hyphen;private&hyphen;bases&period;cpp&gt;`
+Declared in `&lt;extract&#45;private&#45;bases&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -70,7 +70,7 @@ Render the widget and write a log entry&period;
 
 === Synopsis
 
-Declared in `&lt;extract&hyphen;private&hyphen;bases&period;cpp&gt;`
+Declared in `&lt;extract&#45;private&#45;bases&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

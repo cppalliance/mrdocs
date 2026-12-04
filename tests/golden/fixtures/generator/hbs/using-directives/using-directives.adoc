@@ -55,7 +55,7 @@ A namespace that is part of the public API&period;
 
 === Synopsis
 
-Declared in `&lt;using&hyphen;directives&period;cpp&gt;`
+Declared in `&lt;using&#45;directives&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

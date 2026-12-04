@@ -10,9 +10,9 @@
 |===
 | Name| Description
 | link:#Aligned[`Aligned`] 
-| An over&hyphen;aligned type (a single, non&hyphen;string attribute argument)&period;
+| An over&#45;aligned type (a single, non&#45;string attribute argument)&period;
 | link:#Gadget[`Gadget`] 
-| A class whose members carry attributes, to exercise member&hyphen;table tags&period;
+| A class whose members carry attributes, to exercise member&#45;table tags&period;
 | link:#Gnu[`Gnu`]  [.small]#[deprecated]#
 | A class deprecated via the GNU spelling, normalized to the standard form&period;
 | link:#Widget[`Widget`]  [.small]#[deprecated]#
@@ -52,7 +52,7 @@
 | link:#compute[`compute`]  [.small]#[deprecated]#
 | A deprecated function with a message&period;
 | link:#log_message[`log&lowbar;message`] 
-| A printf&hyphen;like function (an attribute with multiple arguments)&period;
+| A printf&#45;like function (an attribute with multiple arguments)&period;
 | link:#resize-06[`resize`] 
 | An overload set with only one deprecated overload&colon; the set is not tagged&period;
 | link:#scale-02[`scale`]  [.small]#[deprecated]#
@@ -91,7 +91,7 @@ https://en.cppreference.com/cpp/language/attributes/deprecated[Deprecated^]: use
 [#Aligned]
 == Aligned
 
-An over&hyphen;aligned type (a single, non&hyphen;string attribute argument)&period;
+An over&#45;aligned type (a single, non&#45;string attribute argument)&period;
 
 === Synopsis
 
@@ -105,7 +105,7 @@ struct &lsqb;&lsqb;gnu&colon;&colon;aligned(16)&rsqb;&rsqb; Aligned;
 [#Gadget]
 == Gadget
 
-A class whose members carry attributes, to exercise member&hyphen;table tags&period;
+A class whose members carry attributes, to exercise member&#45;table tags&period;
 
 === Synopsis
 
@@ -325,7 +325,7 @@ https://en.cppreference.com/cpp/language/attributes/deprecated[Deprecated^]: use
 [#log_message]
 == log&lowbar;message
 
-A printf&hyphen;like function (an attribute with multiple arguments)&period;
+A printf&#45;like function (an attribute with multiple arguments)&period;
 
 === Synopsis
 

@@ -135,7 +135,7 @@ subtract(
 
 === Description
 
-Returns `a &hyphen; b`&period; Its example is maintained in a separate file&period;
+Returns `a &#45; b`&period; Its example is maintained in a separate file&period;
 
 === Example
 

@@ -8,7 +8,7 @@ A class whose relational operators sit at the bottom of the member list&period;
 
 === Synopsis
 
-Declared in `&lt;sort&hyphen;members&hyphen;relational&hyphen;last&period;cpp&gt;`
+Declared in `&lt;sort&#45;members&#45;relational&#45;last&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -25,7 +25,7 @@ struct value;
 | link:#value-operator_eq[`operator&equals;&equals;`] 
 | Equality comparison&period;
 | link:#value-operator_lt[`operator&lt;`] 
-| Less&hyphen;than comparison&period;
+| Less&#45;than comparison&period;
 |===
 
 
@@ -36,7 +36,7 @@ Get the underlying integer&period;
 
 === Synopsis
 
-Declared in `&lt;sort&hyphen;members&hyphen;relational&hyphen;last&period;cpp&gt;`
+Declared in `&lt;sort&#45;members&#45;relational&#45;last&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -55,7 +55,7 @@ Equality comparison&period;
 
 === Synopsis
 
-Declared in `&lt;sort&hyphen;members&hyphen;relational&hyphen;last&period;cpp&gt;`
+Declared in `&lt;sort&#45;members&#45;relational&#45;last&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -79,11 +79,11 @@ operator&equals;&equals;(link:#value[value] const& rhs) const;
 [#value-operator_lt]
 == link:#value[value]::operator&lt;
 
-Less&hyphen;than comparison&period;
+Less&#45;than comparison&period;
 
 === Synopsis
 
-Declared in `&lt;sort&hyphen;members&hyphen;relational&hyphen;last&period;cpp&gt;`
+Declared in `&lt;sort&#45;members&#45;relational&#45;last&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

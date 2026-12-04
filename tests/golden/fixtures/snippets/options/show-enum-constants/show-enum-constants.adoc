@@ -8,7 +8,7 @@ Status of a network operation&period;
 
 === Synopsis
 
-Declared in `&lt;show&hyphen;enum&hyphen;constants&period;cpp&gt;`
+Declared in `&lt;show&#45;enum&#45;constants&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -35,7 +35,7 @@ Operation succeeded&period;
 
 === Synopsis
 
-Declared in `&lt;show&hyphen;enum&hyphen;constants&period;cpp&gt;`
+Declared in `&lt;show&#45;enum&#45;constants&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -49,7 +49,7 @@ Operation timed out&period;
 
 === Synopsis
 
-Declared in `&lt;show&hyphen;enum&hyphen;constants&period;cpp&gt;`
+Declared in `&lt;show&#45;enum&#45;constants&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -63,7 +63,7 @@ Operation failed for another reason&period;
 
 === Synopsis
 
-Declared in `&lt;show&hyphen;enum&hyphen;constants&period;cpp&gt;`
+Declared in `&lt;show&#45;enum&#45;constants&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

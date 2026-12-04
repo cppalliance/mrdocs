@@ -12,11 +12,11 @@
 | link:#base[`base`] 
 | A documented base carrying a hidden friend&period;
 | link:#label[`label`] 
-| A class whose friend also has a matching namespace&hyphen;scope declaration, so it is an ordinary (non&hyphen;hidden) friend and renders no admonition&period;
+| A class whose friend also has a matching namespace&#45;scope declaration, so it is an ordinary (non&#45;hidden) friend and renders no admonition&period;
 | link:#point[`point`] 
-| A class whose `operator&equals;&equals;` is a hidden friend&colon; declared (and defined) only inside the class body, so it is found only through argument&hyphen;dependent lookup&period;
+| A class whose `operator&equals;&equals;` is a hidden friend&colon; declared (and defined) only inside the class body, so it is found only through argument&#45;dependent lookup&period;
 | link:#value[`value`] 
-| Derives from the implementation&hyphen;defined base&semi; the copied friend cannot name it&period;
+| Derives from the implementation&#45;defined base&semi; the copied friend cannot name it&period;
 | link:#wrapped[`wrapped`] 
 | Derives from the documented base&semi; the copied friend names `base`&period;
 |===
@@ -41,7 +41,7 @@ A documented base carrying a hidden friend&period;
 
 === Synopsis
 
-Declared in `&lt;hidden&hyphen;friend&period;cpp&gt;`
+Declared in `&lt;hidden&#45;friend&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -69,11 +69,11 @@ struct base;
 [#label]
 == label
 
-A class whose friend also has a matching namespace&hyphen;scope declaration, so it is an ordinary (non&hyphen;hidden) friend and renders no admonition&period;
+A class whose friend also has a matching namespace&#45;scope declaration, so it is an ordinary (non&#45;hidden) friend and renders no admonition&period;
 
 === Synopsis
 
-Declared in `&lt;hidden&hyphen;friend&period;cpp&gt;`
+Declared in `&lt;hidden&#45;friend&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -92,11 +92,11 @@ struct label;
 [#point]
 == point
 
-A class whose `operator&equals;&equals;` is a hidden friend&colon; declared (and defined) only inside the class body, so it is found only through argument&hyphen;dependent lookup&period;
+A class whose `operator&equals;&equals;` is a hidden friend&colon; declared (and defined) only inside the class body, so it is found only through argument&#45;dependent lookup&period;
 
 === Synopsis
 
-Declared in `&lt;hidden&hyphen;friend&period;cpp&gt;`
+Declared in `&lt;hidden&#45;friend&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -126,7 +126,7 @@ struct point;
 
 === Synopsis
 
-Declared in `&lt;hidden&hyphen;friend&period;cpp&gt;`
+Declared in `&lt;hidden&#45;friend&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -136,11 +136,11 @@ double x;
 [#value]
 == value
 
-Derives from the implementation&hyphen;defined base&semi; the copied friend cannot name it&period;
+Derives from the implementation&#45;defined base&semi; the copied friend cannot name it&period;
 
 === Synopsis
 
-Declared in `&lt;hidden&hyphen;friend&period;cpp&gt;`
+Declared in `&lt;hidden&#45;friend&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -163,7 +163,7 @@ Derives from the documented base&semi; the copied friend names `base`&period;
 
 === Synopsis
 
-Declared in `&lt;hidden&hyphen;friend&period;cpp&gt;`
+Declared in `&lt;hidden&#45;friend&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -196,7 +196,7 @@ struct wrapped
 
 === Synopses
 
-Declared in `&lt;hidden&hyphen;friend&period;cpp&gt;`
+Declared in `&lt;hidden&#45;friend&period;cpp&gt;`
 
 Order two bases&period;
 
@@ -244,7 +244,7 @@ Order two bases&period;
 
 === Synopsis
 
-Declared in `&lt;hidden&hyphen;friend&period;cpp&gt;`
+Declared in `&lt;hidden&#45;friend&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -277,7 +277,7 @@ Order two ops&period;
 
 === Synopsis
 
-Declared in `&lt;hidden&hyphen;friend&period;cpp&gt;`
+Declared in `&lt;hidden&#45;friend&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -298,9 +298,9 @@ This function is a https://en.cppreference.com/w/cpp/language/friend[hidden frie
 |===
 | Name| Description
 | *a*
-| Derives from the implementation&hyphen;defined base&semi; the copied friend cannot name it&period;
+| Derives from the implementation&#45;defined base&semi; the copied friend cannot name it&period;
 | *b*
-| Derives from the implementation&hyphen;defined base&semi; the copied friend cannot name it&period;
+| Derives from the implementation&#45;defined base&semi; the copied friend cannot name it&period;
 |===
 
 [#less-0e]
@@ -310,7 +310,7 @@ Order two bases&period;
 
 === Synopsis
 
-Declared in `&lt;hidden&hyphen;friend&period;cpp&gt;`
+Declared in `&lt;hidden&#45;friend&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -343,7 +343,7 @@ Equality operators
 
 === Synopses
 
-Declared in `&lt;hidden&hyphen;friend&period;cpp&gt;`
+Declared in `&lt;hidden&#45;friend&period;cpp&gt;`
 
 Compare two points&period;
 
@@ -378,7 +378,7 @@ Compare two points&period;
 
 === Synopsis
 
-Declared in `&lt;hidden&hyphen;friend&period;cpp&gt;`
+Declared in `&lt;hidden&#45;friend&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -415,7 +415,7 @@ Compare two labels&period;
 
 === Synopsis
 
-Declared in `&lt;hidden&hyphen;friend&period;cpp&gt;`
+Declared in `&lt;hidden&#45;friend&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

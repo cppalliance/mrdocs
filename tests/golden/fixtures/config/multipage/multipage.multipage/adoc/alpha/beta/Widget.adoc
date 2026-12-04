@@ -22,7 +22,7 @@ struct Widget;
 | xref:alpha/beta/make_widget.adoc[`make&lowbar;widget`]
 | Factory living under a nested namespace
 | xref:alpha/use_widget.adoc[`&colon;&colon;alpha&colon;&colon;use&lowbar;widget`]
-| Uses a nested type to force cross&hyphen;page links and asset resolution&period;
+| Uses a nested type to force cross&#45;page links and asset resolution&period;
 |===
 
 

@@ -62,7 +62,7 @@ The return value https://en.cppreference.com/cpp/language/attributes/nodiscard[s
 |===
 | Name| Description
 | *value*
-| The integral value, which must be non&hyphen;negative&period;
+| The integral value, which must be non&#45;negative&period;
 |===
 
 === Preconditions

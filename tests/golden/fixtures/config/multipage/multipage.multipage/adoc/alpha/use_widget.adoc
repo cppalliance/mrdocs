@@ -3,7 +3,7 @@
 :relfileprefix: ../
 :mrdocs:
 
-Uses a nested type to force cross&hyphen;page links and asset resolution&period;
+Uses a nested type to force cross&#45;page links and asset resolution&period;
 
 == Synopsis
 

@@ -8,7 +8,7 @@ The library version, as a string literal&period;
 
 === Synopsis
 
-Declared in `&lt;extract&hyphen;all&hyphen;macros&period;cpp&gt;`
+Declared in `&lt;extract&#45;all&#45;macros&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

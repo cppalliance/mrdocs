@@ -8,7 +8,7 @@ A 2D vector&period;
 
 === Synopsis
 
-Declared in `&lt;auto&hyphen;function&hyphen;metadata&period;cpp&gt;`
+Declared in `&lt;auto&#45;function&#45;metadata&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -42,7 +42,7 @@ Construct from `x` and `y` components&period;
 
 === Synopses
 
-Declared in `&lt;auto&hyphen;function&hyphen;metadata&period;cpp&gt;`
+Declared in `&lt;auto&#45;function&#45;metadata&period;cpp&gt;`
 
 Copy constructor
 
@@ -83,7 +83,7 @@ Copy constructor
 
 === Synopsis
 
-Declared in `&lt;auto&hyphen;function&hyphen;metadata&period;cpp&gt;`
+Declared in `&lt;auto&#45;function&#45;metadata&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -106,7 +106,7 @@ Move constructor
 
 === Synopsis
 
-Declared in `&lt;auto&hyphen;function&hyphen;metadata&period;cpp&gt;`
+Declared in `&lt;auto&#45;function&#45;metadata&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -129,7 +129,7 @@ Construct from `x` and `y` components&period;
 
 === Synopsis
 
-Declared in `&lt;auto&hyphen;function&hyphen;metadata&period;cpp&gt;`
+Declared in `&lt;auto&#45;function&#45;metadata&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -154,7 +154,7 @@ Destructor
 
 === Synopsis
 
-Declared in `&lt;auto&hyphen;function&hyphen;metadata&period;cpp&gt;`
+Declared in `&lt;auto&#45;function&#45;metadata&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -168,7 +168,7 @@ Copy assignment operator
 
 === Synopsis
 
-Declared in `&lt;auto&hyphen;function&hyphen;metadata&period;cpp&gt;`
+Declared in `&lt;auto&#45;function&#45;metadata&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -196,7 +196,7 @@ Returns the Euclidean length of the vector&period;
 
 === Synopsis
 
-Declared in `&lt;auto&hyphen;function&hyphen;metadata&period;cpp&gt;`
+Declared in `&lt;auto&#45;function&#45;metadata&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -215,7 +215,7 @@ Translate this vector by `delta`&period;
 
 === Synopsis
 
-Declared in `&lt;auto&hyphen;function&hyphen;metadata&period;cpp&gt;`
+Declared in `&lt;auto&#45;function&#45;metadata&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -243,7 +243,7 @@ Equality operator
 
 === Synopsis
 
-Declared in `&lt;auto&hyphen;function&hyphen;metadata&period;cpp&gt;`
+Declared in `&lt;auto&#45;function&#45;metadata&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

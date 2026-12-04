@@ -1,4 +1,4 @@
 = Layering Test
 
-greet: override&hyphen;hello
-keep: base&hyphen;keep
+greet: override&#45;hello
+keep: base&#45;keep

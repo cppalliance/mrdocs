@@ -8,7 +8,7 @@ Computes the average of two values&period;
 
 === Synopsis
 
-Declared in `&lt;see&hyphen;also&period;cpp&gt;`
+Declared in `&lt;see&#45;also&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -29,7 +29,7 @@ Computes the sum of two values&period;
 
 === Synopsis
 
-Declared in `&lt;see&hyphen;also&period;cpp&gt;`
+Declared in `&lt;see&#45;also&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
