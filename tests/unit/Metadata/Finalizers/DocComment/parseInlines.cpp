@@ -256,14 +256,22 @@ struct parseInlinesTest {
         // Image: ![alt](src)
         expect_dump("![pic](/i.png)", R"(IMG(src="/i.png",alt="pic"))");
 
-        // Invalid: missing closing paren → degrade to literal "[label]"
-        expect_dump("[x](y", R"(T("[")T("x")T("]"))");
+        // Invalid: missing closing paren → degrade to literal "[label](dest"
+        expect_dump("[x](y", R"(T("[")T("x")T("](y"))");
 
-        // Unmatched '[' at EOF → literal
-        expect_dump("[unclosed", R"(T("[")T("unclosed")T("]"))");
+        // Not a link: the spaces after ']' stay
+        expect_dump("a[ i ] == b", R"(T("a")T("[")T(" i ")T("] == b"))");
 
-        // Unmatched '!' '[' at EOF → literal
-        expect_dump("![alt", R"(T("![")T("alt")T("]"))");
+        // Not a link: '(' must come right after ']'
+        expect_dump(
+            "[0, n] (inclusive)",
+            R"x(T("[")T("0, n")T("] (inclusive)"))x");
+
+        // Unmatched '[' at EOF → literal, with no ']' added
+        expect_dump("[unclosed", R"(T("[")T("unclosed"))");
+
+        // Unmatched '!' '[' at EOF → literal, with no ']' added
+        expect_dump("![alt", R"(T("![")T("alt"))");
     }
 
     void

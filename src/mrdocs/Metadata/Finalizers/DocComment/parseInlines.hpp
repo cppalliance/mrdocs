@@ -836,9 +836,8 @@ struct ParserState {
         brackets.pop_back();
         MRDOCS_ASSERT(b.label);
 
-        // After ']', expect optional spaces then '(' dest [title] ')'
+        // Right after ']', expect '(' dest [title] ')'
         std::size_t j = i + 1;
-        j = skip_spaces(s, j);
         if (j >= s.size() || s[j] != '(')
         {
             // Not a link/image — emit literal "[...]" back to parent
@@ -849,7 +848,7 @@ struct ParserState {
             }
             push_text_node(*b.parent, "]");
             cur = b.parent;
-            return j - i; // we consumed ']'
+            return 1; // we consumed ']'
         }
         ++j;
         j = skip_spaces(s, j);
@@ -908,7 +907,7 @@ struct ParserState {
             }
             push_text_node(*b.parent, "]");
             cur = b.parent;
-            return j - i;
+            return 1; // what follows ']' is parsed as text
         }
         ++j; // consume ')'
 
@@ -1169,7 +1168,7 @@ parse(char const* first, char const* last, doc::InlineContainer& out_root)
     // EOF: flush and unwind
     st.flush_text();
 
-    // Unclosed brackets → literal "[...]" back to parent
+    // Unclosed brackets → literal "[..." back to parent
     while (!st.brackets.empty()) {
         Bracket b = std::move(st.brackets.back());
         st.brackets.pop_back();
@@ -1196,7 +1195,6 @@ parse(char const* first, char const* last, doc::InlineContainer& out_root)
         ParserState::push_text_node(*b.parent, b.is_image ? "![" : "[");
         if (!b.label->empty())
             move_children(*b.parent, *b.label);
-        ParserState::push_text_node(*b.parent, "]");
         st.cur = b.parent;
     }
 

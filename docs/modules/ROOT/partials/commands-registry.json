@@ -779,7 +779,7 @@
           "Cross-reference",
           "Image"
         ],
-        "description": "Creates a hyperlink to an external URL.\nThe Markdown form puts the visible text in square brackets and the URL in parentheses.\nThe HTML form uses an `<a>` tag with an `href` attribute.",
+        "description": "Creates a hyperlink to an external URL.\nThe Markdown form puts the visible text in square brackets and the URL in parentheses; there must be no space between the closing bracket and the open parenthesis.\nThe HTML form uses an `<a>` tag with an `href` attribute.",
         "parameters": [
           {
             "name": "text",
