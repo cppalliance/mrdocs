@@ -660,15 +660,10 @@
         <code>
           <kind>code</kind>
           <children>
-            <strong>
-              <kind>strong</kind>
-              <children>
-                <text>
-                  <kind>text</kind>
-                  <literal>VA_ARGS</literal>
-                </text>
-              </children>
-            </strong>
+            <text>
+              <kind>text</kind>
+              <literal>__VA_ARGS__</literal>
+            </text>
           </children>
         </code>
         <text>

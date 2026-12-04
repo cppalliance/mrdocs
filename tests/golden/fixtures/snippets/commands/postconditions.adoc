@@ -20,7 +20,7 @@ sort&lowbar;buffer(
 
 === Postconditions
 
-* For every index i in &lsqb;0, n &hyphen; 1),&rsqb; `buffer&lsqb;i&rsqb;&lt;&equals; buffer&lsqb;i &plus; 1&rsqb;`&period;
+* For every index i in &lsqb;0, n &hyphen; 1),&rsqb; `buffer&lsqb;i&rsqb; &lt;&equals; buffer&lsqb;i &plus; 1&rsqb;`&period;
 
 
 [.small]#Created with https://www.mrdocs.com[MrDocs]#

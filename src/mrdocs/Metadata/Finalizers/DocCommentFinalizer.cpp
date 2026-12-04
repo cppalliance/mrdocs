@@ -25,6 +25,7 @@
 #include <algorithm>
 #include <format>
 #include <unordered_map>
+#include <unordered_set>
 
 namespace mrdocs {
 
@@ -351,6 +352,26 @@ parseInlinesInContainer(doc::InlineContainer& node)
         {
             it = node.children.insert(it, std::move(child));
             ++it;
+        }
+    }
+}
+
+// Add every inline container below `node` to `inCode`. A code span
+// can hold HTML markup, as in `<code><em>x</em></code>`, and the
+// text inside that markup is code too.
+void
+collectContainersInCode(
+    doc::InlineContainer const& node,
+    std::unordered_set<doc::InlineContainer const*>& inCode)
+{
+    for (Polymorphic<doc::Inline> const& child : node.children)
+    {
+        doc::InlineContainer const* container =
+            dynamic_cast<doc::InlineContainer const*>(&*child);
+        if (container)
+        {
+            inCode.insert(container);
+            collectContainersInCode(*container, inCode);
         }
     }
 }
@@ -1288,7 +1309,11 @@ parseInlines(DocComment& doc)
     // children, so the range-for loops see the already-modified
     // vectors. This is safe because the visitor returns before
     // the loops capture begin()/end().
-    topDownTraverse(doc, []<class NodeTy>(NodeTy& node) {
+    //
+    // A code span is visited before what it holds, so the
+    // containers inside it are known by the time they're visited.
+    std::unordered_set<doc::InlineContainer const*> inCode;
+    topDownTraverse(doc, [&inCode]<class NodeTy>(NodeTy& node) {
         // (1) Block restructure: split paragraphs containing
         //     "- " markers into a prefix paragraph + ListBlock.
         if constexpr (
@@ -1322,11 +1347,18 @@ parseInlines(DocComment& doc)
         }
 
         // (2) Inline parsing: parse bold, italic, code,
-        //     links, etc. in text nodes.
-        if constexpr (
-            std::derived_from<NodeTy, doc::InlineContainer>)
+        //     links, etc. in text nodes. The text of a code span
+        //     is code, so it stays as written.
+        if constexpr (std::same_as<NodeTy, doc::CodeInline>)
         {
-            parseInlinesInContainer(node);
+            collectContainersInCode(node, inCode);
+        }
+        else if constexpr (std::derived_from<NodeTy, doc::InlineContainer>)
+        {
+            if (!inCode.contains(&node))
+            {
+                parseInlinesInContainer(node);
+            }
         }
     });
 
