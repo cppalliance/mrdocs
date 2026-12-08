@@ -17,9 +17,9 @@
 |===
 | Name| Description
 | xref:MY_INC.adoc[`MY&lowbar;INC`] 
-| Function&hyphen;like macro&period;
+| Function&#45;like macro&period;
 | xref:MY_VERSION.adoc[`MY&lowbar;VERSION`] 
-| Object&hyphen;like macro&period;
+| Object&#45;like macro&period;
 |===
 
 

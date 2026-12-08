@@ -8,7 +8,7 @@ A drawable figure&period;
 
 === Synopsis
 
-Declared in `&lt;inherited&hyphen;members&hyphen;reference&period;cpp&gt;`
+Declared in `&lt;inherited&#45;members&#45;reference&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -40,7 +40,7 @@ Render the figure&period;
 
 === Synopsis
 
-Declared in `&lt;inherited&hyphen;members&hyphen;reference&period;cpp&gt;`
+Declared in `&lt;inherited&#45;members&#45;reference&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -55,7 +55,7 @@ A square&period;
 
 === Synopsis
 
-Declared in `&lt;inherited&hyphen;members&hyphen;reference&period;cpp&gt;`
+Declared in `&lt;inherited&#45;members&#45;reference&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -90,7 +90,7 @@ Construct a square of the given side&period;
 
 === Synopsis
 
-Declared in `&lt;inherited&hyphen;members&hyphen;reference&period;cpp&gt;`
+Declared in `&lt;inherited&#45;members&#45;reference&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

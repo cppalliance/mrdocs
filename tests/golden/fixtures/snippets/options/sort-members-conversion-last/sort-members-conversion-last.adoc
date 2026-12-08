@@ -8,7 +8,7 @@ A class whose conversion operators are pushed to the bottom of the member list&p
 
 === Synopsis
 
-Declared in `&lt;sort&hyphen;members&hyphen;conversion&hyphen;last&period;cpp&gt;`
+Declared in `&lt;sort&#45;members&#45;conversion&#45;last&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -36,7 +36,7 @@ Read the underlying integer&period;
 
 === Synopsis
 
-Declared in `&lt;sort&hyphen;members&hyphen;conversion&hyphen;last&period;cpp&gt;`
+Declared in `&lt;sort&#45;members&#45;conversion&#45;last&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -51,7 +51,7 @@ Convert to `bool` for use in conditions&period;
 
 === Synopsis
 
-Declared in `&lt;sort&hyphen;members&hyphen;conversion&hyphen;last&period;cpp&gt;`
+Declared in `&lt;sort&#45;members&#45;conversion&#45;last&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -70,7 +70,7 @@ Convert to `int` for arithmetic contexts&period;
 
 === Synopsis
 
-Declared in `&lt;sort&hyphen;members&hyphen;conversion&hyphen;last&period;cpp&gt;`
+Declared in `&lt;sort&#45;members&#45;conversion&#45;last&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

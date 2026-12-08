@@ -55,7 +55,7 @@ A helper reached through the inline namespace&colon; app&colon;&colon;abi&colon;
 
 === Synopsis
 
-Declared in `&lt;inline&hyphen;namespace&hyphen;redeclaration&period;cpp&gt;`
+Declared in `&lt;inline&#45;namespace&#45;redeclaration&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -70,7 +70,7 @@ Perform the action&period;
 
 === Synopsis
 
-Declared in `&lt;inline&hyphen;namespace&hyphen;redeclaration&period;cpp&gt;`
+Declared in `&lt;inline&#45;namespace&#45;redeclaration&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

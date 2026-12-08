@@ -8,7 +8,7 @@ The library&apos;s only public entry point&period;
 
 === Synopsis
 
-Declared in `&lt;include&hyphen;symbols&period;cpp&gt;`
+Declared in `&lt;include&#45;symbols&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

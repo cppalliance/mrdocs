@@ -8,7 +8,7 @@ A circle&period; The `draw` from `shape` is inherited and listed on the circle&a
 
 === Synopsis
 
-Declared in `&lt;inherit&hyphen;base&hyphen;members&period;cpp&gt;`
+Declared in `&lt;inherit&#45;base&#45;members&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -43,7 +43,7 @@ Construct a circle of the given radius&period;
 
 === Synopsis
 
-Declared in `&lt;inherit&hyphen;base&hyphen;members&period;cpp&gt;`
+Declared in `&lt;inherit&#45;base&#45;members&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -67,7 +67,7 @@ Render the shape to the screen&period;
 
 === Synopsis
 
-Declared in `&lt;inherit&hyphen;base&hyphen;members&period;cpp&gt;`
+Declared in `&lt;inherit&#45;base&#45;members&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -82,7 +82,7 @@ A base shape with one operation&period;
 
 === Synopsis
 
-Declared in `&lt;inherit&hyphen;base&hyphen;members&period;cpp&gt;`
+Declared in `&lt;inherit&#45;base&#45;members&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -114,7 +114,7 @@ Render the shape to the screen&period;
 
 === Synopsis
 
-Declared in `&lt;inherit&hyphen;base&hyphen;members&period;cpp&gt;`
+Declared in `&lt;inherit&#45;base&#45;members&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

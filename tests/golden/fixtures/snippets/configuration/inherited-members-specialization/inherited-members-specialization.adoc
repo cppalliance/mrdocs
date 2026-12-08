@@ -8,7 +8,7 @@ A semantic version `(major, minor)`&period;
 
 === Synopsis
 
-Declared in `&lt;inherited&hyphen;members&hyphen;specialization&period;cpp&gt;`
+Declared in `&lt;inherited&#45;members&#45;specialization&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -23,7 +23,7 @@ struct version;
 | link:#version-2constructor[`version`]         [.small]#[constructor]#
 | Construct from major and minor numbers&period;
 | link:#version-compare[`compare`] 
-| Three&hyphen;way comparison against another version&period;
+| Three&#45;way comparison against another version&period;
 | link:#version-operator_eq[`operator&equals;&equals;`] 
 | True if `compare()` is `0`&period;
 | link:#version-operator_not_eq[`operator!&equals;`] 
@@ -50,7 +50,7 @@ Construct from major and minor numbers&period;
 
 === Synopsis
 
-Declared in `&lt;inherited&hyphen;members&hyphen;specialization&period;cpp&gt;`
+Declared in `&lt;inherited&#45;members&#45;specialization&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -71,11 +71,11 @@ version(
 [#version-compare]
 == link:#version[version]::compare
 
-Three&hyphen;way comparison against another version&period;
+Three&#45;way comparison against another version&period;
 
 === Synopsis
 
-Declared in `&lt;inherited&hyphen;members&hyphen;specialization&period;cpp&gt;`
+Declared in `&lt;inherited&#45;members&#45;specialization&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -99,7 +99,7 @@ True if `compare()` is `0`&period;
 
 === Synopsis
 
-Declared in `&lt;inherited&hyphen;members&hyphen;specialization&period;cpp&gt;`
+Declared in `&lt;inherited&#45;members&#45;specialization&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -127,7 +127,7 @@ True otherwise&period;
 
 === Synopsis
 
-Declared in `&lt;inherited&hyphen;members&hyphen;specialization&period;cpp&gt;`
+Declared in `&lt;inherited&#45;members&#45;specialization&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -155,7 +155,7 @@ The major component&period;
 
 === Synopsis
 
-Declared in `&lt;inherited&hyphen;members&hyphen;specialization&period;cpp&gt;`
+Declared in `&lt;inherited&#45;members&#45;specialization&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -169,7 +169,7 @@ The minor component&period;
 
 === Synopsis
 
-Declared in `&lt;inherited&hyphen;members&hyphen;specialization&period;cpp&gt;`
+Declared in `&lt;inherited&#45;members&#45;specialization&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

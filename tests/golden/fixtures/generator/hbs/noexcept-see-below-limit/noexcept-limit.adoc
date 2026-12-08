@@ -21,7 +21,7 @@ Swaps two values, conditionally noexcept&period;
 
 === Synopsis
 
-Declared in `&lt;noexcept&hyphen;limit&period;cpp&gt;`
+Declared in `&lt;noexcept&#45;limit&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

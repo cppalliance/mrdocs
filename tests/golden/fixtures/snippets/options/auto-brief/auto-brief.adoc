@@ -8,7 +8,7 @@ Truncate a string to the given length&period;
 
 === Synopsis
 
-Declared in `&lt;auto&hyphen;brief&period;cpp&gt;`
+Declared in `&lt;auto&#45;brief&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

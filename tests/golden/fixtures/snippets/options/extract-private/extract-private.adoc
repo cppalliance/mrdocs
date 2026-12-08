@@ -8,7 +8,7 @@ A class with both public and private members&period;
 
 === Synopsis
 
-Declared in `&lt;extract&hyphen;private&period;cpp&gt;`
+Declared in `&lt;extract&#45;private&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -40,7 +40,7 @@ Display the widget&period;
 
 === Synopsis
 
-Declared in `&lt;extract&hyphen;private&period;cpp&gt;`
+Declared in `&lt;extract&#45;private&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -55,7 +55,7 @@ An internal counter&period;
 
 === Synopsis
 
-Declared in `&lt;extract&hyphen;private&period;cpp&gt;`
+Declared in `&lt;extract&#45;private&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

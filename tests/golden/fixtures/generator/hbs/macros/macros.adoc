@@ -86,7 +86,7 @@ Declared in `&lt;macros&period;cpp&gt;`
 |===
 | Name| Description
 | *fmt*
-| A `printf`&hyphen;style format string&period;
+| A `printf`&#45;style format string&period;
 | *&period;&period;&period;*
 | Arguments referenced by `fmt`&period;
 |===

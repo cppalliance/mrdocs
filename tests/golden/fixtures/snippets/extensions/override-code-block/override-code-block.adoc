@@ -8,7 +8,7 @@ Square `value` and return the result&period;
 
 === Synopsis
 
-Declared in `&lt;override&hyphen;code&hyphen;block&period;cpp&gt;`
+Declared in `&lt;override&#45;code&#45;block&period;cpp&gt;`
 
 .Listing
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]

@@ -8,7 +8,7 @@ A temperature in degrees Celsius&period;
 
 === Synopsis
 
-Declared in `&lt;inherit&hyphen;hidden&hyphen;friends&period;cpp&gt;`
+Declared in `&lt;inherit&#45;hidden&#45;friends&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -23,7 +23,7 @@ struct temperature;
 | link:#temperature-2constructor[`temperature`]         [.small]#[constructor]#
 | Construct from a value in degrees Celsius&period;
 | link:#temperature-compare[`compare`] 
-| Three&hyphen;way comparison against another temperature&period;
+| Three&#45;way comparison against another temperature&period;
 |===
 
 
@@ -53,7 +53,7 @@ Construct from a value in degrees Celsius&period;
 
 === Synopsis
 
-Declared in `&lt;inherit&hyphen;hidden&hyphen;friends&period;cpp&gt;`
+Declared in `&lt;inherit&#45;hidden&#45;friends&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -72,11 +72,11 @@ temperature(double celsius) noexcept;
 [#temperature-compare]
 == link:#temperature[temperature]::compare
 
-Three&hyphen;way comparison against another temperature&period;
+Three&#45;way comparison against another temperature&period;
 
 === Synopsis
 
-Declared in `&lt;inherit&hyphen;hidden&hyphen;friends&period;cpp&gt;`
+Declared in `&lt;inherit&#45;hidden&#45;friends&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -100,7 +100,7 @@ The value in degrees Celsius&period;
 
 === Synopsis
 
-Declared in `&lt;inherit&hyphen;hidden&hyphen;friends&period;cpp&gt;`
+Declared in `&lt;inherit&#45;hidden&#45;friends&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -114,7 +114,7 @@ True if `a&period;compare(b)` is `0`&period;
 
 === Synopsis
 
-Declared in `&lt;inherit&hyphen;hidden&hyphen;friends&period;cpp&gt;`
+Declared in `&lt;inherit&#45;hidden&#45;friends&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

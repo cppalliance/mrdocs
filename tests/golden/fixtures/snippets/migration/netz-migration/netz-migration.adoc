@@ -4,7 +4,7 @@
 [#netz-buffer_view]
 == netz::buffer&lowbar;view
 
-A non&hyphen;owning view of a contiguous byte range&period;
+A non&#45;owning view of a contiguous byte range&period;
 
 === Synopsis
 

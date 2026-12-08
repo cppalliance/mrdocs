@@ -8,7 +8,7 @@ Renders the document&period;
 
 === Synopsis
 
-Declared in `&lt;line&hyphen;break&period;cpp&gt;`
+Declared in `&lt;line&#45;break&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

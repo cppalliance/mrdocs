@@ -47,7 +47,7 @@ Names an implicit specialization through a typedef&period;
 
 === Synopsis
 
-Declared in `&lt;implicit&hyphen;specialization&hyphen;dependency&period;cpp&gt;`
+Declared in `&lt;implicit&#45;specialization&#45;dependency&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -61,7 +61,7 @@ A function&period;
 
 === Synopsis
 
-Declared in `&lt;implicit&hyphen;specialization&hyphen;dependency&period;cpp&gt;`
+Declared in `&lt;implicit&#45;specialization&#45;dependency&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -75,7 +75,7 @@ A kernel&period;
 
 === Synopsis
 
-Declared in `&lt;implicit&hyphen;specialization&hyphen;dependency&period;cpp&gt;`
+Declared in `&lt;implicit&#45;specialization&#45;dependency&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -89,7 +89,7 @@ A manager&period;
 
 === Synopsis
 
-Declared in `&lt;implicit&hyphen;specialization&hyphen;dependency&period;cpp&gt;`
+Declared in `&lt;implicit&#45;specialization&#45;dependency&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -143,7 +143,7 @@ Invalidates analyses&period;
 
 === Synopsis
 
-Declared in `&lt;implicit&hyphen;specialization&hyphen;dependency&period;cpp&gt;`
+Declared in `&lt;implicit&#45;specialization&#45;dependency&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -167,7 +167,7 @@ Invalidate&period;
 
 === Synopsis
 
-Declared in `&lt;implicit&hyphen;specialization&hyphen;dependency&period;cpp&gt;`
+Declared in `&lt;implicit&#45;specialization&#45;dependency&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -195,7 +195,7 @@ Clear the cache&period;
 
 === Synopsis
 
-Declared in `&lt;implicit&hyphen;specialization&hyphen;dependency&period;cpp&gt;`
+Declared in `&lt;implicit&#45;specialization&#45;dependency&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -210,7 +210,7 @@ A manager&period;
 
 === Synopsis
 
-Declared in `&lt;implicit&hyphen;specialization&hyphen;dependency&period;cpp&gt;`
+Declared in `&lt;implicit&#45;specialization&#45;dependency&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -254,7 +254,7 @@ Invalidates analyses&period;
 
 === Synopsis
 
-Declared in `&lt;implicit&hyphen;specialization&hyphen;dependency&period;cpp&gt;`
+Declared in `&lt;implicit&#45;specialization&#45;dependency&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -268,7 +268,7 @@ The kernel manager clears differently&period;
 
 === Synopsis
 
-Declared in `&lt;implicit&hyphen;specialization&hyphen;dependency&period;cpp&gt;`
+Declared in `&lt;implicit&#45;specialization&#45;dependency&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -283,7 +283,7 @@ A module&period;
 
 === Synopsis
 
-Declared in `&lt;implicit&hyphen;specialization&hyphen;dependency&period;cpp&gt;`
+Declared in `&lt;implicit&#45;specialization&#45;dependency&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -297,7 +297,7 @@ Uses a nested type of an implicit specialization as a parameter type&period;
 
 === Synopsis
 
-Declared in `&lt;implicit&hyphen;specialization&hyphen;dependency&period;cpp&gt;`
+Declared in `&lt;implicit&#45;specialization&#45;dependency&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

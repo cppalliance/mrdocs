@@ -43,7 +43,7 @@ A type that belongs to lib, not lib&colon;&colon;v2&period;
 
 === Synopsis
 
-Declared in `&lt;inline&hyphen;namespace&hyphen;removal&period;cpp&gt;`
+Declared in `&lt;inline&#45;namespace&#45;removal&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -57,7 +57,7 @@ A function that belongs to lib, not lib&colon;&colon;v2&period;
 
 === Synopsis
 
-Declared in `&lt;inline&hyphen;namespace&hyphen;removal&period;cpp&gt;`
+Declared in `&lt;inline&#45;namespace&#45;removal&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

@@ -4,11 +4,11 @@
 [#point]
 == point
 
-A two&hyphen;dimensional point&period;
+A two&#45;dimensional point&period;
 
 === Synopsis
 
-Declared in `&lt;auto&hyphen;relates&period;cpp&gt;`
+Declared in `&lt;auto&#45;relates&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -38,7 +38,7 @@ struct point;
 
 === Synopsis
 
-Declared in `&lt;auto&hyphen;relates&period;cpp&gt;`
+Declared in `&lt;auto&#45;relates&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -50,7 +50,7 @@ double x;
 
 === Synopsis
 
-Declared in `&lt;auto&hyphen;relates&period;cpp&gt;`
+Declared in `&lt;auto&#45;relates&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -64,7 +64,7 @@ Print a point to stdout&period;
 
 === Synopsis
 
-Declared in `&lt;auto&hyphen;relates&period;cpp&gt;`
+Declared in `&lt;auto&#45;relates&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -82,7 +82,7 @@ The free function takes `point` as its only parameter, so it gets attached to `p
 |===
 | Name| Description
 | *p*
-| A two&hyphen;dimensional point&period;
+| A two&#45;dimensional point&period;
 |===
 
 

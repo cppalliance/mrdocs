@@ -8,7 +8,7 @@ Triples the input&period;
 
 === Synopsis
 
-Declared in `&lt;cross&hyphen;reference&period;cpp&gt;`
+Declared in `&lt;cross&#45;reference&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -23,7 +23,7 @@ Doubles the input&period;
 
 === Synopsis
 
-Declared in `&lt;cross&hyphen;reference&period;cpp&gt;`
+Declared in `&lt;cross&#45;reference&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
