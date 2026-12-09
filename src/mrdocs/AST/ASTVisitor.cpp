@@ -2047,7 +2047,6 @@ standardAttributeName(AttributeKind const kind)
     switch (kind)
     {
     case AttributeKind::Noreturn:          return "noreturn";
-    case AttributeKind::CarriesDependency: return "carries_dependency";
     case AttributeKind::Deprecated:        return "deprecated";
     case AttributeKind::Fallthrough:       return "fallthrough";
     case AttributeKind::MaybeUnused:       return "maybe_unused";

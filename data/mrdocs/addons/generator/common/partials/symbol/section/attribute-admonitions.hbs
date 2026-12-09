@@ -6,8 +6,6 @@
 {{#> markup/admonition kind="note"}}This entity {{#> markup/a href="https://en.cppreference.com/cpp/language/attributes/maybe_unused" blank=true}}may be unused{{/markup/a}}, and the compiler will not warn about it.{{/markup/admonition}}
 {{~else if (eq kind "no-unique-address")~}}
 {{#> markup/admonition kind="note"}}This member {{#> markup/a href="https://en.cppreference.com/cpp/language/attributes/no_unique_address" blank=true}}need not have an address distinct from all other non-static data members{{/markup/a}} of its class.{{/markup/admonition}}
-{{~else if (eq kind "carries-dependency")~}}
-{{#> markup/admonition kind="note"}}This {{#> markup/a href="https://en.cppreference.com/cpp/language/attributes/carries_dependency" blank=true}}carries a dependency{{/markup/a}} for release-consume ordering.{{/markup/admonition}}
 {{~else if (eq kind "fallthrough")~}}
 {{#> markup/admonition kind="note"}}The {{#> markup/a href="https://en.cppreference.com/cpp/language/attributes/fallthrough" blank=true}}fall-through{{/markup/a}} from the previous case label is intentional.{{/markup/admonition}}
 {{~else if (eq kind "likely")~}}

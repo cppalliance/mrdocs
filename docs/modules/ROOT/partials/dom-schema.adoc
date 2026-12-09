@@ -1506,29 +1506,6 @@ The `[[assume(expression)]]` attribute (C++23).
 
 |===
 
-[#attributes-carriesDependency]
-=== carriesDependency
-
-The `[[carries_dependency]]` attribute (C++11): release-consume dependency propagation.
-
-[cols="1,1,2"]
-|===
-|Field |Type |Description
-
-|`kind`
-|`string`
-|The kind of attribute.
-
-|`name`
-|`string`
-|The attribute name as it appears in the standard form.
-
-|`balancedTokens`
-|`string[]`
-|The attribute arguments as a balanced-token sequence.
-
-|===
-
 [#attributes-deprecated]
 === deprecated
 
