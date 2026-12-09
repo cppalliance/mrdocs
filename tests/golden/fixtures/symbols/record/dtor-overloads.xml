@@ -76,7 +76,7 @@
     </brief>
   </doc>
   <funcClass>destructor</funcClass>
-  <members>46xSKgpUibDHibC8CvVusuHDF2FQ 4yUHW8SBnvmASp7w9JdfJvZnfhe</members>
+  <members>g654NwjBt92a7KWD13qFTShFo7J 2k2TwrjAvbMh1E6n8eGEYeQbyDr8</members>
   <returnType>
     <named>
       <kind>named</kind>
@@ -92,7 +92,7 @@
 </overloads>
 <function>
   <name>~A</name>
-  <anchor>2destructor-0d</anchor>
+  <anchor>2destructor-03</anchor>
   <loc>
     <loc>
       <location>
@@ -104,7 +104,7 @@
     </loc>
   </loc>
   <kind>function</kind>
-  <id>46xSKgpUibDHibC8CvVusuHDF2FQ</id>
+  <id>g654NwjBt92a7KWD13qFTShFo7J</id>
   <access>public</access>
   <extraction>regular</extraction>
   <parent>4DXECWsw8UfKpZwrQBmtBTThqd1t</parent>
@@ -137,7 +137,7 @@
 </function>
 <function>
   <name>~A</name>
-  <anchor>2destructor-00</anchor>
+  <anchor>2destructor-07</anchor>
   <loc>
     <loc>
       <location>
@@ -149,7 +149,7 @@
     </loc>
   </loc>
   <kind>function</kind>
-  <id>4yUHW8SBnvmASp7w9JdfJvZnfhe</id>
+  <id>2k2TwrjAvbMh1E6n8eGEYeQbyDr8</id>
   <access>public</access>
   <extraction>regular</extraction>
   <parent>4DXECWsw8UfKpZwrQBmtBTThqd1t</parent>

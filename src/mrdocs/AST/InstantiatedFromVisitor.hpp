@@ -137,14 +137,15 @@ public:
         if (!D->isExplicitSpecialization())
         {
             auto const inst_from = D->getSpecializedTemplateOrPartial();
-            if(auto* CTPSD = inst_from.dyn_cast<
-                clang::ClassTemplatePartialSpecializationDecl*>())
+            if(auto* CTPSD = llvm::dyn_cast_if_present<
+                clang::ClassTemplatePartialSpecializationDecl*>(inst_from))
             {
                 MRDOCS_ASSERT(D != CTPSD);
                 return VisitClassTemplatePartialSpecializationDecl(CTPSD);
             }
             // Explicit instantiation declaration/definition
-            else if(auto* CTD = inst_from.dyn_cast<clang::ClassTemplateDecl*>())
+            else if(auto* CTD = llvm::dyn_cast_if_present<
+                clang::ClassTemplateDecl*>(inst_from))
             {
                 return VisitClassTemplateDecl(CTD);
             }
@@ -189,15 +190,15 @@ public:
         if(! D->isExplicitSpecialization())
         {
             auto const inst_from = D->getSpecializedTemplateOrPartial();
-            if(auto* VTPSD = inst_from.dyn_cast<
-                clang::VarTemplatePartialSpecializationDecl*>())
+            if(auto* VTPSD = llvm::dyn_cast_if_present<
+                clang::VarTemplatePartialSpecializationDecl*>(inst_from))
             {
                 MRDOCS_ASSERT(D != VTPSD);
                 return VisitVarTemplatePartialSpecializationDecl(VTPSD);
             }
             // explicit instantiation declaration/definition
-            else if(auto* VTD = inst_from.dyn_cast<
-                clang::VarTemplateDecl*>())
+            else if(auto* VTD = llvm::dyn_cast_if_present<
+                clang::VarTemplateDecl*>(inst_from))
             {
                 return VisitVarTemplateDecl(VTD);
             }

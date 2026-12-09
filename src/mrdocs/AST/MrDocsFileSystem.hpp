@@ -211,7 +211,6 @@ public:
             return MS;
         }
 
-        std::string relPath = P;
         if (matchesPrefixSet(P))
         {
             if (looksLikeDirectory(P))

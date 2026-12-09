@@ -247,6 +247,7 @@ readCompilationDatabase(
     std::string errorMessage;
     std::unique_ptr<clang::tooling::JSONCompilationDatabase> jsonDatabase =
         clang::tooling::JSONCompilationDatabase::loadFromBuffer(
+            {},
             content,
             errorMessage,
             clang::tooling::JSONCommandLineSyntax::AutoDetect);

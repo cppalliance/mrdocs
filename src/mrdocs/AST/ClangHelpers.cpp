@@ -31,7 +31,7 @@ namespace mrdocs {
 // in clang/lib/Sema/SemaConcept.cpp. No public header exposes it, and the public
 // `Sema::AreConstraintExpressionsEqual` returns only a bool, not the substituted
 // expression MrDocs needs, so we vendor a copy. Synced to the pinned revision
-// 77e43ec1; re-diff against that file on each LLVM bump.
+// ce9c683c; re-diff against that file on each LLVM bump.
 clang::Expr const*
 SubstituteConstraintExpressionWithoutSatisfaction(
     clang::Sema &S, const clang::Sema::TemplateCompareNewDeclInfo &DeclInfo,
@@ -566,7 +566,7 @@ isImplicitDefaultInit(clang::Expr const* E)
 // (clang/lib/AST/ASTContext.cpp) returns no search location, so
 // getRawCommentNoCache never even looks for an attached comment. These are the
 // cases where our begin-location retry can recover a comment that the standard
-// lookup could not. Ported against the pinned revision 77e43ec1; re-diff
+// lookup could not. Last compared with the pinned revision ce9c683c; re-diff
 // against that function on each LLVM bump.
 static bool
 hasNoCommentSearchLoc(clang::Decl const* D)

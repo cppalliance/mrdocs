@@ -147,7 +147,8 @@ buildAuto(
             TArgs.emplace(Args);
         }
         I.Constraint =
-            getASTVisitor().toName(T->getTypeConstraintConcept(), TArgs);
+            getASTVisitor().toName(
+                T->getTypeConstraintConcept().getAsTemplateDecl(), TArgs);
         // Constraint->Prefix = getASTVisitor().buildName(
         //     cast<Decl>(CD->getDeclContext()));
     }

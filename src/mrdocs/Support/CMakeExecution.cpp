@@ -131,7 +131,6 @@ parseCmakeHelpOutput(std::string const& cmakeHelp)
 {
     std::istringstream stream(cmakeHelp);
     std::string line;
-    std::string defaultGenerator;
 
     while (std::getline(stream, line))
     {
@@ -154,7 +153,6 @@ parseCmakeSystemInformationOutput(std::string const& cmakeSystemInformation)
 {
     std::istringstream stream(cmakeSystemInformation);
     std::string line;
-    std::string defaultGenerator;
 
     while (std::getline(stream, line))
     {

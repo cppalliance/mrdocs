@@ -44,7 +44,7 @@ struct lconv {
     char int_n_sign_posn;
 };
 
-#if defined(_LIBCPP_MSVCRT_LIKE)
+#if defined(_WIN32)
 // Windows defines _locale_t and locale_t is defined by libc++
 struct _locale_t {};
 #else
@@ -83,7 +83,7 @@ LC_MONETARY_MASK | LC_MESSAGES_MASK | LC_PAPER_MASK | LC_NAME_MASK | \
 LC_ADDRESS_MASK | LC_TELEPHONE_MASK | LC_MEASUREMENT_MASK | \
 LC_IDENTIFICATION_MASK)
 
-#if defined(_LIBCPP_MSVCRT_LIKE)
+#if defined(_WIN32)
 #define _SPACE 0x01
 #define _UPPER 0x02
 #define _LOWER 0x04
@@ -95,8 +95,39 @@ LC_IDENTIFICATION_MASK)
 #define _LEADBYTE 0x8000
 #define _ALPHA (_UPPER|_LOWER) // (0x02|0x04)
 #define _ALNUM (_UPPER|_LOWER|_DIGIT) // (0x02|0x04|0x08)
+#elif defined(__APPLE__)
+#define _CTYPE_A 0x00000100L
+#define _CTYPE_C 0x00000200L
+#define _CTYPE_D 0x00000400L
+#define _CTYPE_G 0x00000800L
+#define _CTYPE_L 0x00001000L
+#define _CTYPE_P 0x00002000L
+#define _CTYPE_S 0x00004000L
+#define _CTYPE_U 0x00008000L
+#define _CTYPE_X 0x00010000L
+#define _CTYPE_B 0x00020000L
+#define _CTYPE_R 0x00040000L
+#elif defined(__linux__)
+#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+#define _ISbit(bit) (1 << (bit))
 #else
-#define _LIBCPP_PROVIDES_DEFAULT_RUNE_TABLE
+#define _ISbit(bit) ((bit) < 8 ? ((1 << (bit)) << 8) : ((1 << (bit)) >> 8))
+#endif
+enum
+{
+    _ISupper = _ISbit(0),
+    _ISlower = _ISbit(1),
+    _ISalpha = _ISbit(2),
+    _ISdigit = _ISbit(3),
+    _ISxdigit = _ISbit(4),
+    _ISspace = _ISbit(5),
+    _ISprint = _ISbit(6),
+    _ISgraph = _ISbit(7),
+    _ISblank = _ISbit(8),
+    _IScntrl = _ISbit(9),
+    _ISpunct = _ISbit(10),
+    _ISalnum = _ISbit(11)
+};
 #endif
 
 char* setlocale( int category, const char* locale );
