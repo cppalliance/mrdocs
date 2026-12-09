@@ -693,7 +693,6 @@ auto any_of_by_fn = dom::makeVariadicInvocable([](
         {
             auto const& arr = container.getArray();
 
-            std::vector<dom::Value> res;
             std::size_t const n = arr.size();
             for (std::size_t i = 0; i < n; ++i) {
                 dom::Value el = arr.at(i);

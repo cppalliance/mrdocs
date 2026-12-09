@@ -1751,7 +1751,8 @@ populate(
             {
                 TArgs.emplace(TC->getTemplateArgsAsWritten());
             }
-            R->Constraint = toName(TC->getNamedConcept(), TArgs, NNS);
+            R->Constraint = toName(
+                TC->getNamedConcept().getAsTemplateDecl(), TArgs, NNS);
         }
         break;
     }
@@ -2026,7 +2027,6 @@ toAttributeKind(clang::attr::Kind const kind)
     {
     case clang::attr::CXX11NoReturn:
     case clang::attr::C11NoReturn:       return AttributeKind::Noreturn;
-    case clang::attr::CarriesDependency: return AttributeKind::CarriesDependency;
     case clang::attr::Deprecated:        return AttributeKind::Deprecated;
     case clang::attr::FallThrough:       return AttributeKind::Fallthrough;
     case clang::attr::Unused:            return AttributeKind::MaybeUnused;

@@ -266,7 +266,7 @@ struct AddonDiscoveryTest
         BOOST_TEST(td);
         std::string const root(td.path());
         std::string const dir = makeExtensionsDir(root);
-        std::string const empty = makeExtensionDir(dir, "empty");
+        makeExtensionDir(dir, "empty");
         std::string const unrelated = makeExtensionDir(dir, "unrelated");
         writeFile(files::appendPath(unrelated, "rules.lua"));
         writeFile(files::appendPath(unrelated, "other.js"));

@@ -56,7 +56,7 @@ defaultTargetTriple();
 
 /** Return the version of LLVM that MrDocs was built with.
 
-    The version has the form `23.0.0git`.
+    The version has the form `24.0.0git`.
 */
 MRDOCS_DECL
 std::string_view

@@ -541,7 +541,6 @@ MrDocsCompilationDatabase(
 
     isClangCL_ = mrdocs::isClangCL(allCommands.front());
     AllCommands_.reserve(allCommands.size());
-    SmallPathString temp;
     std::size_t nSkipped = 0;
     for (CompileCommand const& cmd0 : allCommands)
     {

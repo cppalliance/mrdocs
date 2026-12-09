@@ -93,7 +93,7 @@ jobs:
       - name: Setup CMake
         uses: alandefreitas/cpp-actions/setup-cmake@v1.9.5
         with:
-          version: '>=3.26'
+          version: '>=3.31'
 
       # Same dual-source pattern as ci-releases.yml: fresh-build artifact
       # when we built this run, develop-release fallback otherwise.
