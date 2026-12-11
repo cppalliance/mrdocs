@@ -18,6 +18,7 @@
 #include <llvm/ADT/StringRef.h>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <vector>
 
@@ -94,6 +95,24 @@ implicitIncludeKey(
 */
 std::vector<std::string> 
 parseIncludePaths(std::string const& compilerOutput);
+
+/**
+ * @brief Get the include dir to put on the path in place of a probed one.
+ *
+ * The resource include dir of a probed Clang (lib/clang/<version>/include)
+ * holds builtin headers written for that Clang, and they clash with the
+ * builtins of the Clang in MrDocs when the two versions differ. Such a dir
+ * is replaced by the include dir of the resource dir MrDocs uses, which
+ * keeps its place on the search path. Any other dir is kept.
+ *
+ * @param includeDir A probed include dir.
+ * @param resourceDir The Clang resource dir MrDocs uses, or empty for none.
+ * @return The include dir of `resourceDir` for a Clang resource include dir, when `resourceDir` is not empty; `includeDir` otherwise.
+*/
+std::string
+replaceClangResourceIncludeDir(
+    std::string const& includeDir,
+    std::string_view resourceDir);
 
 /**
  * @brief Get the compilers to probe when a compile command's compiler is not found.
