@@ -268,7 +268,7 @@
     </brief>
   </doc>
   <funcClass>conversion</funcClass>
-  <members>SBdHXNBiYNpbF4in7ivtCDTtidY axvfPKXMx2E2n6kATF3vWBZkdgS</members>
+  <members>SBdHXNBiYNpbF4in7ivtCDTtidY 4A2sAyuBxtCHToeDFnA93ngR2bdW</members>
   <returnType>
     <named>
       <kind>named</kind>
@@ -357,7 +357,7 @@
 </function>
 <function>
   <name>operator Range</name>
-  <anchor>2conversion-02a</anchor>
+  <anchor>2conversion-0e</anchor>
   <loc>
     <loc>
       <location>
@@ -370,7 +370,7 @@
     </loc>
   </loc>
   <kind>function</kind>
-  <id>axvfPKXMx2E2n6kATF3vWBZkdgS</id>
+  <id>4A2sAyuBxtCHToeDFnA93ngR2bdW</id>
   <access>public</access>
   <extraction>regular</extraction>
   <parent>21Yh5PF5ewVmWeNR3NwSbcFHNTrQ</parent>

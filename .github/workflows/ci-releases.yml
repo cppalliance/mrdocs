@@ -101,7 +101,7 @@ jobs:
       - name: Setup CMake
         uses: alandefreitas/cpp-actions/setup-cmake@v1.9.5
         with:
-          version: '>=3.26'
+          version: '>=3.31'
 
       # When use-develop-binaries=false the package comes from this run's
       # ci-build artifact. When true we pull the matching platform asset

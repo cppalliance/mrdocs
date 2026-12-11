@@ -51,7 +51,7 @@ It needs `--os-key`, the name of the OS or container image, such as `macos-15` o
 [source,text]
 ----
 $ python3 bootstrap.py --cache-key llvm --os-key macos-15
-llvm-77e43ec-release-macos-15
+llvm-ce9c683-release-macos-15
 ----
 
 The key has the form `name-hash-buildtype-os`, where `hash` is the first 7 characters of the recipe version.
@@ -77,7 +77,7 @@ It says where to fetch a dependency, what it depends on, and how to build it.
 | Recipe | Version | What it builds
 
 | `llvm`
-| commit `77e43ec`
+| commit `ce9c683`
 | LLVM and Clang, the compiler library Mr.Docs extracts symbols with. With a sanitizer it also builds the matching libc++ runtimes. Built per preset, with the files under `patches/llvm/`.
 
 | `libxml2`

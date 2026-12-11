@@ -39,11 +39,14 @@ ExecuteAction()
         std::make_unique<MacroCollector>(
             macroDefs_, CI.getPreprocessor()));
 
-    // Ensure comments in system headers are retained.
+    // Clang keeps comments in the AST only when something it knows
+    // of needs them, such as a documentation warning.
+    // Ensure comments in system headers are retained too.
     // We may want them if, e.g., a declaration was extracted
     // as a dependency
     auto &Lang = CI.getLangOpts();
-    Lang.RetainCommentsFromSystemHeaders = true;
+    Lang.CommentOpts.RetainComments = true;
+    Lang.CommentOpts.RetainCommentsFromSystemHeaders = true;
     bool const buildShims =
         !config_.missingIncludePrefixes.empty() ||
         !config_.missingIncludeShims.empty();

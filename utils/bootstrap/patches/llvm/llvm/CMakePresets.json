@@ -17,10 +17,12 @@
         "LLVM_ENABLE_PROJECTS": "clang",
         "LLVM_ENABLE_RUNTIMES": "libcxx",
         "LLVM_TARGETS_TO_BUILD": "Native",
+        "CLANG_ENABLE_CIR": false,
 
 
         "LLVM_ENABLE_ZLIB": false,
         "LLVM_ENABLE_ZSTD": false,
+        "LLVM_ENABLE_LZMA": false,
         "LLVM_ENABLE_LIBXML2": false,
         "LLVM_ENABLE_BACKTRACES": false,
 

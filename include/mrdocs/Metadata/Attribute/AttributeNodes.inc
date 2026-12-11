@@ -16,8 +16,6 @@
 INFO(Other)
 /// `[[noreturn]]` (C++11)
 INFO(Noreturn)
-/// `[[carries_dependency]]` (C++11)
-INFO(CarriesDependency)
 /// `[[deprecated]]` / `[[deprecated("reason")]]` (C++14)
 INFO(Deprecated)
 /// `[[fallthrough]]` (C++17)

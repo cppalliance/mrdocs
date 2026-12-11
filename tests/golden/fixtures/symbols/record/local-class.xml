@@ -28,7 +28,7 @@
   <keyKind>struct</keyKind>
   <interface>
     <public>
-      <functions>2xEDTzb7Xp6cdrhRmFAoDwomxjij</functions>
+      <functions>3wwTanJPztAnbxWvSvXKGYRaZnRM</functions>
     </public>
   </interface>
 </record>
@@ -46,7 +46,7 @@
     </loc>
   </loc>
   <kind>function</kind>
-  <id>2xEDTzb7Xp6cdrhRmFAoDwomxjij</id>
+  <id>3wwTanJPztAnbxWvSvXKGYRaZnRM</id>
   <access>public</access>
   <extraction>regular</extraction>
   <parent>2wRyKiMLVJtwPXUpEga43WKXy3RL</parent>

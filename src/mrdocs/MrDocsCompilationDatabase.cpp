@@ -411,7 +411,9 @@ adjustCommandLine(
             for (auto const& inc : it->second)
             {
                 new_cmdline.emplace_back(probedIncludeFlag);
-                new_cmdline.emplace_back(inc);
+                new_cmdline.emplace_back(replaceClangResourceIncludeDir(
+                    inc,
+                    config.clangResourceDir));
             }
         }
     }
@@ -541,7 +543,6 @@ MrDocsCompilationDatabase(
 
     isClangCL_ = mrdocs::isClangCL(allCommands.front());
     AllCommands_.reserve(allCommands.size());
-    SmallPathString temp;
     std::size_t nSkipped = 0;
     for (CompileCommand const& cmd0 : allCommands)
     {

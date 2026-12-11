@@ -16,7 +16,6 @@
 #include <mrdocs/Metadata/Attribute/AssumeAttribute.hpp>
 #include <mrdocs/Metadata/Attribute/AttributeBase.hpp>
 #include <mrdocs/Metadata/Attribute/AttributeKind.hpp>
-#include <mrdocs/Metadata/Attribute/CarriesDependencyAttribute.hpp>
 #include <mrdocs/Metadata/Attribute/DeprecatedAttribute.hpp>
 #include <mrdocs/Metadata/Attribute/FallthroughAttribute.hpp>
 #include <mrdocs/Metadata/Attribute/IndeterminateAttribute.hpp>
