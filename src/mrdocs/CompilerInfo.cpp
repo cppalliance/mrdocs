@@ -144,8 +144,9 @@ printFileName(
 // `-print-file-name=include`, so only the exact directories GCC names are
 // removed; user paths that merely look similar are never touched. The whole
 // step only applies when the probed compiler is GCC (its verbose output
-// carries a "gcc version" line); a Clang's resource directory is kept, since
-// on macOS the SDK's include_next chains depend on it.
+// carries a "gcc version" line); a Clang's resource directory keeps its
+// place, since on macOS the SDK's include_next chains depend on it, but
+// `replaceClangResourceIncludeDir` swaps in the one of MrDocs' Clang.
 void
 removeGccBuiltinIncludeDirs(
     llvm::StringRef compilerPath,
@@ -341,6 +342,19 @@ implicitIncludeKey(
         key += arg;
     }
     return key;
+}
+
+std::string
+replaceClangResourceIncludeDir(
+    std::string const& includeDir,
+    std::string_view resourceDir)
+{
+    std::string result = includeDir;
+    if (!resourceDir.empty() && isClangResourceIncludeDir(includeDir))
+    {
+        result = files::appendPath(resourceDir, "include");
+    }
+    return result;
 }
 
 std::vector<std::string>
