@@ -8,7 +8,7 @@ A class whose assignment operators should be grouped at the top of the member li
 
 === Synopsis
 
-Declared in `&lt;sort&hyphen;members&hyphen;assignment&hyphen;1st&period;cpp&gt;`
+Declared in `&lt;sort&#45;members&#45;assignment&#45;1st&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -34,9 +34,9 @@ Assignment operators
 
 === Synopses
 
-Declared in `&lt;sort&hyphen;members&hyphen;assignment&hyphen;1st&period;cpp&gt;`
+Declared in `&lt;sort&#45;members&#45;assignment&#45;1st&period;cpp&gt;`
 
-Copy&hyphen;assign from another widget&period;
+Copy&#45;assign from another widget&period;
 
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
@@ -47,7 +47,7 @@ link:#widget-operator_assign-0b[operator&equals;](link:#widget[widget] const& ot
 
 [.small]#link:#widget-operator_assign-0b[_» more&period;&period;&period;_]#
 
-Move&hyphen;assign from another widget&period;
+Move&#45;assign from another widget&period;
 
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
@@ -61,11 +61,11 @@ link:#widget-operator_assign-03[operator&equals;](link:#widget[widget]&& other);
 [#widget-operator_assign-0b]
 == link:#widget[widget]::operator&equals;
 
-Copy&hyphen;assign from another widget&period;
+Copy&#45;assign from another widget&period;
 
 === Synopsis
 
-Declared in `&lt;sort&hyphen;members&hyphen;assignment&hyphen;1st&period;cpp&gt;`
+Declared in `&lt;sort&#45;members&#45;assignment&#45;1st&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -89,11 +89,11 @@ Reference to the current object
 [#widget-operator_assign-03]
 == link:#widget[widget]::operator&equals;
 
-Move&hyphen;assign from another widget&period;
+Move&#45;assign from another widget&period;
 
 === Synopsis
 
-Declared in `&lt;sort&hyphen;members&hyphen;assignment&hyphen;1st&period;cpp&gt;`
+Declared in `&lt;sort&#45;members&#45;assignment&#45;1st&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -121,7 +121,7 @@ Refresh the widget&period;
 
 === Synopsis
 
-Declared in `&lt;sort&hyphen;members&hyphen;assignment&hyphen;1st&period;cpp&gt;`
+Declared in `&lt;sort&#45;members&#45;assignment&#45;1st&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

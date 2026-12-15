@@ -27,7 +27,7 @@ The number of comparisons follows the recurrence&colon;
 ++++
 T(n) = T(n/2) + O(1)
 ++++
-This comment uses the Doxygen formula delimiters, which Clang parses as known commands, so it compiles cleanly under &hyphen;Wdocumentation&period;
+This comment uses the Doxygen formula delimiters, which Clang parses as known commands, so it compiles cleanly under &#45;Wdocumentation&period;
 
 [#circle_area]
 == circle&lowbar;area
@@ -46,7 +46,7 @@ circle&lowbar;area(double r);
 
 === Description
 
-The Gaussian integral is the classic closed&hyphen;form result&colon;
+The Gaussian integral is the classic closed&#45;form result&colon;
 
 [stem]
 ++++

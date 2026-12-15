@@ -31,7 +31,7 @@ A point&period;
 
 === Synopsis
 
-Declared in `&lt;global&hyphen;index&period;cpp&gt;`
+Declared in `&lt;global&#45;index&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -62,7 +62,7 @@ struct point;
 
 === Synopsis
 
-Declared in `&lt;global&hyphen;index&period;cpp&gt;`
+Declared in `&lt;global&#45;index&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -74,7 +74,7 @@ int x;
 
 === Synopsis
 
-Declared in `&lt;global&hyphen;index&period;cpp&gt;`
+Declared in `&lt;global&#45;index&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -88,7 +88,7 @@ Reset a point to the origin&period;
 
 === Synopsis
 
-Declared in `&lt;global&hyphen;index&period;cpp&gt;`
+Declared in `&lt;global&#45;index&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

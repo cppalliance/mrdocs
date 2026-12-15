@@ -36,7 +36,7 @@ bytecode(link:#regex[regex] const& re);
 
 === Return Value
 
-The bytecode, in an implementation&hyphen;defined form&period;
+The bytecode, in an implementation&#45;defined form&period;
 
 === Parameters
 

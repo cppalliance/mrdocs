@@ -8,7 +8,7 @@ Compute the Euclidean distance between two points&period;
 
 === Synopsis
 
-Declared in `&lt;helper&hyphen;slug&period;cpp&gt;` (anchor: `helper&hyphen;slug&hyphen;cpp`)
+Declared in `&lt;helper&#45;slug&period;cpp&gt;` (anchor: `helper&#45;slug&#45;cpp`)
 
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]

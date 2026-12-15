@@ -8,7 +8,7 @@ A regular public function&period;
 
 === Synopsis
 
-Declared in `&lt;extract&hyphen;anonymous&hyphen;namespaces&period;cpp&gt;`
+Declared in `&lt;extract&#45;anonymous&#45;namespaces&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -19,11 +19,11 @@ run();
 [#lib-warm_caches]
 == lib::warm&lowbar;caches
 
-A helper with translation&hyphen;unit&hyphen;local linkage&period; With `extract&hyphen;anonymous&hyphen;namespaces&colon; true` it shows up in the docs&period;
+A helper with translation&#45;unit&#45;local linkage&period; With `extract&#45;anonymous&#45;namespaces&colon; true` it shows up in the docs&period;
 
 === Synopsis
 
-Declared in `&lt;extract&hyphen;anonymous&hyphen;namespaces&period;cpp&gt;`
+Declared in `&lt;extract&#45;anonymous&#45;namespaces&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

@@ -8,7 +8,7 @@ A function whose local helper class is part of the public interface (its instanc
 
 === Synopsis
 
-Declared in `&lt;extract&hyphen;local&hyphen;classes&period;cpp&gt;`
+Declared in `&lt;extract&#45;local&#45;classes&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

@@ -18,12 +18,12 @@ deprecation&lowbar;notice(char const* name);
 
 === Description
 
-Emits a one&hyphen;time warning to the diagnostic stream when a deprecated symbol is used&period; The warning includes the symbol name and the recommended replacement&period;
+Emits a one&#45;time warning to the diagnostic stream when a deprecated symbol is used&period; The warning includes the symbol name and the recommended replacement&period;
 
 [#info_log]
 == info&lowbar;log
 
-Logs an info&hyphen;level message&period;
+Logs an info&#45;level message&period;
 
 === Synopsis
 
@@ -37,7 +37,7 @@ info&lowbar;log(char const* msg);
 
 === Description
 
-Emits a one&hyphen;time warning to the diagnostic stream when a deprecated symbol is used&period; The warning includes the symbol name and the recommended replacement&period;
+Emits a one&#45;time warning to the diagnostic stream when a deprecated symbol is used&period; The warning includes the symbol name and the recommended replacement&period;
 
 
 [.small]#Created with https://www.mrdocs.com[MrDocs]#

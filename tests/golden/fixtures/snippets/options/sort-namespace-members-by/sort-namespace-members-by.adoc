@@ -8,7 +8,7 @@ Connect to a remote service&period;
 
 === Synopsis
 
-Declared in `&lt;sort&hyphen;namespace&hyphen;members&hyphen;by&period;cpp&gt;`
+Declared in `&lt;sort&#45;namespace&#45;members&#45;by&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -23,7 +23,7 @@ Initialize the library&period;
 
 === Synopsis
 
-Declared in `&lt;sort&hyphen;namespace&hyphen;members&hyphen;by&period;cpp&gt;`
+Declared in `&lt;sort&#45;namespace&#45;members&#45;by&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -38,7 +38,7 @@ Shut everything down&period;
 
 === Synopsis
 
-Declared in `&lt;sort&hyphen;namespace&hyphen;members&hyphen;by&period;cpp&gt;`
+Declared in `&lt;sort&#45;namespace&#45;members&#45;by&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

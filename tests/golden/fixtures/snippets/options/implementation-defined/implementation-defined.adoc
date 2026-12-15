@@ -33,7 +33,7 @@ void handle_request(request const& req) {
 ----
 === Return Value
 
-An opaque RAII token whose lifetime governs how long the pair stays attached&period; The type is implementation&hyphen;defined&semi; store it in `auto`&period;
+An opaque RAII token whose lifetime governs how long the pair stays attached&period; The type is implementation&#45;defined&semi; store it in `auto`&period;
 
 === Parameters
 

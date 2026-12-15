@@ -4,7 +4,7 @@
 [#configure]
 == configure
 
-Uses the small&hyphen;buffer optimization^<<fn-sbo,sbo>>^ to avoid heap traffic&period;
+Uses the small&#45;buffer optimization^<<fn-sbo,sbo>>^ to avoid heap traffic&period;
 
 === Synopsis
 

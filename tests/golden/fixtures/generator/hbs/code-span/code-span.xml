@@ -17,7 +17,7 @@
       <location>
         <shortPath>code-span.cpp</shortPath>
         <sourcePath>code-span.cpp</sourcePath>
-        <lineNumber>6</lineNumber>
+        <lineNumber>8</lineNumber>
         <columnNumber>1</columnNumber>
         <documented/>
       </location>
@@ -61,6 +61,41 @@
           <text>
             <kind>text</kind>
             <literal> command render the same way as the Markdown backticks.</literal>
+          </text>
+        </children>
+      </paragraph>
+      <paragraph>
+        <kind>paragraph</kind>
+        <children>
+          <text>
+            <kind>text</kind>
+            <literal>Passing </literal>
+          </text>
+          <code>
+            <kind>code</kind>
+            <children>
+              <text>
+                <kind>text</kind>
+                <literal>*target ^ 1</literal>
+              </text>
+            </children>
+          </code>
+          <text>
+            <kind>text</kind>
+            <literal> as </literal>
+          </text>
+          <code>
+            <kind>code</kind>
+            <children>
+              <text>
+                <kind>text</kind>
+                <literal>new_value</literal>
+              </text>
+            </children>
+          </code>
+          <text>
+            <kind>text</kind>
+            <literal> flips the low bit.</literal>
           </text>
         </children>
       </paragraph>

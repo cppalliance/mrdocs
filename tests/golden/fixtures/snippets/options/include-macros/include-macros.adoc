@@ -8,7 +8,7 @@ The public version macro&period;
 
 === Synopsis
 
-Declared in `&lt;include&hyphen;macros&period;cpp&gt;`
+Declared in `&lt;include&#45;macros&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

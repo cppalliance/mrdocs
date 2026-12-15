@@ -2,11 +2,11 @@
 = MY&lowbar;VERSION
 :mrdocs:
 
-Object&hyphen;like macro&period;
+Object&#45;like macro&period;
 
 == Synopsis
 
-Declared in `&lt;multipage&hyphen;macros&period;cpp&gt;`
+Declared in `&lt;multipage&#45;macros&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

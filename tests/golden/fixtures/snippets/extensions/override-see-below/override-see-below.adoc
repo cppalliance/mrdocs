@@ -4,7 +4,7 @@
 [#net-connection]
 == net::connection
 
-A move&hyphen;only handle to an open TCP connection&period;
+A move&#45;only handle to an open TCP connection&period;
 
 === Description
 
@@ -19,7 +19,7 @@ Its representation is an implementation detail that changes between releases, so
 
 === Synopsis
 
-Declared in `&lt;override&hyphen;see&hyphen;below&period;cpp&gt;`
+Declared in `&lt;override&#45;see&#45;below&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

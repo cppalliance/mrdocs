@@ -23,7 +23,7 @@ Primary class template&period;
 
 === Synopsis
 
-Declared in `&lt;specializations&hyphen;and&hyphen;guides&period;cpp&gt;`
+Declared in `&lt;specializations&#45;and&#45;guides&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -58,7 +58,7 @@ A member function&period;
 
 === Synopsis
 
-Declared in `&lt;specializations&hyphen;and&hyphen;guides&period;cpp&gt;`
+Declared in `&lt;specializations&#45;and&#45;guides&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -73,7 +73,7 @@ Explicit specialization of the primary&period;
 
 === Synopsis
 
-Declared in `&lt;specializations&hyphen;and&hyphen;guides&period;cpp&gt;`
+Declared in `&lt;specializations&#45;and&#45;guides&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -88,7 +88,7 @@ Class template with a deduction guide&period;
 
 === Synopsis
 
-Declared in `&lt;specializations&hyphen;and&hyphen;guides&period;cpp&gt;`
+Declared in `&lt;specializations&#45;and&#45;guides&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
@@ -113,7 +113,7 @@ Deduction guide for B&period;
 
 === Synopsis
 
-Declared in `&lt;specializations&hyphen;and&hyphen;guides&period;cpp&gt;`
+Declared in `&lt;specializations&#45;and&#45;guides&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

@@ -28,17 +28,17 @@ Holds the entry points the documentation calls out and a few helpers consumed by
 |===
 | Name| Description
 | link:#lib-run[`run`] 
-| A function inside `lib`&period; With `show&hyphen;namespaces&colon; true` the namespace appears in the rendered output as a dedicated entry&semi; with `false` the namespace is flattened into the parent&period;
+| A function inside `lib`&period; With `show&#45;namespaces&colon; true` the namespace appears in the rendered output as a dedicated entry&semi; with `false` the namespace is flattened into the parent&period;
 |===
 
 [#lib-run]
 == link:#lib[lib]::run
 
-A function inside `lib`&period; With `show&hyphen;namespaces&colon; true` the namespace appears in the rendered output as a dedicated entry&semi; with `false` the namespace is flattened into the parent&period;
+A function inside `lib`&period; With `show&#45;namespaces&colon; true` the namespace appears in the rendered output as a dedicated entry&semi; with `false` the namespace is flattened into the parent&period;
 
 === Synopsis
 
-Declared in `&lt;show&hyphen;namespaces&period;cpp&gt;`
+Declared in `&lt;show&#45;namespaces&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----

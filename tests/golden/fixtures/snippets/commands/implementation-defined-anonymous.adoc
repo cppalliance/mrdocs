@@ -8,7 +8,7 @@ A test variable named &apos;y&apos;
 
 === Synopsis
 
-Declared in `&lt;implementation&hyphen;defined&hyphen;anonymous&period;cpp&gt;`
+Declared in `&lt;implementation&#45;defined&#45;anonymous&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
