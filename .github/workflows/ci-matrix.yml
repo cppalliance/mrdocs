@@ -27,8 +27,8 @@ jobs:
       image: ubuntu:24.04
     name: Generate Test Matrix
     outputs:
-      matrix: ${{ steps.cpp-matrix.outputs.matrix }}
-      submatrices: ${{ steps.cpp-matrix.outputs.submatrices }}
+      matrix: ${{ steps.linux-aarch64.outputs.matrix }}
+      submatrices: ${{ steps.linux-aarch64.outputs.submatrices }}
     steps:
       - name: Generate Test Matrix
         uses: alandefreitas/cpp-actions/cpp-matrix@v1.9.5
@@ -133,4 +133,39 @@ jobs:
             releases-and-coverage: {{#if (or (ieq is-release-build 'true') coverage)}}true{{/if}}
           trace-commands: true
           github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      # cpp-matrix has no factor that copies only the release row, so this step
+      # adds the aarch64 twin of the Linux release.
+      - name: Add The Linux aarch64 Release
+        uses: actions/github-script@v9
+        id: linux-aarch64
+        env:
+          MATRIX: ${{ steps.cpp-matrix.outputs.matrix }}
+          SUBMATRICES: ${{ steps.cpp-matrix.outputs.submatrices }}
+        with:
+          script: |
+            const matrix = JSON.parse(process.env.MATRIX)
+            const submatrices = JSON.parse(process.env.SUBMATRICES)
+            const isLinuxRelease = row => row['mrdocs-linux-release'] === 'true'
+            const count = matrix.filter(isLinuxRelease).length
+            if (count !== 1) {
+              throw new Error(`expected one Linux release row, found ${count}`)
+            }
+            const withAarch64 = rows => rows.flatMap(row => !isLinuxRelease(row) ? [row] : [row, {
+              ...row,
+              name: `${row.name} (aarch64)`,
+              // Names the jobs, and skips the demos in ci-releases.yml.
+              os: 'Linux aarch64',
+              'runs-on': 'ubuntu-24.04-arm',
+              arch: 'arm64',
+              triplet: 'arm64-linux',
+              'llvm-cache-key': `${row['llvm-cache-key']}-aarch64`,
+              'mrdocs-release-package-artifact': `${row['mrdocs-release-package-artifact']}-aarch64`
+            }])
+            const result = Object.fromEntries(
+              Object.entries(submatrices).map(([name, rows]) => [name, withAarch64(rows)]))
+            // The website comes from x86_64, so aarch64 does not build the docs.
+            result.documentation = submatrices.releases
+            core.setOutput('matrix', JSON.stringify(withAarch64(matrix)))
+            core.setOutput('submatrices', JSON.stringify(result))
 

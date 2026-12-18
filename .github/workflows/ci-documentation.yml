@@ -112,7 +112,7 @@ jobs:
           set -euo pipefail
           mkdir -p packages
           case "${{ runner.os }}" in
-            Linux)   pattern='*Linux*' ;;
+            Linux)   pattern='*Linux-x86_64*' ;;
             Windows) pattern='*Windows*' ;;
             macOS)   pattern='*Darwin*' ;;
             *) echo "::error::unknown runner.os: ${{ runner.os }}"; exit 1 ;;

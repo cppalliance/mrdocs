@@ -9,7 +9,7 @@
 #
 # Per-OS smoke validation of the produced mrdocs binary plus demo
 # generation against vendored third-party projects. Runs on every PR
-# (always required) so the `Releases / Linux/Windows/macOS` status
+# (always required) so the `Releases / Linux/Linux aarch64/Windows/macOS` status
 # checks always reflect an end-to-end install + run of the binary.
 
 name: Releases
@@ -121,10 +121,11 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p packages
-          case "${{ runner.os }}" in
-            Linux)   pattern='*Linux*' ;;
-            Windows) pattern='*Windows*' ;;
-            macOS)   pattern='*Darwin*' ;;
+          case "${{ runner.os }}-${{ runner.arch }}" in
+            Linux-ARM64) pattern='*Linux-aarch64*' ;;
+            Linux-*)     pattern='*Linux-x86_64*' ;;
+            Windows-*)   pattern='*Windows*' ;;
+            macOS-*)     pattern='*Darwin*' ;;
             *) echo "::error::unknown runner.os: ${{ runner.os }}"; exit 1 ;;
           esac
           gh release download develop-release --pattern "$pattern" -D packages
@@ -189,10 +190,11 @@ jobs:
       # The demos exist to be published, not to test anything: the copies that
       # reach the website come from Linux. macOS stays because it is fast (it
       # finishes before Linux, so it never blocks the job). Windows generation
-      # takes hours on the large demos and validates nothing extra, so every
-      # demo step is skipped there.
+      # takes hours on the large demos and validates nothing extra, and the Linux
+      # aarch64 demos would never be published, so every demo step is skipped on
+      # both.
       - name: Clone Boost.URL
-        if: runner.os != 'Windows'
+        if: runner.os != 'Windows' && matrix.os != 'Linux aarch64'
         uses: alandefreitas/cpp-actions/boost-clone@v1.9.5
         with:
           branch: develop
@@ -206,12 +208,12 @@ jobs:
       # checkout, so both are handled on their own. Every other demo project is
       # driven from examples/third-party/projects.json (see the script).
       - name: Clone Demo Projects
-        if: runner.os != 'Windows'
+        if: runner.os != 'Windows' && matrix.os != 'Linux aarch64'
         run: .github/scripts/clone-demo-projects.sh
 
       # Generates the demos with mrdocs.
       - name: Generate Demos
-        if: runner.os != 'Windows'
+        if: runner.os != 'Windows' && matrix.os != 'Linux aarch64'
         env:
           # The CMake that mrdocs starts reads CC and CXX.
           CC: ${{ steps.setup-cpp.outputs.cc || matrix.cc }}
@@ -219,7 +221,7 @@ jobs:
         run: .github/scripts/generate-demos.sh
 
       - name: Upload Demos as Artifacts
-        if: runner.os != 'Windows'
+        if: runner.os != 'Windows' && matrix.os != 'Linux aarch64'
         uses: actions/upload-artifact@v7
         with:
           name: demos${{ (contains(fromJSON('["master", "develop"]'), github.ref_name) && format('-{0}', github.ref_name)) || '' }}-${{ runner.os }}

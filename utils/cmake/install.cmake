@@ -153,5 +153,10 @@ function(mrdocs_package)
     STRING(REGEX REPLACE "\n" ";" GITIGNORE_CONTENTS "${GITIGNORE_CONTENTS}")
     set(CPACK_SOURCE_IGNORE_FILES ${GITIGNORE_CONTENTS})
 
+    # There is one Linux package per architecture
+    if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        set(CPACK_SYSTEM_NAME "Linux-${CMAKE_SYSTEM_PROCESSOR}")
+    endif ()
+
     include(CPack)
 endfunction()

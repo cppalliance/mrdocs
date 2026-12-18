@@ -188,15 +188,17 @@ module.exports = function (registry) {
             const package_icon = `image:https://raw.githubusercontent.com/cppalliance/mrdocs/refs/heads/develop/docs/modules/ROOT/images/icons/package.svg[Package,width=16,height=16]`
 
             let text = '|===\n'
-            text += `|          3+| ${windows_icon} Windows                 2+| ${linux_icon} Linux               2+| ${apple_icon} macOS                \n`
-            text += `| Release    | ${package_icon} 7z   | ${package_icon} msi  | ${package_icon} zip  | ${package_icon} tar.xz  | ${package_icon} tar.gz  | ${package_icon} tar.xz  | ${package_icon} tar.gz  \n`
+            text += `|          3+| ${windows_icon} Windows                 2+| ${linux_icon} Linux x86_64        2+| ${linux_icon} Linux aarch64       2+| ${apple_icon} macOS                \n`
+            text += `| Release    | ${package_icon} 7z   | ${package_icon} msi  | ${package_icon} zip  | ${package_icon} tar.xz  | ${package_icon} tar.gz  | ${package_icon} tar.xz  | ${package_icon} tar.gz  | ${package_icon} tar.xz  | ${package_icon} tar.gz  \n`
             matchingReleases.sort((a, b) => getReleaseDate(b) - getReleaseDate(a));
             for (const release of matchingReleases) {
                 const date = getReleaseDate(release)
                 text += `| ${release.html_url}[${release.name},window=_blank]\n\n${humanizeDate(date)} `
-                const assetSuffixes = ['win64.7z', 'win64.msi', 'win64.zip', 'Linux.tar.xz', 'Linux.tar.gz', 'Darwin.tar.xz', 'Darwin.tar.gz']
+                const assetSuffixes = ['win64.7z', 'win64.msi', 'win64.zip', 'Linux-x86_64.tar.xz', 'Linux-x86_64.tar.gz', 'Linux-aarch64.tar.xz', 'Linux-aarch64.tar.gz', 'Darwin.tar.xz', 'Darwin.tar.gz']
                 for (const suffix of assetSuffixes) {
-                    const asset = release.assets.find(asset => asset.name.endsWith(suffix))
+                    // Older releases name the x86_64 package without its architecture.
+                    const asset = release.assets.find(asset => asset.name.endsWith(suffix)) ||
+                        release.assets.find(asset => asset.name.endsWith(suffix.replace('-x86_64', '')))
                     if (asset) {
                         text += `| ${asset.browser_download_url}[${asset.name}]\n\n(${humanizeBytes(asset.size)}) `
                     } else {

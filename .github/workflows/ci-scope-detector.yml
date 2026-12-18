@@ -181,21 +181,23 @@ jobs:
           # Fetch the asset filenames of the rolling develop-release.
           assets=$(gh release view develop-release --json assets --jq '.assets[].name' 2>/dev/null || true)
 
-          # Cache is warm only if all three platforms are present; one missing
+          # Cache is warm only if all four platforms are present; one missing
           # platform invalidates the whole probe (we'd still need a fresh build
           # for that platform to satisfy the required Releases / * checks).
-          have_linux='false'
+          have_linux_x86_64='false'
+          have_linux_aarch64='false'
           have_windows='false'
           have_mac='false'
           while IFS= read -r asset; do
             [[ -z "$asset" ]] && continue
             case "$asset" in
-              *Linux*) have_linux='true' ;;
+              *Linux-x86_64*) have_linux_x86_64='true' ;;
+              *Linux-aarch64*) have_linux_aarch64='true' ;;
               *Windows*) have_windows='true' ;;
               *Darwin*|*macOS*) have_mac='true' ;;
             esac
           done <<< "$assets"
-          if [[ "$have_linux" == 'true' && "$have_windows" == 'true' && "$have_mac" == 'true' ]]; then
+          if [[ "$have_linux_x86_64" == 'true' && "$have_linux_aarch64" == 'true' && "$have_windows" == 'true' && "$have_mac" == 'true' ]]; then
             warm='true'
           fi
           echo "warm=$warm" >> "$GITHUB_OUTPUT"
