@@ -127,7 +127,7 @@ jobs:
       contents: read
     uses: ./.github/workflows/ci-documentation.yml
     with:
-      submatrix: ${{ toJSON(fromJSON(needs.cpp-matrix.outputs.submatrices).releases) }}
+      submatrix: ${{ toJSON(fromJSON(needs.cpp-matrix.outputs.submatrices).documentation) }}
       use-develop-binaries: ${{ needs.scope-detector.outputs.run-release-build == 'false' }}
     secrets: inherit
 

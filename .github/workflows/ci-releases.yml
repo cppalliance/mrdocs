@@ -9,7 +9,7 @@
 #
 # Per-OS smoke validation of the produced mrdocs binary plus demo
 # generation against vendored third-party projects. Runs on every PR
-# (always required) so the `Releases / Linux/Windows/macOS` status
+# (always required) so the `Releases / Linux/Linux aarch64/Windows/macOS` status
 # checks always reflect an end-to-end install + run of the binary.
 
 name: Releases
@@ -121,10 +121,11 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p packages
-          case "${{ runner.os }}" in
-            Linux)   pattern='*Linux*' ;;
-            Windows) pattern='*Windows*' ;;
-            macOS)   pattern='*Darwin*' ;;
+          case "${{ runner.os }}-${{ runner.arch }}" in
+            Linux-ARM64) pattern='*Linux-aarch64*' ;;
+            Linux-*)     pattern='*Linux-x86_64*' ;;
+            Windows-*)   pattern='*Windows*' ;;
+            macOS-*)     pattern='*Darwin*' ;;
             *) echo "::error::unknown runner.os: ${{ runner.os }}"; exit 1 ;;
           esac
           gh release download develop-release --pattern "$pattern" -D packages
@@ -222,6 +223,6 @@ jobs:
         if: runner.os != 'Windows'
         uses: actions/upload-artifact@v7
         with:
-          name: demos${{ (contains(fromJSON('["master", "develop"]'), github.ref_name) && format('-{0}', github.ref_name)) || '' }}-${{ runner.os }}
+          name: demos${{ (contains(fromJSON('["master", "develop"]'), github.ref_name) && format('-{0}', github.ref_name)) || '' }}-${{ matrix.os }}
           path: demos.tar.gz
           retention-days: ${{ contains(fromJSON('["master", "develop"]'), github.ref_name) && '30' || '1' }}

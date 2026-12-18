@@ -187,6 +187,18 @@ jobs:
           npm ci
           npx gulp
 
+      # Without MRDOCS_ROOT, the C++ reference extension downloads the newest
+      # release asset that ends in Linux.tar.gz, a name releases no longer use.
+      - name: Install MrDocs for the documentation
+        if: inputs.should-publish
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/mrdocs"
+          mkdir -p "$root"
+          tar -xzf packages/MrDocs-*-Linux-x86_64.tar.gz -C "$root" --strip-components=1
+          "$root/bin/mrdocs" --version
+          echo "MRDOCS_ROOT=$root" >> "$GITHUB_ENV"
+
       - name: Generate Remote Documentation
         if: inputs.should-publish
         working-directory: docs

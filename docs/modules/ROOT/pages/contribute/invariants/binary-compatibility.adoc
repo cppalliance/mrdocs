@@ -213,9 +213,9 @@ Four tests guard the export table:
 [#linux-release]
 == The Linux release runs on glibc 2.31 or newer
 
-The Linux release runs on glibc 2.31 or newer, and ships its own C++ runtime:
+The Linux releases run on glibc 2.31 or newer, and ships their own C++ runtime:
 
-* A build in an `ubuntu:20.04` container with GCC 15 from the `ubuntu-toolchain-r/test` PPA produces the package.
+* A build in an `ubuntu:20.04` container with GCC 15 from the `ubuntu-toolchain-r/test` PPA produces each package.
 * `lib/libstdc++.so.6` and `lib/libgcc_s.so.1` ship in the package, with the run path `$ORIGIN/../lib`.
 * The package uses no glibc symbol newer than 2.31, and no `-static`.
 
