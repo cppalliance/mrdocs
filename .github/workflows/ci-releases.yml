@@ -190,10 +190,11 @@ jobs:
       # The demos exist to be published, not to test anything: the copies that
       # reach the website come from Linux. macOS stays because it is fast (it
       # finishes before Linux, so it never blocks the job). Windows generation
-      # takes hours on the large demos and validates nothing extra, so every
-      # demo step is skipped there.
+      # takes hours on the large demos and validates nothing extra, and the Linux
+      # aarch64 demos would never be published, so every demo step is skipped on
+      # both.
       - name: Clone Boost.URL
-        if: runner.os != 'Windows'
+        if: runner.os != 'Windows' && matrix.os != 'Linux aarch64'
         uses: alandefreitas/cpp-actions/boost-clone@v1.9.5
         with:
           branch: develop
@@ -207,12 +208,12 @@ jobs:
       # checkout, so both are handled on their own. Every other demo project is
       # driven from examples/third-party/projects.json (see the script).
       - name: Clone Demo Projects
-        if: runner.os != 'Windows'
+        if: runner.os != 'Windows' && matrix.os != 'Linux aarch64'
         run: .github/scripts/clone-demo-projects.sh
 
       # Generates the demos with mrdocs.
       - name: Generate Demos
-        if: runner.os != 'Windows'
+        if: runner.os != 'Windows' && matrix.os != 'Linux aarch64'
         env:
           # The CMake that mrdocs starts reads CC and CXX.
           CC: ${{ steps.setup-cpp.outputs.cc || matrix.cc }}
@@ -220,9 +221,9 @@ jobs:
         run: .github/scripts/generate-demos.sh
 
       - name: Upload Demos as Artifacts
-        if: runner.os != 'Windows'
+        if: runner.os != 'Windows' && matrix.os != 'Linux aarch64'
         uses: actions/upload-artifact@v7
         with:
-          name: demos${{ (contains(fromJSON('["master", "develop"]'), github.ref_name) && format('-{0}', github.ref_name)) || '' }}-${{ matrix.os }}
+          name: demos${{ (contains(fromJSON('["master", "develop"]'), github.ref_name) && format('-{0}', github.ref_name)) || '' }}-${{ runner.os }}
           path: demos.tar.gz
           retention-days: ${{ contains(fromJSON('["master", "develop"]'), github.ref_name) && '30' || '1' }}

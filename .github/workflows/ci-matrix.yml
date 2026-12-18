@@ -154,7 +154,7 @@ jobs:
             const withAarch64 = rows => rows.flatMap(row => !isLinuxRelease(row) ? [row] : [row, {
               ...row,
               name: `${row.name} (aarch64)`,
-              // Names the jobs and the demo artifact.
+              // Names the jobs, and skips the demos in ci-releases.yml.
               os: 'Linux aarch64',
               'runs-on': 'ubuntu-24.04-arm',
               arch: 'arm64',
