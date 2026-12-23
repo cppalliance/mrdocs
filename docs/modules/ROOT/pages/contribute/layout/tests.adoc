@@ -48,6 +48,9 @@ The fixtures under `fixtures/snippets/extensions/` are snippets shown in the doc
 |`tests/integration/`
 |Suites that use the built tool or the installed package from outside, as a user does. Every test carries the `integration` label, and `tests/integration/README.md` lists the suites. `tests/integration/CMakeLists.txt` adds the ones the build registers.
 
+|`tests/integration/diagnostics/`
+|How the tool reports `cond` and `endcond` markers that do not pair up. Each subdirectory with a `mrdocs.yml` is a source tree MrDocs runs on, and `cond-markers/check.cmake` checks the output of each run.
+
 |`tests/integration/plugin-api/`
 |The plugin API and the plugin loader. It builds a plugin that calls the API and loads it, checks the export table of the tool, and covers every plugin MrDocs must refuse.
 
@@ -133,6 +136,9 @@ The root build adds `tests/` when `MRDOCS_BUILD_TESTS` is on.
 
 |`mrdocs-benchmark-script-engines`
 |`tests/benchmarks/CMakeLists.txt`. Compares the JavaScript and Lua engines over the corpus of MrDocs.
+
+|`mrdocs-warn-cond-markers*` tests
+|`tests/integration/diagnostics/CMakeLists.txt`
 
 |`mrdocs-plugin-*` tests
 |`tests/integration/plugin-api/CMakeLists.txt`, apart from the `mrdocs-plugin-example-*` tests, which the example directories under `examples/extensions/` define without the `integration` label.

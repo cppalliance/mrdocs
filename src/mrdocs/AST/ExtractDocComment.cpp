@@ -13,6 +13,7 @@
 //
 
 #include "ExtractDocComment.hpp"
+#include "ConditionalSections.hpp"
 #include "ParseRef.hpp"
 #include <mrdocs/Metadata/DocComment.hpp>
 #include <mrdocs/Metadata/DocComment/Inline/Parts.hpp>
@@ -293,6 +294,7 @@ class DocCommentVisitor
     clang::ASTContext const& ctx_;
     clang::SourceManager const& sm_;
     clang::comments::FullComment const* FC_;
+    ConditionalSections& sections_;
     Diagnostics& diags_;
     report::Reporter& reporter_;
 
@@ -519,8 +521,14 @@ class DocCommentVisitor
 
     // --- Visiting using Cursor (no member iterators)
 
+    // With `skipDisabled`, skip the children inside a disabled `cond`
+    // section. Only the top-level blocks need it: a block cannot straddle a
+    // section boundary because the markers are blocks themselves, so
+    // checking where a block begins covers every node it contains.
     void
-    visitChildrenWithCursor(clang::comments::Comment const* C)
+    visitChildrenWithCursor(
+        clang::comments::Comment const* C,
+        bool skipDisabled = false)
     {
         MRDOCS_COMMENT_TRACE(C, ctx_, reporter_);
         Cursor cur(C);
@@ -528,7 +536,10 @@ class DocCommentVisitor
         {
             auto* n = cur.cur();
             MRDOCS_COMMENT_TRACE(n, ctx_, reporter_);
-            visitNode(n, cur); // may advance/consume
+            if (!skipDisabled || !sections_.isDisabled(n->getBeginLoc()))
+            {
+                visitNode(n, cur); // may advance/consume
+            }
             cur.advance();
         }
     }
@@ -1116,7 +1127,9 @@ class DocCommentVisitor
             return;
 
         case CommentKind::VerbatimLineComment:
-            // not used
+            // Every verbatim line command is dropped. This includes the
+            // `cond` and `endcond` markers, which never render, and which
+            // `ConditionalSections` accounts for.
             return;
 
         default:
@@ -2029,6 +2042,7 @@ public:
         clang::comments::FullComment const* FC,
         clang::ASTContext const& ctx,
         Config const& config,
+        ConditionalSections& sections,
         Diagnostics& diags,
         report::Reporter& reporter,
         bool warnings)
@@ -2036,6 +2050,7 @@ public:
         , ctx_(ctx)
         , sm_(ctx_.getSourceManager())
         , FC_(FC)
+        , sections_(sections)
         , diags_(diags)
         , reporter_(reporter)
         , warnings_(warnings)
@@ -2045,7 +2060,7 @@ public:
     build()
     {
         MRDOCS_COMMENT_TRACE(FC_, ctx_, reporter_);
-        visitChildrenWithCursor(FC_);
+        visitChildrenWithCursor(FC_, true);
         return std::move(jd_);
     }
 };
@@ -2073,12 +2088,14 @@ populateDocComment(
     clang::comments::FullComment const* FC,
     clang::ASTContext const& ctx,
     Config const& config,
+    ConditionalSections& sections,
     Diagnostics& diags,
     report::Reporter& reporter,
     bool warnings)
 {
     MRDOCS_COMMENT_TRACE(FC, ctx, reporter);
-    DocCommentVisitor visitor(FC, ctx, config, diags, reporter, warnings);
+    DocCommentVisitor visitor(
+        FC, ctx, config, sections, diags, reporter, warnings);
     auto result = visitor.build();
     if (!result.empty())
     {
