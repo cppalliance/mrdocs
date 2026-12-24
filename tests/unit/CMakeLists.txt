@@ -31,6 +31,7 @@ if (MRDOCS_CLANG)
     target_compile_options(mrdocs-unit-tests PRIVATE -Wno-covered-switch-default)
 endif ()
 target_compile_definitions(mrdocs-unit-tests PRIVATE -DMRDOCS_TEST_FILES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures")
+target_compile_definitions(mrdocs-unit-tests PRIVATE -DMRDOCS_DOCS_ADDONS_DIR="${PROJECT_SOURCE_DIR}/docs/mrdocs")
 # Started from its own directory by a relative path, as a user can start a
 # program, so the tests cover a root derived from a relative program path.
 add_test(NAME mrdocs-unit-tests

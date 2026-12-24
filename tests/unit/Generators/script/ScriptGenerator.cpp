@@ -13,6 +13,7 @@
 #include <mrdocs/Config/ReferenceDirectories.hpp>
 #include <mrdocs/Corpus.hpp>
 #include <mrdocs/Dom.hpp>
+#include <mrdocs/Extensions/ExtensionRegistry.hpp>
 #include <mrdocs/Extensions/JsBinding.hpp>
 #include <mrdocs/Extensions/LoadedExtensions.hpp>
 #include <mrdocs/Extensions/LuaBinding.hpp>
@@ -23,10 +24,12 @@
 #include <mrdocs/Support/Filesystem/Temp.hpp>
 #include <mrdocs/Support/Reporter.hpp>
 #include <test_suite/test_suite.hpp>
+#include <cstddef>
 #include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 
 namespace mrdocs::script {
 
@@ -57,6 +60,73 @@ writeUtf8File(
     std::string const full = files::appendPath(dir, relative);
     BOOST_TEST(files::createDirectory(files::getParentDir(full)).has_value());
     BOOST_TEST(files::writeFileText(full, content).has_value());
+}
+
+// Count the non-overlapping occurrences of `needle` in `text`.
+std::size_t
+countOf(std::string_view text, std::string_view needle)
+{
+    std::size_t count = 0;
+    std::size_t pos = text.find(needle);
+    while (pos != std::string_view::npos)
+    {
+        ++count;
+        pos = text.find(needle, pos + needle.size());
+    }
+    return count;
+}
+
+// One symbol kind whose fields reach types with names no other type
+// shares, a type named like the fixed `Tagfile` definition, two `Text`
+// types in different namespaces plus a global one, and two `Hidden`
+// types whose qualified names coincide, since an anonymous namespace is
+// transparent.
+constexpr std::string_view schemaCorpusSource = R"CPP(
+struct Text { int value; };
+
+namespace mrdocs {
+
+struct SymbolCommonBase {};
+struct Plain { int value; };
+struct Tagfile { int value; };
+struct Hidden { int value; };
+
+namespace a { struct Text { int value; }; }
+namespace b { struct Text { int value; }; }
+
+namespace {
+struct Hidden { int value; };
+struct Holder { Hidden hidden; };
+}
+
+struct OneSymbol : SymbolCommonBase
+{
+    Plain plain;
+    Tagfile tagfile;
+    ::Text global;
+    a::Text first;
+    b::Text second;
+    ::mrdocs::Hidden named;
+    Holder holder;
+};
+
+} // namespace mrdocs
+)CPP";
+
+// The definition names the corpus must get, one definition each.
+constexpr std::string_view namedDefinitions[] = {
+    "OneSymbol", "Plain", "Holder", "mrdocs.Tagfile", "a.Text", "b.Text", "Text"};
+
+// The configuration of the schema tests, with absolute paths under `srcDir`.
+// `addons` points back at `srcDir` only to satisfy the option's existence
+// check; `addons-supplemental` names the addons of the MrDocs documentation,
+// whose extensions hold schema.js.
+std::string
+schemaConfigYaml(std::string const& srcDir)
+{
+    return "source-root: " + srcDir + "\naddons: " + srcDir +
+        "\naddons-supplemental:\n  - " MRDOCS_DOCS_ADDONS_DIR
+        "\ninput:\n  - " + srcDir + "\n";
 }
 
 } // (anon)
@@ -581,5 +651,141 @@ end)
 TEST_SUITE(
     ScriptGeneratorTest,
     "clang.mrdocs.script.ScriptGenerator");
+
+// The `schema` generator (docs/mrdocs/extensions/schema.js) names each
+// definition after the type it reflects and qualifies the names that
+// collide. MrDocs's own types never collide, so the committed schemas
+// cannot show how a collision is resolved; this suite runs the generator
+// over a corpus whose types do.
+struct SchemaGeneratorTest
+{
+    // The reporter the configuration, corpus and extensions report to,
+    // declared first so that it outlives them.
+    report::Reporter reporter_;
+
+    // Built once by setup() and shared by the tests.
+    std::optional<Config> config_;
+    std::optional<Corpus> corpus_;
+    std::optional<ExtensionRegistry> extensions_;
+
+    void
+    setup()
+    {
+        ScopedTempDirectory src("mrdocs-schemagen-src");
+        BOOST_TEST(src);
+        std::string const srcDir(src.path());
+        BOOST_TEST(files::writeFileText(
+            files::appendPath(srcDir, "input.cpp"), schemaCorpusSource)
+                .has_value());
+        ReferenceDirectories dirs;
+        dirs.cwd = srcDir;
+        dirs.mrdocsRoot = srcDir;
+        Config config;
+        BOOST_TEST(Config::loadString(config, schemaConfigYaml(srcDir),
+            files::appendPath(srcDir, "mrdocs.yml"), dirs, reporter_).has_value());
+        Expected<Corpus> corpus = Corpus::build(config, reporter_);
+        BOOST_TEST(corpus.has_value());
+        if (corpus)
+        {
+            config_ = std::move(config);
+            corpus_.emplace(std::move(corpus.value()));
+            loadExtensions();
+        }
+    }
+
+    // Load the extension scripts the config names, schema.js among them.
+    void
+    loadExtensions()
+    {
+        Expected<ExtensionRegistry> extensions =
+            ExtensionRegistry::load(*config_, reporter_);
+        BOOST_TEST(extensions.has_value());
+        if (extensions)
+        {
+            extensions_.emplace(std::move(*extensions));
+        }
+    }
+
+    // Run the `schema` generator into `outDir` for the one artifact `only`
+    // names (`rng` or `json`).
+    bool
+    runSchema(std::string const& only, std::string const& outDir)
+    {
+        bool ran = false;
+        Generator const* gen =
+            extensions_ ? extensions_->generators().find("schema") : nullptr;
+        if (gen)
+        {
+            Config config = *config_;
+            config.output = outDir;
+            dom::Object params;
+            params.set("only", only);
+            config.generatorOptions[std::string("schema")] = params;
+            ran = gen->build(*corpus_, config, reporter_).has_value();
+        }
+        return ran;
+    }
+
+    // The text of the artifact `file` the `schema` generator writes for
+    // `only`, or an empty string if it could not run.
+    std::string
+    emit(std::string const& only, std::string_view file)
+    {
+        std::string text;
+        ScopedTempDirectory td("mrdocs-schemagen");
+        BOOST_TEST(td);
+        std::string const outDir = files::appendPath(td.path(), "out");
+        BOOST_TEST(runSchema(only, outDir));
+        Expected<std::string> got =
+            files::getFileText(files::appendPath(outDir, "generators", file));
+        BOOST_TEST(got.has_value());
+        if (got)
+        {
+            text = *got;
+        }
+        return text;
+    }
+
+    void
+    testRngDefinitionNames()
+    {
+        std::string const rng = emit("rng", "mrdocs.rng");
+        for (std::string_view name : namedDefinitions)
+        {
+            std::string const define =
+                "<define name=\"" + std::string(name) + "\">";
+            BOOST_TEST(countOf(rng, define) == 1u);
+        }
+        // The fixed definition keeps its name.
+        BOOST_TEST(countOf(rng, "<define name=\"Tagfile\">") == 1u);
+        // The two `Hidden` types keep `S_<id>`.
+        BOOST_TEST(countOf(rng, "<define name=\"S_") == 2u);
+    }
+
+    void
+    testJsonDefinitionNames()
+    {
+        std::string const json = emit("json", "mrdocs.schema.json");
+        for (std::string_view name : namedDefinitions)
+        {
+            std::string const key = "\n    \"" + std::string(name) + "\": {";
+            BOOST_TEST(countOf(json, key) == 1u);
+        }
+        BOOST_TEST(countOf(json, "\n    \"S_") == 2u);
+    }
+
+    void
+    run()
+    {
+        setup();
+
+        testRngDefinitionNames();
+        testJsonDefinitionNames();
+    }
+};
+
+TEST_SUITE(
+    SchemaGeneratorTest,
+    "clang.mrdocs.script.SchemaGenerator");
 
 } // namespace mrdocs::script
