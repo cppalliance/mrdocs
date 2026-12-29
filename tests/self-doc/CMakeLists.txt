@@ -43,7 +43,8 @@ add_test(NAME mrdocs-self-doc-private
         --warn-if-undocumented=false
         --warn-no-paramdoc=false
         --warn-unnamed-param=false
-        --warn-if-undoc-enum-val=false)
+        --warn-if-undoc-enum-val=false
+        --warn-if-filtered-in-public-api=false)
 
 # The export-marker check run over the cases in export-markers/: the errors it
 # reports must be the ones in expected.txt, and a MRDOCS_VISIBLE on a member or

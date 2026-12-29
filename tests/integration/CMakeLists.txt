@@ -14,4 +14,5 @@
 #
 # cmake/ is a separate project that CI configures against an install
 # prefix, so no add_subdirectory reaches it.
+add_subdirectory(diagnostics)
 add_subdirectory(plugin-api)
