@@ -13,11 +13,9 @@
 #include "ReporterImpl.hpp"
 #include <mrdocs/Support/Error/Assert.hpp>
 #include <mrdocs/Support/Filesystem/Path.hpp>
-#include <mrdocs/Version.hpp>
 #include <llvm/Support/raw_ostream.h>
 #include <llvm/Support/Signals.h>
 #include <cstdlib>
-#include <format>
 #include <mutex>
 
 #ifdef _MSC_VER
@@ -97,13 +95,6 @@ getMinimumLevel() const noexcept
 
 void
 Reporter::
-setSourceLocationWarnings(bool const b) noexcept
-{
-    sourceLocationWarnings_ = b;
-}
-
-void
-Reporter::
 setWarnAsError(bool const b) noexcept
 {
     warnAsError_ = b;
@@ -142,20 +133,6 @@ print(
 
 //------------------------------------------------
 
-Level
-getLevel(unsigned level) noexcept
-{
-    switch(level)
-    {
-    case 0: return Level::debug;
-    case 1: return Level::info;
-    case 2: return Level::warn;
-    case 3: return Level::error;
-    default:
-        return Level::fatal;
-    }
-}
-
 namespace {
 
 constexpr
@@ -187,42 +164,13 @@ void
 Reporter::
 print(
     Level const level,
-    std::string const& text,
-    source_location const* loc,
-    Error const* e)
+    std::string const& text)
 {
     std::string s;
     if(level >= level_)
     {
         llvm::raw_string_ostream os(s);
         os << text;
-        using LT = std::underlying_type_t<Level>;
-        if(sourceLocationWarnings_ &&
-           loc &&
-           static_cast<LT>(level) >= static_cast<LT>(Level::error))
-        {
-            os << "\n\n";
-            os << "An issue occurred during execution.\n";
-            os << "If you believe this is a bug, please report it at https://github.com/cppalliance/mrdocs/issues\n"
-                  "with the following details:\n";
-            os << std::format("    MrDocs Release: {}\n",
-                              project_release_with_build.empty()
-                                  ? std::string_view("unknown")
-                                  : project_release_with_build);
-            os << std::format("    MrDocs Version: {} (Build: {})\n",
-                              project_version, project_version_build);
-            if (e)
-            {
-              os << std::format(
-                  "    Error Location: `{}` at line {}\n",
-                  files::makeProjectRelative(e->location().file_name()),
-                  e->location().line());
-            }
-            os << std::format("    Reported From: `{}` at line {}\n",
-                              files::makeProjectRelative(loc->file_name()),
-                              loc->line());
-            // VFALCO attach a stack trace for Level::fatal
-        }
         os << '\n';
     }
 

@@ -36,7 +36,7 @@
 */
 namespace mrdocs::report {
 
-/** Severity levels attached to reported messags.
+/** Severity levels attached to reported messages.
 */
 enum class Level
 {
@@ -110,9 +110,8 @@ struct Located
 /** The reporter of one run.
 
     A reporter formats, prints and counts the messages of a run. It owns
-    the minimum level, whether an error shows where in the source it came
-    from, the `warn-as-error` setting and the counters, so two reporters
-    never see each other's settings or totals. A @ref Session
+    the minimum level, the `warn-as-error` setting and the counters, so
+    two reporters never see each other's settings or totals. A @ref Session
     owns the reporter of its run and returns it from @ref Session::log.
     The core and the finalizers receive it from the session, and a
     plugin through the `report` field of its context.
@@ -142,8 +141,7 @@ public:
     /** Constructor.
 
         The reporter prints messages of every level from
-        @ref Level::debug up, prints the source location with errors,
-        and does not treat warnings as errors.
+        @ref Level::debug up, and does not treat warnings as errors.
     */
     Reporter() noexcept;
 
@@ -177,18 +175,6 @@ public:
     */
     Level
     getMinimumLevel() const noexcept;
-
-    /** Set whether errors carry the location they were reported from.
-
-        If true, source location information will be
-        printed with errors and fatal messages.
-
-        @param b true to enable source location
-        information, false to disable it. The default
-        value is true.
-    */
-    void
-    setSourceLocationWarnings(bool b) noexcept;
 
     /** Set whether the run treats warnings as errors.
 
@@ -232,19 +218,11 @@ public:
         @param text The message to print. A
         trailing newline will be added to the
         message automatically.
-
-        @param loc The source location of the report.
-        If this value is null, no location is printed.
-
-        @param e The error the message is about, if any.
-        Its location is printed with the source location.
     */
     void
     print(
         Level level,
-        std::string const& text,
-        source_location const* loc = nullptr,
-        Error const* e = nullptr);
+        std::string const& text);
 
     /** Format a message to the console.
 
@@ -266,11 +244,11 @@ public:
     {
         if constexpr (sizeof...(Args) == 0)
         {
-            print(level, std::string(fs.value), &fs.where);
+            print(level, std::string(fs.value));
         }
         else
         {
-            logArgs(level, &fs.where, fs.value, std::forward<Args>(args)...);
+            logArgs(level, fs.value, std::forward<Args>(args)...);
         }
     }
 
@@ -316,9 +294,8 @@ public:
     /** Emit a warning.
 
         Under `warn-as-error` the message is printed and counted as an
-        error, so the run fails. It is printed as a warning is, without the
-        bug-report details an internal error carries. Otherwise it is a
-        warning that does not stop execution.
+        error, so the run fails. Otherwise it is a warning that does not
+        stop execution.
 
         @param format fmt-style format string.
         @param args Arguments substituted into the format string.
@@ -329,23 +306,8 @@ public:
         Located<std::string_view> format,
         Args&&... args)
     {
-        if (!warnAsError())
-        {
-            log(Level::warn, format, std::forward<Args>(args)...);
-            return;
-        }
-        // The message is a warning promoted to an error, not a bug, so it
-        // is printed without a source location.
-        if constexpr (sizeof...(Args) == 0)
-        {
-            print(Level::error, std::string(format.value));
-        }
-        else
-        {
-            logArgs(
-                Level::error, nullptr, format.value,
-                std::forward<Args>(args)...);
-        }
+        log(warnAsError() ? Level::error : Level::warn,
+            format, std::forward<Args>(args)...);
     }
 
     /** Emit an error that indicates failure but allows continuation.
@@ -375,37 +337,31 @@ public:
     }
 
 private:
-    // Format and print a message. `where` is the source location printed
-    // with an error, or null to print none.
+    // Format and print a message.
     template <class Arg0, class... Args>
     void
     logArgs(
         Level level,
-        source_location const* where,
         std::string_view fs,
         Arg0&& arg0,
         Args&&... args)
     {
         if constexpr (std::same_as<std::decay_t<Arg0>, Error>)
         {
-            // When the message is an error, the information relevant to
-            // the user is split from the information relevant for bug
-            // tracking so that users can understand the message.
             std::string str = std::vformat(
                 fs, std::make_format_args(arg0.reason(), args...));
-            print(level, str, where, &arg0);
+            print(level, str);
         }
         else
         {
             std::string str = std::vformat(
                 fs, std::make_format_args(arg0, args...));
-            print(level, str, where);
+            print(level, str);
         }
     }
 
     mutable std::mutex mutex_;
     std::atomic<Level> level_;
-    std::atomic<bool> sourceLocationWarnings_{true};
     std::atomic<bool> warnAsError_{false};
     Results results_{};
 };

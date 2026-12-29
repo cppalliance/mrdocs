@@ -8,14 +8,12 @@
 // Official repository: https://github.com/cppalliance/mrdocs
 //
 
-#include "RawOstream.hpp"
 #include <mrdocs/Support/Process.hpp>
 #include <llvm/Config/llvm-config.h>
 #include <llvm/Support/FileSystem.h>
 #include <llvm/Support/PrettyStackTrace.h>
 #include <llvm/Support/Signals.h>
 #include <llvm/TargetParser/Host.h>
-#include <ostream>
 
 namespace mrdocs {
 
@@ -31,13 +29,6 @@ installCrashHandlers(
     llvm::EnablePrettyStackTrace();
     llvm::sys::PrintStackTraceOnErrorSignal(argv0Storage);
     llvm::setBugReportMsg(messageStorage.c_str());
-}
-
-void
-printStackTrace(std::ostream& os)
-{
-    RawOstream raw(os);
-    llvm::sys::PrintStackTrace(raw);
 }
 
 std::string

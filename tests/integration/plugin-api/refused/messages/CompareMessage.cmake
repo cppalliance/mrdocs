@@ -53,12 +53,10 @@ endif ()
 string(REGEX REPLACE "and this is build [^;]*;" "and this is build <build id>;" message "${message}")
 string(REGEX REPLACE "and this MrDocs with [^;]*;" "and this MrDocs with <standard library>;" message "${message}")
 string(REGEX REPLACE "could not be loaded: .*$" "could not be loaded: <reason from the system loader>" message "${message}")
-# The path of a Lua script is cut to its file name, a chunk name such as
-# `[string "..."]` becomes `[script]`, and the source location the tool appends
-# is removed.
+# The path of a Lua script is cut to its file name, and a chunk name such as
+# `[string "..."]` becomes `[script]`.
 string(REGEX REPLACE "[^ \"]*[/\\\\]([A-Za-z0-9_.-]+\\.lua)" "\\1" message "${message}")
 string(REGEX REPLACE "\\[string \"[^\"]*\"\\]" "[script]" message "${message}")
-string(REGEX REPLACE " \\(src[/\\\\][^)]*\\)$" "" message "${message}")
 string(STRIP "${message}" message)
 
 # With UPDATE the file is rewritten.

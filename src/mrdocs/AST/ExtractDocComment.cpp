@@ -188,9 +188,7 @@ convertStyle(clang::comments::InlineCommandRenderKind k)
 }
 
 static doc::ParamDirection
-convertDirection(
-    clang::comments::ParamCommandPassDirection d,
-    report::Reporter& reporter)
+convertDirection(clang::comments::ParamCommandPassDirection d)
 {
     using D = clang::comments::ParamCommandPassDirection;
     switch (d)
@@ -202,14 +200,11 @@ convertDirection(
     case D::InOut:
         return doc::ParamDirection::inout;
     }
-    reporter.error(
-        "error: unsupported ParamCommandPassDirection <{}>",
-        static_cast<int>(d));
     MRDOCS_UNREACHABLE();
 }
 
 static doc::Parts
-convertCopydoc(unsigned id, report::Reporter& reporter)
+convertCopydoc(unsigned id)
 {
     using T = clang::comments::CommandTraits;
     switch (id)
@@ -221,7 +216,6 @@ convertCopydoc(unsigned id, report::Reporter& reporter)
     case T::KCI_copydetails:
         return doc::Parts::description;
     default:
-        reporter.error("error: unsupported CommandTrait id <{}>", id);
         MRDOCS_UNREACHABLE();
     }
 }
@@ -797,7 +791,7 @@ class DocCommentVisitor
         Expected<doc::TableCell> cellExp = parseTableCell(sub);
         if (!cellExp)
         {
-            warnNear(s, cellExp.error().message());
+            warnNear(s, cellExp.error().reason());
             return;
         }
         row.Cells.push_back(std::move(*cellExp));
@@ -898,7 +892,7 @@ class DocCommentVisitor
         Expected<doc::TableRow> rowExp = parseTableRow(sub);
         if (!rowExp)
         {
-            warnNear(s, rowExp.error().message());
+            warnNear(s, rowExp.error().reason());
             return;
         }
         // Skip rows whose cells all failed to parse: a row with
@@ -1053,7 +1047,7 @@ class DocCommentVisitor
         Expected<doc::TableBlock> tbExp = parseTable(cur);
         if (!tbExp)
         {
-            warnNear(C, tbExp.error().message());
+            warnNear(C, tbExp.error().reason());
             return;
         }
         // A table with no rows (e.g., because every row's content
@@ -1189,7 +1183,7 @@ class DocCommentVisitor
             // written; the rest of the phrase follows as ordinary text.
             if (isSupportedHTMLTag(C->getTagName()))
             {
-                warnOnce(filename, loc.getLine(), compsExp.error().message());
+                warnOnce(filename, loc.getLine(), compsExp.error().reason());
             }
             emplaceInline<doc::TextInline>(
                 C->hasTrailingNewline(),
@@ -1213,8 +1207,8 @@ class DocCommentVisitor
                 // An <a> without href (an anchor, or malformed markup) is a
                 // problem in the user's doc comment, not in Mr.Docs: warn
                 // with the location and keep the text instead of failing
-                // the whole run with an internal-error banner.
-                warnOnce(filename, loc.getLine(), r.error().message());
+                // the whole run.
+                warnOnce(filename, loc.getLine(), r.error().reason());
                 emplaceInline<doc::TextInline>(
                     C->hasTrailingNewline(),
                     ensureUTF8(std::move(comps.text)));
@@ -1280,7 +1274,7 @@ class DocCommentVisitor
             auto srcAttr = getAttr("src");
             if (!srcAttr)
             {
-                warnOnce(filename, loc.getLine(), srcAttr.error().message());
+                warnOnce(filename, loc.getLine(), srcAttr.error().reason());
                 return;
             }
             std::string alt = getAttr("alt").value_or(std::string());
@@ -1364,7 +1358,7 @@ class DocCommentVisitor
             warnOnce(
                 files::makePosixStyle(loc.getFilename()),
                 loc.getLine(),
-                r.error().message());
+                r.error().reason());
         }
         else if (comps.tag == "em")
         {
@@ -1455,7 +1449,7 @@ class DocCommentVisitor
             std::string leftover = fixReference(ref, cur);
             bool hasExtra = !leftover.empty();
 
-            doc::Parts parts = convertCopydoc(ID, reporter_);
+            doc::Parts parts = convertCopydoc(ID);
             bool copyBrief = parts == doc::Parts::brief
                              || parts == doc::Parts::all;
             bool copyDetails = parts == doc::Parts::description
@@ -1765,9 +1759,6 @@ class DocCommentVisitor
         case T::KCI_copybrief:
         case T::KCI_copydetails:
         case T::KCI_copydoc:
-            reporter_.error(
-                "error: inline command {} should be handled elsewhere",
-                cmd->Name);
             MRDOCS_UNREACHABLE();
 
         default:
@@ -1828,7 +1819,7 @@ class DocCommentVisitor
 
         if (C->isDirectionExplicit())
         {
-            param.direction = convertDirection(C->getDirection(), reporter_);
+            param.direction = convertDirection(C->getDirection());
         }
 
         if (auto* P = C->getParagraph())

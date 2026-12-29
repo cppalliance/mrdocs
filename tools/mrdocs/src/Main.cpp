@@ -410,7 +410,7 @@ mrdocs_main(int argc, char const** argv)
     auto res = getReferenceDirectories(execPath);
     if (!res)
     {
-        startup.fatal("Failed to determine reference directories: {}", res.error().message());
+        startup.fatal("Failed to determine reference directories: {}", res.error());
         return EXIT_FAILURE;
     }
     auto dirs = *std::move(res);
@@ -418,7 +418,7 @@ mrdocs_main(int argc, char const** argv)
     auto expConfigPath = getConfigPath(dirs, cl);
     if (!expConfigPath)
     {
-        startup.fatal("Failed to determine config path: {}", expConfigPath.error().message());
+        startup.fatal("Failed to determine config path: {}", expConfigPath.error());
         return EXIT_FAILURE;
     }
     auto configPath = *std::move(expConfigPath);
@@ -466,7 +466,7 @@ mrdocs_main(int argc, char const** argv)
     return EXIT_SUCCESS;
 }
 
-#ifdef _NDEBUG
+#ifdef NDEBUG
 static
 void
 reportUnhandledException(
@@ -475,7 +475,6 @@ reportUnhandledException(
     // The session that ran is gone by the time an exception gets here.
     report::Reporter reporter;
     reporter.fatal("Unhandled exception: {}\n", ex.what());
-    printStackTrace(std::cerr);
 }
 #endif
 
@@ -484,7 +483,7 @@ reportUnhandledException(
 int
 main(int argc, char const** argv)
 {
-#ifndef _NDEBUG
+#ifndef NDEBUG
     return mrdocs::mrdocs_main(argc, argv);
 #else
     try

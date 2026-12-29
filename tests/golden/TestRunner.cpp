@@ -453,7 +453,6 @@ TestRunner::
 configureLog(Session& session) const
 {
     session.log().setMinimumLevel(reporter_.getMinimumLevel());
-    session.log().setSourceLocationWarnings(false);
 }
 
 Expected<void>

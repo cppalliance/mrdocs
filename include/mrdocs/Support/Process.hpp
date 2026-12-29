@@ -12,7 +12,6 @@
 #define MRDOCS_API_SUPPORT_PROCESS_HPP
 
 #include <mrdocs/Platform.hpp>
-#include <iosfwd>
 #include <string>
 #include <string_view>
 
@@ -36,14 +35,6 @@ void
 installCrashHandlers(
     std::string_view argv0,
     std::string_view bugReportMessage);
-
-/** Write the stack trace of the calling thread to a stream.
-
-    @param os The stream to write to.
-*/
-MRDOCS_DECL
-void
-printStackTrace(std::ostream& os);
 
 /** Return the target triple LLVM was configured to compile for by default.
 
