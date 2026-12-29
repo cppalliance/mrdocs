@@ -14,7 +14,7 @@ The unit and golden suites link the `test_suite` framework from `libs/test_suite
 |`libs/<lib>/tests/`, linking only that component and `test_suite`. The handlebars golden tests also link LLVMSupport, to read their JSON fixtures.
 
 |Tests of an example project
-|The `examples/<group>/` directory that owns the example, which registers its own `add_test` rules.
+|The `examples/<group>/` directory that owns the example, which registers its own tests.
 
 |The test framework itself
 |`libs/test_suite/`.
@@ -136,6 +136,9 @@ The root build adds `tests/` when `MRDOCS_BUILD_TESTS` is on.
 
 |`mrdocs-plugin-*` tests
 |`tests/integration/plugin-api/CMakeLists.txt`, apart from the `mrdocs-plugin-example-*` tests, which the example directories under `examples/extensions/` define without the `integration` label.
+
+|`mrdocs-example-*` tests and `mrdocs-update-example-*` targets
+|The `CMakeLists.txt` files under `examples/`, which call `mrdocs_add_example`, defined in `examples/cmake/MrDocsExample.cmake`. `mrdocs-update-examples` rewrites the committed output of every one of them.
 
 |`mrdocs-extension-example-*` tests
 |`examples/extensions/<name>/CMakeLists.txt`, which calls `mrdocs_add_extension_example`, defined in `examples/extensions/CMakeLists.txt`. They carry the `integration` label.

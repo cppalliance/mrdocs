@@ -9,6 +9,6 @@ mrdocs --config=mrdocs.yml
 cmake -S . -B build && ctest --test-dir build
 ```
 
-`CMakeLists.txt` registers the check as a CTest test, standalone against an installed MrDocs or inside the MrDocs build. `report.py` writes the diagnostics to `report.txt`, which the No-op page includes. `python report.py --check` fails when the file is out of date.
+`CMakeLists.txt` registers the check as a CTest test, standalone against an installed MrDocs or inside the MrDocs build. `report.py` writes the diagnostics to `report.txt`, which the No-op page includes, next to the script or in the directory given by `--output=<dir>`. In the MrDocs build, the `mrdocs-example-generators-noop-documentation-check-report` test fails when the file is out of date, and the `mrdocs-update-example-generators-noop-documentation-check-report` target rewrites it.
 
 See `generators/noop.adoc` in the documentation.
