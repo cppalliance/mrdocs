@@ -13,6 +13,7 @@
 #include <mrdocs/Metadata/Attributes.hpp>
 #include <mrdocs/Metadata/DocComment.hpp>
 #include <mrdocs/Metadata/Specifiers/OperatorKind.hpp>
+#include <mrdocs/Metadata/Specifiers/StorageClassKind.hpp>
 #include <mrdocs/Metadata/Symbol/Function.hpp>
 #include <mrdocs/Metadata/Symbol/FunctionClass.hpp>
 #include <mrdocs/Metadata/Symbol/Namespace.hpp>
@@ -31,7 +32,7 @@ namespace mrdocs {
 namespace {
 
 // Reset the CXXMethodDecl-specific fields that do not apply
-// to a free function synthesized from an operator() overload.
+// to the function synthesized from an operator() overload.
 void
 clearMethodQualifiers(FunctionSymbol& F)
 {
@@ -265,6 +266,9 @@ processVariable(
     // members.
     ExtractionMode const mode = V.Extraction;
 
+    Symbol const* parent = corpus_.find(V.Parent);
+    bool const isMember = parent && parent->isRecord();
+
     // For each operator() overload, create a synthetic
     // FunctionSymbol named after the variable. The OverloadsFinalizer
     // (which runs later) will naturally group same-named functions
@@ -289,6 +293,13 @@ processVariable(
         synth->Extraction = mode;
         synth->Loc        = V.Loc;
         clearMethodQualifiers(*synth);
+        // A static data member becomes a static member function. At namespace
+        // scope, `static` gives internal linkage to variables and functions
+        // alike. The other storage classes don't carry over to a function.
+        synth->IsRecordMethod = isMember;
+        synth->StorageClass = V.StorageClass == StorageClassKind::Static
+            ? StorageClassKind::Static
+            : StorageClassKind::None;
         addAttributes(*synth, V);
 
         // Template: use the variable's template info when the

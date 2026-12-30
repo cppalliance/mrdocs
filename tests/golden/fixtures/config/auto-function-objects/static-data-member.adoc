@@ -1,0 +1,152 @@
+= Reference
+:mrdocs:
+
+[#index]
+== Global index
+
+=== Types
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#ops[`ops`] 
+| Operations on values
+|===
+
+
+=== Functions
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#scale[`scale`] 
+| Scale a value
+|===
+
+
+[#ops]
+== ops
+
+Operations on values
+
+=== Synopsis
+
+Declared in `&lt;static&hyphen;data&hyphen;member&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+struct ops;
+----
+
+=== Static Member Functions
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#ops-halve[`halve`] 
+| Halve a value
+| link:#ops-scale[`scale`] 
+| Scale a value
+|===
+
+
+[#ops-halve]
+== link:#ops[ops]::halve
+
+Halve a value
+
+=== Synopsis
+
+Declared in `&lt;static&hyphen;data&hyphen;member&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+static
+double
+halve(double x);
+----
+
+=== Return Value
+
+Half the value&period;
+
+=== Parameters
+
+[cols="1,4"]
+|===
+| Name| Description
+| *x*
+| The value&period;
+|===
+
+[#ops-scale]
+== link:#ops[ops]::scale
+
+Scale a value
+
+=== Synopsis
+
+Declared in `&lt;static&hyphen;data&hyphen;member&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+constexpr
+static
+double
+scale(double x);
+----
+
+[NOTE]
+====
+This function is defined as an https://en.cppreference.com/cpp/algorithm/ranges#Algorithm_function_objects[Algorithm Function Object (AFO)].
+====
+
+=== Return Value
+
+The scaled value&period;
+
+=== Parameters
+
+[cols="1,4"]
+|===
+| Name| Description
+| *x*
+| The value&period;
+|===
+
+[#scale]
+== scale
+
+Scale a value
+
+=== Synopsis
+
+Declared in `&lt;static&hyphen;data&hyphen;member&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+constexpr
+double
+scale(double x);
+----
+
+[NOTE]
+====
+This function is defined as an https://en.cppreference.com/cpp/algorithm/ranges#Algorithm_function_objects[Algorithm Function Object (AFO)].
+====
+
+=== Return Value
+
+The scaled value&period;
+
+=== Parameters
+
+[cols="1,4"]
+|===
+| Name| Description
+| *x*
+| The value&period;
+|===
+
+
+[.small]#Created with https://www.mrdocs.com[MrDocs]#

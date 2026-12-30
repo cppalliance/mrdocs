@@ -1980,6 +1980,8 @@
     </named>
   </returnType>
   <funcClass>normal</funcClass>
+  <storageClass>static</storageClass>
+  <isRecordMethod/>
   <functionObjectImpl>4Z4tqYfAioZkBTFSkEweH3QavQKy</functionObjectImpl>
 </function>
 <record>
@@ -2269,6 +2271,8 @@
     </named>
   </returnType>
   <funcClass>normal</funcClass>
+  <storageClass>static</storageClass>
+  <isRecordMethod/>
   <functionObjectImpl>N9Lj7T4ZMnikGkesurhw24VY7G6</functionObjectImpl>
 </function>
 <record>

@@ -591,6 +591,8 @@
   </template>
   <funcClass>normal</funcClass>
   <constexpr>constexpr</constexpr>
+  <storageClass>static</storageClass>
+  <isRecordMethod/>
   <functionObjectImpl>bYMErcoNmdjtkDpswTcNgHtC5tD</functionObjectImpl>
 </function>
 <record>

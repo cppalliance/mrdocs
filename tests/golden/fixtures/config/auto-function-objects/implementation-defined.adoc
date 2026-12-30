@@ -91,6 +91,7 @@ Declared in `&lt;implementation&hyphen;defined&period;cpp&gt;`
 ----
 template&lt;typename T&gt;
 constexpr
+static
 double
 norm(T const& z);
 ----

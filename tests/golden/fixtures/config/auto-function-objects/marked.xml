@@ -488,6 +488,8 @@
   </params>
   <funcClass>normal</funcClass>
   <constexpr>constexpr</constexpr>
+  <storageClass>static</storageClass>
+  <isRecordMethod/>
   <functionObjectImpl>4WCLmEzArnDdJH36My4H5CwNg9QG</functionObjectImpl>
 </function>
 <function>

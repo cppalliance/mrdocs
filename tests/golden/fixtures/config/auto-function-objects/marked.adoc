@@ -44,6 +44,7 @@ Declared in `&lt;marked&period;cpp&gt;`
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
 constexpr
+static
 int
 instance(int x);
 ----
