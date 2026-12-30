@@ -246,17 +246,20 @@ FunctionObjectFinalizer::
 findCallOperatorOverloads(RecordSymbol const& R) const
 {
     std::vector<SymbolID> result;
-    for (SymbolID const& fid : R.Interface.Public.Functions)
+    auto isCallOperator = [this](SymbolID const& fid)
     {
         Symbol const* sym = corpus_.find(fid);
-        MRDOCS_CHECK_OR_CONTINUE(sym);
-        auto const* func = sym->asFunctionPtr();
-        MRDOCS_CHECK_OR_CONTINUE(func);
-        if (func->OverloadedOperator == OperatorKind::Call)
-        {
-            result.push_back(fid);
-        }
-    }
+        MRDOCS_CHECK_OR(sym, false);
+        FunctionSymbol const* func = sym->asFunctionPtr();
+        MRDOCS_CHECK_OR(func, false);
+        return func->OverloadedOperator == OperatorKind::Call;
+    };
+    // An `operator()` can be static since C++23.
+    RecordTranche const& members = R.Interface.Public;
+    std::ranges::copy_if(
+        members.Functions, std::back_inserter(result), isCallOperator);
+    std::ranges::copy_if(
+        members.StaticFunctions, std::back_inserter(result), isCallOperator);
     return result;
 }
 

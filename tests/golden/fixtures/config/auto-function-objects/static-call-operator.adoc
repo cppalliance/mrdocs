@@ -1,0 +1,137 @@
+= Reference
+:mrdocs:
+
+[#index]
+== Global namespace
+
+=== Namespaces
+
+[cols="1"]
+|===
+| Name
+| link:#lib[`lib`] 
+|===
+
+
+[#lib]
+== lib
+
+=== Functions
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#lib-convert-0b[`convert`] 
+| `convert` overloads
+| link:#lib-scale[`scale`] 
+| Scale a value
+|===
+
+
+[#lib-convert-0b]
+== link:#lib[lib]::convert
+
+`convert` overloads
+
+=== Synopses
+
+Declared in `&lt;static&hyphen;call&hyphen;operator&period;cpp&gt;`
+
+Convert a character
+
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+double
+link:#lib-convert-0a[convert](char x);
+----
+
+[.small]#link:#lib-convert-0a[_» more&period;&period;&period;_]#
+
+Convert an integer
+
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+double
+link:#lib-convert-07[convert](int x);
+----
+
+[.small]#link:#lib-convert-07[_» more&period;&period;&period;_]#
+
+[#lib-convert-0a]
+== link:#lib[lib]::convert
+
+Convert a character
+
+=== Synopsis
+
+Declared in `&lt;static&hyphen;call&hyphen;operator&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+double
+convert(char x);
+----
+
+[NOTE]
+====
+This function is defined as an https://en.cppreference.com/cpp/algorithm/ranges#Algorithm_function_objects[Algorithm Function Object (AFO)].
+====
+
+[#lib-convert-07]
+== link:#lib[lib]::convert
+
+Convert an integer
+
+=== Synopsis
+
+Declared in `&lt;static&hyphen;call&hyphen;operator&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+double
+convert(int x);
+----
+
+[NOTE]
+====
+This function is defined as an https://en.cppreference.com/cpp/algorithm/ranges#Algorithm_function_objects[Algorithm Function Object (AFO)].
+====
+
+[#lib-scale]
+== link:#lib[lib]::scale
+
+Scale a value
+
+=== Synopsis
+
+Declared in `&lt;static&hyphen;call&hyphen;operator&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+constexpr
+double
+scale(double x);
+----
+
+[NOTE]
+====
+This function is defined as an https://en.cppreference.com/cpp/algorithm/ranges#Algorithm_function_objects[Algorithm Function Object (AFO)].
+====
+
+=== Return Value
+
+The scaled value&period;
+
+=== Parameters
+
+[cols="1,4"]
+|===
+| Name| Description
+| *x*
+| The value&period;
+|===
+
+
+[.small]#Created with https://www.mrdocs.com[MrDocs]#
