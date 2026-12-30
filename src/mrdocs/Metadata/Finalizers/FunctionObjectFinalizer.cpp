@@ -10,6 +10,7 @@
 //
 
 #include "FunctionObjectFinalizer.hpp"
+#include <mrdocs/Metadata/Attributes.hpp>
 #include <mrdocs/Metadata/DocComment.hpp>
 #include <mrdocs/Metadata/Specifiers/OperatorKind.hpp>
 #include <mrdocs/Metadata/Symbol/Function.hpp>
@@ -47,6 +48,22 @@ clearMethodQualifiers(FunctionSymbol& F)
     F.HasOverrideAttr               = false;
     F.IsExplicitObjectMemberFunction = false;
     F.Explicit                      = {};
+}
+
+// Put the attributes of the variable before those of its `operator()`,
+// without repeating the ones that are the same on both.
+void
+addAttributes(
+    FunctionSymbol& F,
+    VariableSymbol const& V)
+{
+    std::erase_if(F.Attributes,
+        [&V](Polymorphic<Attribute> const& attribute)
+        {
+            return std::ranges::contains(V.Attributes, attribute);
+        });
+    F.Attributes.insert(
+        F.Attributes.begin(), V.Attributes.begin(), V.Attributes.end());
 }
 
 } // anonymous namespace
@@ -272,6 +289,7 @@ processVariable(
         synth->Extraction = mode;
         synth->Loc        = V.Loc;
         clearMethodQualifiers(*synth);
+        addAttributes(*synth, V);
 
         // Template: use the variable's template info when the
         // variable is a variable template.
