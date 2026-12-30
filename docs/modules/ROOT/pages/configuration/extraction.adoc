@@ -71,7 +71,7 @@ include::example$snippets/options/sfinae/sfinae.adoc[tags=!footer]
 
 == Algorithm function objects
 
-An https://en.cppreference.com/cpp/algorithm/ranges#Algorithm_function_objects[Algorithm Function Object (AFO)^] is a https://en.cppreference.com/w/cpp/language/constexpr[`constexpr`^] variable of an unnamed type whose only public members are `operator()` overloads. The variable is what the caller invokes; the type is an implementation detail. xref:configuration/reference.adoc#auto-function-objects_option[`auto-function-objects`] detects the idiom and presents the variable's page as if it were a function, using the call operator's doc comment, parameters, and return type. When `operator()` is undocumented, the variable's own comment is used instead; the type's comment never is:
+An https://en.cppreference.com/cpp/algorithm/ranges#Algorithm_function_objects[Algorithm Function Object (AFO)^] is a https://en.cppreference.com/w/cpp/language/constexpr[`constexpr`^] variable of an unnamed type whose only public members are `operator()` overloads. The variable is what the caller invokes; the type is an implementation detail. xref:configuration/reference.adoc#auto-function-objects_option[`auto-function-objects`] detects the idiom and presents the variable's page as if it were a function, using the call operator's doc comment, parameters, and return type. When `operator()` is undocumented, the variable's own comment is used instead; otherwise, only its `@tparam` commands for its own template parameters are. The type's comment is never used:
 
 .`include/numerics/clamp.hpp`
 [source,cpp]

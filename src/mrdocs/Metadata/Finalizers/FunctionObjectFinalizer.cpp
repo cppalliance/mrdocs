@@ -10,8 +10,10 @@
 //
 
 #include "FunctionObjectFinalizer.hpp"
+#include <mrdocs/Metadata/Attributes.hpp>
 #include <mrdocs/Metadata/DocComment.hpp>
 #include <mrdocs/Metadata/Specifiers/OperatorKind.hpp>
+#include <mrdocs/Metadata/Specifiers/StorageClassKind.hpp>
 #include <mrdocs/Metadata/Symbol/Function.hpp>
 #include <mrdocs/Metadata/Symbol/FunctionClass.hpp>
 #include <mrdocs/Metadata/Symbol/Namespace.hpp>
@@ -22,15 +24,20 @@
 #include <mrdocs/Metadata/Symbol/Variable.hpp>
 #include <mrdocs/Support/Error/Assert.hpp>
 #include <mrdocs/Support/Reporter.hpp>
+#include <mrdocs/Support/String/String.hpp>
 #include <algorithm>
 #include <format>
+#include <iterator>
+#include <string>
+#include <string_view>
+#include <utility>
 
 namespace mrdocs {
 
 namespace {
 
 // Reset the CXXMethodDecl-specific fields that do not apply
-// to a free function synthesized from an operator() overload.
+// to the function synthesized from an operator() overload.
 void
 clearMethodQualifiers(FunctionSymbol& F)
 {
@@ -47,6 +54,117 @@ clearMethodQualifiers(FunctionSymbol& F)
     F.HasOverrideAttr               = false;
     F.IsExplicitObjectMemberFunction = false;
     F.Explicit                      = {};
+}
+
+// Put the attributes of the variable before those of its `operator()`,
+// without repeating the ones that are the same on both.
+void
+addAttributes(
+    FunctionSymbol& F,
+    VariableSymbol const& V)
+{
+    std::erase_if(F.Attributes,
+        [&V](Polymorphic<Attribute> const& attribute)
+        {
+            return std::ranges::contains(V.Attributes, attribute);
+        });
+    F.Attributes.insert(
+        F.Attributes.begin(), V.Attributes.begin(), V.Attributes.end());
+}
+
+// Whether the token at position `i` of an expression is `or`, as opposed to
+// an identifier that contains these letters.
+bool
+isOrToken(
+    std::string_view expr,
+    std::size_t i)
+{
+    auto isIdentifierChar = [](char c)
+    {
+        return isAlphaNumeric(c) || c == '_';
+    };
+    std::string_view const before = expr.substr(0, i);
+    std::string_view const rest = expr.substr(i);
+    return rest.starts_with("or") &&
+        (before.empty() || !isIdentifierChar(before.back())) &&
+        (rest.size() == 2 || !isIdentifierChar(rest[2]));
+}
+
+// Whether an expression has an `||`, or an `or`, outside any brackets.
+bool
+isDisjunction(std::string_view expr)
+{
+    int depth = 0;
+    bool result = false;
+    for (std::size_t i = 0; i < expr.size(); ++i)
+    {
+        bool const opens = std::string_view("([{").contains(expr[i]);
+        bool const closes = std::string_view(")]}").contains(expr[i]);
+        depth += int(opens) - int(closes);
+        result |= depth == 0 &&
+            (expr.substr(i).starts_with("||") || isOrToken(expr, i));
+    }
+    return result;
+}
+
+// The conjunction of two constraints, either of which can be empty.
+ExprInfo
+conjunction(
+    ExprInfo const& a,
+    ExprInfo const& b)
+{
+    auto operand = [](ExprInfo const& e)
+    {
+        return isDisjunction(e.Written) ? "(" + e.Written + ")" : e.Written;
+    };
+    ExprInfo result = a.Written.empty() ? b : a;
+    if (!a.Written.empty() && !b.Written.empty())
+    {
+        result.Written = operand(a) + " && " + operand(b);
+    }
+    return result;
+}
+
+// Put the template parameters of the variable, which the caller always
+// names, before those of its `operator()`, which are usually deduced.
+void
+addTemplateParameters(
+    FunctionSymbol& F,
+    TemplateInfo const& variable)
+{
+    TemplateInfo merged = variable;
+    if (F.Template)
+    {
+        std::ranges::copy(F.Template->Params, std::back_inserter(merged.Params));
+        merged.Requires = conjunction(variable.Requires, F.Template->Requires);
+    }
+    F.Template = std::move(merged);
+}
+
+// Add the documentation of the template parameters of the variable, which
+// the comment of its `operator()` usually leaves out. The other template
+// parameters documented on the variable may belong to another overload.
+void
+addTemplateParameterDocs(
+    DocComment& doc,
+    VariableSymbol const& V)
+{
+    std::vector<doc::TParamBlock> tparams;
+    for (doc::TParamBlock const& tparam : V.doc->tparams)
+    {
+        bool const isDocumented = std::ranges::contains(
+            doc.tparams, tparam.name, &doc::TParamBlock::name);
+        bool const isOfVariable = std::ranges::any_of(V.Template->Params,
+            [&tparam](Polymorphic<TParam> const& P)
+            {
+                return P->Name == tparam.name;
+            });
+        if (isOfVariable && !isDocumented)
+        {
+            tparams.push_back(tparam);
+        }
+    }
+    doc.tparams.insert(doc.tparams.begin(), tparams.begin(), tparams.end());
 }
 
 } // anonymous namespace
@@ -128,17 +246,20 @@ FunctionObjectFinalizer::
 findCallOperatorOverloads(RecordSymbol const& R) const
 {
     std::vector<SymbolID> result;
-    for (SymbolID const& fid : R.Interface.Public.Functions)
+    auto isCallOperator = [this](SymbolID const& fid)
     {
         Symbol const* sym = corpus_.find(fid);
-        MRDOCS_CHECK_OR_CONTINUE(sym);
-        auto const* func = sym->asFunctionPtr();
-        MRDOCS_CHECK_OR_CONTINUE(func);
-        if (func->OverloadedOperator == OperatorKind::Call)
-        {
-            result.push_back(fid);
-        }
-    }
+        MRDOCS_CHECK_OR(sym, false);
+        FunctionSymbol const* func = sym->asFunctionPtr();
+        MRDOCS_CHECK_OR(func, false);
+        return func->OverloadedOperator == OperatorKind::Call;
+    };
+    // An `operator()` can be static since C++23.
+    RecordTranche const& members = R.Interface.Public;
+    std::ranges::copy_if(
+        members.Functions, std::back_inserter(result), isCallOperator);
+    std::ranges::copy_if(
+        members.StaticFunctions, std::back_inserter(result), isCallOperator);
     return result;
 }
 
@@ -168,8 +289,11 @@ processVariable(
     std::vector<SymbolID>& sourceList,
     std::vector<SymbolID>& targetList)
 {
-    // Resolve the variable's type to a record.
-    if (V.Type.valueless_after_move())
+    // Only a variable that is shown becomes a function, and its type must
+    // resolve to a record.
+    bool const isShown = V.Extraction == ExtractionMode::Regular ||
+        V.Extraction == ExtractionMode::SeeBelow;
+    if (!isShown || V.Type.valueless_after_move())
     {
         return false;
     }
@@ -241,6 +365,13 @@ processVariable(
         return false;
     }
 
+    // Marking the type also marks a variable that is one of its static
+    // members.
+    ExtractionMode const mode = V.Extraction;
+
+    Symbol const* parent = corpus_.find(V.Parent);
+    bool const isMember = parent && parent->isRecord();
+
     // For each operator() overload, create a synthetic
     // FunctionSymbol named after the variable. The OverloadsFinalizer
     // (which runs later) will naturally group same-named functions
@@ -262,14 +393,21 @@ processVariable(
         synth->Name       = V.Name;
         synth->Parent     = V.Parent;
         synth->Access     = V.Access;
-        synth->Extraction = ExtractionMode::Regular;
+        synth->Extraction = mode;
+        synth->Loc        = V.Loc;
         clearMethodQualifiers(*synth);
+        // A static data member becomes a static member function. At namespace
+        // scope, `static` gives internal linkage to variables and functions
+        // alike. The other storage classes don't carry over to a function.
+        synth->IsRecordMethod = isMember;
+        synth->StorageClass = V.StorageClass == StorageClassKind::Static
+            ? StorageClassKind::Static
+            : StorageClassKind::None;
+        addAttributes(*synth, V);
 
-        // Template: use the variable's template info when the
-        // variable is a variable template.
         if (V.Template)
         {
-            synth->Template = V.Template;
+            addTemplateParameters(*synth, *V.Template);
         }
 
         // Back-reference to the implementation type.
@@ -280,6 +418,10 @@ processVariable(
         if (!synth->doc && V.doc)
         {
             synth->doc = V.doc;
+        }
+        else if (V.doc && V.Template)
+        {
+            addTemplateParameterDocs(*synth->doc, V);
         }
 
         targetList.push_back(synth->id);
