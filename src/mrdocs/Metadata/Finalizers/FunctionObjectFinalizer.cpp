@@ -24,8 +24,13 @@
 #include <mrdocs/Metadata/Symbol/Variable.hpp>
 #include <mrdocs/Support/Error/Assert.hpp>
 #include <mrdocs/Support/Reporter.hpp>
+#include <mrdocs/Support/String/String.hpp>
 #include <algorithm>
 #include <format>
+#include <iterator>
+#include <string>
+#include <string_view>
+#include <utility>
 
 namespace mrdocs {
 
@@ -65,6 +70,101 @@ addAttributes(
         });
     F.Attributes.insert(
         F.Attributes.begin(), V.Attributes.begin(), V.Attributes.end());
+}
+
+// Whether the token at position `i` of an expression is `or`, as opposed to
+// an identifier that contains these letters.
+bool
+isOrToken(
+    std::string_view expr,
+    std::size_t i)
+{
+    auto isIdentifierChar = [](char c)
+    {
+        return isAlphaNumeric(c) || c == '_';
+    };
+    std::string_view const before = expr.substr(0, i);
+    std::string_view const rest = expr.substr(i);
+    return rest.starts_with("or") &&
+        (before.empty() || !isIdentifierChar(before.back())) &&
+        (rest.size() == 2 || !isIdentifierChar(rest[2]));
+}
+
+// Whether an expression has an `||`, or an `or`, outside any brackets.
+bool
+isDisjunction(std::string_view expr)
+{
+    int depth = 0;
+    bool result = false;
+    for (std::size_t i = 0; i < expr.size(); ++i)
+    {
+        bool const opens = std::string_view("([{").contains(expr[i]);
+        bool const closes = std::string_view(")]}").contains(expr[i]);
+        depth += int(opens) - int(closes);
+        result |= depth == 0 &&
+            (expr.substr(i).starts_with("||") || isOrToken(expr, i));
+    }
+    return result;
+}
+
+// The conjunction of two constraints, either of which can be empty.
+ExprInfo
+conjunction(
+    ExprInfo const& a,
+    ExprInfo const& b)
+{
+    auto operand = [](ExprInfo const& e)
+    {
+        return isDisjunction(e.Written) ? "(" + e.Written + ")" : e.Written;
+    };
+    ExprInfo result = a.Written.empty() ? b : a;
+    if (!a.Written.empty() && !b.Written.empty())
+    {
+        result.Written = operand(a) + " && " + operand(b);
+    }
+    return result;
+}
+
+// Put the template parameters of the variable, which the caller always
+// names, before those of its `operator()`, which are usually deduced.
+void
+addTemplateParameters(
+    FunctionSymbol& F,
+    TemplateInfo const& variable)
+{
+    TemplateInfo merged = variable;
+    if (F.Template)
+    {
+        std::ranges::copy(F.Template->Params, std::back_inserter(merged.Params));
+        merged.Requires = conjunction(variable.Requires, F.Template->Requires);
+    }
+    F.Template = std::move(merged);
+}
+
+// Add the documentation of the template parameters of the variable, which
+// the comment of its `operator()` usually leaves out. The other template
+// parameters documented on the variable may belong to another overload.
+void
+addTemplateParameterDocs(
+    DocComment& doc,
+    VariableSymbol const& V)
+{
+    std::vector<doc::TParamBlock> tparams;
+    for (doc::TParamBlock const& tparam : V.doc->tparams)
+    {
+        bool const isDocumented = std::ranges::contains(
+            doc.tparams, tparam.name, &doc::TParamBlock::name);
+        bool const isOfVariable = std::ranges::any_of(V.Template->Params,
+            [&tparam](Polymorphic<TParam> const& P)
+            {
+                return P->Name == tparam.name;
+            });
+        if (isOfVariable && !isDocumented)
+        {
+            tparams.push_back(tparam);
+        }
+    }
+    doc.tparams.insert(doc.tparams.begin(), tparams.begin(), tparams.end());
 }
 
 } // anonymous namespace
@@ -302,11 +402,9 @@ processVariable(
             : StorageClassKind::None;
         addAttributes(*synth, V);
 
-        // Template: use the variable's template info when the
-        // variable is a variable template.
         if (V.Template)
         {
-            synth->Template = V.Template;
+            addTemplateParameters(*synth, *V.Template);
         }
 
         // Back-reference to the implementation type.
@@ -317,6 +415,10 @@ processVariable(
         if (!synth->doc && V.doc)
         {
             synth->doc = V.doc;
+        }
+        else if (V.doc && V.Template)
+        {
+            addTemplateParameterDocs(*synth->doc, V);
         }
 
         targetList.push_back(synth->id);

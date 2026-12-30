@@ -1,0 +1,417 @@
+= Reference
+:mrdocs:
+
+[#index]
+== Global index
+
+=== Functions
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#convert[`convert`] 
+| Convert a value
+| link:#parse[`parse`] 
+| Parse a value
+| link:#print[`print`] 
+| Print a value
+| link:#round[`round`] 
+| Round a value
+| link:#round_down[`round&lowbar;down`] 
+| Round a value
+| link:#round_up[`round&lowbar;up`] 
+| Round a value
+| link:#show-0d[`show`] 
+| `show` overloads
+|===
+
+
+=== Concepts
+
+[cols="1"]
+|===
+| Name
+| link:#Number[`Number`] 
+|===
+
+
+[#convert]
+== convert
+
+Convert a value
+
+=== Synopsis
+
+Declared in `&lt;template&hyphen;parameters&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+template&lt;
+    typename To,
+    typename From&gt;
+To
+convert(From const& x);
+----
+
+[NOTE]
+====
+This function is defined as an https://en.cppreference.com/cpp/algorithm/ranges#Algorithm_function_objects[Algorithm Function Object (AFO)].
+====
+
+=== Return Value
+
+The converted value&period;
+
+=== Template Parameters
+
+[cols="1,4"]
+|===
+| Name| Description
+| *To*
+| The type to convert to&period;
+| *From*
+| The type of the value&period;
+|===
+
+=== Parameters
+
+[cols="1,4"]
+|===
+| Name| Description
+| *x*
+| The value&period;
+|===
+
+[#parse]
+== parse
+
+Parse a value
+
+=== Synopsis
+
+Declared in `&lt;template&hyphen;parameters&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+template&lt;typename To&gt;
+To
+parse(auto const& x);
+----
+
+[NOTE]
+====
+This function is defined as an https://en.cppreference.com/cpp/algorithm/ranges#Algorithm_function_objects[Algorithm Function Object (AFO)].
+====
+
+=== Return Value
+
+The parsed value&period;
+
+=== Template Parameters
+
+[cols="1,4"]
+|===
+| Name| Description
+| *To*
+| The type to parse to&period;
+|===
+
+=== Parameters
+
+[cols="1,4"]
+|===
+| Name| Description
+| *x*
+| The value&period;
+|===
+
+[#print]
+== print
+
+Print a value
+
+=== Synopsis
+
+Declared in `&lt;template&hyphen;parameters&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+template&lt;typename T&gt;
+void
+print(T const& x);
+----
+
+[NOTE]
+====
+This function is defined as an https://en.cppreference.com/cpp/algorithm/ranges#Algorithm_function_objects[Algorithm Function Object (AFO)].
+====
+
+=== Template Parameters
+
+[cols="1,4"]
+|===
+| Name| Description
+| *T*
+| The type of the value&period;
+|===
+
+=== Parameters
+
+[cols="1,4"]
+|===
+| Name| Description
+| *x*
+| The value&period;
+|===
+
+[#round]
+== round
+
+Round a value
+
+=== Synopsis
+
+Declared in `&lt;template&hyphen;parameters&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+template&lt;
+    typename To,
+    typename From&gt;
+requires (Number&lt;To&gt; or (sizeof(To) &equals;&equals; 1)) &amp;&amp; (Number&lt;From&gt; &verbar;&verbar; (sizeof(From) &equals;&equals; 1))
+To
+round(From const& x);
+----
+
+[NOTE]
+====
+This function is defined as an https://en.cppreference.com/cpp/algorithm/ranges#Algorithm_function_objects[Algorithm Function Object (AFO)].
+====
+
+=== Return Value
+
+The rounded value&period;
+
+=== Template Parameters
+
+[cols="1,4"]
+|===
+| Name| Description
+| *To*
+| The type to round to&period;
+| *From*
+| The type of the value&period;
+|===
+
+=== Parameters
+
+[cols="1,4"]
+|===
+| Name| Description
+| *x*
+| The value&period;
+|===
+
+[#round_down]
+== round&lowbar;down
+
+Round a value
+
+=== Synopsis
+
+Declared in `&lt;template&hyphen;parameters&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+template&lt;
+    typename To,
+    typename From&gt;
+requires (Number&lt;To&gt;
+        or (sizeof(To) &equals;&equals; 1)) &amp;&amp; (Number&lt;From&gt; &verbar;&verbar; (sizeof(From) &equals;&equals; 1))
+To
+round&lowbar;down(From const& x);
+----
+
+[NOTE]
+====
+This function is defined as an https://en.cppreference.com/cpp/algorithm/ranges#Algorithm_function_objects[Algorithm Function Object (AFO)].
+====
+
+=== Return Value
+
+The rounded value&period;
+
+=== Template Parameters
+
+[cols="1,4"]
+|===
+| Name| Description
+| *To*
+| The type to round to&period;
+| *From*
+| The type of the value&period;
+|===
+
+=== Parameters
+
+[cols="1,4"]
+|===
+| Name| Description
+| *x*
+| The value&period;
+|===
+
+[#round_up]
+== round&lowbar;up
+
+Round a value
+
+=== Synopsis
+
+Declared in `&lt;template&hyphen;parameters&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+template&lt;
+    typename To,
+    typename From&gt;
+requires ((Number&lt;To&gt;)or(sizeof(To) &equals;&equals; 1)) &amp;&amp; (Number&lt;From&gt; &verbar;&verbar; (sizeof(From) &equals;&equals; 1))
+To
+round&lowbar;up(From const& x);
+----
+
+[NOTE]
+====
+This function is defined as an https://en.cppreference.com/cpp/algorithm/ranges#Algorithm_function_objects[Algorithm Function Object (AFO)].
+====
+
+=== Return Value
+
+The rounded value&period;
+
+=== Template Parameters
+
+[cols="1,4"]
+|===
+| Name| Description
+| *To*
+| The type to round to&period;
+| *From*
+| The type of the value&period;
+|===
+
+=== Parameters
+
+[cols="1,4"]
+|===
+| Name| Description
+| *x*
+| The value&period;
+|===
+
+[#show-0d]
+== show
+
+`show` overloads
+
+=== Synopses
+
+Declared in `&lt;template&hyphen;parameters&period;cpp&gt;`
+
+Show an integer
+
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+void
+link:#show-0f[show](int x);
+----
+
+[.small]#link:#show-0f[_» more&period;&period;&period;_]#
+
+Show a value
+
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+template&lt;typename T&gt;
+void
+link:#show-00[show](T const& x);
+----
+
+[.small]#link:#show-00[_» more&period;&period;&period;_]#
+
+=== Template Parameters
+
+[cols="1,4"]
+|===
+| Name| Description
+| *T*
+| The type of the value&period;
+|===
+
+[#show-0f]
+== show
+
+Show an integer
+
+=== Synopsis
+
+Declared in `&lt;template&hyphen;parameters&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+void
+show(int x);
+----
+
+[NOTE]
+====
+This function is defined as an https://en.cppreference.com/cpp/algorithm/ranges#Algorithm_function_objects[Algorithm Function Object (AFO)].
+====
+
+[#show-00]
+== show
+
+Show a value
+
+=== Synopsis
+
+Declared in `&lt;template&hyphen;parameters&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+template&lt;typename T&gt;
+void
+show(T const& x);
+----
+
+[NOTE]
+====
+This function is defined as an https://en.cppreference.com/cpp/algorithm/ranges#Algorithm_function_objects[Algorithm Function Object (AFO)].
+====
+
+=== Template Parameters
+
+[cols="1,4"]
+|===
+| Name| Description
+| *T*
+| The type of the value&period;
+|===
+
+[#Number]
+== Number
+
+=== Synopsis
+
+Declared in `&lt;template&hyphen;parameters&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+template&lt;typename T&gt;
+concept Number = requires(T t) &lcub; t &plus; t&semi; &rcub;;
+----
+
+
+[.small]#Created with https://www.mrdocs.com[MrDocs]#
