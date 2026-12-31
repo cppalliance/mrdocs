@@ -552,14 +552,22 @@ public:
         return has_value();
     }
 
-    /** Value access. Preconditions: has_value() is true.
+    /** Return the contained value, or throw `std::bad_optional_access`.
+
+        Unlike `operator*`, which asserts that a value is present, this
+        function throws when the optional is empty, in every build.
 
         @return A reference to the contained value.
+
+        @throws std::bad_optional_access When the optional is empty.
     */
     constexpr value_type&
-    value() & noexcept
+    value() &
     {
-        MRDOCS_ASSERT(has_value());
+        if (!has_value())
+        {
+            throw std::bad_optional_access();
+        }
         if constexpr (uses_nullable_traits)
         {
             return s_;
@@ -572,9 +580,12 @@ public:
 
     /// @copydoc value() &
     constexpr value_type const&
-    value() const& noexcept
+    value() const&
     {
-        MRDOCS_ASSERT(has_value());
+        if (!has_value())
+        {
+            throw std::bad_optional_access();
+        }
         if constexpr (uses_nullable_traits)
         {
             return s_;
@@ -587,9 +598,12 @@ public:
 
     /// @copydoc value() &
     constexpr value_type&&
-    value() && noexcept
+    value() &&
     {
-        MRDOCS_ASSERT(has_value());
+        if (!has_value())
+        {
+            throw std::bad_optional_access();
+        }
         if constexpr (uses_nullable_traits)
         {
             return std::move(s_);
@@ -602,9 +616,12 @@ public:
 
     /// @copydoc value() &
     constexpr value_type const&&
-    value() const&& noexcept
+    value() const&&
     {
-        MRDOCS_ASSERT(has_value());
+        if (!has_value())
+        {
+            throw std::bad_optional_access();
+        }
         if constexpr (uses_nullable_traits)
         {
             return std::move(s_);
@@ -649,6 +666,9 @@ public:
     }
 
     /** Dereference-like access.
+
+        The precondition is `has_value()`. Use `value()` for a checked
+        access that throws when the optional is empty.
 
         @return A reference to the contained value.
     */
@@ -1028,6 +1048,9 @@ public:
     value_type&
     /** Dereference the referenced object.
 
+        The precondition is `has_value()`. Use `value()` for a checked
+        access that throws when the optional is empty.
+
         @return Reference to the bound value.
     */
     operator*() noexcept
@@ -1040,6 +1063,9 @@ public:
     value_type const&
     /** Dereference the referenced object.
 
+        The precondition is `has_value()`. Use `value()` for a checked
+        access that throws when the optional is empty.
+
         @return Reference to the bound value.
     */
     operator*() const noexcept
@@ -1050,49 +1076,81 @@ public:
 
     constexpr
     value_type&
-    /** Access the referenced object.
+    /** Return the referenced object, or throw `std::bad_optional_access`.
+
+        Unlike `operator*`, which asserts that a reference is bound, this
+        function throws when the optional is empty, in every build.
 
         @return Reference to the bound value.
+
+        @throws std::bad_optional_access When no reference is bound.
     */
-    value() & noexcept
+    value() &
     {
-        MRDOCS_ASSERT(has_value());
+        if (!has_value())
+        {
+            throw std::bad_optional_access();
+        }
         return *p_;
     }
 
     constexpr
     value_type const&
-    /** Access the referenced object.
+    /** Return the referenced object, or throw `std::bad_optional_access`.
+
+        Unlike `operator*`, which asserts that a reference is bound, this
+        function throws when the optional is empty, in every build.
 
         @return Const reference to the bound value.
+
+        @throws std::bad_optional_access When no reference is bound.
     */
-    value() const& noexcept
+    value() const&
     {
-        MRDOCS_ASSERT(has_value());
+        if (!has_value())
+        {
+            throw std::bad_optional_access();
+        }
         return *p_;
     }
 
     constexpr
     value_type&
-    /** Access the referenced object (rvalue overload).
+    /** Return the referenced object, or throw `std::bad_optional_access`.
+
+        Unlike `operator*`, which asserts that a reference is bound, this
+        function throws when the optional is empty, in every build.
 
         @return Reference to the bound value.
+
+        @throws std::bad_optional_access When no reference is bound.
     */
-    value() && noexcept
+    value() &&
     {
-        MRDOCS_ASSERT(has_value());
+        if (!has_value())
+        {
+            throw std::bad_optional_access();
+        }
         return *p_;
     }
 
     constexpr
     value_type const&
-    /** Access the referenced object (const rvalue overload).
+    /** Return the referenced object, or throw `std::bad_optional_access`.
+
+        Unlike `operator*`, which asserts that a reference is bound, this
+        function throws when the optional is empty, in every build.
 
         @return Const reference to the bound value.
+
+        @throws std::bad_optional_access When no reference is bound.
     */
-    value() const&& noexcept
+    value() const&&
     {
-        MRDOCS_ASSERT(has_value());
+        if (!has_value())
+        {
+            throw std::bad_optional_access();
+        }
         return *p_;
     }
 

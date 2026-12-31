@@ -13,6 +13,7 @@
 #include <test_suite/test_suite.hpp>
 #include <optional>
 #include <type_traits>
+#include <utility>
 
 namespace mrdocs {
 
@@ -322,9 +323,37 @@ struct OptionalTest {
         BOOST_TEST(orf != on);
     }
 
+    // `value()` on an empty optional throws in every build, for each
+    // ref-qualified overload and each storage kind
+    void
+    test_value_throws_when_empty()
+    {
+        Optional<std::string> s;
+        BOOST_TEST_THROWS(s.value(), std::bad_optional_access);
+        BOOST_TEST_THROWS(std::as_const(s).value(), std::bad_optional_access);
+        BOOST_TEST_THROWS(std::move(s).value(), std::bad_optional_access);
+        BOOST_TEST_THROWS(
+            std::move(std::as_const(s)).value(), std::bad_optional_access);
+
+        Optional<NoTraits> n;
+        BOOST_TEST_THROWS(n.value(), std::bad_optional_access);
+        BOOST_TEST_THROWS(std::as_const(n).value(), std::bad_optional_access);
+        BOOST_TEST_THROWS(std::move(n).value(), std::bad_optional_access);
+        BOOST_TEST_THROWS(
+            std::move(std::as_const(n)).value(), std::bad_optional_access);
+
+        Optional<int&> r;
+        BOOST_TEST_THROWS(r.value(), std::bad_optional_access);
+        BOOST_TEST_THROWS(std::as_const(r).value(), std::bad_optional_access);
+        BOOST_TEST_THROWS(std::move(r).value(), std::bad_optional_access);
+        BOOST_TEST_THROWS(
+            std::move(std::as_const(r)).value(), std::bad_optional_access);
+    }
+
     void
     run()
     {
+        test_value_throws_when_empty();
         test_nullable_string();
         test_nullable_unsigned();
         test_nullable_double();
