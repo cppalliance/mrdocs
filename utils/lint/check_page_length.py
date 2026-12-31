@@ -22,8 +22,7 @@ prints nothing and exits 0 otherwise. With `--sarif FILE` it also writes the
 pages over the cap as a SARIF file, under the rule `page-length` of the
 documentation invariants page.
 
-The cap is MAX_WORDS, 3000 words: the first multiple of 500 above the longest
-page, which is Defining Extensions at 2764 words.
+The cap is MAX_WORDS words.
 
 By default it checks only the pages the branch changed since the merge base of
 HEAD with the base ref, untracked ones included (see `changed_lines.py`);
