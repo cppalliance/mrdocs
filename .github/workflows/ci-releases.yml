@@ -44,30 +44,17 @@ jobs:
       contents: read
     steps:
       - name: Container Bootstrap
-        uses: alandefreitas/cpp-actions/container-bootstrap@v1.9.5
-
-      # Adds the apt source that publishes the release GCC for ubuntu:20.04, so that Setup C++ finds it.
-      - name: Add The Release GCC Source
-        if: ${{ matrix.container == 'ubuntu:20.04' }}
-        run: |
-          set -eux
-          apt-get update
-          apt-get install -y --no-install-recommends ca-certificates curl
-          mkdir -p /etc/apt/keyrings
-          curl -fsSL 'https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x60C317803A41BA51845E371A1E9377A2BA9EF27F' \
-            -o /etc/apt/keyrings/ubuntu-toolchain-r-test.asc
-          echo 'deb [signed-by=/etc/apt/keyrings/ubuntu-toolchain-r-test.asc] https://ppa.launchpadcontent.net/ubuntu-toolchain-r/test/ubuntu focal main' \
-            > /etc/apt/sources.list.d/ubuntu-toolchain-r-test.list
+        uses: alandefreitas/cpp-actions/container-bootstrap@v1.9.7
 
       - name: Setup C++
-        uses: alandefreitas/cpp-actions/setup-cpp@v1.9.5
+        uses: alandefreitas/cpp-actions/setup-cpp@v1.9.7
         id: setup-cpp
         with:
           compiler: ${{ matrix.compiler }}
           version: ${{ matrix.version }}
 
       - name: Install packages
-        uses: alandefreitas/cpp-actions/package-install@v1.9.5
+        uses: alandefreitas/cpp-actions/package-install@v1.9.7
         with:
           apt-get: build-essential asciidoctor cmake ninja-build bzip2 git rsync jq
 
@@ -99,7 +86,7 @@ jobs:
           enable-cache: false
 
       - name: Setup CMake
-        uses: alandefreitas/cpp-actions/setup-cmake@v1.9.5
+        uses: alandefreitas/cpp-actions/setup-cmake@v1.9.7
         with:
           version: '>=3.31'
 
@@ -168,7 +155,7 @@ jobs:
       # Builds the consumer plugin with the compiler of the job (GCC 15 in the
       # release container on Linux) and loads it into the package.
       - name: CMake Consumer Test (release package)
-        uses: alandefreitas/cpp-actions/cmake-workflow@v1.9.5
+        uses: alandefreitas/cpp-actions/cmake-workflow@v1.9.7
         with:
           cmake-version: '>=3.26'
           source-dir: tests/integration/cmake
@@ -193,7 +180,7 @@ jobs:
       # demo step is skipped there.
       - name: Clone Boost.URL
         if: runner.os != 'Windows'
-        uses: alandefreitas/cpp-actions/boost-clone@v1.9.5
+        uses: alandefreitas/cpp-actions/boost-clone@v1.9.7
         with:
           branch: develop
           modules: url
