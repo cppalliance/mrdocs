@@ -9,6 +9,7 @@
 #include <test_suite/detail/decomposer.hpp>
 #include <test_suite/diff.hpp>
 #include <test_suite/test_suite.hpp>
+#include <string>
 
 namespace mrdocs {
 
@@ -304,9 +305,23 @@ testTemplateArguments()
     ok("A::B<Args..., true>");
 }
 
+// An unparsable name, whatever its length, is an error and not a crash.
+void
+testLongUnparsableNames()
+{
+    for (std::size_t length: {254u, 255u, 256u, 257u, 300u, 512u})
+    {
+        std::string const name = std::string(length - 3, 'a') + "::1";
+        Expected<ParsedRef> const ref = parse<ParsedRef>(name);
+        BOOST_TEST(!ref.has_value());
+        BOOST_TEST(name.size() == length);
+    }
+}
+
 void
 run()
 {
+    testLongUnparsableNames();
     testComponents();
     testFunctionParameters();
     testParameterDeclarationSpecifiers();

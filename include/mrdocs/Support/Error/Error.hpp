@@ -366,9 +366,10 @@ formatError(
     FormatString<std::type_identity_t<Args>...> fs,
     Args&&... args)
 {
-    std::string s;
-    std::vformat_to(std::back_inserter(s), fs.fs,
-                    std::make_format_args(args...));
+    // `std::vformat` and not `std::vformat_to` into a `std::back_inserter`:
+    // libc++ overflows the buffer of the latter when a string argument
+    // with a length that is a multiple of 256 is followed by more output.
+    std::string s = std::vformat(fs.fs, std::make_format_args(args...));
     return Error(std::move(s), fs.loc);
 }
 
