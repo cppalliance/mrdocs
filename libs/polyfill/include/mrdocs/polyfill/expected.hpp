@@ -25,6 +25,18 @@
 #include <utility>
 #include <vector>
 
+// Marks a class that holds a reference to an object that something else owns.
+// Without it, GCC 14 warns that `f().value()` dangles when `f` returns an
+// `expected<T&, E>`.
+#if defined(__has_cpp_attribute)
+#  if __has_cpp_attribute(gnu::no_dangling)
+#    define MRDOCS_POLYFILL_NO_DANGLING [[gnu::no_dangling]]
+#  endif
+#endif
+#ifndef MRDOCS_POLYFILL_NO_DANGLING
+#  define MRDOCS_POLYFILL_NO_DANGLING
+#endif
+
 namespace mrdocs::polyfill {
 
 //------------------------------------------------
@@ -2578,7 +2590,7 @@ private:
     Holds either a bound reference to `T` or an unexpected error `E`.
 */
 template <class T, class E>
-class expected<T&, E> {
+class MRDOCS_POLYFILL_NO_DANGLING expected<T&, E> {
 public:
     /** Referenced value type.
     */
@@ -3732,5 +3744,7 @@ public:
 
 
 } // mrdocs
+
+#undef MRDOCS_POLYFILL_NO_DANGLING
 
 #endif
