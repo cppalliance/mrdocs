@@ -331,11 +331,14 @@ private:
     }
 };
 
+// Each file system has a working directory of its own. Translation units are
+// extracted in several threads, and each one changes the working directory to
+// the one of its compile command.
 inline llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem>
 createMrDocsFileSystem(Config const &Cfg)
 {
-    auto Real = llvm::vfs::getRealFileSystem();
-    return { new MrDocsFileSystem(Real, Cfg) };
+    return { new MrDocsFileSystem(
+        llvm::vfs::createPhysicalFileSystem(), Cfg) };
 }
 
 } // namespace mrdocs
