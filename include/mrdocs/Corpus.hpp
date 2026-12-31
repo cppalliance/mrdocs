@@ -35,8 +35,6 @@ namespace mrdocs {
 
 /// A parsed symbol reference (see lib/AST/ParseRef.hpp).
 struct ParsedRef;
-/// A component of a parsed symbol reference.
-struct ParsedRefComponent;
 /// The compilation database driving extraction.
 class MrDocsCompilationDatabase;
 
@@ -513,9 +511,8 @@ private:
     Symbol const*
     lookupImpl(
         SymbolID const& contextId,
-        ParsedRefComponent const& component,
         ParsedRef const& ref,
-        bool checkParameters) const;
+        std::size_t index) const;
 
     std::pair<Symbol const*, bool>
     lookupCacheGet(

@@ -140,6 +140,28 @@ underlyingConversion(clang::NamedDecl const* D)
     return dyn_cast<clang::CXXConversionDecl>(target);
 }
 
+// The qualifier of a using-declaration that inherits constructors, or a
+// null one if the declaration doesn't.
+clang::NestedNameSpecifier
+inheritingConstructorQualifier(clang::NamedDecl const* D)
+{
+    clang::NestedNameSpecifier result = std::nullopt;
+    if (D->getDeclName().getNameKind() ==
+        clang::DeclarationName::CXXConstructorName)
+    {
+        if (clang::UsingDecl const* UD = dyn_cast<clang::UsingDecl>(D))
+        {
+            result = UD->getQualifier();
+        }
+        else if (clang::UnresolvedUsingValueDecl const* UUVD =
+                     dyn_cast<clang::UnresolvedUsingValueDecl>(D))
+        {
+            result = UUVD->getQualifier();
+        }
+    }
+    return result;
+}
+
 } // unnamed namespace
 
 void
@@ -1457,10 +1479,7 @@ populate(
     auto INI = toName(Name, {}, NNS);
     MRDOCS_CHECK_OR(INI);
     I.IntroducedName = *INI;
-    if (clang::CXXConversionDecl const* CD = underlyingConversion(D))
-    {
-        I.IntroducedName->Identifier = conversionNameAsWritten(CD);
-    }
+    I.IntroducedName->Identifier = I.Name;
     for (clang::UsingShadowDecl const* UDS: D->shadows())
     {
         ScopeExitRestore s(mode_, Dependency);
@@ -1489,6 +1508,7 @@ populateDependentUsing(
     auto INI = toName(Name, {}, NNS);
     MRDOCS_CHECK_OR(INI);
     I.IntroducedName = *INI;
+    I.IntroducedName->Identifier = I.Name;
 }
 
 void
@@ -2470,6 +2490,17 @@ extractName(clang::NamedDecl const* D)
     if (clang::CXXConversionDecl const* CD = underlyingConversion(D))
     {
         result = conversionNameAsWritten(CD);
+    }
+    else if (Optional<Polymorphic<Name>> const base =
+                 toName(inheritingConstructorQualifier(D)))
+    {
+        // `using Base::Base;` names the constructors of `Base`, but Clang
+        // names the declaration as a constructor of the derived class,
+        // and, where the base depends on a template parameter, as a
+        // constructor of a type with no class behind it. The qualifier
+        // spells the class as written: a class, a class template
+        // specialization, an alias or a template parameter.
+        result = (*base)->Identifier;
     }
     else
     {
