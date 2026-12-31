@@ -189,7 +189,7 @@
   </doc>
   <funcClass>normal</funcClass>
   <overloadedOperator>==</overloadedOperator>
-  <members>2RihJfFRbvMrN7cXStgxuHF81Q4k gxBCmNwUGDBhSBz5WV1CeTU65pP 4V31vxXskvVWF7Knz3jsruEdJytE 2jzXq5CGVjuwE6aYoR1a7gqa8Drx</members>
+  <members>2RihJfFRbvMrN7cXStgxuHF81Q4k 2jzXq5CGVjuwE6aYoR1a7gqa8Drx gxBCmNwUGDBhSBz5WV1CeTU65pP 4V31vxXskvVWF7Knz3jsruEdJytE</members>
   <returnType>
     <named>
       <kind>named</kind>
@@ -333,6 +333,137 @@
   <funcClass>normal</funcClass>
   <overloadedOperator>==</overloadedOperator>
   <hiddenFriendOf>2z9Vuszy4EmXqepBfs7VodRc7QQk</hiddenFriendOf>
+</function>
+<function>
+  <name>operator==</name>
+  <anchor>operator_eq-07</anchor>
+  <loc>
+    <defLoc>
+      <shortPath>private-virtual-base.cpp</shortPath>
+      <sourcePath>private-virtual-base.cpp</sourcePath>
+      <lineNumber>38</lineNumber>
+      <columnNumber>5</columnNumber>
+      <documented/>
+    </defLoc>
+  </loc>
+  <kind>function</kind>
+  <id>2jzXq5CGVjuwE6aYoR1a7gqa8Drx</id>
+  <access>public</access>
+  <extraction>implementation-defined</extraction>
+  <parent>9Pt3s3weLsnWDJ6nVhDfGhaXqv9</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>Compares two virtual-base values.</literal>
+        </text>
+      </children>
+    </brief>
+    <returns>
+      <returns>
+        <kind>returns</kind>
+        <children>
+          <code>
+            <kind>code</kind>
+            <children>
+              <text>
+                <kind>text</kind>
+                <literal>true</literal>
+              </text>
+            </children>
+          </code>
+          <text>
+            <kind>text</kind>
+            <literal> if the objects are equal, </literal>
+          </text>
+          <code>
+            <kind>code</kind>
+            <children>
+              <text>
+                <kind>text</kind>
+                <literal>false</literal>
+              </text>
+            </children>
+          </code>
+          <text>
+            <kind>text</kind>
+            <literal> otherwise</literal>
+          </text>
+        </children>
+      </returns>
+    </returns>
+    <params>
+      <param>
+        <kind>param</kind>
+        <children>
+          <text>
+            <kind>text</kind>
+            <literal>The left operand</literal>
+          </text>
+        </children>
+        <name>lhs</name>
+      </param>
+      <param>
+        <kind>param</kind>
+        <children>
+          <text>
+            <kind>text</kind>
+            <literal>The right operand</literal>
+          </text>
+        </children>
+        <name>rhs</name>
+      </param>
+    </params>
+  </doc>
+  <returnType>
+    <named>
+      <kind>named</kind>
+      <name>
+        <identifier>
+          <kind>identifier</kind>
+          <identifier>bool</identifier>
+        </identifier>
+      </name>
+      <fundamentalType>bool</fundamentalType>
+    </named>
+  </returnType>
+  <params>
+    <param>
+      <type>
+        <named>
+          <kind>named</kind>
+          <name>
+            <identifier>
+              <kind>identifier</kind>
+              <id>Ew36Ss4qLdmnaW56yZo3NvoZQck</id>
+              <identifier>virtual_base</identifier>
+            </identifier>
+          </name>
+        </named>
+      </type>
+      <name>lhs</name>
+    </param>
+    <param>
+      <type>
+        <named>
+          <kind>named</kind>
+          <name>
+            <identifier>
+              <kind>identifier</kind>
+              <id>Ew36Ss4qLdmnaW56yZo3NvoZQck</id>
+              <identifier>virtual_base</identifier>
+            </identifier>
+          </name>
+        </named>
+      </type>
+      <name>rhs</name>
+    </param>
+  </params>
+  <funcClass>normal</funcClass>
+  <overloadedOperator>==</overloadedOperator>
+  <hiddenFriendOf>Ew36Ss4qLdmnaW56yZo3NvoZQck</hiddenFriendOf>
 </function>
 <function>
   <name>operator==</name>
@@ -620,137 +751,6 @@
   <overloadedOperator>==</overloadedOperator>
   <hiddenFriendOf>3kbKCeLjieoYSWnnSt6CFy41KhBA</hiddenFriendOf>
 </function>
-<function>
-  <name>operator==</name>
-  <anchor>operator_eq-07</anchor>
-  <loc>
-    <defLoc>
-      <shortPath>private-virtual-base.cpp</shortPath>
-      <sourcePath>private-virtual-base.cpp</sourcePath>
-      <lineNumber>38</lineNumber>
-      <columnNumber>5</columnNumber>
-      <documented/>
-    </defLoc>
-  </loc>
-  <kind>function</kind>
-  <id>2jzXq5CGVjuwE6aYoR1a7gqa8Drx</id>
-  <access>public</access>
-  <extraction>implementation-defined</extraction>
-  <parent>9Pt3s3weLsnWDJ6nVhDfGhaXqv9</parent>
-  <doc>
-    <brief>
-      <kind>brief</kind>
-      <children>
-        <text>
-          <kind>text</kind>
-          <literal>Compares two virtual-base values.</literal>
-        </text>
-      </children>
-    </brief>
-    <returns>
-      <returns>
-        <kind>returns</kind>
-        <children>
-          <code>
-            <kind>code</kind>
-            <children>
-              <text>
-                <kind>text</kind>
-                <literal>true</literal>
-              </text>
-            </children>
-          </code>
-          <text>
-            <kind>text</kind>
-            <literal> if the objects are equal, </literal>
-          </text>
-          <code>
-            <kind>code</kind>
-            <children>
-              <text>
-                <kind>text</kind>
-                <literal>false</literal>
-              </text>
-            </children>
-          </code>
-          <text>
-            <kind>text</kind>
-            <literal> otherwise</literal>
-          </text>
-        </children>
-      </returns>
-    </returns>
-    <params>
-      <param>
-        <kind>param</kind>
-        <children>
-          <text>
-            <kind>text</kind>
-            <literal>The left operand</literal>
-          </text>
-        </children>
-        <name>lhs</name>
-      </param>
-      <param>
-        <kind>param</kind>
-        <children>
-          <text>
-            <kind>text</kind>
-            <literal>The right operand</literal>
-          </text>
-        </children>
-        <name>rhs</name>
-      </param>
-    </params>
-  </doc>
-  <returnType>
-    <named>
-      <kind>named</kind>
-      <name>
-        <identifier>
-          <kind>identifier</kind>
-          <identifier>bool</identifier>
-        </identifier>
-      </name>
-      <fundamentalType>bool</fundamentalType>
-    </named>
-  </returnType>
-  <params>
-    <param>
-      <type>
-        <named>
-          <kind>named</kind>
-          <name>
-            <identifier>
-              <kind>identifier</kind>
-              <id>Ew36Ss4qLdmnaW56yZo3NvoZQck</id>
-              <identifier>virtual_base</identifier>
-            </identifier>
-          </name>
-        </named>
-      </type>
-      <name>lhs</name>
-    </param>
-    <param>
-      <type>
-        <named>
-          <kind>named</kind>
-          <name>
-            <identifier>
-              <kind>identifier</kind>
-              <id>Ew36Ss4qLdmnaW56yZo3NvoZQck</id>
-              <identifier>virtual_base</identifier>
-            </identifier>
-          </name>
-        </named>
-      </type>
-      <name>rhs</name>
-    </param>
-  </params>
-  <funcClass>normal</funcClass>
-  <overloadedOperator>==</overloadedOperator>
-  <hiddenFriendOf>Ew36Ss4qLdmnaW56yZo3NvoZQck</hiddenFriendOf>
-</function>
 <record>
   <name>counted</name>
   <anchor>counted</anchor>
@@ -995,7 +995,7 @@
   </doc>
   <funcClass>normal</funcClass>
   <overloadedOperator>==</overloadedOperator>
-  <members>44mn9G4o2wLV2Cnz1gvRLNjSkvyQ 2qKw5KYNE7bDysouCBfqQgf8fxWz</members>
+  <members>2qKw5KYNE7bDysouCBfqQgf8fxWz 44mn9G4o2wLV2Cnz1gvRLNjSkvyQ</members>
   <returnType>
     <named>
       <kind>named</kind>
@@ -1009,6 +1009,144 @@
     </named>
   </returnType>
 </overloads>
+<function>
+  <name>operator==</name>
+  <anchor>operator_eq-08</anchor>
+  <loc>
+    <defLoc>
+      <shortPath>private-virtual-base.cpp</shortPath>
+      <sourcePath>private-virtual-base.cpp</sourcePath>
+      <lineNumber>54</lineNumber>
+      <columnNumber>26</columnNumber>
+    </defLoc>
+  </loc>
+  <kind>function</kind>
+  <id>2qKw5KYNE7bDysouCBfqQgf8fxWz</id>
+  <access>public</access>
+  <extraction>regular</extraction>
+  <inheritedFrom>Ew36Ss4qLdmnaW56yZo3NvoZQck</inheritedFrom>
+  <parent>3qdKhKhuYsvERYG8cY8KoqdRtpz6</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>Compares two virtual-base values.</literal>
+        </text>
+      </children>
+    </brief>
+    <returns>
+      <returns>
+        <kind>returns</kind>
+        <children>
+          <code>
+            <kind>code</kind>
+            <children>
+              <text>
+                <kind>text</kind>
+                <literal>true</literal>
+              </text>
+            </children>
+          </code>
+          <text>
+            <kind>text</kind>
+            <literal> if the objects are equal, </literal>
+          </text>
+          <code>
+            <kind>code</kind>
+            <children>
+              <text>
+                <kind>text</kind>
+                <literal>false</literal>
+              </text>
+            </children>
+          </code>
+          <text>
+            <kind>text</kind>
+            <literal> otherwise</literal>
+          </text>
+        </children>
+      </returns>
+    </returns>
+    <params>
+      <param>
+        <kind>param</kind>
+        <children>
+          <text>
+            <kind>text</kind>
+            <literal>The left operand</literal>
+          </text>
+        </children>
+        <name>lhs</name>
+      </param>
+      <param>
+        <kind>param</kind>
+        <children>
+          <text>
+            <kind>text</kind>
+            <literal>The right operand</literal>
+          </text>
+        </children>
+        <name>rhs</name>
+      </param>
+    </params>
+    <relates>
+      <reference>
+        <kind>reference</kind>
+        <literal>virtual_derived</literal>
+        <id>3kYwFDni43nqdmwC7mpYoDPBZ6hY</id>
+      </reference>
+    </relates>
+  </doc>
+  <returnType>
+    <named>
+      <kind>named</kind>
+      <name>
+        <identifier>
+          <kind>identifier</kind>
+          <identifier>bool</identifier>
+        </identifier>
+      </name>
+      <fundamentalType>bool</fundamentalType>
+    </named>
+  </returnType>
+  <params>
+    <param>
+      <type>
+        <named>
+          <kind>named</kind>
+          <name>
+            <identifier>
+              <kind>identifier</kind>
+              <id>3kYwFDni43nqdmwC7mpYoDPBZ6hY</id>
+              <identifier>virtual_derived</identifier>
+            </identifier>
+          </name>
+        </named>
+      </type>
+      <name>lhs</name>
+    </param>
+    <param>
+      <type>
+        <named>
+          <kind>named</kind>
+          <name>
+            <identifier>
+              <kind>identifier</kind>
+              <id>3kYwFDni43nqdmwC7mpYoDPBZ6hY</id>
+              <identifier>virtual_derived</identifier>
+            </identifier>
+          </name>
+        </named>
+      </type>
+      <name>rhs</name>
+    </param>
+  </params>
+  <funcClass>normal</funcClass>
+  <overloadedOperator>==</overloadedOperator>
+  <hiddenFriendOf>3kYwFDni43nqdmwC7mpYoDPBZ6hY</hiddenFriendOf>
+</function>
 <function>
   <name>operator==</name>
   <anchor>operator_eq-0d</anchor>
@@ -1158,143 +1296,5 @@
   <funcClass>normal</funcClass>
   <overloadedOperator>==</overloadedOperator>
   <hiddenFriendOf>RgaJBbRKymmCvotc75thuLTVYTw</hiddenFriendOf>
-</function>
-<function>
-  <name>operator==</name>
-  <anchor>operator_eq-08</anchor>
-  <loc>
-    <defLoc>
-      <shortPath>private-virtual-base.cpp</shortPath>
-      <sourcePath>private-virtual-base.cpp</sourcePath>
-      <lineNumber>54</lineNumber>
-      <columnNumber>26</columnNumber>
-    </defLoc>
-  </loc>
-  <kind>function</kind>
-  <id>2qKw5KYNE7bDysouCBfqQgf8fxWz</id>
-  <access>public</access>
-  <extraction>regular</extraction>
-  <inheritedFrom>Ew36Ss4qLdmnaW56yZo3NvoZQck</inheritedFrom>
-  <parent>3qdKhKhuYsvERYG8cY8KoqdRtpz6</parent>
-  <doc>
-    <brief>
-      <kind>brief</kind>
-      <children>
-        <text>
-          <kind>text</kind>
-          <literal>Compares two virtual-base values.</literal>
-        </text>
-      </children>
-    </brief>
-    <returns>
-      <returns>
-        <kind>returns</kind>
-        <children>
-          <code>
-            <kind>code</kind>
-            <children>
-              <text>
-                <kind>text</kind>
-                <literal>true</literal>
-              </text>
-            </children>
-          </code>
-          <text>
-            <kind>text</kind>
-            <literal> if the objects are equal, </literal>
-          </text>
-          <code>
-            <kind>code</kind>
-            <children>
-              <text>
-                <kind>text</kind>
-                <literal>false</literal>
-              </text>
-            </children>
-          </code>
-          <text>
-            <kind>text</kind>
-            <literal> otherwise</literal>
-          </text>
-        </children>
-      </returns>
-    </returns>
-    <params>
-      <param>
-        <kind>param</kind>
-        <children>
-          <text>
-            <kind>text</kind>
-            <literal>The left operand</literal>
-          </text>
-        </children>
-        <name>lhs</name>
-      </param>
-      <param>
-        <kind>param</kind>
-        <children>
-          <text>
-            <kind>text</kind>
-            <literal>The right operand</literal>
-          </text>
-        </children>
-        <name>rhs</name>
-      </param>
-    </params>
-    <relates>
-      <reference>
-        <kind>reference</kind>
-        <literal>virtual_derived</literal>
-        <id>3kYwFDni43nqdmwC7mpYoDPBZ6hY</id>
-      </reference>
-    </relates>
-  </doc>
-  <returnType>
-    <named>
-      <kind>named</kind>
-      <name>
-        <identifier>
-          <kind>identifier</kind>
-          <identifier>bool</identifier>
-        </identifier>
-      </name>
-      <fundamentalType>bool</fundamentalType>
-    </named>
-  </returnType>
-  <params>
-    <param>
-      <type>
-        <named>
-          <kind>named</kind>
-          <name>
-            <identifier>
-              <kind>identifier</kind>
-              <id>3kYwFDni43nqdmwC7mpYoDPBZ6hY</id>
-              <identifier>virtual_derived</identifier>
-            </identifier>
-          </name>
-        </named>
-      </type>
-      <name>lhs</name>
-    </param>
-    <param>
-      <type>
-        <named>
-          <kind>named</kind>
-          <name>
-            <identifier>
-              <kind>identifier</kind>
-              <id>3kYwFDni43nqdmwC7mpYoDPBZ6hY</id>
-              <identifier>virtual_derived</identifier>
-            </identifier>
-          </name>
-        </named>
-      </type>
-      <name>rhs</name>
-    </param>
-  </params>
-  <funcClass>normal</funcClass>
-  <overloadedOperator>==</overloadedOperator>
-  <hiddenFriendOf>3kYwFDni43nqdmwC7mpYoDPBZ6hY</hiddenFriendOf>
 </function>
 </mrdocs>

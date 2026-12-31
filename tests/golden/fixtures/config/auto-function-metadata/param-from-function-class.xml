@@ -126,7 +126,7 @@
     </brief>
   </doc>
   <funcClass>constructor</funcClass>
-  <members>489NHtx4AyGcPeKyjSqmuNBcyHiD 2UYuqakf8RZnnTgA1tbNLs2n8PRd 2fqhp3xXpcTeGCFDBJ7u2GEUHSmm 3fMSiwTjFK1fcyWTeANTcwEzG3fC 1aSzCXeXoAFft2npbUoFqngaiRy</members>
+  <members>2fqhp3xXpcTeGCFDBJ7u2GEUHSmm 3fMSiwTjFK1fcyWTeANTcwEzG3fC 489NHtx4AyGcPeKyjSqmuNBcyHiD 1aSzCXeXoAFft2npbUoFqngaiRy 2UYuqakf8RZnnTgA1tbNLs2n8PRd</members>
   <returnType>
     <named>
       <kind>named</kind>
@@ -140,163 +140,6 @@
     </named>
   </returnType>
 </overloads>
-<function>
-  <name>X</name>
-  <anchor>2constructor-0e</anchor>
-  <loc>
-    <loc>
-      <location>
-        <shortPath>param-from-function-class.cpp</shortPath>
-        <sourcePath>param-from-function-class.cpp</sourcePath>
-        <lineNumber>8</lineNumber>
-        <columnNumber>5</columnNumber>
-      </location>
-    </loc>
-  </loc>
-  <kind>function</kind>
-  <id>489NHtx4AyGcPeKyjSqmuNBcyHiD</id>
-  <access>public</access>
-  <extraction>regular</extraction>
-  <parent>3pckmfiVbXAYjwBs44JCuEmQATU1</parent>
-  <doc>
-    <brief>
-      <kind>brief</kind>
-      <children>
-        <text>
-          <kind>text</kind>
-          <literal>Copy constructor</literal>
-        </text>
-      </children>
-    </brief>
-    <params>
-      <param>
-        <kind>param</kind>
-        <children>
-          <text>
-            <kind>text</kind>
-            <literal>The object to copy construct from</literal>
-          </text>
-        </children>
-        <name>other</name>
-      </param>
-    </params>
-  </doc>
-  <returnType>
-    <named>
-      <kind>named</kind>
-      <name>
-        <identifier>
-          <kind>identifier</kind>
-          <identifier>void</identifier>
-        </identifier>
-      </name>
-      <fundamentalType>void</fundamentalType>
-    </named>
-  </returnType>
-  <params>
-    <param>
-      <type>
-        <lValueReference>
-          <kind>lvalue-reference</kind>
-          <pointeeType>
-            <named>
-              <kind>named</kind>
-              <isConst/>
-              <name>
-                <identifier>
-                  <kind>identifier</kind>
-                  <id>3pckmfiVbXAYjwBs44JCuEmQATU1</id>
-                  <identifier>X</identifier>
-                </identifier>
-              </name>
-            </named>
-          </pointeeType>
-        </lValueReference>
-      </type>
-      <name>other</name>
-    </param>
-  </params>
-  <funcClass>constructor</funcClass>
-  <isRecordMethod/>
-</function>
-<function>
-  <name>X</name>
-  <anchor>2constructor-06</anchor>
-  <loc>
-    <loc>
-      <location>
-        <shortPath>param-from-function-class.cpp</shortPath>
-        <sourcePath>param-from-function-class.cpp</sourcePath>
-        <lineNumber>10</lineNumber>
-        <columnNumber>5</columnNumber>
-      </location>
-    </loc>
-  </loc>
-  <kind>function</kind>
-  <id>2UYuqakf8RZnnTgA1tbNLs2n8PRd</id>
-  <access>public</access>
-  <extraction>regular</extraction>
-  <parent>3pckmfiVbXAYjwBs44JCuEmQATU1</parent>
-  <doc>
-    <brief>
-      <kind>brief</kind>
-      <children>
-        <text>
-          <kind>text</kind>
-          <literal>Move constructor</literal>
-        </text>
-      </children>
-    </brief>
-    <params>
-      <param>
-        <kind>param</kind>
-        <children>
-          <text>
-            <kind>text</kind>
-            <literal>The object to move construct from</literal>
-          </text>
-        </children>
-        <name>other</name>
-      </param>
-    </params>
-  </doc>
-  <returnType>
-    <named>
-      <kind>named</kind>
-      <name>
-        <identifier>
-          <kind>identifier</kind>
-          <identifier>void</identifier>
-        </identifier>
-      </name>
-      <fundamentalType>void</fundamentalType>
-    </named>
-  </returnType>
-  <params>
-    <param>
-      <type>
-        <rValueReference>
-          <kind>rvalue-reference</kind>
-          <pointeeType>
-            <named>
-              <kind>named</kind>
-              <name>
-                <identifier>
-                  <kind>identifier</kind>
-                  <id>3pckmfiVbXAYjwBs44JCuEmQATU1</id>
-                  <identifier>X</identifier>
-                </identifier>
-              </name>
-            </named>
-          </pointeeType>
-        </rValueReference>
-      </type>
-      <name>other</name>
-    </param>
-  </params>
-  <funcClass>constructor</funcClass>
-  <isRecordMethod/>
-</function>
 <function>
   <name>X</name>
   <anchor>2constructor-07</anchor>
@@ -469,6 +312,85 @@
 </function>
 <function>
   <name>X</name>
+  <anchor>2constructor-0e</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>param-from-function-class.cpp</shortPath>
+        <sourcePath>param-from-function-class.cpp</sourcePath>
+        <lineNumber>8</lineNumber>
+        <columnNumber>5</columnNumber>
+      </location>
+    </loc>
+  </loc>
+  <kind>function</kind>
+  <id>489NHtx4AyGcPeKyjSqmuNBcyHiD</id>
+  <access>public</access>
+  <extraction>regular</extraction>
+  <parent>3pckmfiVbXAYjwBs44JCuEmQATU1</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>Copy constructor</literal>
+        </text>
+      </children>
+    </brief>
+    <params>
+      <param>
+        <kind>param</kind>
+        <children>
+          <text>
+            <kind>text</kind>
+            <literal>The object to copy construct from</literal>
+          </text>
+        </children>
+        <name>other</name>
+      </param>
+    </params>
+  </doc>
+  <returnType>
+    <named>
+      <kind>named</kind>
+      <name>
+        <identifier>
+          <kind>identifier</kind>
+          <identifier>void</identifier>
+        </identifier>
+      </name>
+      <fundamentalType>void</fundamentalType>
+    </named>
+  </returnType>
+  <params>
+    <param>
+      <type>
+        <lValueReference>
+          <kind>lvalue-reference</kind>
+          <pointeeType>
+            <named>
+              <kind>named</kind>
+              <isConst/>
+              <name>
+                <identifier>
+                  <kind>identifier</kind>
+                  <id>3pckmfiVbXAYjwBs44JCuEmQATU1</id>
+                  <identifier>X</identifier>
+                </identifier>
+              </name>
+            </named>
+          </pointeeType>
+        </lValueReference>
+      </type>
+      <name>other</name>
+    </param>
+  </params>
+  <funcClass>constructor</funcClass>
+  <isRecordMethod/>
+</function>
+<function>
+  <name>X</name>
   <anchor>2constructor-00</anchor>
   <loc>
     <loc>
@@ -554,6 +476,84 @@
   <funcClass>constructor</funcClass>
   <isRecordMethod/>
 </function>
+<function>
+  <name>X</name>
+  <anchor>2constructor-06</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>param-from-function-class.cpp</shortPath>
+        <sourcePath>param-from-function-class.cpp</sourcePath>
+        <lineNumber>10</lineNumber>
+        <columnNumber>5</columnNumber>
+      </location>
+    </loc>
+  </loc>
+  <kind>function</kind>
+  <id>2UYuqakf8RZnnTgA1tbNLs2n8PRd</id>
+  <access>public</access>
+  <extraction>regular</extraction>
+  <parent>3pckmfiVbXAYjwBs44JCuEmQATU1</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>Move constructor</literal>
+        </text>
+      </children>
+    </brief>
+    <params>
+      <param>
+        <kind>param</kind>
+        <children>
+          <text>
+            <kind>text</kind>
+            <literal>The object to move construct from</literal>
+          </text>
+        </children>
+        <name>other</name>
+      </param>
+    </params>
+  </doc>
+  <returnType>
+    <named>
+      <kind>named</kind>
+      <name>
+        <identifier>
+          <kind>identifier</kind>
+          <identifier>void</identifier>
+        </identifier>
+      </name>
+      <fundamentalType>void</fundamentalType>
+    </named>
+  </returnType>
+  <params>
+    <param>
+      <type>
+        <rValueReference>
+          <kind>rvalue-reference</kind>
+          <pointeeType>
+            <named>
+              <kind>named</kind>
+              <name>
+                <identifier>
+                  <kind>identifier</kind>
+                  <id>3pckmfiVbXAYjwBs44JCuEmQATU1</id>
+                  <identifier>X</identifier>
+                </identifier>
+              </name>
+            </named>
+          </pointeeType>
+        </rValueReference>
+      </type>
+      <name>other</name>
+    </param>
+  </params>
+  <funcClass>constructor</funcClass>
+  <isRecordMethod/>
+</function>
 <overloads>
   <name>operator=</name>
   <anchor>operator_assign-0a</anchor>
@@ -609,7 +609,7 @@
   </doc>
   <funcClass>normal</funcClass>
   <overloadedOperator>=</overloadedOperator>
-  <members>2M2Jt1wYMn6v1bU3ctdMsA1svZCz 4B581juGWRzf7PqZ3LWGBMHLJW8D 2mgXWQXij21iEJUNPdupaSkdWktb 45chBuf39japZz16fBYyv9hbhjzg 2m1SG3nQyxsepK3a4XjT3obafWga</members>
+  <members>2mgXWQXij21iEJUNPdupaSkdWktb 45chBuf39japZz16fBYyv9hbhjzg 2M2Jt1wYMn6v1bU3ctdMsA1svZCz 2m1SG3nQyxsepK3a4XjT3obafWga 4B581juGWRzf7PqZ3LWGBMHLJW8D</members>
   <returnType>
     <lValueReference>
       <kind>lvalue-reference</kind>
@@ -628,197 +628,6 @@
     </lValueReference>
   </returnType>
 </overloads>
-<function>
-  <name>operator=</name>
-  <anchor>operator_assign-06</anchor>
-  <loc>
-    <loc>
-      <location>
-        <shortPath>param-from-function-class.cpp</shortPath>
-        <sourcePath>param-from-function-class.cpp</sourcePath>
-        <lineNumber>18</lineNumber>
-        <columnNumber>5</columnNumber>
-      </location>
-    </loc>
-  </loc>
-  <kind>function</kind>
-  <id>2M2Jt1wYMn6v1bU3ctdMsA1svZCz</id>
-  <access>public</access>
-  <extraction>regular</extraction>
-  <parent>3pckmfiVbXAYjwBs44JCuEmQATU1</parent>
-  <doc>
-    <brief>
-      <kind>brief</kind>
-      <children>
-        <text>
-          <kind>text</kind>
-          <literal>Copy assignment operator</literal>
-        </text>
-      </children>
-    </brief>
-    <returns>
-      <returns>
-        <kind>returns</kind>
-        <children>
-          <text>
-            <kind>text</kind>
-            <literal>Reference to the current object</literal>
-          </text>
-        </children>
-      </returns>
-    </returns>
-    <params>
-      <param>
-        <kind>param</kind>
-        <children>
-          <text>
-            <kind>text</kind>
-            <literal>The object to copy assign from</literal>
-          </text>
-        </children>
-        <name>other</name>
-      </param>
-    </params>
-  </doc>
-  <returnType>
-    <lValueReference>
-      <kind>lvalue-reference</kind>
-      <pointeeType>
-        <named>
-          <kind>named</kind>
-          <name>
-            <identifier>
-              <kind>identifier</kind>
-              <id>3pckmfiVbXAYjwBs44JCuEmQATU1</id>
-              <identifier>X</identifier>
-            </identifier>
-          </name>
-        </named>
-      </pointeeType>
-    </lValueReference>
-  </returnType>
-  <params>
-    <param>
-      <type>
-        <lValueReference>
-          <kind>lvalue-reference</kind>
-          <pointeeType>
-            <named>
-              <kind>named</kind>
-              <isConst/>
-              <name>
-                <identifier>
-                  <kind>identifier</kind>
-                  <id>3pckmfiVbXAYjwBs44JCuEmQATU1</id>
-                  <identifier>X</identifier>
-                </identifier>
-              </name>
-            </named>
-          </pointeeType>
-        </lValueReference>
-      </type>
-      <name>other</name>
-    </param>
-  </params>
-  <funcClass>normal</funcClass>
-  <overloadedOperator>=</overloadedOperator>
-  <isRecordMethod/>
-</function>
-<function>
-  <name>operator=</name>
-  <anchor>operator_assign-0e</anchor>
-  <loc>
-    <loc>
-      <location>
-        <shortPath>param-from-function-class.cpp</shortPath>
-        <sourcePath>param-from-function-class.cpp</sourcePath>
-        <lineNumber>21</lineNumber>
-        <columnNumber>5</columnNumber>
-      </location>
-    </loc>
-  </loc>
-  <kind>function</kind>
-  <id>4B581juGWRzf7PqZ3LWGBMHLJW8D</id>
-  <access>public</access>
-  <extraction>regular</extraction>
-  <parent>3pckmfiVbXAYjwBs44JCuEmQATU1</parent>
-  <doc>
-    <brief>
-      <kind>brief</kind>
-      <children>
-        <text>
-          <kind>text</kind>
-          <literal>Move assignment operator</literal>
-        </text>
-      </children>
-    </brief>
-    <returns>
-      <returns>
-        <kind>returns</kind>
-        <children>
-          <text>
-            <kind>text</kind>
-            <literal>Reference to the current object</literal>
-          </text>
-        </children>
-      </returns>
-    </returns>
-    <params>
-      <param>
-        <kind>param</kind>
-        <children>
-          <text>
-            <kind>text</kind>
-            <literal>The object to move assign from</literal>
-          </text>
-        </children>
-        <name>other</name>
-      </param>
-    </params>
-  </doc>
-  <returnType>
-    <lValueReference>
-      <kind>lvalue-reference</kind>
-      <pointeeType>
-        <named>
-          <kind>named</kind>
-          <name>
-            <identifier>
-              <kind>identifier</kind>
-              <id>3pckmfiVbXAYjwBs44JCuEmQATU1</id>
-              <identifier>X</identifier>
-            </identifier>
-          </name>
-        </named>
-      </pointeeType>
-    </lValueReference>
-  </returnType>
-  <params>
-    <param>
-      <type>
-        <rValueReference>
-          <kind>rvalue-reference</kind>
-          <pointeeType>
-            <named>
-              <kind>named</kind>
-              <name>
-                <identifier>
-                  <kind>identifier</kind>
-                  <id>3pckmfiVbXAYjwBs44JCuEmQATU1</id>
-                  <identifier>X</identifier>
-                </identifier>
-              </name>
-            </named>
-          </pointeeType>
-        </rValueReference>
-      </type>
-      <name>other</name>
-    </param>
-  </params>
-  <funcClass>normal</funcClass>
-  <overloadedOperator>=</overloadedOperator>
-  <isRecordMethod/>
-</function>
 <function>
   <name>operator=</name>
   <anchor>operator_assign-07f</anchor>
@@ -1007,6 +816,102 @@
 </function>
 <function>
   <name>operator=</name>
+  <anchor>operator_assign-06</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>param-from-function-class.cpp</shortPath>
+        <sourcePath>param-from-function-class.cpp</sourcePath>
+        <lineNumber>18</lineNumber>
+        <columnNumber>5</columnNumber>
+      </location>
+    </loc>
+  </loc>
+  <kind>function</kind>
+  <id>2M2Jt1wYMn6v1bU3ctdMsA1svZCz</id>
+  <access>public</access>
+  <extraction>regular</extraction>
+  <parent>3pckmfiVbXAYjwBs44JCuEmQATU1</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>Copy assignment operator</literal>
+        </text>
+      </children>
+    </brief>
+    <returns>
+      <returns>
+        <kind>returns</kind>
+        <children>
+          <text>
+            <kind>text</kind>
+            <literal>Reference to the current object</literal>
+          </text>
+        </children>
+      </returns>
+    </returns>
+    <params>
+      <param>
+        <kind>param</kind>
+        <children>
+          <text>
+            <kind>text</kind>
+            <literal>The object to copy assign from</literal>
+          </text>
+        </children>
+        <name>other</name>
+      </param>
+    </params>
+  </doc>
+  <returnType>
+    <lValueReference>
+      <kind>lvalue-reference</kind>
+      <pointeeType>
+        <named>
+          <kind>named</kind>
+          <name>
+            <identifier>
+              <kind>identifier</kind>
+              <id>3pckmfiVbXAYjwBs44JCuEmQATU1</id>
+              <identifier>X</identifier>
+            </identifier>
+          </name>
+        </named>
+      </pointeeType>
+    </lValueReference>
+  </returnType>
+  <params>
+    <param>
+      <type>
+        <lValueReference>
+          <kind>lvalue-reference</kind>
+          <pointeeType>
+            <named>
+              <kind>named</kind>
+              <isConst/>
+              <name>
+                <identifier>
+                  <kind>identifier</kind>
+                  <id>3pckmfiVbXAYjwBs44JCuEmQATU1</id>
+                  <identifier>X</identifier>
+                </identifier>
+              </name>
+            </named>
+          </pointeeType>
+        </lValueReference>
+      </type>
+      <name>other</name>
+    </param>
+  </params>
+  <funcClass>normal</funcClass>
+  <overloadedOperator>=</overloadedOperator>
+  <isRecordMethod/>
+</function>
+<function>
+  <name>operator=</name>
   <anchor>operator_assign-07e</anchor>
   <loc>
     <loc>
@@ -1094,6 +999,101 @@
         </rValueReference>
       </type>
       <name>value</name>
+    </param>
+  </params>
+  <funcClass>normal</funcClass>
+  <overloadedOperator>=</overloadedOperator>
+  <isRecordMethod/>
+</function>
+<function>
+  <name>operator=</name>
+  <anchor>operator_assign-0e</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>param-from-function-class.cpp</shortPath>
+        <sourcePath>param-from-function-class.cpp</sourcePath>
+        <lineNumber>21</lineNumber>
+        <columnNumber>5</columnNumber>
+      </location>
+    </loc>
+  </loc>
+  <kind>function</kind>
+  <id>4B581juGWRzf7PqZ3LWGBMHLJW8D</id>
+  <access>public</access>
+  <extraction>regular</extraction>
+  <parent>3pckmfiVbXAYjwBs44JCuEmQATU1</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>Move assignment operator</literal>
+        </text>
+      </children>
+    </brief>
+    <returns>
+      <returns>
+        <kind>returns</kind>
+        <children>
+          <text>
+            <kind>text</kind>
+            <literal>Reference to the current object</literal>
+          </text>
+        </children>
+      </returns>
+    </returns>
+    <params>
+      <param>
+        <kind>param</kind>
+        <children>
+          <text>
+            <kind>text</kind>
+            <literal>The object to move assign from</literal>
+          </text>
+        </children>
+        <name>other</name>
+      </param>
+    </params>
+  </doc>
+  <returnType>
+    <lValueReference>
+      <kind>lvalue-reference</kind>
+      <pointeeType>
+        <named>
+          <kind>named</kind>
+          <name>
+            <identifier>
+              <kind>identifier</kind>
+              <id>3pckmfiVbXAYjwBs44JCuEmQATU1</id>
+              <identifier>X</identifier>
+            </identifier>
+          </name>
+        </named>
+      </pointeeType>
+    </lValueReference>
+  </returnType>
+  <params>
+    <param>
+      <type>
+        <rValueReference>
+          <kind>rvalue-reference</kind>
+          <pointeeType>
+            <named>
+              <kind>named</kind>
+              <name>
+                <identifier>
+                  <kind>identifier</kind>
+                  <id>3pckmfiVbXAYjwBs44JCuEmQATU1</id>
+                  <identifier>X</identifier>
+                </identifier>
+              </name>
+            </named>
+          </pointeeType>
+        </rValueReference>
+      </type>
+      <name>other</name>
     </param>
   </params>
   <funcClass>normal</funcClass>

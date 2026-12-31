@@ -16,8 +16,12 @@
 #include <mrdocs/Platform.hpp>
 #include <mrdocs/Metadata/Symbol/SymbolBase.hpp>
 #include <mrdocs/Support/Reflection/Describe.hpp>
+#include <compare>
 
 namespace mrdocs {
+
+class Config;
+class Corpus;
 
 // Register Symbol's concrete kinds so the generic `visit`
 // (Support/Reflection/Describe.hpp) can dispatch over them.
@@ -58,6 +62,34 @@ concept SymbolParent = requires(SymbolTy const& I)
     { allMembers(I) } -> range_of<SymbolID>;
 };
 
+/** Order two symbols the way a list of members shows them.
+
+    With `sort-members-ctors-1st: true`, the constructor of `widget` goes
+    before its member `alpha()`, although `alpha` is the first by name.
+
+    The options decide in this order, and a tie goes to the next one:
+
+    @li The groups: constructors, destructors and assignments first, then
+    relational operators and conversions last.
+    @li `sort-members-by` for the members of a record, or
+    `sort-namespace-members-by` for any other: the name or the location.
+    When the two options differ, a list with both kinds, such as the classes
+    derived from a class, has the members of the records last.
+    @li The order of the derived class, as @ref compareDerived gives it.
+
+    @param a The first symbol.
+    @param b The second symbol.
+    @param config The configuration with the sort options.
+    @param corpus The corpus with the parent of the symbols.
+    @return `equal` only for symbols with one ID.
+*/
+MRDOCS_DECL
+std::strong_ordering
+compareForListing(
+    Symbol const& a,
+    Symbol const& b,
+    Config const& config,
+    Corpus const& corpus);
 
 } // mrdocs
 

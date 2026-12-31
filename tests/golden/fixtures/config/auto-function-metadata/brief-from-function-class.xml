@@ -120,7 +120,7 @@
     </brief>
   </doc>
   <funcClass>constructor</funcClass>
-  <members>4Exbabw8P1ycov7PrzJ6FUhDoBL4 489NHtx4AyGcPeKyjSqmuNBcyHiD 2UYuqakf8RZnnTgA1tbNLs2n8PRd 2fqhp3xXpcTeGCFDBJ7u2GEUHSmm 3fMSiwTjFK1fcyWTeANTcwEzG3fC 1aSzCXeXoAFft2npbUoFqngaiRy</members>
+  <members>4Exbabw8P1ycov7PrzJ6FUhDoBL4 2fqhp3xXpcTeGCFDBJ7u2GEUHSmm 3fMSiwTjFK1fcyWTeANTcwEzG3fC 489NHtx4AyGcPeKyjSqmuNBcyHiD 1aSzCXeXoAFft2npbUoFqngaiRy 2UYuqakf8RZnnTgA1tbNLs2n8PRd</members>
   <returnType>
     <named>
       <kind>named</kind>
@@ -173,165 +173,6 @@
       <fundamentalType>void</fundamentalType>
     </named>
   </returnType>
-  <funcClass>constructor</funcClass>
-  <isDefaulted/>
-  <isExplicitlyDefaulted/>
-  <constexpr>constexpr</constexpr>
-  <isRecordMethod/>
-</function>
-<function>
-  <name>X</name>
-  <anchor>2constructor-0e0</anchor>
-  <loc>
-    <defLoc>
-      <shortPath>brief-from-function-class.cpp</shortPath>
-      <sourcePath>brief-from-function-class.cpp</sourcePath>
-      <lineNumber>9</lineNumber>
-      <columnNumber>5</columnNumber>
-    </defLoc>
-  </loc>
-  <kind>function</kind>
-  <id>489NHtx4AyGcPeKyjSqmuNBcyHiD</id>
-  <access>public</access>
-  <extraction>regular</extraction>
-  <parent>3pckmfiVbXAYjwBs44JCuEmQATU1</parent>
-  <doc>
-    <brief>
-      <kind>brief</kind>
-      <children>
-        <text>
-          <kind>text</kind>
-          <literal>Copy constructor</literal>
-        </text>
-      </children>
-    </brief>
-    <params>
-      <param>
-        <kind>param</kind>
-        <children>
-          <text>
-            <kind>text</kind>
-            <literal>The object to copy construct from</literal>
-          </text>
-        </children>
-        <name>other</name>
-      </param>
-    </params>
-  </doc>
-  <returnType>
-    <named>
-      <kind>named</kind>
-      <name>
-        <identifier>
-          <kind>identifier</kind>
-          <identifier>void</identifier>
-        </identifier>
-      </name>
-      <fundamentalType>void</fundamentalType>
-    </named>
-  </returnType>
-  <params>
-    <param>
-      <type>
-        <lValueReference>
-          <kind>lvalue-reference</kind>
-          <pointeeType>
-            <named>
-              <kind>named</kind>
-              <isConst/>
-              <name>
-                <identifier>
-                  <kind>identifier</kind>
-                  <id>3pckmfiVbXAYjwBs44JCuEmQATU1</id>
-                  <identifier>X</identifier>
-                </identifier>
-              </name>
-            </named>
-          </pointeeType>
-        </lValueReference>
-      </type>
-      <name>other</name>
-    </param>
-  </params>
-  <funcClass>constructor</funcClass>
-  <isDefaulted/>
-  <isExplicitlyDefaulted/>
-  <constexpr>constexpr</constexpr>
-  <isRecordMethod/>
-</function>
-<function>
-  <name>X</name>
-  <anchor>2constructor-06</anchor>
-  <loc>
-    <defLoc>
-      <shortPath>brief-from-function-class.cpp</shortPath>
-      <sourcePath>brief-from-function-class.cpp</sourcePath>
-      <lineNumber>10</lineNumber>
-      <columnNumber>5</columnNumber>
-    </defLoc>
-  </loc>
-  <kind>function</kind>
-  <id>2UYuqakf8RZnnTgA1tbNLs2n8PRd</id>
-  <access>public</access>
-  <extraction>regular</extraction>
-  <parent>3pckmfiVbXAYjwBs44JCuEmQATU1</parent>
-  <doc>
-    <brief>
-      <kind>brief</kind>
-      <children>
-        <text>
-          <kind>text</kind>
-          <literal>Move constructor</literal>
-        </text>
-      </children>
-    </brief>
-    <params>
-      <param>
-        <kind>param</kind>
-        <children>
-          <text>
-            <kind>text</kind>
-            <literal>The object to move construct from</literal>
-          </text>
-        </children>
-        <name>other</name>
-      </param>
-    </params>
-  </doc>
-  <returnType>
-    <named>
-      <kind>named</kind>
-      <name>
-        <identifier>
-          <kind>identifier</kind>
-          <identifier>void</identifier>
-        </identifier>
-      </name>
-      <fundamentalType>void</fundamentalType>
-    </named>
-  </returnType>
-  <params>
-    <param>
-      <type>
-        <rValueReference>
-          <kind>rvalue-reference</kind>
-          <pointeeType>
-            <named>
-              <kind>named</kind>
-              <name>
-                <identifier>
-                  <kind>identifier</kind>
-                  <id>3pckmfiVbXAYjwBs44JCuEmQATU1</id>
-                  <identifier>X</identifier>
-                </identifier>
-              </name>
-            </named>
-          </pointeeType>
-        </rValueReference>
-      </type>
-      <name>other</name>
-    </param>
-  </params>
   <funcClass>constructor</funcClass>
   <isDefaulted/>
   <isExplicitlyDefaulted/>
@@ -510,6 +351,86 @@
 </function>
 <function>
   <name>X</name>
+  <anchor>2constructor-0e0</anchor>
+  <loc>
+    <defLoc>
+      <shortPath>brief-from-function-class.cpp</shortPath>
+      <sourcePath>brief-from-function-class.cpp</sourcePath>
+      <lineNumber>9</lineNumber>
+      <columnNumber>5</columnNumber>
+    </defLoc>
+  </loc>
+  <kind>function</kind>
+  <id>489NHtx4AyGcPeKyjSqmuNBcyHiD</id>
+  <access>public</access>
+  <extraction>regular</extraction>
+  <parent>3pckmfiVbXAYjwBs44JCuEmQATU1</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>Copy constructor</literal>
+        </text>
+      </children>
+    </brief>
+    <params>
+      <param>
+        <kind>param</kind>
+        <children>
+          <text>
+            <kind>text</kind>
+            <literal>The object to copy construct from</literal>
+          </text>
+        </children>
+        <name>other</name>
+      </param>
+    </params>
+  </doc>
+  <returnType>
+    <named>
+      <kind>named</kind>
+      <name>
+        <identifier>
+          <kind>identifier</kind>
+          <identifier>void</identifier>
+        </identifier>
+      </name>
+      <fundamentalType>void</fundamentalType>
+    </named>
+  </returnType>
+  <params>
+    <param>
+      <type>
+        <lValueReference>
+          <kind>lvalue-reference</kind>
+          <pointeeType>
+            <named>
+              <kind>named</kind>
+              <isConst/>
+              <name>
+                <identifier>
+                  <kind>identifier</kind>
+                  <id>3pckmfiVbXAYjwBs44JCuEmQATU1</id>
+                  <identifier>X</identifier>
+                </identifier>
+              </name>
+            </named>
+          </pointeeType>
+        </lValueReference>
+      </type>
+      <name>other</name>
+    </param>
+  </params>
+  <funcClass>constructor</funcClass>
+  <isDefaulted/>
+  <isExplicitlyDefaulted/>
+  <constexpr>constexpr</constexpr>
+  <isRecordMethod/>
+</function>
+<function>
+  <name>X</name>
   <anchor>2constructor-00</anchor>
   <loc>
     <loc>
@@ -593,6 +514,85 @@
     </param>
   </params>
   <funcClass>constructor</funcClass>
+  <isRecordMethod/>
+</function>
+<function>
+  <name>X</name>
+  <anchor>2constructor-06</anchor>
+  <loc>
+    <defLoc>
+      <shortPath>brief-from-function-class.cpp</shortPath>
+      <sourcePath>brief-from-function-class.cpp</sourcePath>
+      <lineNumber>10</lineNumber>
+      <columnNumber>5</columnNumber>
+    </defLoc>
+  </loc>
+  <kind>function</kind>
+  <id>2UYuqakf8RZnnTgA1tbNLs2n8PRd</id>
+  <access>public</access>
+  <extraction>regular</extraction>
+  <parent>3pckmfiVbXAYjwBs44JCuEmQATU1</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>Move constructor</literal>
+        </text>
+      </children>
+    </brief>
+    <params>
+      <param>
+        <kind>param</kind>
+        <children>
+          <text>
+            <kind>text</kind>
+            <literal>The object to move construct from</literal>
+          </text>
+        </children>
+        <name>other</name>
+      </param>
+    </params>
+  </doc>
+  <returnType>
+    <named>
+      <kind>named</kind>
+      <name>
+        <identifier>
+          <kind>identifier</kind>
+          <identifier>void</identifier>
+        </identifier>
+      </name>
+      <fundamentalType>void</fundamentalType>
+    </named>
+  </returnType>
+  <params>
+    <param>
+      <type>
+        <rValueReference>
+          <kind>rvalue-reference</kind>
+          <pointeeType>
+            <named>
+              <kind>named</kind>
+              <name>
+                <identifier>
+                  <kind>identifier</kind>
+                  <id>3pckmfiVbXAYjwBs44JCuEmQATU1</id>
+                  <identifier>X</identifier>
+                </identifier>
+              </name>
+            </named>
+          </pointeeType>
+        </rValueReference>
+      </type>
+      <name>other</name>
+    </param>
+  </params>
+  <funcClass>constructor</funcClass>
+  <isDefaulted/>
+  <isExplicitlyDefaulted/>
+  <constexpr>constexpr</constexpr>
   <isRecordMethod/>
 </function>
 <function>

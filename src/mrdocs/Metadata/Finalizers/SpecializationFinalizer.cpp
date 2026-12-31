@@ -9,7 +9,7 @@
 //
 
 #include "SpecializationFinalizer.hpp"
-#include "SymbolCompare.hpp"
+#include "SymbolIDCompareForListingFn.hpp"
 #include <mrdocs/Support/Error/Assert.hpp>
 #include <algorithm>
 #include <ranges>
@@ -106,7 +106,7 @@ void
 SpecializationFinalizer::
 sortBackPointers()
 {
-    SymbolIDCompareFn const pred{corpus_, config_};
+    SymbolIDCompareForListingFn const pred{corpus_, config_};
     for (Symbol const& I : corpus_)
     {
         if (I.isRecord())

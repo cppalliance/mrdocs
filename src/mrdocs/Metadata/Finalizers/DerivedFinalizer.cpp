@@ -9,7 +9,7 @@
 //
 
 #include "DerivedFinalizer.hpp"
-#include "SymbolCompare.hpp"
+#include "SymbolIDCompareForListingFn.hpp"
 #include <mrdocs/Support/Container/Algorithm.hpp>
 #include <mrdocs/Support/Reporter.hpp>
 
@@ -45,7 +45,7 @@ build()
             insertSorted(
                 baseRecord.Derived,
                 record.id,
-                SymbolIDCompareFn{corpus_, config_});
+                SymbolIDCompareForListingFn{corpus_, config_});
         }
     }
 }

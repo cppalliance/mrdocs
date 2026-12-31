@@ -9,7 +9,7 @@
 //
 
 #include "SortMembersFinalizer.hpp"
-#include "SymbolCompare.hpp"
+#include "SymbolIDCompareForListingFn.hpp"
 #include <algorithm>
 #include <ranges>
 #include <string>
@@ -21,7 +21,7 @@ void
 SortMembersFinalizer::
 sortMembers(std::vector<SymbolID>& ids)
 {
-    SymbolIDCompareFn const pred{corpus_, config_};
+    SymbolIDCompareForListingFn const pred{corpus_, config_};
     std::ranges::sort(ids, pred);
 }
 
