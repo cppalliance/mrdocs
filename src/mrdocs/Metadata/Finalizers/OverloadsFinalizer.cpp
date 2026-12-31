@@ -13,7 +13,11 @@
 #include <mrdocs/Support/Error/Assert.hpp>
 #include <mrdocs/Support/Reflection/Describe.hpp>
 #include <algorithm>
+#include <cstddef>
+#include <string>
+#include <string_view>
 #include <type_traits>
+#include <unordered_map>
 #include <vector>
 #include <llvm/ADT/ArrayRef.h>
 #include <llvm/ADT/SmallVector.h>
@@ -209,6 +213,30 @@ foldOverloads(SymbolID const& contextId, std::vector<SymbolID>& functionIds, boo
     Symbol* contextInfo = corpus_.find(contextId);
     MRDOCS_CHECK_OR(contextInfo);
 
+    // A sorted list has its overloads side by side, so a list with no equal
+    // neighbors has nothing to fold
+    auto const nameOf = [&](SymbolID const& id) -> std::string_view
+    {
+        Symbol const* const symbol = corpus_.find(id);
+        return symbol ? std::string_view(symbol->Name) : std::string_view();
+    };
+    if (std::ranges::is_sorted(functionIds, {}, nameOf) &&
+        std::ranges::adjacent_find(functionIds, {}, nameOf) ==
+            functionIds.end())
+    {
+        return;
+    }
+
+    // Most functions have a name of their own. Counting the names first skips
+    // them without a search through all the functions of the namespace
+    std::unordered_map<std::string, std::size_t> nameCounts;
+    for (SymbolID const& id : functionIds)
+    {
+        Symbol const* const symbol = corpus_.find(id);
+        MRDOCS_CHECK_OR_CONTINUE(symbol);
+        ++nameCounts[symbol->Name];
+    }
+
     for (auto functionIdIt = functionIds.begin();
          functionIdIt != functionIds.end();
          ++functionIdIt)
@@ -218,6 +246,7 @@ foldOverloads(SymbolID const& contextId, std::vector<SymbolID>& functionIds, boo
         MRDOCS_CHECK_OR_CONTINUE(infoPtr);
         auto* function = infoPtr->asFunctionPtr();
         MRDOCS_CHECK_OR_CONTINUE(function);
+        MRDOCS_CHECK_OR_CONTINUE(nameCounts[function->Name] > 1);
 
         // Check if the FunctionSymbol is unique
         std::ranges::subrange otherFunctionIds(
