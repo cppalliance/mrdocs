@@ -321,7 +321,10 @@ foldOverloads(SymbolID const& contextId, std::vector<SymbolID>& functionIds, boo
         // Give the overload set the attributes shared by all its overloads.
         O.Attributes = mergeSharedAttributes(corpus_, O.Members);
 
-        MRDOCS_ASSERT(corpus_.info_.emplace(std::make_unique<OverloadsSymbol>(std::move(O))).second);
+        [[maybe_unused]] bool const inserted = corpus_.info_
+            .emplace(std::make_unique<OverloadsSymbol>(std::move(O)))
+            .second;
+        MRDOCS_ASSERT(inserted);
     }
 }
 
