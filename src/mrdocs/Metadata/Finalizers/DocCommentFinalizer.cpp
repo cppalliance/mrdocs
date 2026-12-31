@@ -724,8 +724,13 @@ DocCommentFinalizer::resolveReference(
         config_.warnBrokenRef &&
         // Only warn once per reference
         !refWarned_.contains({ref.literal, ctx.Name}) &&
-        // Ignore std:: references
-        !ref.literal.starts_with("std::"))
+        // Intentionally never report std:: names, with or without a
+        // leading "::". Projects, especially ones coming from Doxygen,
+        // write @ref std::... just to get code formatting, so an unresolved
+        // std:: name is not a broken reference.
+        !std::string_view(ref.literal)
+             .substr(ref.literal.starts_with("::") ? 2 : 0)
+             .starts_with("std::"))
     {
         this->warn(
             ctx,

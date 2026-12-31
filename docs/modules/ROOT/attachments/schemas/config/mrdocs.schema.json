@@ -783,7 +783,7 @@
     },
     "warn-broken-ref": {
       "default": true,
-      "description": "When set to `true`, MrDocs outputs a warning message if a reference in the documentation is broken.",
+      "description": "When set to `true`, MrDocs outputs a warning message if a reference in the documentation is broken. MrDocs never reports a reference to a `std::` name, because projects often write them only to get code formatting.",
       "enum": [
         true,
         false
