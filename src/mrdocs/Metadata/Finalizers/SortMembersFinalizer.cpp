@@ -12,6 +12,8 @@
 #include "SymbolCompare.hpp"
 #include <algorithm>
 #include <ranges>
+#include <string>
+#include <tuple>
 
 namespace mrdocs {
 
@@ -21,6 +23,37 @@ sortMembers(std::vector<SymbolID>& ids)
 {
     SymbolIDCompareFn const pred{corpus_, config_};
     std::ranges::sort(ids, pred);
+}
+
+void
+SortMembersFinalizer::
+orderConstants(EnumSymbol& E)
+{
+    std::string file;
+    std::vector<std::tuple<unsigned, unsigned, SymbolID>> positions;
+    positions.reserve(E.Constants.size());
+    for (SymbolID const& id : E.Constants)
+    {
+        Symbol const* const constant = corpus_.find(id);
+        MRDOCS_CHECK_OR(constant);
+        Optional<Location> const loc = getPrimaryLocation(*constant);
+        MRDOCS_CHECK_OR(loc);
+        if (positions.empty())
+        {
+            file = loc->FullPath;
+        }
+        MRDOCS_CHECK_OR(loc->FullPath == file);
+        positions.emplace_back(loc->LineNumber, loc->ColumnNumber, id);
+    }
+    auto const position = [](auto const& entry)
+    {
+        return std::tie(std::get<0>(entry), std::get<1>(entry));
+    };
+    std::ranges::sort(positions, {}, position);
+    MRDOCS_CHECK_OR(std::ranges::adjacent_find(positions, {}, position) ==
+        positions.end());
+    std::ranges::transform(positions, E.Constants.begin(),
+        [](auto const& entry) { return std::get<2>(entry); });
 }
 
 void
