@@ -68,19 +68,23 @@ endforeach ()
 # schema is reflected from MrDocs's own DOM types by the script-driven `schema`
 # generator (docs/mrdocs/extensions/schema.js) and committed at
 # schemas/generators/mrdocs.rng, so no trang/Java conversion step is needed.
+# The paths are relative to the fixtures because Windows limits a command to
+# 32767 characters.
 if (MRDOCS_BUILD_STRICT_TESTS)
     find_package(LibXml2 REQUIRED)
 else ()
     find_package(LibXml2)
 endif()
 if (LibXml2_FOUND)
-    file(GLOB_RECURSE XML_SOURCES CONFIGURE_DEPENDS
+    file(GLOB_RECURSE XML_SOURCES
+        RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}/fixtures
+        CONFIGURE_DEPENDS
         ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/*.xml)
     list(FILTER XML_SOURCES EXCLUDE REGEX "\\.bad\\.xml$")
     add_test(NAME xml-lint
              COMMAND ${LIBXML2_XMLLINT_EXECUTABLE} --dropdtd --noout
              --relaxng ${PROJECT_SOURCE_DIR}/docs/modules/ROOT/attachments/schemas/generators/mrdocs.rng ${XML_SOURCES}
-             WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
+             WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/fixtures)
 endif()
 
 # Schema up-to-date check: reflect the DOM schema from MrDocs's own types with
