@@ -257,6 +257,13 @@
       "cwd": "${mrdocs_src_dir}"
     },
     {
+      "name": "Check Unit Test Mirror",
+      "group": "Develop",
+      "script": "${mrdocs_src_dir}/utils/lint/check_unit_test_mirror.py",
+      "args": [],
+      "cwd": "${mrdocs_src_dir}"
+    },
+    {
       "name": "Lint",
       "group": "Develop",
       "script": "${mrdocs_src_dir}/utils/lint/lint.py",
