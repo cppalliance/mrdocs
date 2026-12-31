@@ -35,9 +35,25 @@ public:
         , config_(config)
     {}
 
+    /** Order the constants of every enum, and sort the member lists.
+
+        The member lists are those reached from the global namespace.
+
+        # Complexity
+        O(s + n log n), where s is the number of symbols of the corpus and
+        n the number of members ordered.
+    */
     void
     build()
     {
+        for (auto const& symbol : corpus_.info_)
+        {
+            if (symbol->isEnum())
+            {
+                orderConstants(symbol->asEnum());
+            }
+        }
+
         Symbol* globalPtr = corpus_.find(SymbolID::global);
         MRDOCS_CHECK_OR(globalPtr);
         MRDOCS_ASSERT(globalPtr->isNamespace());
@@ -77,6 +93,24 @@ private:
 
     void
     sortOverloadMembers(std::vector<SymbolID>& id);
+
+    /** Put the constants of an enum in the order of their positions.
+
+        With `enum class E { a, b, c };` seen by translation units that
+        define different conditional constants, the merged list can be
+        `a, c, b`, and it is stored as `a, b, c`, by line and then column.
+
+        The list is left as it is when a constant has no location, when the
+        constants are in more than one file, or when two share a position,
+        as the ones a single macro invocation writes do. The positions
+        then say nothing about the declaration order.
+
+        The merged order depends on which translation unit comes first.
+
+        @param E The enum of the corpus.
+    */
+    void
+    orderConstants(EnumSymbol& E);
 };
 
 } // mrdocs
