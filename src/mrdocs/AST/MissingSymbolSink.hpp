@@ -178,7 +178,7 @@ public:
              "#ifdef __cplusplus\n";
         for (auto const &E: S.Namespaces)
         {
-            std::format_to(std::back_inserter(H), "namespace {} {{}}\n", E);
+            H += std::format("namespace {} {{}}\n", E);
         }
         for (auto const &E: S.Types)
         {
@@ -190,16 +190,10 @@ public:
                 // All but last are namespaces
                 for (std::size_t i = 0; i + 1 < n; ++i)
                 {
-                    std::format_to(
-                        std::back_inserter(H),
-                        "namespace {} {{ ",
-                        qualifiers[i]);
+                    H += std::format("namespace {} {{ ", qualifiers[i]);
                 }
                 // Last is class
-                std::format_to(
-                    std::back_inserter(H),
-                    "class {}; ",
-                    qualifiers[n - 1]);
+                H += std::format("class {}; ", qualifiers[n - 1]);
                 // Close namespaces
                 for (std::size_t i = 0; i + 1 < n; ++i)
                 {

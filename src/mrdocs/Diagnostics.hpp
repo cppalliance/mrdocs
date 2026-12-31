@@ -88,19 +88,19 @@ public:
         auto const warnCount = messages_.size() - errorCount_;
         if (errorCount_ > 0)
         {
-          std::format_to(std::back_inserter(s), "{} error{}", errorCount_,
-                         errorCount_ > 1 ? "s" : "");
+          s += std::format("{} error{}", errorCount_,
+                           errorCount_ > 1 ? "s" : "");
         }
         if (warnCount > 0)
         {
             if(errorCount_ > 0)
             {
-              std::format_to(std::back_inserter(s), " and ");
+              s += " and ";
             }
-            std::format_to(std::back_inserter(s), "{} warning{}.\n", warnCount,
-                           warnCount > 1 ? "s" : "");
+            s += std::format("{} warning{}.\n", warnCount,
+                             warnCount > 1 ? "s" : "");
         }
-        std::format_to(std::back_inserter(s), " total.");
+        s += " total.";
         reporter.print(level, s);
     }
 
