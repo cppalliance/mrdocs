@@ -384,14 +384,16 @@ def generate_config_schema_hpp(config):
             contents += '\n\n'
 
     flat_options = flat_config_options(config)
-    flat_option_types = set([option['type'] for option in flat_options])
+    # A dict keeps the order of the options, so every run writes the same
+    # enumerators and alternatives. A set would order them by the hash seed
+    flat_option_types = dict.fromkeys(option['type'] for option in flat_options)
     contents += '    /** Option Type\n'
     contents += '      */\n'
     contents += '    enum class OptionType {\n'
     for option_type in flat_option_types:
         contents += f'        {to_pascal_case(option_type)},\n'
     contents += '    };\n\n'
-    flat_cpp_option_types = set([to_cpp_type(option) for option in flat_options])
+    flat_cpp_option_types = dict.fromkeys(to_cpp_type(option) for option in flat_options)
 
     contents += '    /** Option validation traits\n'
     contents += '     */\n'
