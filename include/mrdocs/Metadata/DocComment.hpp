@@ -119,13 +119,13 @@ struct MRDOCS_DECL DocComment {
     */
     std::vector<doc::ReferenceInline> related;
 
-    /// True if the @functionobject (or @functor) command was used on this symbol.
+    /// True if the `\@functionobject` (or `\@functor`) command was used on this symbol.
     bool IsFunctionObject = false;
 
-    /// True if the @seebelow command was used on this symbol.
+    /// True if the `\@seebelow` command was used on this symbol.
     bool IsSeeBelow = false;
 
-    /// True if the @implementationdefined command was used on this symbol.
+    /// True if the `\@implementationdefined` command was used on this symbol.
     bool IsImplementationDefined = false;
 
     /** Constructor.

@@ -144,6 +144,22 @@ findCallOperatorOverloads(RecordSymbol const& R) const
 
 void
 FunctionObjectFinalizer::
+warnNoEffect(
+    VariableSymbol const& V,
+    std::string_view const reason) const
+{
+    auto loc = getPrimaryLocation(V);
+    reporter_.warn(
+        "{}:{}:{}: '{}': @functionobject/@functor command has no effect: {}",
+        loc ? loc->SourcePath : "<unknown>",
+        loc ? loc->LineNumber : 0,
+        loc ? loc->ColumnNumber : 0,
+        V.Name,
+        reason);
+}
+
+void
+FunctionObjectFinalizer::
 markImplementationDefined(RecordSymbol& R)
 {
     R.Extraction = ExtractionMode::ImplementationDefined;
@@ -169,30 +185,19 @@ processVariable(
     std::vector<SymbolID>& targetList)
 {
     // Resolve the variable's type to a record.
-    if (V.Type.valueless_after_move())
-    {
-        return false;
-    }
-    if (!(*V.Type).isNamed())
-    {
-        return false;
-    }
-
-    SymbolID const recordId = (*V.Type).namedSymbol();
-    if (!recordId)
-    {
-        return false;
-    }
-
-    Symbol* recordSym = corpus_.find(recordId);
-    if (!recordSym)
-    {
-        return false;
-    }
-
-    auto* record = recordSym->asRecordPtr();
+    bool const variableMarked = V.doc && V.doc->IsFunctionObject;
+    SymbolID const recordId =
+        !V.Type.valueless_after_move() && (*V.Type).isNamed()
+            ? (*V.Type).namedSymbol()
+            : SymbolID::invalid;
+    Symbol* recordSym = recordId ? corpus_.find(recordId) : nullptr;
+    auto* record = recordSym ? recordSym->asRecordPtr() : nullptr;
     if (!record)
     {
+        if (variableMarked)
+        {
+            warnNoEffect(V, "its declared type does not name a class directly");
+        }
         return false;
     }
 
@@ -216,7 +221,7 @@ processVariable(
         config_.autoFunctionObjects &&
         isFunctionObjectType(*record, /*allowTemplates=*/enclosed);
     bool const docMarked =
-        (V.doc && V.doc->IsFunctionObject) ||
+        variableMarked ||
         (record->doc && record->doc->IsFunctionObject);
     if (!autoDetect && !docMarked)
     {
@@ -229,14 +234,11 @@ processVariable(
     {
         if (docMarked)
         {
-            auto loc = getPrimaryLocation(V);
-            reporter_.warn(
-                "{}:{}:{}: '{}': @functionobject/@functor command used "
-                "but type has no operator() overloads",
-                loc ? loc->SourcePath : "<unknown>",
-                loc ? loc->LineNumber : 0,
-                loc ? loc->ColumnNumber : 0,
-                V.Name);
+            // A record extracted as a dependency lists no members, so
+            // nothing is known about its call operators
+            warnNoEffect(V, record->Extraction == ExtractionMode::Dependency
+                ? "its type is not extracted"
+                : "its type has no operator() overloads");
         }
         return false;
     }
@@ -349,6 +351,19 @@ processRecord(RecordSymbol& R)
 
     for (RecordTranche* tranche : tranches)
     {
+        // A non-static data member is never a function object
+        for (SymbolID const& vid : tranche->Variables)
+        {
+            Symbol const* sym = corpus_.find(vid);
+            MRDOCS_CHECK_OR_CONTINUE(sym);
+            auto const* var = sym->asVariablePtr();
+            MRDOCS_CHECK_OR_CONTINUE(var);
+            if (var->doc && var->doc->IsFunctionObject)
+            {
+                warnNoEffect(*var, "it is a non-static data member");
+            }
+        }
+
         auto staticVarIds = tranche->StaticVariables;
         for (SymbolID const& vid : staticVarIds)
         {
