@@ -102,6 +102,25 @@ xref:contribute/workflow.adoc#build-docs[Development Setup]
 `utils/lint/check_section_titles.py` names each docs title and each `xref:` or `+<<...>>+` link that breaks the rules, on the changed lines, or all of them with `--all`. Its test is `utils/lint/tests/test_check_section_titles.py`, and `lint.py` runs it as the `section-title` guard. It reads every page under `docs/modules/ROOT/pages`.
 ====
 
+[#invariant-guard]
+== Every invariant has a guard
+
+Each section of the invariant pages ends with one `.Guard` block, which names the tool that checks the rule.
+When no tool checks it, the guard says "No tool checks this rule."
+
+A section without the block fails:
+
+[source,text]
+----
+docs/modules/ROOT/pages/contribute/invariants/cpp.adoc:31: "Data members first" has no .Guard block; name the tool that checks the rule, or write "No tool checks this rule."
+----
+
+.Guard
+[NOTE]
+====
+`utils/lint/check_invariant_guards.py` runs as the `invariant-guard` guard of `lint.py`, on the pages your branch changes. It can't tell whether a guard is true, only that it is there.
+====
+
 [#commands-registry]
 == Every command is documented
 
