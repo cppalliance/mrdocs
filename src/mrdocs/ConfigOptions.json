@@ -699,7 +699,7 @@
       {
         "name": "warn-broken-ref",
         "brief": "Warn if a documentation reference is broken",
-        "details": "When set to `true`, MrDocs outputs a warning message if a reference in the documentation is broken.",
+        "details": "When set to `true`, MrDocs outputs a warning message if a reference in the documentation is broken. MrDocs never reports a reference to a `std::` name, because projects often write them only to get code formatting.",
         "type": "bool",
         "default": true
       },
