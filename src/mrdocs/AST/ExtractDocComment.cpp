@@ -2080,7 +2080,9 @@ populateDocComment(
     MRDOCS_COMMENT_TRACE(FC, ctx, reporter);
     DocCommentVisitor visitor(FC, ctx, config, diags, reporter, warnings);
     auto result = visitor.build();
-    if (!result.empty())
+    // A comment that holds only `@functionobject` has no text, and is kept
+    // so the finalizer sees the command
+    if (!result.empty() || result.IsFunctionObject)
     {
         if (!jd)
         {

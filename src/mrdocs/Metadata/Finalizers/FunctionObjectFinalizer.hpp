@@ -17,6 +17,7 @@
 #include <mrdocs/Metadata/Symbol/Record.hpp>
 #include <mrdocs/Metadata/Symbol/SymbolID.hpp>
 #include <mrdocs/Metadata/Symbol/Variable.hpp>
+#include <string_view>
 #include <vector>
 
 namespace mrdocs {
@@ -81,6 +82,25 @@ private:
     */
     std::vector<SymbolID>
     findCallOperatorOverloads(RecordSymbol const& R) const;
+
+    /** Warn that the function object command of a variable has no effect.
+
+        For `inline constexpr int n = 0;` marked `@functionobject`, with the
+        reason "its declared type does not name a class directly", the
+        warning gives the location of `n` and then:
+        @code{.txt}
+        'n': @functionobject/@functor command has no effect:
+        its declared type does not name a class directly
+        @endcode
+
+        @param V The variable that carries the command, whose location the
+        warning names.
+        @param reason Why the command has no effect.
+    */
+    void
+    warnNoEffect(
+        VariableSymbol const& V,
+        std::string_view reason) const;
 
     /** Mark a record and all its children as implementation-defined.
     */

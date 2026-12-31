@@ -841,6 +841,11 @@ def to_cpp_default_value(option, replace_reference_dir=None):
     raise ValueError(f'to_cpp_type: Cannot convert option type {option_type} to C++ type')
 
 
+def escape_doc_commands(text):
+    """Return `text` with every `@` escaped for a doc comment."""
+    return text.replace('@', '\\@')
+
+
 def generate_option_declaration(option, style=None):
     if style is None:
         style = 'cpp'
@@ -850,8 +855,11 @@ def generate_option_declaration(option, style=None):
     contents = ''
 
     option_name = option['name']
-    option_brief = option['brief']
-    option_details = option['details']
+    # MrDocs runs a command wherever `@` appears in a doc comment, so the
+    # texts of the options are escaped. The other uses of the texts keep the
+    # plain `@`
+    option_brief = escape_doc_commands(option['brief'])
+    option_details = escape_doc_commands(option['details'])
     has_suboptions = 'options' in option
 
     # Generate the struct for the suboptions

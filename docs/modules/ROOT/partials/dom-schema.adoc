@@ -2738,15 +2738,15 @@ A processed documentation comment attached to a declaration.
 
 |`isFunctionObject`
 |`boolean`
-|True if the
+|True if the `@functionobject` (or `@functor`) command was used on this symbol.
 
 |`isImplementationDefined`
 |`boolean`
-|True if the
+|True if the `@implementationdefined` command was used on this symbol.
 
 |`isSeeBelow`
 |`boolean`
-|True if the
+|True if the `@seebelow` command was used on this symbol.
 
 |`brief`
 |`<<documentation-blocks,BriefBlock>>`
