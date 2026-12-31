@@ -55,7 +55,7 @@ public:
         also regular) and each `Regular` deduction guide to its deduced
         record's `DeductionGuides` list. Specializations whose primary
         will be rendered also get their `IsListedOnPrimary` flag set.
-        Finally orders every populated vector with `SymbolIDCompareFn`,
+        Finally orders every populated vector with `SymbolIDCompareForListingFn`,
         the comparison used for every other list of symbols.
     */
     void build();

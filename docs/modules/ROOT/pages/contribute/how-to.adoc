@@ -45,7 +45,7 @@ The worked case is `sort-members-ctors-1st`, a boolean that puts constructors fi
 . For an enum, list its `values`. For an option only the command line can set, add `command-line-only`.
 . Build. The build runs `generate-config-info.py` and `generate-yaml-schema.py` from `utils/codegen/`.
   They write `ConfigSchema.hpp` and the JSON schema under `docs/modules/ROOT/attachments/schemas/config/`.
-. Read the value where it matters. `sort-members-ctors-1st` is `config_.sortMembersCtors1St` in `SymbolCompare.hpp`, under `src/mrdocs/Metadata/Finalizers/`.
+. Read the value where it matters. `sort-members-ctors-1st` is `config.sortMembersCtors1St` in `compareForListing`, in `src/mrdocs/Metadata/Symbol.cpp`.
 . Add a check, a dependent default, or a path to resolve against the config directory to `Config::normalize` in `src/mrdocs/Config.cpp`.
 . When the option changes the corpus after extraction, act on it in a finalizer (see <<finalizer>>).
 

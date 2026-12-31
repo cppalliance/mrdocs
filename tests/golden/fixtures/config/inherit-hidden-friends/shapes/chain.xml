@@ -413,7 +413,7 @@
   </doc>
   <funcClass>normal</funcClass>
   <overloadedOperator>==</overloadedOperator>
-  <members>CPSSVbceZ7e1xK72niRS5ybq2hm 6xjqSjLA5WNNLfEqGvWWFJVtYWW</members>
+  <members>6xjqSjLA5WNNLfEqGvWWFJVtYWW CPSSVbceZ7e1xK72niRS5ybq2hm</members>
   <returnType>
     <named>
       <kind>named</kind>
@@ -427,157 +427,6 @@
     </named>
   </returnType>
 </overloads>
-<function>
-  <name>operator==</name>
-  <anchor>operator_eq-00e</anchor>
-  <loc>
-    <defLoc>
-      <shortPath>chain.cpp</shortPath>
-      <sourcePath>chain.cpp</sourcePath>
-      <lineNumber>23</lineNumber>
-      <columnNumber>14</columnNumber>
-    </defLoc>
-  </loc>
-  <kind>function</kind>
-  <id>CPSSVbceZ7e1xK72niRS5ybq2hm</id>
-  <access>public</access>
-  <extraction>regular</extraction>
-  <inheritedFrom>2Xx23qgjsdA5YEKMJRYXNPtZ61HV</inheritedFrom>
-  <parent>3qdKhKhuYsvERYG8cY8KoqdRtpz6</parent>
-  <doc>
-    <brief>
-      <kind>brief</kind>
-      <children>
-        <text>
-          <kind>text</kind>
-          <literal>Compares two </literal>
-        </text>
-        <code>
-          <kind>code</kind>
-          <children>
-            <text>
-              <kind>text</kind>
-              <literal>grand_base</literal>
-            </text>
-          </children>
-        </code>
-        <text>
-          <kind>text</kind>
-          <literal> values.</literal>
-        </text>
-      </children>
-    </brief>
-    <returns>
-      <returns>
-        <kind>returns</kind>
-        <children>
-          <code>
-            <kind>code</kind>
-            <children>
-              <text>
-                <kind>text</kind>
-                <literal>true</literal>
-              </text>
-            </children>
-          </code>
-          <text>
-            <kind>text</kind>
-            <literal> if the objects are equal, </literal>
-          </text>
-          <code>
-            <kind>code</kind>
-            <children>
-              <text>
-                <kind>text</kind>
-                <literal>false</literal>
-              </text>
-            </children>
-          </code>
-          <text>
-            <kind>text</kind>
-            <literal> otherwise</literal>
-          </text>
-        </children>
-      </returns>
-    </returns>
-    <params>
-      <param>
-        <kind>param</kind>
-        <children>
-          <text>
-            <kind>text</kind>
-            <literal>The left operand</literal>
-          </text>
-        </children>
-        <name>lhs</name>
-      </param>
-      <param>
-        <kind>param</kind>
-        <children>
-          <text>
-            <kind>text</kind>
-            <literal>The right operand</literal>
-          </text>
-        </children>
-        <name>rhs</name>
-      </param>
-    </params>
-    <relates>
-      <reference>
-        <kind>reference</kind>
-        <literal>mid</literal>
-        <id>18EL1xF1GQtMTGD14CyD4AGK9DX</id>
-      </reference>
-    </relates>
-  </doc>
-  <returnType>
-    <named>
-      <kind>named</kind>
-      <name>
-        <identifier>
-          <kind>identifier</kind>
-          <identifier>bool</identifier>
-        </identifier>
-      </name>
-      <fundamentalType>bool</fundamentalType>
-    </named>
-  </returnType>
-  <params>
-    <param>
-      <type>
-        <named>
-          <kind>named</kind>
-          <name>
-            <identifier>
-              <kind>identifier</kind>
-              <id>18EL1xF1GQtMTGD14CyD4AGK9DX</id>
-              <identifier>mid</identifier>
-            </identifier>
-          </name>
-        </named>
-      </type>
-      <name>lhs</name>
-    </param>
-    <param>
-      <type>
-        <named>
-          <kind>named</kind>
-          <name>
-            <identifier>
-              <kind>identifier</kind>
-              <id>18EL1xF1GQtMTGD14CyD4AGK9DX</id>
-              <identifier>mid</identifier>
-            </identifier>
-          </name>
-        </named>
-      </type>
-      <name>rhs</name>
-    </param>
-  </params>
-  <funcClass>normal</funcClass>
-  <overloadedOperator>==</overloadedOperator>
-  <hiddenFriendOf>18EL1xF1GQtMTGD14CyD4AGK9DX</hiddenFriendOf>
-</function>
 <function>
   <name>operator==</name>
   <anchor>operator_eq-007</anchor>
@@ -729,5 +578,156 @@
   <funcClass>normal</funcClass>
   <overloadedOperator>==</overloadedOperator>
   <hiddenFriendOf>ru7WX3VeFdCkTZNyAAy77hCyQGp</hiddenFriendOf>
+</function>
+<function>
+  <name>operator==</name>
+  <anchor>operator_eq-00e</anchor>
+  <loc>
+    <defLoc>
+      <shortPath>chain.cpp</shortPath>
+      <sourcePath>chain.cpp</sourcePath>
+      <lineNumber>23</lineNumber>
+      <columnNumber>14</columnNumber>
+    </defLoc>
+  </loc>
+  <kind>function</kind>
+  <id>CPSSVbceZ7e1xK72niRS5ybq2hm</id>
+  <access>public</access>
+  <extraction>regular</extraction>
+  <inheritedFrom>2Xx23qgjsdA5YEKMJRYXNPtZ61HV</inheritedFrom>
+  <parent>3qdKhKhuYsvERYG8cY8KoqdRtpz6</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>Compares two </literal>
+        </text>
+        <code>
+          <kind>code</kind>
+          <children>
+            <text>
+              <kind>text</kind>
+              <literal>grand_base</literal>
+            </text>
+          </children>
+        </code>
+        <text>
+          <kind>text</kind>
+          <literal> values.</literal>
+        </text>
+      </children>
+    </brief>
+    <returns>
+      <returns>
+        <kind>returns</kind>
+        <children>
+          <code>
+            <kind>code</kind>
+            <children>
+              <text>
+                <kind>text</kind>
+                <literal>true</literal>
+              </text>
+            </children>
+          </code>
+          <text>
+            <kind>text</kind>
+            <literal> if the objects are equal, </literal>
+          </text>
+          <code>
+            <kind>code</kind>
+            <children>
+              <text>
+                <kind>text</kind>
+                <literal>false</literal>
+              </text>
+            </children>
+          </code>
+          <text>
+            <kind>text</kind>
+            <literal> otherwise</literal>
+          </text>
+        </children>
+      </returns>
+    </returns>
+    <params>
+      <param>
+        <kind>param</kind>
+        <children>
+          <text>
+            <kind>text</kind>
+            <literal>The left operand</literal>
+          </text>
+        </children>
+        <name>lhs</name>
+      </param>
+      <param>
+        <kind>param</kind>
+        <children>
+          <text>
+            <kind>text</kind>
+            <literal>The right operand</literal>
+          </text>
+        </children>
+        <name>rhs</name>
+      </param>
+    </params>
+    <relates>
+      <reference>
+        <kind>reference</kind>
+        <literal>mid</literal>
+        <id>18EL1xF1GQtMTGD14CyD4AGK9DX</id>
+      </reference>
+    </relates>
+  </doc>
+  <returnType>
+    <named>
+      <kind>named</kind>
+      <name>
+        <identifier>
+          <kind>identifier</kind>
+          <identifier>bool</identifier>
+        </identifier>
+      </name>
+      <fundamentalType>bool</fundamentalType>
+    </named>
+  </returnType>
+  <params>
+    <param>
+      <type>
+        <named>
+          <kind>named</kind>
+          <name>
+            <identifier>
+              <kind>identifier</kind>
+              <id>18EL1xF1GQtMTGD14CyD4AGK9DX</id>
+              <identifier>mid</identifier>
+            </identifier>
+          </name>
+        </named>
+      </type>
+      <name>lhs</name>
+    </param>
+    <param>
+      <type>
+        <named>
+          <kind>named</kind>
+          <name>
+            <identifier>
+              <kind>identifier</kind>
+              <id>18EL1xF1GQtMTGD14CyD4AGK9DX</id>
+              <identifier>mid</identifier>
+            </identifier>
+          </name>
+        </named>
+      </type>
+      <name>rhs</name>
+    </param>
+  </params>
+  <funcClass>normal</funcClass>
+  <overloadedOperator>==</overloadedOperator>
+  <hiddenFriendOf>18EL1xF1GQtMTGD14CyD4AGK9DX</hiddenFriendOf>
 </function>
 </mrdocs>

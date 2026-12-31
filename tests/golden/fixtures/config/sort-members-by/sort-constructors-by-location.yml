@@ -1,0 +1,5 @@
+generator: [xml, html]
+# The constructors are declared move, default, copy, and the page lists
+# them so: sort-members-ctors-1st groups them, and inside the group
+# sort-members-by: location keeps the order of the source.
+sort-members-by: location

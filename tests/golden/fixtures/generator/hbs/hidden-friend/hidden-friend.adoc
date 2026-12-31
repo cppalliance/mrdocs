@@ -345,6 +345,19 @@ Equality operators
 
 Declared in `&lt;hidden&hyphen;friend&period;cpp&gt;`
 
+Compare two labels&period;
+
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+bool
+link:#operator_eq-05[operator&equals;&equals;](
+    link:#label[label] a,
+    link:#label[label] b);
+----
+
+[.small]#link:#operator_eq-05[_» more&period;&period;&period;_]#
+
 Compare two points&period;
 
 
@@ -358,18 +371,37 @@ link:#operator_eq-08[operator&equals;&equals;](
 
 [.small]#link:#operator_eq-08[_» more&period;&period;&period;_]#
 
+[#operator_eq-05]
+== operator&equals;&equals;
+
 Compare two labels&period;
 
+=== Synopsis
+
+Declared in `&lt;hidden&hyphen;friend&period;cpp&gt;`
 
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
 bool
-link:#operator_eq-05[operator&equals;&equals;](
+operator&equals;&equals;(
     link:#label[label] a,
     link:#label[label] b);
 ----
 
-[.small]#link:#operator_eq-05[_» more&period;&period;&period;_]#
+=== Return Value
+
+`true` if the objects are equal, `false` otherwise
+
+=== Parameters
+
+[cols="1,4"]
+|===
+| Name| Description
+| *a*
+| The left operand
+| *b*
+| The right operand
+|===
 
 [#operator_eq-08]
 == operator&equals;&equals;
@@ -392,38 +424,6 @@ operator&equals;&equals;(
 ====
 This function is a https://en.cppreference.com/w/cpp/language/friend[hidden friend] of link:#point[point], declared only inside that class: it can be found only through argument-dependent lookup.
 ====
-
-=== Return Value
-
-`true` if the objects are equal, `false` otherwise
-
-=== Parameters
-
-[cols="1,4"]
-|===
-| Name| Description
-| *a*
-| The left operand
-| *b*
-| The right operand
-|===
-
-[#operator_eq-05]
-== operator&equals;&equals;
-
-Compare two labels&period;
-
-=== Synopsis
-
-Declared in `&lt;hidden&hyphen;friend&period;cpp&gt;`
-
-[source,cpp,subs="verbatim,replacements,macros,-callouts"]
-----
-bool
-operator&equals;&equals;(
-    link:#label[label] a,
-    link:#label[label] b);
-----
 
 === Return Value
 
