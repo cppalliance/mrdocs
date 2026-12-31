@@ -63,6 +63,7 @@ jobs:
           append-install: |
             gcc: cmake ninja-build unzip openjdk-11-jdk-headless libncurses-dev nodejs npm
             clang: cmake ninja-build unzip openjdk-11-jdk-headless libncurses-dev libstdc++-14-dev nodejs npm
+            clang Coverage: doxygen
           append-ccflags: |
             gcc: -Werror -Wall
             clang: -Werror -Wall

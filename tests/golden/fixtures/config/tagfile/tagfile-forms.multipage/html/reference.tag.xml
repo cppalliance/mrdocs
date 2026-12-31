@@ -1,0 +1,450 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<tagfile>
+<compound kind="namespace">
+  <name>lib</name>
+  <filename>lib.html</filename>
+  <class kind="struct">lib::base</class>
+  <class kind="struct">lib::box</class>
+  <class kind="struct">lib::box&lt;int&gt;</class>
+  <class kind="struct">lib::box&lt;T*&gt;</class>
+  <class kind="struct">lib::constrained</class>
+  <class kind="struct">lib::constrained&lt;T*&gt;</class>
+  <class kind="struct">lib::constrained_pack</class>
+  <class kind="struct">lib::dependent_value</class>
+  <class kind="struct">lib::dependent_value&lt;T*, V&gt;</class>
+  <class kind="struct">lib::fm</class>
+  <class kind="struct">lib::fm&lt;tag_a&gt;</class>
+  <class kind="struct">lib::fm&lt;tag_b&gt;</class>
+  <class kind="struct">lib::gadget</class>
+  <class kind="struct">lib::member_type</class>
+  <class kind="struct">lib::tag_a</class>
+  <class kind="struct">lib::tag_b</class>
+  <class kind="class">lib::widget</class>
+  <member kind="typedef">
+    <type>box&lt;T&gt;</type>
+    <name>box_alias</name>
+    <anchorfile>lib/box_alias.html</anchorfile>
+    <anchor/>
+    <arglist/>
+  </member>
+  <member kind="typedef">
+    <type>widget</type>
+    <name>widget_alias</name>
+    <anchorfile>lib/widget_alias.html</anchorfile>
+    <anchor/>
+    <arglist/>
+  </member>
+  <member kind="typedef">
+    <type>widget</type>
+    <name>widget_td</name>
+    <anchorfile>lib/widget_td.html</anchorfile>
+    <anchor/>
+    <arglist/>
+  </member>
+  <member kind="function">
+    <type>void</type>
+    <name>f</name>
+    <anchorfile>lib/f-0c.html</anchorfile>
+    <anchor/>
+    <arglist>()</arglist>
+  </member>
+  <member kind="function">
+    <type>void</type>
+    <name>f</name>
+    <anchorfile>lib/f-0f.html</anchorfile>
+    <anchor/>
+    <arglist>(double)</arglist>
+  </member>
+  <member kind="function">
+    <type>void</type>
+    <name>f</name>
+    <anchorfile>lib/f-0d.html</anchorfile>
+    <anchor/>
+    <arglist>(int)</arglist>
+  </member>
+  <member kind="function">
+    <type>void</type>
+    <name>f</name>
+    <anchorfile>lib/f-01.html</anchorfile>
+    <anchor/>
+    <arglist>(int, const char*)</arglist>
+  </member>
+  <member kind="function">
+    <type>void</type>
+    <name>g</name>
+    <anchorfile>lib/g-03.html</anchorfile>
+    <anchor/>
+    <arglist>(T)</arglist>
+  </member>
+  <member kind="function">
+    <type>void</type>
+    <name>g&lt;int&gt;</name>
+    <anchorfile>lib/g-01.html</anchorfile>
+    <anchor/>
+    <arglist>(int)</arglist>
+  </member>
+  <member kind="variable">
+    <type>int</type>
+    <name>var</name>
+    <anchorfile>lib/var.html</anchorfile>
+    <anchor/>
+    <arglist/>
+  </member>
+</compound>
+<compound kind="namespace">
+  <name>lib::detail</name>
+  <filename>lib/detail.html</filename>
+  <class kind="struct">lib::detail::helper</class>
+</compound>
+<compound kind="struct">
+  <name>lib::detail::helper</name>
+  <filename>lib/detail/helper.html</filename>
+  <member kind="function">
+    <type>void</type>
+    <name>assist</name>
+    <anchorfile>lib/detail/helper/assist.html</anchorfile>
+    <anchor/>
+    <arglist>()</arglist>
+  </member>
+</compound>
+<compound kind="struct">
+  <name>lib::base</name>
+  <filename>lib/base.html</filename>
+  <member kind="variable">
+    <type>int</type>
+    <name>inherited</name>
+    <anchorfile>lib/base/inherited.html</anchorfile>
+    <anchor/>
+    <arglist/>
+  </member>
+</compound>
+<compound kind="struct">
+  <name>lib::box</name>
+  <filename>lib/box-04.html</filename>
+  <templarg>class T</templarg>
+  <member kind="function">
+    <type>T</type>
+    <name>get</name>
+    <anchorfile>lib/box-04/get.html</anchorfile>
+    <anchor/>
+    <arglist>()</arglist>
+  </member>
+</compound>
+<compound kind="struct">
+  <name>lib::box&lt;int&gt;</name>
+  <filename>lib/box-08.html</filename>
+  <member kind="function">
+    <type>int</type>
+    <name>get_int</name>
+    <anchorfile>lib/box-08/get_int.html</anchorfile>
+    <anchor/>
+    <arglist>()</arglist>
+  </member>
+</compound>
+<compound kind="struct">
+  <name>lib::box&lt;T*&gt;</name>
+  <filename>lib/box-02.html</filename>
+  <templarg>class T</templarg>
+  <member kind="function">
+    <type>T*</type>
+    <name>get_ptr</name>
+    <anchorfile>lib/box-02/get_ptr.html</anchorfile>
+    <anchor/>
+    <arglist>()</arglist>
+  </member>
+</compound>
+<compound kind="struct">
+  <name>lib::constrained</name>
+  <filename>lib/constrained-0e.html</filename>
+  <templarg>class T</templarg>
+  <member kind="function">
+    <type>void</type>
+    <name>primary</name>
+    <anchorfile>lib/constrained-0e/primary.html</anchorfile>
+    <anchor/>
+    <arglist>()</arglist>
+  </member>
+</compound>
+<compound kind="struct">
+  <name>lib::constrained&lt;T*&gt;</name>
+  <filename>lib/constrained-0f.html</filename>
+  <templarg>always T</templarg>
+  <member kind="function">
+    <type>void</type>
+    <name>pointer</name>
+    <anchorfile>lib/constrained-0f/pointer.html</anchorfile>
+    <anchor/>
+    <arglist>()</arglist>
+  </member>
+</compound>
+<compound kind="struct">
+  <name>lib::constrained_pack</name>
+  <filename>lib/constrained_pack.html</filename>
+  <templarg>always auto N</templarg>
+  <templarg>always... Ts</templarg>
+</compound>
+<compound kind="struct">
+  <name>lib::dependent_value</name>
+  <filename>lib/dependent_value-06.html</filename>
+  <templarg>class T</templarg>
+  <templarg>int V</templarg>
+  <member kind="function">
+    <type>void</type>
+    <name>primary</name>
+    <anchorfile>lib/dependent_value-06/primary.html</anchorfile>
+    <anchor/>
+    <arglist>()</arglist>
+  </member>
+</compound>
+<compound kind="struct">
+  <name>lib::dependent_value&lt;T*, V&gt;</name>
+  <filename>lib/dependent_value-0b.html</filename>
+  <templarg>class T</templarg>
+  <templarg>typename T::type V</templarg>
+  <member kind="function">
+    <type>void</type>
+    <name>pointer</name>
+    <anchorfile>lib/dependent_value-0b/pointer.html</anchorfile>
+    <anchor/>
+    <arglist>()</arglist>
+  </member>
+</compound>
+<compound kind="struct">
+  <name>lib::fm</name>
+  <filename>lib/fm-0b.html</filename>
+  <templarg>class T</templarg>
+  <templarg>class C</templarg>
+  <member kind="function">
+    <type>void</type>
+    <name>prim</name>
+    <anchorfile>lib/fm-0b/prim.html</anchorfile>
+    <anchor/>
+    <arglist>()</arglist>
+  </member>
+</compound>
+<compound kind="struct">
+  <name>lib::fm&lt;tag_a&gt;</name>
+  <filename>lib/fm-03.html</filename>
+  <member kind="function">
+    <type>void</type>
+    <name>fa</name>
+    <anchorfile>lib/fm-03/fa.html</anchorfile>
+    <anchor/>
+    <arglist>()</arglist>
+  </member>
+</compound>
+<compound kind="struct">
+  <name>lib::fm&lt;tag_b&gt;</name>
+  <filename>lib/fm-05.html</filename>
+  <member kind="function">
+    <type>void</type>
+    <name>fb</name>
+    <anchorfile>lib/fm-05/fb.html</anchorfile>
+    <anchor/>
+    <arglist>()</arglist>
+  </member>
+</compound>
+<compound kind="struct">
+  <name>lib::gadget</name>
+  <filename>lib/gadget.html</filename>
+  <member kind="function">
+    <type>void</type>
+    <name>run</name>
+    <anchorfile>lib/gadget/run.html</anchorfile>
+    <anchor/>
+    <arglist>()</arglist>
+  </member>
+</compound>
+<compound kind="struct">
+  <name>lib::member_type</name>
+  <filename>lib/member_type.html</filename>
+  <member kind="typedef">
+    <type>int</type>
+    <name>type</name>
+    <anchorfile>lib/member_type/type.html</anchorfile>
+    <anchor/>
+    <arglist/>
+  </member>
+</compound>
+<compound kind="struct">
+  <name>lib::tag_a</name>
+  <filename>lib/tag_a.html</filename>
+</compound>
+<compound kind="struct">
+  <name>lib::tag_b</name>
+  <filename>lib/tag_b.html</filename>
+</compound>
+<compound kind="class">
+  <name>lib::widget</name>
+  <filename>lib/widget.html</filename>
+  <base>lib::base</base>
+  <class kind="struct">lib::widget::nested</class>
+  <member kind="typedef">
+    <type>int</type>
+    <name>value_type</name>
+    <anchorfile>lib/widget/value_type.html</anchorfile>
+    <anchor/>
+    <arglist/>
+  </member>
+  <member kind="enumeration">
+    <name>color</name>
+    <anchorfile>lib/widget/color.html</anchorfile>
+    <anchor/>
+    <arglist/>
+    <enumvalue file="lib/widget/color.html" anchor="">red</enumvalue>
+    <enumvalue file="lib/widget/color.html" anchor="">green</enumvalue>
+  </member>
+  <member kind="enumeration">
+    <name>plain</name>
+    <anchorfile>lib/widget/plain.html</anchorfile>
+    <anchor/>
+    <arglist/>
+  </member>
+  <member kind="enumvalue">
+    <name>one</name>
+    <anchorfile>lib/widget/plain.html</anchorfile>
+    <anchor/>
+    <arglist/>
+  </member>
+  <member kind="enumvalue">
+    <name>two</name>
+    <anchorfile>lib/widget/plain.html</anchorfile>
+    <anchor/>
+    <arglist/>
+  </member>
+  <member kind="function">
+    <type/>
+    <name>widget</name>
+    <anchorfile>lib/widget/2constructor-09ad7.html</anchorfile>
+    <anchor/>
+    <arglist>()</arglist>
+  </member>
+  <member kind="function">
+    <type/>
+    <name>widget</name>
+    <anchorfile>lib/widget/2constructor-09ad3.html</anchorfile>
+    <anchor/>
+    <arglist>(int value)</arglist>
+  </member>
+  <member kind="function">
+    <type/>
+    <name>~widget</name>
+    <anchorfile>lib/widget/2destructor.html</anchorfile>
+    <anchor/>
+    <arglist>()</arglist>
+  </member>
+  <member kind="function">
+    <type>void</type>
+    <name>h</name>
+    <anchorfile>lib/widget/h-09f.html</anchorfile>
+    <anchor/>
+    <arglist>()</arglist>
+  </member>
+  <member kind="function">
+    <type>void</type>
+    <name>h</name>
+    <anchorfile>lib/widget/h-07.html</anchorfile>
+    <anchor/>
+    <arglist>() const</arglist>
+  </member>
+  <member kind="function">
+    <type>void</type>
+    <name>h</name>
+    <anchorfile>lib/widget/h-096.html</anchorfile>
+    <anchor/>
+    <arglist>() volatile</arglist>
+  </member>
+  <member kind="function">
+    <type>void</type>
+    <name>mt</name>
+    <anchorfile>lib/widget/mt.html</anchorfile>
+    <anchor/>
+    <arglist>()</arglist>
+  </member>
+  <member kind="function">
+    <type>void</type>
+    <name>n</name>
+    <anchorfile>lib/widget/n.html</anchorfile>
+    <anchor/>
+    <arglist>() noexcept</arglist>
+  </member>
+  <member kind="function">
+    <type>int</type>
+    <name>operator()</name>
+    <anchorfile>lib/widget/operator_call.html</anchorfile>
+    <anchor/>
+    <arglist>() const</arglist>
+  </member>
+  <member kind="function">
+    <type>widget&amp;</type>
+    <name>operator+=</name>
+    <anchorfile>lib/widget/operator_plus_eq-0e.html</anchorfile>
+    <anchor/>
+    <arglist>(double rhs)</arglist>
+  </member>
+  <member kind="function">
+    <type>widget&amp;</type>
+    <name>operator+=</name>
+    <anchorfile>lib/widget/operator_plus_eq-06.html</anchorfile>
+    <anchor/>
+    <arglist>(const widget&amp; rhs)</arglist>
+  </member>
+  <member kind="function">
+    <type>void</type>
+    <name>r</name>
+    <anchorfile>lib/widget/r-0e.html</anchorfile>
+    <anchor/>
+    <arglist>() &amp;</arglist>
+  </member>
+  <member kind="function">
+    <type>void</type>
+    <name>r</name>
+    <anchorfile>lib/widget/r-05.html</anchorfile>
+    <anchor/>
+    <arglist>() &amp;&amp;</arglist>
+  </member>
+  <member kind="function">
+    <type/>
+    <name>operator bool</name>
+    <anchorfile>lib/widget/2conversion-05.html</anchorfile>
+    <anchor/>
+    <arglist>() const</arglist>
+  </member>
+  <member kind="function">
+    <type/>
+    <name>operator int</name>
+    <anchorfile>lib/widget/2conversion-06.html</anchorfile>
+    <anchor/>
+    <arglist>() const</arglist>
+  </member>
+  <member kind="function">
+    <type>bool</type>
+    <name>operator==</name>
+    <anchorfile>lib/widget/operator_eq.html</anchorfile>
+    <anchor/>
+    <arglist>(const widget&amp; rhs) const</arglist>
+  </member>
+  <member kind="variable">
+    <type>int</type>
+    <name>data</name>
+    <anchorfile>lib/widget/data.html</anchorfile>
+    <anchor/>
+    <arglist/>
+  </member>
+</compound>
+<compound kind="struct">
+  <name>lib::widget::nested</name>
+  <filename>lib/widget/nested.html</filename>
+  <member kind="function">
+    <type>void</type>
+    <name>deep</name>
+    <anchorfile>lib/widget/nested/deep.html</anchorfile>
+    <anchor/>
+    <arglist>()</arglist>
+  </member>
+</compound>
+<compound kind="concept">
+  <name>lib::always</name>
+  <filename>lib/always.html</filename>
+</compound>
+</tagfile>

@@ -1,0 +1,12 @@
+# Doxygen documents the consumer, with the tagfile MrDocs wrote for the library.
+INPUT = "@CONSUMER_DIR@/consumer.hpp"
+OUTPUT_DIRECTORY = "@OUTPUT_DIR@"
+GENERATE_LATEX = NO
+GENERATE_HTML = YES
+HAVE_DOT = NO
+SEARCHENGINE = NO
+EXTRACT_ALL = YES
+QUIET = YES
+CASE_SENSE_NAMES = NO
+WARN_LOGFILE = "@OUTPUT_DIR@/warnings.txt"
+TAGFILES = "@TAGFILE@=https://lib.example/"

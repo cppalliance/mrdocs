@@ -11,8 +11,9 @@
 //
 
 #include "TagfileWriter.hpp"
-#include <mrdocs/Support/RawOstream.hpp>
 #include "VisitorHelpers.hpp"
+#include "detail/TagfileWriter/MetadataAsText.hpp"
+#include <mrdocs/Support/RawOstream.hpp>
 #include <mrdocs/Config.hpp>
 #include <mrdocs/Support/Filesystem/Path.hpp>
 #include <llvm/Support/FileSystem.h>
@@ -73,16 +74,14 @@ finalize()
 
 
 template<class T>
+requires std::derived_from<T, Symbol>
 void
 TagfileWriter::
 operator()(T const& I)
 {
-    if constexpr (std::derived_from<T, Symbol>)
+    if (!hbs::shouldGenerate(I, corpus_.config()))
     {
-        if (!hbs::shouldGenerate(I, corpus_.config()))
-        {
-            return;
-        }
+        return;
     }
 
     if constexpr (T::isNamespace())
@@ -90,13 +89,17 @@ operator()(T const& I)
         // Namespaces are compound elements with members
         writeNamespace(I);
     }
-    else if (!T::isFunction())
+    else if constexpr (T::isRecord() || T::isConcept())
     {
-        // Functions are described as namespace members in the
-        // scoped they belong to.
-        // Everything else is described as a compound element of
-        // type "class" because it's the type doxygen supports.
-        writeClassLike(I);
+        // Records and concepts are compound elements of their own.
+        // Everything else is a member of the scope it belongs to.
+        writeScope(I);
+    }
+    else if constexpr (T::isUsing())
+    {
+        // A using-declared class is a compound of its own under the scope
+        // that declares the name, as Doxygen writes it
+        writeUsedRecord(I);
     }
 }
 
@@ -132,97 +135,76 @@ writeNamespace(
 
         tags_.write("name", corpus_->qualifiedName(I));
         tags_.write("filename", generateFilename(I));
-
-        // Write the class-like members of this namespace
-        corpus_->traverse(I, [this]<typename U>(U const& J)
-        {
-            if (!hbs::shouldGenerate(J, corpus_.config()))
-            {
-                return;
-            }
-
-            if (!U::isNamespace() && !U::isFunction())
-            {
-                tags_.write(
-                    "class",
-                    corpus_->qualifiedName(J),
-                    {{"kind", "class"}});
-            }
-        });
-
-        // Write the function-like members of this namespace
-        corpus_->traverse(I, [this]<typename U>(U const& J)
-        {
-            if constexpr (U::isFunction())
-            {
-                writeFunctionMember(J);
-            }
-        });
-
+        writeMembers(I);
         tags_.close("compound");
     }
 
-    // Write compound elements for the members of this namespace
-    corpus_->traverse(I, [this]<typename U>(U const& J)
+    // Write compound elements for the members of this namespace.
+    corpus_->traverse(I, [this](auto const& J)
         {
             this->operator()(J);
         });
 }
 
 template<class T>
+requires std::derived_from<T, Symbol>
 void
 TagfileWriter::
-writeClassLike(
-    T const& I
+writeScope(
+    T const& I,
+    std::string const* const copyName
 )
 {
-    tags_.open("compound", {
-        { "kind", "class" }
-    });
-    tags_.write("name", corpus_->qualifiedName(I));
+    std::string_view kind = "class";
+    if constexpr (T::isRecord())
+    {
+        kind = toString(I.KeyKind);
+    }
+    else
+    {
+        kind = "concept";
+    }
+    tags_.open("compound", {{ "kind", kind }});
+    tags_.write("name", copyName
+        ? *copyName
+        : detail::qualifiedNameWithTemplateArguments(*corpus_, I));
     tags_.write("filename", generateFilename(I));
     if constexpr (T::isRecord())
     {
-        // Write the nested class-like members of this record
-        corpus_->traverse(I, [this]<typename U>(U const& J)
+        if (I.Template)
         {
-            if (!hbs::shouldGenerate(J, corpus_.config()))
-            {
-                return;
-            }
-
-            if (!U::isNamespace() && !U::isFunction())
+            for (Polymorphic<TParam> const& param: I.Template->Params)
             {
                 tags_.write(
-                    "class",
-                    corpus_->qualifiedName(J),
-                    {{"kind", "class"}});
+                    "templarg",
+                    detail::templateParameterAsText(
+                        *param, I.Template->Params));
             }
-        });
-
-        // Write the function-like members of this record
-        corpus_->traverse(I, [this]<typename U>(U const& J)
+        }
+        for (BaseInfo const& base: I.Bases)
         {
-            if constexpr (U::isFunction())
-            {
-                writeFunctionMember(J);
-            }
-        });
+            tags_.write("base", detail::baseClassAsText(*corpus_, base));
+        }
+        writeMembers(I);
     }
     tags_.close("compound");
 
     if constexpr (T::isRecord())
     {
-        // Write compound elements for the nested class-like members.
-        // Only recurse into members genuinely nested in this record
-        // (Parent == I.id). Inherited members that are merely referenced
-        // resolve to the base class page and are emitted as part of the
-        // base class compound, so recursing here would duplicate them.
-        corpus_->traverse(I, [this, &I]<typename U>(U const& J)
+        // A copy under another scope has no nested compounds of its own:
+        // the nested records are the ones of the class it copies
+        if (copyName)
         {
-            if constexpr (!U::isNamespace() && !U::isFunction())
+            return;
+        }
+        // Write compound elements for the nested records. Only those
+        // genuinely nested in this record (Parent == I.id): the members
+        // inherited from a base are described in the compound of the base.
+        corpus_->traverse({.skipInherited = true}, I, [this]<typename U>(U const& J)
+        {
+            if constexpr (U::isRecord() || U::isConcept() || U::isUsing())
             {
-                if (J.Parent == I.id)
+                if (!J.InheritedFrom)
                 {
                     this->operator()(J);
                 }
@@ -231,39 +213,294 @@ writeClassLike(
     }
 }
 
+template<class T>
+requires std::derived_from<T, Symbol>
+void
+TagfileWriter::
+writeMembers(T const& I)
+{
+    // The members a record inherits are described in the compound of the base
+    constexpr Corpus::TraverseOptions options{.skipInherited = true};
+
+    // The records nested in the scope
+    corpus_->traverse(options, I, [&]<typename U>(U const& J)
+    {
+        if constexpr (U::isRecord())
+        {
+            if (!(T::isRecord() && J.InheritedFrom) &&
+                hbs::shouldGenerate(J, corpus_.config()))
+            {
+                tags_.write(
+                    "class",
+                    detail::qualifiedNameWithTemplateArguments(*corpus_, J),
+                    {{"kind", toString(J.KeyKind)}});
+            }
+        }
+        else if constexpr (U::isUsing())
+        {
+            if (!(T::isRecord() && J.InheritedFrom) &&
+                hbs::shouldGenerate(J, corpus_.config()))
+            {
+                if (RecordSymbol const* const target = usedRecord(J))
+                {
+                    tags_.write(
+                        "class",
+                        detail::qualifiedNameWithTemplateArguments(*corpus_, J),
+                        {{"kind", toString(target->KeyKind)}});
+                }
+            }
+        }
+    });
+
+    // The members that are not records. The members a record inherits are
+    // described in the compound of the base class it inherits them from,
+    // also when the record holds copies of them.
+    corpus_->traverse(options, I, [&]<typename U>(U const& J)
+    {
+        if ((T::isRecord() && J.InheritedFrom) ||
+            !hbs::shouldGenerate(J, corpus_.config()))
+        {
+            return;
+        }
+        if constexpr (U::isFunction())
+        {
+            writeFunctionMember(J);
+        }
+        else if constexpr (U::isOverloads())
+        {
+            // An overload set is its member functions. In a class, it can
+            // have functions of the base classes too.
+            for (SymbolID const& id: J.Members)
+            {
+                Symbol const* member = corpus_->find(id);
+                if (member && member->isFunction() &&
+                    member->Parent == J.Parent &&
+                    !(T::isRecord() && member->InheritedFrom) &&
+                    hbs::shouldGenerate(*member, corpus_.config()))
+                {
+                    writeFunctionMember(member->asFunction());
+                }
+            }
+        }
+        else if constexpr (U::isEnum())
+        {
+            writeEnumMember(J);
+            if (!J.Scoped)
+            {
+                writeUnscopedEnumerators(J);
+            }
+        }
+        else if constexpr (U::isTypedef())
+        {
+            writeTypedefMember(J);
+        }
+        else if constexpr (U::isVariable())
+        {
+            writeVariableMember(J);
+        }
+        else if constexpr (U::isUsing())
+        {
+            // As Doxygen writes it, the names a using-declaration introduces
+            // are members of the scope with the page and anchor of the
+            // declarations they stand for
+            writeUsedMembers(J);
+        }
+    });
+}
+
 void
 TagfileWriter::
 writeFunctionMember(FunctionSymbol const& I)
 {
     tags_.open("member", {{"kind", "function"}});
     MRDOCS_ASSERT(!I.ReturnType.valueless_after_move());
-    tags_.write("type", toString(*I.ReturnType));
+    // Doxygen writes no type for constructors, destructors and conversion
+    // functions
+    bool const hasType = I.FuncClass != FunctionClass::Constructor &&
+        I.FuncClass != FunctionClass::Destructor &&
+        I.FuncClass != FunctionClass::Conversion;
+    tags_.write("type", hasType ? toString(*I.ReturnType) : std::string());
+    tags_.write("name", detail::nameWithTemplateArguments(I));
+    auto [anchorFile, anchor] = generateFileAndAnchor(I);
+    tags_.write("anchorfile", anchorFile);
+    tags_.write("anchor", anchor);
+    tags_.write("arglist", detail::functionParametersAsText(I));
+    tags_.close("member");
+}
+
+void
+TagfileWriter::
+writeEnumMember(EnumSymbol const& I)
+{
+    tags_.open("member", {{"kind", "enumeration"}});
     tags_.write("name", I.Name);
     auto [anchorFile, anchor] = generateFileAndAnchor(I);
     tags_.write("anchorfile", anchorFile);
     tags_.write("anchor", anchor);
-    std::string arglist = "(";
-    for(auto const& J : I.Params)
+    tags_.write("arglist");
+    if (I.Scoped)
     {
-        MRDOCS_ASSERT(!J.Type.valueless_after_move());
-        arglist += toString(*J.Type);
-        if (J.Name)
+        // As Doxygen writes a scoped enumeration. The enumerators of an
+        // unscoped one are members of its scope instead.
+        for (SymbolID const& id: I.Constants)
         {
-            arglist += " ";
-            arglist += *J.Name;
+            Symbol const* constant = corpus_->find(id);
+            MRDOCS_CHECK_OR_CONTINUE(constant);
+            auto [file, constantAnchor] = generateFileAndAnchor(*constant);
+            tags_.write(
+                "enumvalue",
+                constant->Name,
+                {{"file", file}, {"anchor", constantAnchor}});
         }
-        arglist += ", ";
     }
-    if (arglist.size() > 2) {
-        arglist.resize(arglist.size() - 2);
+    tags_.close("member");
+}
+
+void
+TagfileWriter::
+writeUnscopedEnumerators(EnumSymbol const& I)
+{
+    for (SymbolID const& id: I.Constants)
+    {
+        Symbol const* constant = corpus_->find(id);
+        MRDOCS_CHECK_OR_CONTINUE(constant);
+        tags_.open("member", {{"kind", "enumvalue"}});
+        tags_.write("name", constant->Name);
+        auto [anchorFile, anchor] = generateFileAndAnchor(*constant);
+        tags_.write("anchorfile", anchorFile);
+        tags_.write("anchor", anchor);
+        tags_.write("arglist");
+        tags_.close("member");
     }
-    arglist += ")";
-    tags_.write("arglist", arglist);
+}
+
+void
+TagfileWriter::
+writeTypedefMember(TypedefSymbol const& I)
+{
+    MRDOCS_ASSERT(!I.Type.valueless_after_move());
+    tags_.open("member", {{"kind", "typedef"}});
+    tags_.write("type", toString(*I.Type));
+    tags_.write("name", I.Name);
+    auto [anchorFile, anchor] = generateFileAndAnchor(I);
+    tags_.write("anchorfile", anchorFile);
+    tags_.write("anchor", anchor);
+    tags_.write("arglist");
+    tags_.close("member");
+}
+
+void
+TagfileWriter::
+writeUsedMembers(UsingSymbol const& I)
+{
+    if (I.Class == UsingClass::Enum)
+    {
+        return;
+    }
+    auto const copy = [&](Symbol const& target)
+    {
+        MRDOCS_CHECK_OR(hbs::shouldGenerate(target, corpus_.config()));
+        visit(target, [&]<typename S>(S const& symbol)
+        {
+            if constexpr (S::isFunction())
+            {
+                // A using-declaration of a base class constructor names no
+                // function of the class that has the declaration
+                if (symbol.FuncClass != FunctionClass::Constructor &&
+                    symbol.FuncClass != FunctionClass::Destructor)
+                {
+                    writeFunctionMember(symbol);
+                }
+            }
+            else if constexpr (S::isEnum())
+            {
+                writeEnumMember(symbol);
+                if (!symbol.Scoped)
+                {
+                    writeUnscopedEnumerators(symbol);
+                }
+            }
+            else if constexpr (S::isTypedef())
+            {
+                writeTypedefMember(symbol);
+            }
+            else if constexpr (S::isVariable())
+            {
+                writeVariableMember(symbol);
+            }
+        });
+    };
+    for (SymbolID const& id: I.ShadowDeclarations)
+    {
+        Symbol const* const target = corpus_->find(id);
+        MRDOCS_CHECK_OR_CONTINUE(target);
+        if (OverloadsSymbol const* set = target->asOverloadsPtr())
+        {
+            for (SymbolID const& member: set->Members)
+            {
+                if (Symbol const* function = corpus_->find(member))
+                {
+                    copy(*function);
+                }
+            }
+        }
+        else
+        {
+            copy(*target);
+        }
+    }
+}
+
+RecordSymbol const*
+TagfileWriter::
+usedRecord(UsingSymbol const& I) const
+{
+    if (I.Class == UsingClass::Enum || I.Name.empty())
+    {
+        return nullptr;
+    }
+    for (SymbolID const& id: I.ShadowDeclarations)
+    {
+        Symbol const* const target = corpus_->find(id);
+        if (target && target->isRecord() &&
+            hbs::shouldGenerate(*target, corpus_.config()))
+        {
+            return &target->asRecord();
+        }
+    }
+    return nullptr;
+}
+
+void
+TagfileWriter::
+writeUsedRecord(UsingSymbol const& I)
+{
+    if (RecordSymbol const* const target = usedRecord(I))
+    {
+        std::string const name =
+            detail::qualifiedNameWithTemplateArguments(*corpus_, I);
+        writeScope(*target, &name);
+    }
+}
+
+void
+TagfileWriter::
+writeVariableMember(VariableSymbol const& I)
+{
+    MRDOCS_ASSERT(!I.Type.valueless_after_move());
+    tags_.open("member", {{"kind", "variable"}});
+    tags_.write("type", toString(*I.Type));
+    tags_.write("name", I.Name);
+    auto [anchorFile, anchor] = generateFileAndAnchor(I);
+    tags_.write("anchorfile", anchorFile);
+    tags_.write("anchor", anchor);
+    tags_.write("arglist");
     tags_.close("member");
 }
 
 
 template<class T>
+requires std::derived_from<T, Symbol>
 std::string
 TagfileWriter::
 generateFilename(T const& I)
@@ -289,6 +526,7 @@ generateFilename(T const& I)
 }
 
 template<class T>
+requires std::derived_from<T, Symbol>
 std::pair<std::string, std::string>
 TagfileWriter::
 generateFileAndAnchor(T const& I)

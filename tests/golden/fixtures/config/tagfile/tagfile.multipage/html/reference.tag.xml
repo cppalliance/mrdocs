@@ -3,14 +3,21 @@
 <compound kind="namespace">
   <name>ns</name>
   <filename>ns.html</filename>
-  <class kind="class">ns::outer</class>
-  <class kind="class">ns::response_factory</class>
+  <class kind="struct">ns::outer</class>
+  <class kind="struct">ns::response_factory</class>
 </compound>
-<compound kind="class">
+<compound kind="struct">
   <name>ns::outer</name>
   <filename>ns/outer.html</filename>
-  <class kind="class">ns::outer::config</class>
-  <class kind="class">ns::outer::mode</class>
+  <class kind="struct">ns::outer::config</class>
+  <member kind="enumeration">
+    <name>mode</name>
+    <anchorfile>ns/outer/mode.html</anchorfile>
+    <anchor/>
+    <arglist/>
+    <enumvalue file="ns/outer/mode.html" anchor="">a</enumvalue>
+    <enumvalue file="ns/outer/mode.html" anchor="">b</enumvalue>
+  </member>
   <member kind="function">
     <type>void</type>
     <name>method</name>
@@ -19,7 +26,7 @@
     <arglist>()</arglist>
   </member>
 </compound>
-<compound kind="class">
+<compound kind="struct">
   <name>ns::outer::config</name>
   <filename>ns/outer/config.html</filename>
   <member kind="function">
@@ -30,11 +37,7 @@
     <arglist>()</arglist>
   </member>
 </compound>
-<compound kind="class">
-  <name>ns::outer::mode</name>
-  <filename>ns/outer/mode.html</filename>
-</compound>
-<compound kind="class">
+<compound kind="struct">
   <name>ns::response_factory</name>
   <filename>ns/response_factory.html</filename>
   <member kind="function">

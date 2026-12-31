@@ -58,6 +58,9 @@ The fixtures under `fixtures/snippets/extensions/` are snippets shown in the doc
 * `dependencies/` holds the plugin that needs a helper library, the helper, and the script of the non-ASCII path case.
 * `reload/` holds the program and the plugin of the reload case.
 
+|`tests/integration/doxygen/`
+|A test with Doxygen, which links to a library through a tagfile that MrDocs wrote. It needs Doxygen 1.15 or newer.
+
 |`tests/integration/cmake/`
 |An out-of-tree project that consumes an installed MrDocs the way a user does, with `find_package(mrdocs)` once in its top `CMakeLists.txt`. Its `executable/` runs the installed tool, `plugin/` builds a plugin and loads it, and `library/` links the core library into a program.
 
@@ -141,6 +144,9 @@ The root build adds `tests/` when `MRDOCS_BUILD_TESTS` is on.
 
 |`mrdocs-plugin-*` tests
 |`tests/integration/plugin-api/CMakeLists.txt`, apart from the `mrdocs-plugin-example-*` tests, which the example directories under `examples/extensions/` define without the `integration` label.
+
+|`mrdocs-doxygen-reads-mrdocs-tagfile` test
+|`tests/integration/doxygen/CMakeLists.txt`, when CMake finds Doxygen. It carries the `integration` label.
 
 |`mrdocs-extension-example-*` tests
 |`examples/extensions/<name>/CMakeLists.txt`, which calls `mrdocs_add_extension_example`, defined in `examples/extensions/CMakeLists.txt`. They carry the `integration` label.

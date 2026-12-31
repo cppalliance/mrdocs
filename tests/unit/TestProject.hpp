@@ -8,13 +8,14 @@
 // Official repository: https://github.com/cppalliance/mrdocs
 //
 
-// The scratch project the unit tests that run extensions build.
+// The scratch projects that the unit tests build.
 
 #ifndef MRDOCS_TEST_UNIT_TESTPROJECT_HPP
 #define MRDOCS_TEST_UNIT_TESTPROJECT_HPP
 
 #include <mrdocs/Config.hpp>
 #include <mrdocs/Config/ReferenceDirectories.hpp>
+#include <mrdocs/Corpus.hpp>
 #include <mrdocs/Support/Filesystem/Path.hpp>
 #include <mrdocs/Support/Filesystem/Temp.hpp>
 #include <mrdocs/Support/Reporter.hpp>
@@ -96,6 +97,25 @@ makeTestProject(
         .has_value());
     project.config.output = std::string(project.out.path());
     return project;
+}
+
+/** Build the corpus of a source text.
+
+    @param source The text of the only source file.
+*/
+inline
+Corpus
+buildTestCorpus(std::string_view const source)
+{
+    report::Reporter reporter;
+    reporter.setMinimumLevel(report::Level::fatal);
+    TestProject project = makeTestProject("mrdocs-corpus", {}, reporter);
+    BOOST_TEST(files::writeFileText(
+        files::appendPath(project.src.path(), "input.cpp"), source)
+            .has_value());
+    Config& config = project.config;
+    config.logLevel = ConfigSchema::LogLevel::Fatal;
+    return Corpus::build(config, reporter).value();
 }
 
 } // mrdocs
