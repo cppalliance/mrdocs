@@ -243,6 +243,13 @@
       "cwd": "${mrdocs_src_dir}"
     },
     {
+      "name": "Check Doc Examples",
+      "group": "Develop",
+      "script": "${mrdocs_src_dir}/utils/lint/check_doc_examples.py",
+      "args": [],
+      "cwd": "${mrdocs_src_dir}"
+    },
+    {
       "name": "Check Header Rules",
       "group": "Develop",
       "script": "${mrdocs_src_dir}/utils/lint/check_header_rules.py",
