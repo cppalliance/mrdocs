@@ -61,6 +61,198 @@ class ASTVisitor
     template <typename Derived>
     friend class TerminalTypeVisitor;
 
+    /* Struct to hold pre-processed file information.
+
+        This struct stores information about a file, including its full path,
+        short path, and file kind.
+
+        The short path is the path of the file relative to a search directory
+        used by the compiler.
+     */
+    struct FileInfo
+    {
+        // The full path of the file.
+        std::string full_path;
+
+        // The file path relative to a search directory.
+        std::string short_path;
+
+        // The file path relative to the source-root directory.
+        std::string source_path;
+
+        // Whether this file passes the file filters
+        Optional<bool> passesFilters;
+    };
+
+    /*  Determine how a clang::Decl matched the filters
+     */
+    enum class ExtractionMatchType {
+        // It matches one of the patterns as is
+        Strict,
+        // It matches the prefix of a pattern, meaning
+        // children of this symbol might be included
+        Prefix,
+        // A parent of this symbol matches a literal pattern,
+        // meaning `parent::**`.
+        LiteralParent,
+        // The symbol is included because the parent is
+        // included and the parent is not a prefix.
+        StrictParent
+    };
+
+    /*  Extraction Info
+
+        This struct is used to store information about
+        the filters a clang::Decl pass.
+     */
+    struct ExtractionInfo
+    {
+        // The extraction mode for this symbol
+        ExtractionMode mode;
+
+        // Whether this is extraction mode is due to
+        // it matching a prefix of another symbol.
+        ExtractionMatchType kind;
+    };
+
+    /* How we should traverse the current node
+     */
+    enum TraversalMode {
+        /*  Only symbols that pass the filters will be extracted
+
+            Excluded symbols are not traversed. All other symbols
+            are traversed and their appropriate ExtractionMode
+            is determined.
+
+            Member of these symbols are also traversed.
+
+         */
+        Regular,
+
+        /*  All symbols are extracted
+
+            Even excluded symbols are traversed. If a symbol
+            doesn't pass the filters, it is extracted as a
+            dependency.
+
+            Members of these dependency symbols are not
+            traversed.
+
+            This is used when an included symbol makes a
+            reference to an excluded symbol.
+         */
+        Dependency,
+
+        /*  All symbols will be extracted and traversed
+
+            This mode is used to extract all symbols, including
+            those that are excluded by the filters. These
+            excluded symbols are marked as dependencies.
+
+            However, members of these dependency symbols are
+            also traversed.
+
+            This is used when an included record makes use
+            of an excluded record as a base class.
+            In this case, we also need information about the
+            excluded base class members to populate the
+            derived class.
+         */
+        BaseClass
+    };
+
+    /*  Struct to hold the underlying type result of a SFINAE type.
+
+        This struct is used to store the underlying type and the template
+        arguments of a type used in a SFINAE context.
+
+        For instance, for the type `std::enable_if_t<std::is_integral_v<T>, T>`,
+        the `Type` would be `T`, and the `Arguments` would be
+        `{std::is_integral_v<T>, T}`.
+     */
+    struct SFINAEInfo
+    {
+        // The underlying type of the SFINAE type.
+        clang::QualType Type;
+
+        // The template arguments used in the SFINAE context.
+        std::vector<ExprInfo> Constraints;
+    };
+
+    /* Struct to hold SFINAE information.
+
+       This struct is used to store information about a template that is
+       involved in a SFINAE context. It contains the template declaration,
+       the member identifier, and the template arguments.
+
+       For instance, for the type `std::enabled_if_t<std::is_integral_v<T>, T>`,
+       the struct would contain the `Template` declaration for `std::enable_if`,
+       and the `Arguments` `{std::is_integral_v<T>, T}`.
+     */
+    struct SFINAETemplateInfo
+    {
+        /// The template declaration involved in SFINAE
+        clang::TemplateDecl* Template = nullptr;
+
+        /// The identifier of the member being checked.
+        clang::IdentifierInfo const* Member = nullptr;
+
+        /// The template arguments used in the SFINAE context.
+        llvm::ArrayRef<clang::TemplateArgument> Arguments;
+    };
+
+    /* The controlling parameters of a SFINAE template
+
+       This struct is used to store information about the controlling
+       parameters of a template that is involved in a SFINAE context.
+
+       It contains the template parameters, the controlling parameters,
+       and the index of the parameter that represents the result.
+
+       For instance, for the template `template<bool B, typename T> typename
+       std::enable_if<B,T>::type`, the struct would contain the template
+       parameters `{B, T}`, the index of the controlling parameters `{B}`,
+       and the index `1` to represent the second result parameter `T`.
+     */
+    struct SFINAEControlParams
+    {
+        // The template parameters of the template declaration
+        clang::TemplateParameterList* Parameters = nullptr;
+
+        // The controlling parameters of the template declaration
+        llvm::SmallBitVector ControllingParams;
+
+        // The index of the parameter that represents the SFINAE result
+        std::size_t ParamIdx = static_cast<std::size_t>(-1);
+    };
+
+    /* The strategy for checking filters in `checkSymbolFilters`
+     */
+    enum SymbolCheckType {
+        // Check if the symbol matches one of the patterns as a whole
+        Strict,
+        // Check if the symbol matches the prefix of the patterns
+        // even if the symbol is not a whole match
+        PrefixOnly,
+        // Check if the pattern is literal and the symbol contains
+        // exactly the same contents.
+        Literal
+    };
+
+    /* Result of an upsert operation
+
+        This struct is used to return the result of an
+        upsert operation. The struct contains a reference
+        to the Info object that was created or found, and
+        a boolean flag indicating whether the Info object
+        was newly created or not.
+     */
+    template <class InfoTy>
+    struct upsertResult {
+        InfoTy& I;
+        bool isNew;
+    };
+
     // MrDocs configuration
     Config const& config_;
 
@@ -123,29 +315,6 @@ class ASTVisitor
     std::unordered_set<clang::CXXRecordDecl const*>
         traversedRecordsForBaseClassExtraction_;
 
-    /* Struct to hold pre-processed file information.
-
-        This struct stores information about a file, including its full path,
-        short path, and file kind.
-
-        The short path is the path of the file relative to a search directory
-        used by the compiler.
-     */
-    struct FileInfo
-    {
-        // The full path of the file.
-        std::string full_path;
-
-        // The file path relative to a search directory.
-        std::string short_path;
-
-        // The file path relative to the source-root directory.
-        std::string source_path;
-
-        // Whether this file passes the file filters
-        Optional<bool> passesFilters;
-    };
-
     /*  A map of Clang FileEntry objects to Visitor FileInfo objects
 
         This map is used to store information about files
@@ -162,37 +331,6 @@ class ASTVisitor
     */
     llvm::DenseMap<clang::FileID, FileInfo> files_;
 
-    /*  Determine how a clang::Decl matched the filters
-     */
-    enum class ExtractionMatchType {
-        // It matches one of the patterns as is
-        Strict,
-        // It matches the prefix of a pattern, meaning
-        // children of this symbol might be included
-        Prefix,
-        // A parent of this symbol matches a literal pattern,
-        // meaning `parent::**`.
-        LiteralParent,
-        // The symbol is included because the parent is
-        // included and the parent is not a prefix.
-        StrictParent
-    };
-
-    /*  Extraction Info
-
-        This struct is used to store information about
-        the filters a clang::Decl pass.
-     */
-    struct ExtractionInfo
-    {
-        // The extraction mode for this symbol
-        ExtractionMode mode;
-
-        // Whether this is extraction mode is due to
-        // it matching a prefix of another symbol.
-        ExtractionMatchType kind;
-    };
-
     /*  A map of Clang clang::Decl objects to ExtractionMode values
 
         This map is used to store the extraction mode for
@@ -204,52 +342,6 @@ class ASTVisitor
         extracted based on the extraction mode.
     */
     std::unordered_map<clang::Decl const*, ExtractionInfo> extraction_;
-
-    /* How we should traverse the current node
-     */
-    enum TraversalMode {
-        /*  Only symbols that pass the filters will be extracted
-
-            Excluded symbols are not traversed. All other symbols
-            are traversed and their appropriate ExtractionMode
-            is determined.
-
-            Member of these symbols are also traversed.
-
-         */
-        Regular,
-
-        /*  All symbols are extracted
-
-            Even excluded symbols are traversed. If a symbol
-            doesn't pass the filters, it is extracted as a
-            dependency.
-
-            Members of these dependency symbols are not
-            traversed.
-
-            This is used when an included symbol makes a
-            reference to an excluded symbol.
-         */
-        Dependency,
-
-        /*  All symbols will be extracted and traversed
-
-            This mode is used to extract all symbols, including
-            those that are excluded by the filters. These
-            excluded symbols are marked as dependencies.
-
-            However, members of these dependency symbols are
-            also traversed.
-
-            This is used when an included record makes use
-            of an excluded record as a base class.
-            In this case, we also need information about the
-            excluded base class members to populate the
-            derived class.
-         */
-        BaseClass
-    };
 
     /* The current traversal mode
 
@@ -377,16 +469,6 @@ private:
      */
     void
     populateMacros();
-
-    /*  Populate a `MacroSymbol` from its `clang::MacroInfo`.
-
-        The macro analogue of the `populate` overloads used for
-        declarations. `MacroInfo` is not a `clang::Decl`, so it
-        cannot be reached through `traverse`; this fills the symbol
-        (kind flags, parameters, doc comment) directly instead.
-     */
-    void
-    populate(MacroSymbol& I, clang::MacroInfo const* MI);
 
     /*  Apply the configured symbol-pattern filters to a macro
         name and return the corresponding extraction mode.
@@ -588,6 +670,16 @@ private:
     // =================================================
     // Populate functions
     // =================================================
+    /*  Populate a `MacroSymbol` from its `clang::MacroInfo`.
+
+        The macro analogue of the `populate` overloads used for
+        declarations. `MacroInfo` is not a `clang::Decl`, so it
+        cannot be reached through `traverse`; this fills the symbol
+        (kind flags, parameters, doc comment) directly instead.
+     */
+    void
+    populate(MacroSymbol& I, clang::MacroInfo const* MI);
+
     template <std::derived_from<clang::Decl> DeclTy>
     void
     populate(Symbol& I, bool isNew, DeclTy const* D);
@@ -713,14 +805,6 @@ private:
     void
     populate(UsingSymbol& I, clang::UnresolvedUsingTypenameDecl const* D);
 
-    // Record the name a dependent using-declaration introduces. There is
-    // nothing else to record: the qualifier depends on a template
-    // parameter, so nothing is named until the template is instantiated
-    // and there are no declarations to point at.
-    template <std::derived_from<clang::NamedDecl> DeclTy>
-    void
-    populateDependentUsing(UsingSymbol& I, UsingClass cls, DeclTy const* D);
-
     void
     populate(ConceptSymbol& I, clang::ConceptDecl const* D);
 
@@ -845,6 +929,14 @@ private:
         std::vector<Polymorphic<TArg>>& result,
         clang::ASTTemplateArgumentListInfo const* args);
 
+    // Record the name a dependent using-declaration introduces. There is
+    // nothing else to record: the qualifier depends on a template
+    // parameter, so nothing is named until the template is instantiated
+    // and there are no declarations to point at.
+    template <std::derived_from<clang::NamedDecl> DeclTy>
+    void
+    populateDependentUsing(UsingSymbol& I, UsingClass cls, DeclTy const* D);
+
     void
     populateAttributes(Symbol& I, clang::Decl const* D);
 
@@ -945,24 +1037,6 @@ private:
     std::string
     getSourceCode(clang::SourceRange const& R) const;
 
-    /*  Struct to hold the underlying type result of a SFINAE type.
-
-        This struct is used to store the underlying type and the template
-        arguments of a type used in a SFINAE context.
-
-        For instance, for the type `std::enable_if_t<std::is_integral_v<T>, T>`,
-        the `Type` would be `T`, and the `Arguments` would be
-        `{std::is_integral_v<T>, T}`.
-     */
-    struct SFINAEInfo
-    {
-        // The underlying type of the SFINAE type.
-        clang::QualType Type;
-
-        // The template arguments used in the SFINAE context.
-        std::vector<ExprInfo> Constraints;
-    };
-
     /* Get the underlying type result of a SFINAE type
 
         This function will return the underlying type of a
@@ -987,28 +1061,6 @@ private:
         return extractSFINAEInfo(clang::QualType(T, 0));
     }
 
-    /* Struct to hold SFINAE information.
-
-       This struct is used to store information about a template that is
-       involved in a SFINAE context. It contains the template declaration,
-       the member identifier, and the template arguments.
-
-       For instance, for the type `std::enabled_if_t<std::is_integral_v<T>, T>`,
-       the struct would contain the `Template` declaration for `std::enable_if`,
-       and the `Arguments` `{std::is_integral_v<T>, T}`.
-     */
-    struct SFINAETemplateInfo
-    {
-        /// The template declaration involved in SFINAE
-        clang::TemplateDecl* Template = nullptr;
-
-        /// The identifier of the member being checked.
-        clang::IdentifierInfo const* Member = nullptr;
-
-        /// The template arguments used in the SFINAE context.
-        llvm::ArrayRef<clang::TemplateArgument> Arguments;
-    };
-
     /* Get the template declaration and member identifier
 
         This function is a helper used by `extractSFINAEInfo` to
@@ -1029,31 +1081,6 @@ private:
      */
     Optional<SFINAETemplateInfo>
     getSFINAETemplateInfo(clang::QualType T, bool AllowDependentNames) const;
-
-    /* The controlling parameters of a SFINAE template
-
-       This struct is used to store information about the controlling
-       parameters of a template that is involved in a SFINAE context.
-
-       It contains the template parameters, the controlling parameters,
-       and the index of the parameter that represents the result.
-
-       For instance, for the template `template<bool B, typename T> typename
-       std::enable_if<B,T>::type`, the struct would contain the template
-       parameters `{B, T}`, the index of the controlling parameters `{B}`,
-       and the index `1` to represent the second result parameter `T`.
-     */
-    struct SFINAEControlParams
-    {
-        // The template parameters of the template declaration
-        clang::TemplateParameterList* Parameters = nullptr;
-
-        // The controlling parameters of the template declaration
-        llvm::SmallBitVector ControllingParams;
-
-        // The index of the parameter that represents the SFINAE result
-        std::size_t ParamIdx = static_cast<std::size_t>(-1);
-    };
 
     /* Determine if a template is SFINAE and returns constraints
 
@@ -1208,19 +1235,6 @@ private:
     std::optional<ExtractionMode>
     checkDocCommentExtractionFlag(clang::Decl const* D);
 
-    /* The strategy for checking filters in `checkSymbolFilters`
-     */
-    enum SymbolCheckType {
-        // Check if the symbol matches one of the patterns as a whole
-        Strict,
-        // Check if the symbol matches the prefix of the patterns
-        // even if the symbol is not a whole match
-        PrefixOnly,
-        // Check if the pattern is literal and the symbol contains
-        // exactly the same contents.
-        Literal
-    };
-
     /* Check if the symbol name matches one of the patterns
 
         This function checks if the symbol name matches one of the
@@ -1331,20 +1345,6 @@ private:
      */
     FileInfo
     buildFileInfo(std::string_view path);
-
-    /* Result of an upsert operation
-
-        This struct is used to return the result of an
-        upsert operation. The struct contains a reference
-        to the Info object that was created or found, and
-        a boolean flag indicating whether the Info object
-        was newly created or not.
-     */
-    template <class InfoTy>
-    struct upsertResult {
-        InfoTy& I;
-        bool isNew;
-    };
 
     /*  Get or construct an empty Info with a specified id.
 

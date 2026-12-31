@@ -71,6 +71,11 @@ public:
     */
     static constexpr size_type npos = static_cast<size_type>(-1);
 
+private:
+    const T* data_ = nullptr;
+    size_type size_ = 0;
+
+public:
     // ctors
     /** Construct an empty view.
     */
@@ -244,10 +249,6 @@ public:
         return std::lexicographical_compare_three_way(
             a.begin(), a.end(), b.begin(), b.end(), std::compare_three_way{});
     }
-
-private:
-    const T* data_ = nullptr;
-    size_type size_ = 0;
 };
 
 // deduction guides

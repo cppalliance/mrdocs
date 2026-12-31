@@ -382,6 +382,10 @@ public:
     /// @copydoc Array::storage_type
     using storage_type = Array::storage_type;
 
+private:
+    std::vector<value_type> elements_;
+
+public:
     /** Create an empty array implementation.
     */
     DefaultArrayImpl();
@@ -417,9 +421,6 @@ public:
     /** Return the type key string for this array.
     */
     char const* typeKey() const noexcept override;
-
-private:
-    std::vector<value_type> elements_;
 };
 
 /** Return a new array using a custom implementation.

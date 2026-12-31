@@ -41,6 +41,26 @@ namespace mrdocs {
 class MRDOCS_DECL
     Config : public ConfigSchema
 {
+    /** Whether the configuration was loaded from a string.
+
+        Set by @ref loadString and never by @ref loadFile. @ref normalize
+        skips only the existence check of the `config` option when it is set.
+    */
+    bool loadedFromString = false;
+
+    /** Keys found in the configuration file that match no known option.
+
+        Populated during load and surfaced by @ref reportUnknownConfigKeys.
+    */
+    std::vector<std::string> unknownConfigKeys;
+
+    /** Deprecated options supplied in the file or on the command line.
+
+        Populated during load and surfaced by
+        @ref reportDeprecatedConfigKeys.
+    */
+    std::vector<std::string> deprecatedConfigKeys;
+
 public:
     /** Load the configuration options from a YAML string and command line.
 
@@ -224,13 +244,6 @@ public:
     handleDeprecatedKey(std::string_view key);
 
 private:
-    /** Whether the configuration was loaded from a string.
-
-        Set by @ref loadString and never by @ref loadFile. @ref normalize
-        skips only the existence check of the `config` option when it is set.
-    */
-    bool loadedFromString = false;
-
     /** Set the `config` option, load the YAML, and finalize the configuration.
 
         The steps @ref loadFile and @ref loadString share.
@@ -246,19 +259,6 @@ private:
         char const** argv,
         report::Reporter& reporter,
         bool fromString);
-
-    /** Keys found in the configuration file that match no known option.
-
-        Populated during load and surfaced by @ref reportUnknownConfigKeys.
-    */
-    std::vector<std::string> unknownConfigKeys;
-
-    /** Deprecated options supplied in the file or on the command line.
-
-        Populated during load and surfaced by
-        @ref reportDeprecatedConfigKeys.
-    */
-    std::vector<std::string> deprecatedConfigKeys;
 };
 
 // Config adds no reflected options of its own; it only inherits the

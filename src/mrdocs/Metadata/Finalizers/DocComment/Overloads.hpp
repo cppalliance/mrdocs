@@ -23,22 +23,16 @@ namespace {
 auto
 overloadFunctionsRange(OverloadsSymbol const& O, Corpus& corpus_)
 {
-    // Create a view all Info members of O
-    auto functions =
-        O.Members |
-        std::views::transform([&](SymbolID const& id)
+    return O.Members |
+        std::views::filter([&](SymbolID const& id)
             {
-                return corpus_.find(id);
+                Symbol const* const symbol = corpus_.find(id);
+                return symbol && symbol->isFunction();
             }) |
-        std::views::filter([](Symbol const* infoPtr)
+        std::views::transform([&](SymbolID const& id) -> FunctionSymbol const&
             {
-                return infoPtr != nullptr && infoPtr->isFunction();
-            }) |
-        std::views::transform([](Symbol const* infoPtr) -> FunctionSymbol const&
-            {
-                return infoPtr->asFunction();
+                return corpus_.find(id)->asFunction();
             });
-    return functions;
 }
 
 template <class Range>

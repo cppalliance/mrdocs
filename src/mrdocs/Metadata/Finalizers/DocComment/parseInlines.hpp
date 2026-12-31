@@ -42,7 +42,8 @@ enum class RuleFlags : unsigned {
     Markdown       = 1u << 0,
 
     /// The token represents an HTML tag (case-insensitive), allowing optional
-    /// whitespace and attributes inside angle brackets (e.g., <em>, <a href="">).
+    /// whitespace and attributes inside angle brackets, as in an emphasis
+    /// element or an anchor with a `href` attribute.
     Html           = 1u << 1,
 
     /// Apply CommonMark left/right “flanking” checks to decide whether a

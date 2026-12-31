@@ -36,6 +36,10 @@ class jit_indenter;
 */
 struct xmlEscape
 {
+private:
+    llvm::StringRef s_;
+
+public:
     explicit
     xmlEscape(
         std::string_view const& s) noexcept
@@ -55,8 +59,6 @@ struct xmlEscape
 
 private:
     void write(llvm::raw_ostream& os) const;
-
-    llvm::StringRef s_;
 };
 
 //------------------------------------------------

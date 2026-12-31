@@ -35,12 +35,6 @@ class SpecializationFinalizer
     Corpus& corpus_;
     Config const& config_;
 
-    void processRecord(RecordSymbol const& I);
-    void processFunction(FunctionSymbol const& I);
-    void processGuide(GuideSymbol const& I);
-
-    void sortBackPointers();
-
 public:
     /** Construct the finalizer bound to a corpus.
 
@@ -65,6 +59,13 @@ public:
         the comparison used for every other list of symbols.
     */
     void build();
+
+private:
+    void processRecord(RecordSymbol const& I);
+    void processFunction(FunctionSymbol const& I);
+    void processGuide(GuideSymbol const& I);
+
+    void sortBackPointers();
 };
 
 } // mrdocs

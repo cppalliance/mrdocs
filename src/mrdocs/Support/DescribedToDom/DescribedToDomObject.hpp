@@ -41,30 +41,6 @@ class DescribedObjectProxy final : public dom::ObjectImpl
 {
     T* underlying_;
 
-    /*  Invoke `fn(name, value)` for each described member of `obj`.
-
-        Walks `obj`'s reflected base classes (depth-first) and then its
-        own members, calling `fn` with the DOM-normalized member name
-        (see `dom::detail::normalizeMemberName`) and a reference to the
-        member value. `fn` returns `bool`: `false` stops the walk early
-        (used by `get`/`exists`). The member reference keeps `obj`'s
-        cv-qualification, so a `const` object yields `const` members.
-
-        A thin wrapper over the value-yielding `describe::for_each_member`
-        overload (which yields each member's value, preserves constness,
-        and supports early-exit via a bool return); this wrapper adds only
-        the DOM policy layer -- skipping empty members and normalizing
-        member names.
-
-        @param obj The (possibly `const`) described object to walk.
-        @param fn A callable `bool(std::string_view name, auto& value)`.
-        @return `true` if the walk completed, `false` if `fn` stopped it.
-    */
-    template <class U, class F>
-    static
-    bool
-    forEachMember(U& obj, F&& fn);
-
 public:
     /** Construct a proxy that aliases `obj`.
 
@@ -222,6 +198,31 @@ public:
             });
         return moreLeft;
     }
+
+private:
+    /*  Invoke `fn(name, value)` for each described member of `obj`.
+
+        Walks `obj`'s reflected base classes (depth-first) and then its
+        own members, calling `fn` with the DOM-normalized member name
+        (see `dom::detail::normalizeMemberName`) and a reference to the
+        member value. `fn` returns `bool`: `false` stops the walk early
+        (used by `get`/`exists`). The member reference keeps `obj`'s
+        cv-qualification, so a `const` object yields `const` members.
+
+        A thin wrapper over the value-yielding `describe::for_each_member`
+        overload (which yields each member's value, preserves constness,
+        and supports early-exit via a bool return); this wrapper adds only
+        the DOM policy layer -- skipping empty members and normalizing
+        member names.
+
+        @param obj The (possibly `const`) described object to walk.
+        @param fn A callable `bool(std::string_view name, auto& value)`.
+        @return `true` if the walk completed, `false` if `fn` stopped it.
+    */
+    template <class U, class F>
+    static
+    bool
+    forEachMember(U& obj, F&& fn);
 };
 
 template <class T>

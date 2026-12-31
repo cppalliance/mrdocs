@@ -37,8 +37,6 @@ class MRDOCS_DECL Scope
 
     friend struct Access;
 
-    void reset();
-
 public:
     /** Create a scope that manages Lua stack references.
         @param ctx Lua context to guard.
@@ -116,6 +114,9 @@ public:
     */
     Value
     pushDom(dom::Value const& value);
+
+private:
+    void reset();
 };
 
 } // lua

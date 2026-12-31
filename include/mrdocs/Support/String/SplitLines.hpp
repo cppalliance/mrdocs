@@ -73,21 +73,16 @@ lbLen(std::string_view s, std::size_t i) noexcept
 /** A lazy input range of std::string_view lines split on all known line breaks.
 */
 struct MRDOCS_VISIBLE SplitLinesView : std::ranges::view_interface<SplitLinesView> {
-    /** Underlying string to split.
-    */
-    std::string_view sv_;
-
-    /** Construct an empty view.
-    */
-    constexpr SplitLinesView() = default;
-    /** Construct a view over @p sv.
-        @param sv String to split into lines.
-    */
-    explicit constexpr SplitLinesView(std::string_view sv) : sv_(sv) {}
-
     /** Iterator over lines produced by SplitLinesView.
     */
     struct MRDOCS_VISIBLE Iterator {
+        /** Line view type exposed by the iterator.
+        */
+        using value_type = std::string_view;
+        /** Signed distance type for the iterator.
+        */
+        using difference_type = std::ptrdiff_t;
+
         /** Reference to the source string.
         */
         std::string_view sv{};
@@ -134,13 +129,6 @@ struct MRDOCS_VISIBLE SplitLinesView : std::ranges::view_interface<SplitLinesVie
             }
             return std::string_view::npos;
         }
-
-        /** Line view type exposed by the iterator.
-        */
-        using value_type = std::string_view;
-        /** Signed distance type for the iterator.
-        */
-        using difference_type = std::ptrdiff_t;
 
         /** Return the current line segment.
             @return View of the current line.
@@ -191,6 +179,18 @@ struct MRDOCS_VISIBLE SplitLinesView : std::ranges::view_interface<SplitLinesVie
             return it.atEnd;
         }
     };
+
+    /** Underlying string to split.
+    */
+    std::string_view sv_;
+
+    /** Construct an empty view.
+    */
+    constexpr SplitLinesView() = default;
+    /** Construct a view over @p sv.
+        @param sv String to split into lines.
+    */
+    explicit constexpr SplitLinesView(std::string_view sv) : sv_(sv) {}
 
     /** Return an iterator to the first line.
         @return Iterator positioned at the first line.

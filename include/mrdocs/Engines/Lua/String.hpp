@@ -26,8 +26,6 @@ class MRDOCS_DECL String : public Value
 {
     friend struct Access;
 
-    String(int index, Scope&) noexcept;
-
 public:
     /** Wrap an existing Lua value as a string.
     */
@@ -55,6 +53,9 @@ public:
     {
         return get();
     }
+
+private:
+    String(int index, Scope&) noexcept;
 };
 
 } // lua

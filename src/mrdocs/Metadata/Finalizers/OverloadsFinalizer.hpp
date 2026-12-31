@@ -30,12 +30,6 @@ class OverloadsFinalizer
     Config const& config_;
     std::set<SymbolID> finalized_;
 
-    void
-    foldOverloads(
-        SymbolID const& contextId,
-        std::vector<SymbolID>& functionIds,
-        bool isStatic);
-
 public:
     OverloadsFinalizer(Corpus& corpus, Config const& config)
         : corpus_(corpus)
@@ -70,6 +64,13 @@ public:
      */
     void
     operator()(Symbol&) {}
+
+private:
+    void
+    foldOverloads(
+        SymbolID const& contextId,
+        std::vector<SymbolID>& functionIds,
+        bool isStatic);
 };
 
 } // mrdocs

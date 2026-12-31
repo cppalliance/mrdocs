@@ -35,7 +35,6 @@ class SinglePageVisitor
     std::size_t topSymbol_ = 0;
     std::vector<Optional<std::string>> symbols_;
 
-    void writePage(std::string pageText, std::size_t symbolIdx);
 public:
     SinglePageVisitor(
         ExecutorGroup<Builder>& ex,
@@ -65,6 +64,9 @@ public:
         `writeText` calls is preserved in the output.
     */
     void writeText(std::string text);
+
+private:
+    void writePage(std::string pageText, std::size_t symbolIdx);
 };
 
 } // mrdocs::hbs

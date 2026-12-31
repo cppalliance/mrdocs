@@ -77,31 +77,6 @@ class Optional {
 
     static constexpr bool uses_nullable_traits = has_nullable_traits_v<T>;
 
-    // --- noexcept helpers (avoid instantiating both branches) ---
-    static consteval bool default_ctor_noex_()
-    {
-        if constexpr (uses_nullable_traits)
-            return noexcept(nullable_traits<T>::null());
-        else
-            return noexcept(storage_t{}); // std::optional<T>{} is noexcept
-    }
-
-    static consteval bool reset_noex_()
-    {
-        if constexpr (uses_nullable_traits)
-            return noexcept(nullable_traits<T>::make_null(std::declval<T&>()));
-        else
-            return noexcept(std::declval<std::optional<T>&>().reset());
-    }
-
-    static consteval bool has_value_noex_()
-    {
-        if constexpr (uses_nullable_traits)
-            return noexcept(nullable_traits<T>::is_null(std::declval<T const&>()));
-        else
-            return noexcept(std::declval<std::optional<T> const&>().has_value());
-    }
-
     template<typename From, typename = std::remove_cv_t<T>>
     static constexpr bool NotConstructingBoolFromOptional
         = true;
@@ -704,6 +679,32 @@ public:
             MRDOCS_ASSERT(has_value());
             return *s_;
         }
+    }
+
+private:
+    // --- noexcept helpers (avoid instantiating both branches) ---
+    static consteval bool default_ctor_noex_()
+    {
+        if constexpr (uses_nullable_traits)
+            return noexcept(nullable_traits<T>::null());
+        else
+            return noexcept(storage_t{}); // std::optional<T>{} is noexcept
+    }
+
+    static consteval bool reset_noex_()
+    {
+        if constexpr (uses_nullable_traits)
+            return noexcept(nullable_traits<T>::make_null(std::declval<T&>()));
+        else
+            return noexcept(std::declval<std::optional<T>&>().reset());
+    }
+
+    static consteval bool has_value_noex_()
+    {
+        if constexpr (uses_nullable_traits)
+            return noexcept(nullable_traits<T>::is_null(std::declval<T const&>()));
+        else
+            return noexcept(std::declval<std::optional<T> const&>().has_value());
     }
 };
 

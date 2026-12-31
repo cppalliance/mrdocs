@@ -30,6 +30,12 @@ class NamespacesFinalizer
     std::unordered_set<SymbolID> finalized_;
 
 public:
+    enum class FinalizerResult {
+        None,
+        Removed,
+        Changed
+    };
+
     NamespacesFinalizer(
         Corpus& corpus,
         Config const& config,
@@ -47,12 +53,6 @@ public:
         MRDOCS_ASSERT(info->isNamespace());
         operator()(info->asNamespace());
     }
-
-    enum class FinalizerResult {
-        None,
-        Removed,
-        Changed
-    };
 
     FinalizerResult
     operator()(NamespaceSymbol& I);

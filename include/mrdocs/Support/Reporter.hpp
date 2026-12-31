@@ -138,6 +138,12 @@ struct Located
 class MRDOCS_DECL
     Reporter
 {
+    mutable std::mutex mutex_;
+    std::atomic<Level> level_;
+    std::atomic<bool> sourceLocationWarnings_{true};
+    std::atomic<bool> warnAsError_{false};
+    Results results_{};
+
 public:
     /** Constructor.
 
@@ -153,11 +159,12 @@ public:
     */
     explicit Reporter(Level minimumLevel) noexcept;
 
+    Reporter(Reporter const&) = delete;
+
     /** Destructor.
     */
     ~Reporter();
 
-    Reporter(Reporter const&) = delete;
     Reporter& operator=(Reporter const&) = delete;
 
     /** Set the minimum threshold level for reporting.
@@ -402,12 +409,6 @@ private:
             print(level, str, where);
         }
     }
-
-    mutable std::mutex mutex_;
-    std::atomic<Level> level_;
-    std::atomic<bool> sourceLocationWarnings_{true};
-    std::atomic<bool> warnAsError_{false};
-    Results results_{};
 };
 
 } // mrdocs::report

@@ -175,26 +175,6 @@ public:
     virtual Expected<void>
     registerGenerator(std::unique_ptr<Generator> G) = 0;
 
-    /** Register a corpus transform.
-
-        The transform joins the pipeline of the run, with the transforms
-        that pipeline extension scripts register. The order is not
-        something a transform may rely on: it works on whatever corpus it
-        is handed and must not assume another transform ran before it or
-        will run after it. It reads the `transform-options.<id>` block of
-        its @ref Transform::id with @ref getTransformParams.
-
-        @return An error if the transform is null.
-
-        @param T The transform to register. Ownership is transferred to
-        MrDocs, which keeps it while a registry or the library registry
-        holds it and shares it with any later run that loads the same
-        plugin through the same library registry. The library stays loaded
-        for the rest of the process.
-    */
-    virtual Expected<void>
-    registerTransform(std::unique_ptr<Transform> T) = 0;
-
     /** Register a generator from an id and a callable.
 
         The callable is the generator's whole job, the way the function a
@@ -247,6 +227,26 @@ public:
             std::make_unique<detail::CallableGenerator<std::decay_t<F>>>(
                 id, displayName, fileExtension, std::forward<F>(fn)));
     }
+
+    /** Register a corpus transform.
+
+        The transform joins the pipeline of the run, with the transforms
+        that pipeline extension scripts register. The order is not
+        something a transform may rely on: it works on whatever corpus it
+        is handed and must not assume another transform ran before it or
+        will run after it. It reads the `transform-options.<id>` block of
+        its @ref Transform::id with @ref getTransformParams.
+
+        @return An error if the transform is null.
+
+        @param T The transform to register. Ownership is transferred to
+        MrDocs, which keeps it while a registry or the library registry
+        holds it and shares it with any later run that loads the same
+        plugin through the same library registry. The library stays loaded
+        for the rest of the process.
+    */
+    virtual Expected<void>
+    registerTransform(std::unique_ptr<Transform> T) = 0;
 
     /** Register a corpus transform from an id and a callable.
 

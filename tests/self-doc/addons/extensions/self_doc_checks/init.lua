@@ -4,3 +4,5 @@
 require("type_names")
 require("function_names")
 require("export_markers")
+require("member_order")
+require("overloads_together")

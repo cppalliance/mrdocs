@@ -27,14 +27,6 @@ class MRDOCS_DECL Table : public Value
 {
     friend struct Access;
 
-    Table(int index, Scope&);
-
-    Expected<Value>
-    callImpl(
-        std::string_view name,
-        Param const* data,
-        std::size_t size) const;
-
 public:
     /** Construct a table by copying fields from a DOM object.
     */
@@ -65,6 +57,15 @@ public:
     set(
         std::string_view key,
         Param value) const;
+
+private:
+    Expected<Value>
+    callImpl(
+        std::string_view name,
+        Param const* data,
+        std::size_t size) const;
+
+    Table(int index, Scope&);
 };
 
 } // lua

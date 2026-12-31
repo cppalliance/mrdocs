@@ -34,29 +34,9 @@ concept StringLikeTy =
 class MRDOCS_DOM_DECL
     String final
 {
-    char const* ptr_ = nullptr;
-
-    bool
-    is_literal() const noexcept
-    {
-        assert(! empty());
-        // for string literals, data_ stores a pointer
-        // to the first character of the string.
-        // for ref-counted strings, data_ stores a pointer
-        // to the null-terminator of the string.
-        return *ptr_;
-    }
-
     class impl_view;
 
-    impl_view impl() const noexcept;
-
-    /** Construct a ref-counted string.
-    */
-    void
-    construct(
-        char const* s,
-        std::size_t n);
+    char const* ptr_ = nullptr;
 
 public:
     /** Constructor.
@@ -83,10 +63,6 @@ public:
         ownership of the string referenced by other.
     */
     String(String const& other) noexcept;
-
-    /** Destructor.
-    */
-    ~String() noexcept;
 
     /** Constructor.
 
@@ -153,6 +129,10 @@ public:
         : String(std::string_view(s))
     {
     }
+
+    /** Destructor.
+    */
+    ~String() noexcept;
 
     /** Assignment.
 
@@ -345,6 +325,27 @@ public:
         buf.append(rhs);
         return String(buf);
     }
+
+private:
+    bool
+    is_literal() const noexcept
+    {
+        assert(! empty());
+        // for string literals, data_ stores a pointer
+        // to the first character of the string.
+        // for ref-counted strings, data_ stores a pointer
+        // to the null-terminator of the string.
+        return *ptr_;
+    }
+
+    impl_view impl() const noexcept;
+
+    /** Construct a ref-counted string.
+    */
+    void
+    construct(
+        char const* s,
+        std::size_t n);
 };
 
 } // dom

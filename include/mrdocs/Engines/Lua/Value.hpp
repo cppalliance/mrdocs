@@ -47,13 +47,6 @@ protected:
     Value(int position, Scope& scope) noexcept;
 
 public:
-    /** Destructor.
-
-        The Lua value will eventually be removed
-        from the stack.
-    */
-    ~Value();
-
     /** Constructor.
 
         Default constructed values have no
@@ -79,6 +72,13 @@ public:
         @param other The value to copy.
     */
     Value(Value const& other);
+
+    /** Destructor.
+
+        The Lua value will eventually be removed
+        from the stack.
+    */
+    ~Value();
 
     /** Return the Lua type of this value.
     */

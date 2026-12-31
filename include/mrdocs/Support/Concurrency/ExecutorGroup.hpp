@@ -67,9 +67,6 @@ protected:
     */
     std::deque<AnyCallable<void(void*)>> work_;
 
-    /** Construct with a backing thread pool.
-    */
-    explicit ExecutorGroupBase(ThreadPool&);
     /** Queue work to run on the group agents.
     */
     void post(AnyCallable<void(void*)> work);
@@ -77,6 +74,9 @@ protected:
         @param lock Held lock protecting the work queue.
     */
     void run(std::unique_lock<std::mutex> lock);
+    /** Construct with a backing thread pool.
+    */
+    explicit ExecutorGroupBase(ThreadPool&);
 
 public:
     template<class T>
@@ -84,12 +84,12 @@ public:
     */
     using arg_t = ThreadPool::arg_t<T>;
 
-    /** Destroy the executor group, waiting for outstanding work.
-    */
-    ~ExecutorGroupBase();
     /** Move-construct from another group.
     */
     ExecutorGroupBase(ExecutorGroupBase&&) noexcept;
+    /** Destroy the executor group, waiting for outstanding work.
+    */
+    ~ExecutorGroupBase();
 
     /** Block until all work has completed.
 

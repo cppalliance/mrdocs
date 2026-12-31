@@ -173,6 +173,14 @@ namespace handlebars {
     @see https://handlebarsjs.com/
 */
 class MRDOCS_HANDLEBARS_DECL Handlebars {
+    struct evalExprResult {
+        dom::Value value;
+        bool found = false;
+        bool isLiteral = false;
+        bool isSubexpr = false;
+        bool fromBlockParams = false;
+    };
+
     using helpers_map = std::unordered_map<
         std::string, dom::Function, detail::string_hash, std::equal_to<>>;
 
@@ -182,6 +190,10 @@ class MRDOCS_HANDLEBARS_DECL Handlebars {
     dom::Function logger_;
 
 public:
+    /** Internal representation of a parsed Handlebars tag.
+    */
+    struct Tag;
+
     /** Construct a handlebars environment
 
         This constructor creates a new handlebars environment with the
@@ -489,10 +501,6 @@ public:
     void
     registerLogger(dom::Function fn);
 
-    /** Internal representation of a parsed Handlebars tag.
-    */
-    struct Tag;
-
 private:
     // render to ostream using extra partials from parent contexts
     Expected<void, Error>
@@ -552,14 +560,6 @@ private:
         dom::Array &args,
         dom::Object& cb,
         HandlebarsOptions const& opt) const;
-
-    struct evalExprResult {
-        dom::Value value;
-        bool found = false;
-        bool isLiteral = false;
-        bool isSubexpr = false;
-        bool fromBlockParams = false;
-    };
 
     [[nodiscard]]
     Expected<evalExprResult, Error>

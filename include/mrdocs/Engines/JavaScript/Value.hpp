@@ -69,13 +69,6 @@ protected:
     Value(std::uint32_t val, std::shared_ptr<Context::Impl> impl) noexcept;
 
 public:
-    /** Destructor
-
-        Releases the underlying engine handle; lifetime is tied to the shared
-        @ref Context::Impl, not to a stack frame.
-    */
-    ~Value();
-
     /** Constructor
 
         Construct a value that is not associated
@@ -99,6 +92,13 @@ public:
         existing value with this object.
     */
     Value(Value&&) noexcept;
+
+    /** Destructor
+
+        Releases the underlying engine handle; lifetime is tied to the shared
+        @ref Context::Impl, not to a stack frame.
+    */
+    ~Value();
 
     /** Copy assignment.
 

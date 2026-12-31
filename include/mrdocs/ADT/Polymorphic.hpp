@@ -53,20 +53,21 @@ class Polymorphic {
     template <class U>
     class Wrapper final : public WrapperBase {
         U Value;
-        U& getValue() override { return Value; }
     public:
         template <class... Ts>
         constexpr Wrapper(Ts&&... ts) : Value(std::forward<Ts>(ts)...) {}
         constexpr ~Wrapper() override = default;
         constexpr WrapperBase* clone() override { return new Wrapper(Value); }
-    };
 
-    // nullptr only when constructed/reset by nullable_traits
-    WrapperBase* WB = nullptr;
+    private:
+        U& getValue() override { return Value; }
+    };
 
     // Private null token and constructor: only the friend traits can call this.
     struct _null_t { explicit constexpr _null_t(int) {} };
-    explicit constexpr Polymorphic(_null_t) noexcept : WB(nullptr) {}
+
+    // nullptr only when constructed/reset by nullable_traits
+    WrapperBase* WB = nullptr;
 
     // Allow the traits specialization to access private members/ctors.
     friend struct nullable_traits<Polymorphic<T>>;
@@ -203,6 +204,9 @@ public:
     {
         std::swap(lhs.WB, rhs.WB);
     }
+
+private:
+    explicit constexpr Polymorphic(_null_t) noexcept : WB(nullptr) {}
 };
 
 namespace detail {

@@ -133,9 +133,9 @@ public:
         directory; the destination owns and eventually removes it.
     */
     ScopedTempDirectory(ScopedTempDirectory&& other) noexcept;
-    ScopedTempDirectory& operator=(ScopedTempDirectory&& other) noexcept;
-
     ScopedTempDirectory(ScopedTempDirectory const&) = delete;
+
+    ScopedTempDirectory& operator=(ScopedTempDirectory&& other) noexcept;
     ScopedTempDirectory& operator=(ScopedTempDirectory const&) = delete;
 
     /** Returns `true` if the directory was created successfully.

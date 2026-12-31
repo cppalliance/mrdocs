@@ -326,6 +326,22 @@ Unexpected(E&& e)
 template <class T, class E>
 class expected
 {
+public:
+    /// Type produced on success.
+    using value_type = T;
+    /// Type produced on failure.
+    using error_type = E;
+    /// Convenience alias for an unexpected containing the error type.
+    using unexpected_type = unexpected<E>;
+
+    template <class U>
+    /// Rebind to an `expected` with a different value type and the same error type.
+    using rebind = expected<U, error_type>;
+
+private:
+    using in_place_inv = detail::in_place_inv;
+    using unexpect_inv = detail::unexpect_inv;
+
     static_assert(!std::is_reference_v<T>);
     static_assert(!std::is_function_v<T>);
     static_assert(!std::is_same_v<std::remove_cv_t<T>, std::in_place_t>);
@@ -374,17 +390,6 @@ class expected
     bool has_value_;
 
 public:
-    /// Type produced on success.
-    using value_type = T;
-    /// Type produced on failure.
-    using error_type = E;
-    /// Convenience alias for an unexpected containing the error type.
-    using unexpected_type = unexpected<E>;
-
-    template <class U>
-    /// Rebind to an `expected` with a different value type and the same error type.
-    using rebind = expected<U, error_type>;
-
     /// Construct an engaged expected with a default-initialized value.
     constexpr
     expected()
@@ -1624,9 +1629,6 @@ private:
         }
     }
 
-    using in_place_inv = detail::in_place_inv;
-    using unexpect_inv = detail::unexpect_inv;
-
     template <class Fn>
     explicit constexpr
     expected(in_place_inv, Fn&& fn)
@@ -1648,6 +1650,24 @@ template <class T, class E>
 requires std::is_void_v<T>
 class expected<T, E>
 {
+public:
+    /// Value type for this specialization (always void).
+    using value_type = T;
+    /// Error type stored when disengaged.
+    using error_type = E;
+    /// Alias for the unexpected wrapper.
+    using unexpected_type = unexpected<E>;
+
+    /// Rebind to another value type with the same error type.
+    template <class U>
+    using rebind = expected<U, error_type>;
+
+private:
+    struct engaged_state { };
+
+    using in_place_inv = detail::in_place_inv;
+    using unexpect_inv = detail::unexpect_inv;
+
     static_assert( detail::can_beUnexpected<E> );
 
     template <class U, class Er, class Unex = unexpected<E>>
@@ -1667,8 +1687,6 @@ class expected<T, E>
 
     template <class, class> friend class expected;
 
-    struct engaged_state { };
-
     union {
         /** Placeholder for the engaged state.
         */
@@ -1682,17 +1700,6 @@ class expected<T, E>
     bool has_value_;
 
 public:
-    /// Value type for this specialization (always void).
-    using value_type = T;
-    /// Error type stored when disengaged.
-    using error_type = E;
-    /// Alias for the unexpected wrapper.
-    using unexpected_type = unexpected<E>;
-
-    /// Rebind to another value type with the same error type.
-    template <class U>
-    using rebind = expected<U, error_type>;
-
     /// Construct an engaged expected<void>.
     constexpr
     expected() noexcept
@@ -2550,9 +2557,6 @@ private:
         }
     }
 
-    using in_place_inv = detail::in_place_inv;
-    using unexpect_inv = detail::unexpect_inv;
-
     template <class Fn>
     explicit constexpr
     expected(in_place_inv, Fn&& fn)
@@ -2575,26 +2579,6 @@ private:
 */
 template <class T, class E>
 class expected<T&, E> {
-    static_assert(detail::can_beUnexpected<E>);
-
-    // Storage: either a bound pointer to T, or an error E.
-    union {
-        /** Pointer to the referenced value when engaged.
-        */
-        T* p_;
-        /** Stored unexpected error when disengaged.
-        */
-        E unex_;
-    };
-    /** True when the expected currently binds a reference.
-    */
-    bool has_value_ = false;
-
-    // Short aliases
-    using R = T&;
-    template <class U>
-    static constexpr bool ok_bind_v = detail::ok_bind_ref_v<R, U>;
-
 public:
     /** Referenced value type.
     */
@@ -2610,6 +2594,29 @@ public:
     */
     template <class U>
     using rebind = expected<U, error_type>;
+
+private:
+    static_assert(detail::can_beUnexpected<E>);
+
+    // Short aliases
+    using R = T&;
+    template <class U>
+    static constexpr bool ok_bind_v = detail::ok_bind_ref_v<R, U>;
+
+    // Storage: either a bound pointer to T, or an error E.
+    union {
+        /** Pointer to the referenced value when engaged.
+        */
+        T* p_;
+        /** Stored unexpected error when disengaged.
+        */
+        E unex_;
+    };
+    /** True when the expected currently binds a reference.
+    */
+    bool has_value_ = false;
+
+public:
 
     // ----------------------------------
     // ctors

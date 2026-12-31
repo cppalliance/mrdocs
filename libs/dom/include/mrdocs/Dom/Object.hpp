@@ -452,6 +452,8 @@ newObject(Args&&... args)
 class MRDOCS_DOM_DECL
     DefaultObjectImpl : public ObjectImpl
 {
+    storage_type entries_;
+
 public:
     /** Create an empty object implementation.
     */
@@ -494,9 +496,6 @@ public:
         @return True if the key exists.
     */
     bool exists(std::string_view key) const override;
-
-private:
-    storage_type entries_;
 };
 
 } // dom

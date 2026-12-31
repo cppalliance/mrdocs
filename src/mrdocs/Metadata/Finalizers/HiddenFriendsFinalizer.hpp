@@ -34,19 +34,6 @@ namespace mrdocs {
 */
 class HiddenFriendsFinalizer
 {
-    Corpus& corpus_;
-    Config const& config_;
-    report::Reporter& reporter_;
-    std::unordered_set<SymbolID> finalized_;
-
-    // The hidden friends each record declares, indexed from the
-    // `HiddenFriendOf` back-link of every function in the corpus, in a
-    // deterministic order.
-    std::unordered_map<SymbolID, std::vector<SymbolID>> hiddenFriends_;
-
-    void
-    indexHiddenFriends();
-
     // One hidden friend a record surfaces for its own derived classes: the
     // original friend, the base id substituted into a copied signature, the
     // emitted copy (`SymbolID::invalid` when the friend was referenced
@@ -62,16 +49,19 @@ class HiddenFriendsFinalizer
         SymbolID copyId;
         SymbolID declaringId;
     };
+
+    Corpus& corpus_;
+    Config const& config_;
+    report::Reporter& reporter_;
+    std::unordered_set<SymbolID> finalized_;
+
+    // The hidden friends each record declares, indexed from the
+    // `HiddenFriendOf` back-link of every function in the corpus, in a
+    // deterministic order.
+    std::unordered_map<SymbolID, std::vector<SymbolID>> hiddenFriends_;
+
     std::unordered_map<SymbolID, std::vector<InheritedHiddenFriend>>
         inheritedHiddenFriends_;
-
-    void
-    inheritHiddenFriends(
-        RecordSymbol const& I,
-        RecordSymbol const& B,
-        SymbolID const& fromId,
-        AccessKind A,
-        SourceInfo const& baseLoc);
 
 public:
     HiddenFriendsFinalizer(
@@ -89,6 +79,17 @@ public:
     void
     operator()(RecordSymbol& I);
 
+private:
+    void
+    indexHiddenFriends();
+
+    void
+    inheritHiddenFriends(
+        RecordSymbol const& I,
+        RecordSymbol const& B,
+        SymbolID const& fromId,
+        AccessKind A,
+        SourceInfo const& baseLoc);
 };
 
 } // mrdocs

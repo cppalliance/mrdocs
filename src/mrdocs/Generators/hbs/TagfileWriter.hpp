@@ -38,11 +38,6 @@ class TagfileWriter
     xml::XMLTags tags_;
     std::string defaultFilename_;
 
-    TagfileWriter(
-        hbs::HandlebarsCorpus const& corpus,
-        llvm::raw_ostream& os,
-        std::string_view defaultFilename) noexcept;
-
 public:
     /** Create a TagfileWriter instance.
 
@@ -137,6 +132,11 @@ private:
     template<class T>
     std::pair<std::string, std::string>
     generateFileAndAnchor(T const& I);
+
+    TagfileWriter(
+        hbs::HandlebarsCorpus const& corpus,
+        llvm::raw_ostream& os,
+        std::string_view defaultFilename) noexcept;
 };
 
 } // mrdocs

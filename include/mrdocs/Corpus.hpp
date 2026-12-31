@@ -51,11 +51,41 @@ class MrDocsCompilationDatabase;
 class MRDOCS_DECL
     Corpus
 {
+    // Info keyed on Symbol ID.
+    detail::SymbolSet info_;
+
+    // Undocumented symbols.
+    detail::UndocumentedSymbolSet undocumented_;
+
+    // Lookup cache: context Symbol ID -> (name -> Info).
+    std::map<SymbolID, UnorderedStringMap<Symbol const*>> lookupCache_;
+
 public:
+    /** Options to traverse the members of a Symbol.
+    */
+    struct MRDOCS_VISIBLE TraverseOptions
+    {
+        /// Whether to traverse in a stable order
+        bool ordered = false;
+        /// Whether to skip inherited members whose parent is not the Symbol
+        bool skipInherited = false;
+        /// Whether to recurse into members
+        bool recursive = false;
+    };
+
+    /** The iterator type for the index of all symbols.
+
+        A forward iterator over all symbols in the index, dereferencing to a
+        reference to a const @ref Symbol.
+
+        @seebelow
+    */
+    class iterator;
+
     // A corpus moves but is not copied: its symbols are unique pointers.
     Corpus(Corpus const&) = delete;
-    Corpus& operator=(Corpus const&) = delete;
     Corpus(Corpus&&) = default;
+    Corpus& operator=(Corpus const&) = delete;
     Corpus& operator=(Corpus&&) = default;
 
     /** Build a Corpus from a configuration.
@@ -90,15 +120,6 @@ public:
         Config const& config,
         MrDocsCompilationDatabase const& compilations,
         report::Reporter& reporter);
-
-    /** The iterator type for the index of all symbols.
-
-        A forward iterator over all symbols in the index, dereferencing to a
-        reference to a const @ref Symbol.
-
-        @seebelow
-    */
-    class iterator;
 
     //--------------------------------------------
 
@@ -147,11 +168,6 @@ public:
     Expected<Symbol const&>
     lookup(SymbolID const& context, std::string_view name) const;
 
-    /** Return the Symbol with the matching ID, or nullptr.
-    */
-    Symbol const*
-    find(SymbolID const& id) const noexcept;
-
     /** Return the Symbol for the matching string in the global context.
 
         @param name The name of the symbol to look up.
@@ -161,6 +177,75 @@ public:
     lookup(std::string_view name) const
     {
         return lookup(SymbolID::global, name);
+    }
+
+    /// @copydoc lookup(SymbolID const&, std::string_view) const
+
+    Expected<Symbol const&>
+    lookup(SymbolID const& context, std::string_view name);
+
+    /** Return the Symbol with the matching ID, or nullptr.
+    */
+    Symbol const*
+    find(SymbolID const& id) const noexcept;
+
+    /** Return the Symbol with the specified symbol ID, or nullptr.
+    */
+    Symbol*
+    find(SymbolID const& id) noexcept;
+
+    /** Return a range of Info objects for the specified Symbol IDs.
+
+        @param range A range of Symbol IDs.
+        @return A view of the matching Symbols.
+    */
+    template <range_of<SymbolID> R>
+    auto
+    find(R&& range)
+    {
+        return
+            std::views::transform(
+                range,
+                [this](SymbolID const& id) -> Symbol*
+                {
+                    return this->find(id);
+                }) |
+            std::views::filter([](Symbol const* info)
+                {
+                    return info != nullptr;
+                }) |
+            std::views::transform([](Symbol* info) -> Symbol&
+                {
+                    return *info;
+                }) |
+            std::views::common;
+    }
+
+    /** Return a range of const Info objects for the specified Symbol IDs.
+
+        @param range A range of Symbol IDs.
+        @return A view of the matching const Symbols.
+    */
+    template <range_of<SymbolID> R>
+    auto
+    find(R&& range) const
+    {
+        return
+            std::views::transform(
+                range,
+                [this](SymbolID const& id) -> Symbol const*
+                {
+                    return this->find(id);
+                }) |
+            std::views::filter([](Symbol const* info)
+                {
+                    return info != nullptr;
+                }) |
+            std::views::transform([](Symbol const* info) -> Symbol const&
+                {
+                    return *info;
+                }) |
+            std::views::common;
     }
 
     /** Return true if a Symbol with the specified symbol ID exists.
@@ -207,18 +292,6 @@ public:
             visit(*I, std::forward<F>(f), std::forward<Args>(args)...);
         }
     }
-
-    /** Options to traverse the members of a Symbol.
-    */
-    struct MRDOCS_VISIBLE TraverseOptions
-    {
-        /// Whether to traverse in a stable order
-        bool ordered = false;
-        /// Whether to skip inherited members whose parent is not the Symbol
-        bool skipInherited = false;
-        /// Whether to recurse into members
-        bool recursive = false;
-    };
 
     /** Visit the members of the specified Symbol.
 
@@ -400,17 +473,6 @@ public:
     invalidateLookupCache() noexcept;
 
 private:
-    Corpus() noexcept = default;
-
-    // Info keyed on Symbol ID.
-    detail::SymbolSet info_;
-
-    // Undocumented symbols.
-    detail::UndocumentedSymbolSet undocumented_;
-
-    // Lookup cache: context Symbol ID -> (name -> Info).
-    std::map<SymbolID, UnorderedStringMap<Symbol const*>> lookupCache_;
-
     friend class BaseMembersFinalizer;
     friend class HiddenFriendsFinalizer;
     friend class OverloadsFinalizer;
@@ -420,74 +482,6 @@ private:
     friend class DerivedFinalizer;
     friend class FunctionObjectFinalizer;
     friend class SpecializationFinalizer;
-
-public:
-
-    /** Return the Symbol with the specified symbol ID, or nullptr.
-    */
-    Symbol*
-    find(SymbolID const& id) noexcept;
-
-    /** Return a range of Info objects for the specified Symbol IDs.
-
-        @param range A range of Symbol IDs.
-        @return A view of the matching Symbols.
-    */
-    template <range_of<SymbolID> R>
-    auto
-    find(R&& range)
-    {
-        return
-            std::views::transform(
-                range,
-                [this](SymbolID const& id) -> Symbol*
-                {
-                    return this->find(id);
-                }) |
-            std::views::filter([](Symbol const* info)
-                {
-                    return info != nullptr;
-                }) |
-            std::views::transform([](Symbol* info) -> Symbol&
-                {
-                    return *info;
-                }) |
-            std::views::common;
-    }
-
-    /** Return a range of const Info objects for the specified Symbol IDs.
-
-        @param range A range of Symbol IDs.
-        @return A view of the matching const Symbols.
-    */
-    template <range_of<SymbolID> R>
-    auto
-    find(R&& range) const
-    {
-        return
-            std::views::transform(
-                range,
-                [this](SymbolID const& id) -> Symbol const*
-                {
-                    return this->find(id);
-                }) |
-            std::views::filter([](Symbol const* info)
-                {
-                    return info != nullptr;
-                }) |
-            std::views::transform([](Symbol const* info) -> Symbol const&
-                {
-                    return *info;
-                }) |
-            std::views::common;
-    }
-
-    /// @copydoc lookup(SymbolID const&, std::string_view) const
-
-    Expected<Symbol const&>
-    lookup(SymbolID const& context, std::string_view name);
-
-private:
 
     template<class T>
     T&
@@ -535,6 +529,8 @@ private:
     {
         // no-op when const
     }
+
+    Corpus() noexcept = default;
 };
 
 //------------------------------------------------

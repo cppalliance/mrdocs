@@ -32,14 +32,6 @@ class MRDOCS_DOM_VISIBLE
 
     friend class Array;
 
-    iterator(
-        ArrayImpl const& obj,
-        std::size_t i) noexcept
-        : obj_(&obj)
-        , i_(i)
-    {
-    }
-
 public:
     /// The type of the elements.
     using value_type = Array::value_type;
@@ -139,11 +131,6 @@ public:
         return {*obj_, i_ - n};
     }
 
-    iterator operator+(difference_type n) const noexcept
-    {
-        return {*obj_, i_ + n};
-    }
-
     /// Return the distance between two iterators of the same array.
     difference_type operator-(iterator other) const noexcept
     {
@@ -151,9 +138,23 @@ public:
         return static_cast<difference_type>(i_) - static_cast<difference_type>(other.i_);
     }
 
+    iterator operator+(difference_type n) const noexcept
+    {
+        return {*obj_, i_ + n};
+    }
+
     friend iterator operator+(difference_type n, iterator it) noexcept
     {
         return it + n;
+    }
+
+private:
+    iterator(
+        ArrayImpl const& obj,
+        std::size_t i) noexcept
+        : obj_(&obj)
+        , i_(i)
+    {
     }
 };
 

@@ -27,12 +27,13 @@ namespace mrdocs {
 */
 class MRDOCS_DECL MarkedAsWhole
 {
-    void helper();
-
 public:
     static constexpr int size = 20;
     void run();
     int count() const { return 0; }
+
+private:
+    void helper();
 };
 
 /** A class with nothing in a source file.
@@ -56,13 +57,12 @@ public:
 */
 class MRDOCS_VISIBLE Color
 {
-public:
-    constexpr Color(int r, int g, int b) : r_(r), g_(g), b_(b) {}
-    static const Color black;
-    MRDOCS_DECL static Color fromHex(std::string_view hex);
-
-private:
     int r_, g_, b_;
+
+public:
+    static const Color black;
+    constexpr Color(int r, int g, int b) : r_(r), g_(g), b_(b) {}
+    MRDOCS_DECL static Color fromHex(std::string_view hex);
 };
 constexpr inline Color Color::black = Color(0, 0, 0);
 

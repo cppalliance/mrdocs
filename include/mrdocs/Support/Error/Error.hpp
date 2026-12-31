@@ -49,9 +49,6 @@ class MRDOCS_DECL
     std::string message_;
     source_location loc_;
 
-    static std::string formatWhere(source_location const&);
-    static std::string formatMessage(
-        std::string_view const&, std::string_view const&);
 public:
     /** Constructor.
 
@@ -67,14 +64,6 @@ public:
     /** Constructor.
     */
     Error(Error const&) = default;
-
-    /** Constructor.
-    */
-    Error& operator=(Error&&) noexcept = default;
-
-    /** Assignment.
-    */
-    Error& operator=(Error const&) = default;
 
     /** Constructor.
 
@@ -145,6 +134,14 @@ public:
         with no caller changes.
     */
     Error(handlebars::Error const& e);
+
+    /** Constructor.
+    */
+    Error& operator=(Error&&) noexcept = default;
+
+    /** Assignment.
+    */
+    Error& operator=(Error const&) = default;
 
     /** Return true if this holds an error.
     */
@@ -237,6 +234,11 @@ public:
     {
         lhs.swap(rhs);
     }
+
+private:
+    static std::string formatWhere(source_location const&);
+    static std::string formatMessage(
+        std::string_view const&, std::string_view const&);
 };
 
 
@@ -324,6 +326,14 @@ public:
 template<class... Args>
 struct FormatString
 {
+    /** Format string view.
+    */
+    std::string_view fs;
+
+    /** Originating source location for diagnostics.
+    */
+    source_location loc;
+
     /** Capture a format string and its originating location.
 
         @param fs_ The format string to copy.
@@ -340,14 +350,6 @@ struct FormatString
         static_assert(std::is_constructible_v<
             std::string_view, T const&>);
     }
-
-    /** Format string view.
-    */
-    std::string_view fs;
-
-    /** Originating source location for diagnostics.
-    */
-    source_location loc;
 };
 
 /** Return a formatted error.
