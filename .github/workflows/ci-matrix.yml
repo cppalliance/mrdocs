@@ -31,7 +31,7 @@ jobs:
       submatrices: ${{ steps.cpp-matrix.outputs.submatrices }}
     steps:
       - name: Generate Test Matrix
-        uses: alandefreitas/cpp-actions/cpp-matrix@v1.9.5
+        uses: alandefreitas/cpp-actions/cpp-matrix@v1.9.7
         id: cpp-matrix
         with:
           compilers: |

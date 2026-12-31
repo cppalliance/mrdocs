@@ -89,7 +89,7 @@ jobs:
 
       - name: Install packages
         if: inputs.should-publish
-        uses: alandefreitas/cpp-actions/package-install@v1.9.5
+        uses: alandefreitas/cpp-actions/package-install@v1.9.7
         with:
           apt-get: rsync git
 
@@ -258,7 +258,7 @@ jobs:
       # commits since the previous one rather than since the last SemVer tag.
       - name: Create changelog
         if: inputs.should-publish
-        uses: alandefreitas/cpp-actions/create-changelog@v1.9.5
+        uses: alandefreitas/cpp-actions/create-changelog@v1.9.7
         with:
           output-path: CHANGELOG.md
           thank-non-regular: ${{ startsWith(github.ref, 'refs/tags/') }}
