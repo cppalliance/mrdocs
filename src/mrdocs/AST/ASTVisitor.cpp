@@ -2741,22 +2741,22 @@ toTArg(clang::TemplateArgument const& A)
 
         // KRYSTIAN FIXME: template template arguments are
         // id-expression, so we don't properly support them yet.
-        // for the time being, we will use the name & SymbolID of
-        // the referenced declaration (if it isn't dependent),
-        // and fallback to printing the template name otherwise
+        // for the time being, we print the template name with the
+        // qualifier it is written with, as type arguments are written
         clang::TemplateName const TN = A.getAsTemplateOrTemplatePattern();
-        if(auto* TD = TN.getAsTemplateDecl())
-        {
-            if (auto* II = TD->getIdentifier())
-            {
-                Name = II->getName();
-            }
-        }
-        else
+        // A declaration with no identifier, such as an unnamed template
+        // parameter, has no name to print
+        if (auto const* TD = TN.getAsTemplateDecl();
+            !TD || TD->getIdentifier())
         {
             llvm::raw_string_ostream stream(Name);
             TN.print(stream, context_.getPrintingPolicy(),
                 clang::TemplateName::Qualified::AsWritten);
+        }
+        // A type argument drops a leading `::` too
+        if (Name.starts_with("::"))
+        {
+            Name.erase(0, 2);
         }
         return R;
     }
