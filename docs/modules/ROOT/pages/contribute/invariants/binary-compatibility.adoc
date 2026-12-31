@@ -19,12 +19,6 @@ the plugin "mrdocs-plugin-null-build-id.so" reports no build id
 
 The fix is to rebuild the plugin against the Mr.Docs build that loads it. Changing the plugin header, the cpp:Generator[] and cpp:Transform[] interfaces, or any public type a plugin can hold or receive needs no interface version counter on top of the build identity.
 
-.Guard
-[NOTE]
-====
-The `mrdocs-plugin-foreign-build-id-refused` test and the refusal tests for a plugin that reports no identity, in `tests/integration/plugin-api`, test the check in the loader against the identity in `include/mrdocs/Plugin.hpp`.
-====
-
 The rationale is that the ABI can change with every version of Mr.Docs, since changes to LLVM break the ABI and almost any new feature supported in Mr.Docs also changes it. The build identity is the commit hash, with `.modified` after it when the tree has edits, and a plugin loads only into the build that it targets.
 
 This follows Clang, which has no stable {cpp} ABI either, so a Clang plugin has to be rebuilt for the Clang it loads into. Clang leaves that to the plugin author: frontend plugins have no check, and pass plugins only check `LLVM_PLUGIN_API_VERSION`, which versions one struct. Mr.Docs checks the build id when it loads the plugin.
@@ -37,6 +31,12 @@ The identity changes in these cases:
 * A tree that differs from its commit gets `.modified`. Staged edits and untracked files count.
 
 A Mr.Docs built without git information has no identity, so it refuses every plugin.
+
+.Guard
+[NOTE]
+====
+The `mrdocs-plugin-foreign-build-id-refused` test and the refusal tests for a plugin that reports no identity, in `tests/integration/plugin-api`, test the check in the loader against the identity in `include/mrdocs/Plugin.hpp`.
+====
 
 [#stdlib-tag]
 == The plugin must use the same standard library

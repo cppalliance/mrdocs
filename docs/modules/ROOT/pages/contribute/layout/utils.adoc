@@ -55,7 +55,7 @@ A C++ tool added here follows the root layout and joins `CPP_PROJECTS` in `utils
 |The formatter. `format.py` applies clang-format to the lines changed since the merge base and fixes include spelling and header guards. It has its own `CMakeLists.txt` and `tests/`.
 
 |`utils/lint/`
-|The checks. `lint.py` runs them, and they are `check_layout.py`, `check_readme_length.py`, `check_page_length.py`, `check_section_titles.py` and `check_header_rules.py`, next to `code_metrics.py`. `changed_lines.py` finds the lines changed since the merge base. `header_rules.py` holds the header guard and include spelling rules, which `check_header_rules.py` reports and `format.py` fixes.
+|All kinds of checks, which `lint.py` runs in one command. `changed_lines.py` finds the lines changed since the merge base, so that each check can judge only what a branch changes.
 
 The layout check enforces the xref:contribute/codebase-layout.adoc[Codebase Layout] page.
 It fails on an unlisted top-level entry, a missing or extra layout page, a library under `libs/` or a C++ tool whose top level breaks the root layout, or a README.md where the layout pages forbid one.

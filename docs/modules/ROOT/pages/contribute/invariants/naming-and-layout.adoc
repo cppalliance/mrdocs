@@ -29,13 +29,13 @@ For instance:
 * `Temp.hpp` is `src/mrdocs/Support/Filesystem/Temp.hpp`, included as `"Temp.hpp"` by `Temp.cpp`.
 * A directory under `src/mrdocs/` usually mirrors one under `include/mrdocs/`, as `Support/Filesystem` does.
 
+xref:contribute/layout/include.adoc[] and xref:contribute/layout/src.adoc[] explain what each directory holds.
+
 .Guard
 [NOTE]
 ====
 `utils/lint/check_layout.py` checks the top level, the directory pages, and the roots of libraries as the `layout` guard of `lint.py`. It doesn't try to match files from `include/` and `src/`, so a misplaced header or a missing mirror passes, since this isn't necessarily an error.
 ====
-
-xref:contribute/layout/include.adoc[] and xref:contribute/layout/src.adoc[] explain what each directory holds.
 
 [#header-guards]
 == Header guard format

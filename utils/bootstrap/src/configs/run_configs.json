@@ -236,6 +236,13 @@
       "cwd": "${mrdocs_src_dir}"
     },
     {
+      "name": "Check Invariant Guards",
+      "group": "Develop",
+      "script": "${mrdocs_src_dir}/utils/lint/check_invariant_guards.py",
+      "args": [],
+      "cwd": "${mrdocs_src_dir}"
+    },
+    {
       "name": "Check Header Rules",
       "group": "Develop",
       "script": "${mrdocs_src_dir}/utils/lint/check_header_rules.py",

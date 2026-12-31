@@ -41,10 +41,7 @@ jobs:
         with:
           node-version: '20'
 
-      # One command runs every guard that needs no build: the layout, the
-      # README and page lengths, the section titles, the header guard and
-      # include spelling on the changed lines, the generated YAML schema and bootstrap options, the
-      # commands registry and the two JSON schemas compiled with ajv. A pull
+      # One command runs every guard that needs no build. A pull
       # request or a merge queue entry is judged against its base; a push,
       # against the commit before it (or the parent, on a new branch). The
       # reflected generator schemas are kept up to date by the `schema-check`
