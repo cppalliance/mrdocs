@@ -173,6 +173,8 @@ constexpr decltype(auto) visitIndexed(Variant&& v, Ts&&... xs)
 */
 template<class F>
 class YCombinator {
+    F f_;
+
 public:
     /** Constructs a YCombinator from the given callable.
 
@@ -225,9 +227,6 @@ public:
     {
         return std::move(f_)(*this, std::forward<Args>(args)...);
     }
-
-private:
-    F f_;
 };
 
 /** Factory that creates a YCombinator from a callable.

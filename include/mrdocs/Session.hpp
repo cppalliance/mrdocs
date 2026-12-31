@@ -67,7 +67,30 @@ class Corpus;
 class MRDOCS_DECL
     Session
 {
+    struct Impl;
+
+    std::unique_ptr<Impl> impl_;
+
 public:
+    /** Move constructor.
+
+        The references the source returned from @ref log, @ref generators
+        and @ref extensions refer to the new session.
+    */
+    Session(Session&&) noexcept;
+
+    Session(Session const&) = delete;
+
+    /** Destructor.
+    */
+    ~Session();
+
+    /** Move assignment.
+    */
+    Session& operator=(Session&&) noexcept;
+
+    Session& operator=(Session const&) = delete;
+
     /** Make the session of a run.
 
         The session starts with the generators that ship with MrDocs. The
@@ -89,24 +112,6 @@ public:
         Config config,
         std::shared_ptr<ExtensionRegistry::LibraryRegistry> libraries =
             nullptr);
-
-    /** Destructor.
-    */
-    ~Session();
-
-    /** Move constructor.
-
-        The references the source returned from @ref log, @ref generators
-        and @ref extensions refer to the new session.
-    */
-    Session(Session&&) noexcept;
-
-    /** Move assignment.
-    */
-    Session& operator=(Session&&) noexcept;
-
-    Session(Session const&) = delete;
-    Session& operator=(Session const&) = delete;
 
     /** Return the configuration of the run.
 
@@ -178,11 +183,7 @@ public:
     build(Generator const& generator, Corpus const& corpus) const;
 
 private:
-    struct Impl;
-
     explicit Session(std::unique_ptr<Impl> impl) noexcept;
-
-    std::unique_ptr<Impl> impl_;
 };
 
 } // mrdocs

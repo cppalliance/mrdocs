@@ -26,12 +26,13 @@ class MRDOCS_DECL
 {
     friend struct Access;
 
-    Function(int index, Scope&) noexcept;
-
 public:
     /** Construct a function wrapper from an existing value.
     */
     Function(Value value);
+
+private:
+    Function(int index, Scope&) noexcept;
 };
 
 } // lua

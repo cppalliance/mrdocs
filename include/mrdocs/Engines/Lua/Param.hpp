@@ -62,14 +62,7 @@ class MRDOCS_DECL
 
     friend struct Access;
 
-    void push(Scope&) const;
-    Param(Param&&) noexcept;
-
 public:
-    /** Destroy the stored value without throwing.
-    */
-    ~Param();
-
     /** Construct a nil parameter.
     */
     Param(std::nullptr_t) noexcept;
@@ -95,9 +88,6 @@ public:
     /** Deleted copy constructor to avoid double pops.
     */
     Param(Param const&) = delete;
-    /** Deleted copy assignment to avoid double pops.
-    */
-    Param& operator=(Param const&) = delete;
 
     /** Construct a boolean parameter from a bool-like type.
     */
@@ -135,6 +125,18 @@ public:
         , i_(static_cast<int>(v))
     {
     }
+
+    /** Destroy the stored value without throwing.
+    */
+    ~Param();
+
+    /** Deleted copy assignment to avoid double pops.
+    */
+    Param& operator=(Param const&) = delete;
+
+private:
+    void push(Scope&) const;
+    Param(Param&&) noexcept;
 };
 
 } // lua

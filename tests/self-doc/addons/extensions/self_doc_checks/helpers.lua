@@ -53,6 +53,21 @@ function helpers.is_implementation_detail(by_id, sym)
     return false
 end
 
+--- Whether a symbol is declared outside the public headers: in a source
+--- file, or in a header under `src/`, which no plugin links against. The
+--- first declaration decides it, and the definition when there is none.
+--- @param sym table The symbol to check.
+--- @return boolean True when the declaration is not part of the public API.
+function helpers.is_declared_in_source(sym)
+    local declared = sym.loc and sym.loc.loc and sym.loc.loc[1]
+    local location = declared or (sym.loc and sym.loc.defLoc)
+    if not location then
+        return false
+    end
+    local path = location.sourcePath or ""
+    return path:sub(1, 4) == "src/" or path:match("%.cpp$") ~= nil
+end
+
 --- Whether a qualified name sits in a namespace that mirrors another library.
 --- @param qualified string The qualified name of the symbol.
 --- @return boolean True when the namespace is exempt.
@@ -167,6 +182,63 @@ function helpers.is_container_member_type(by_id, sym)
     return parent ~= nil
         and parent.kind == "record"
         and helpers.CONTAINER_MEMBER_TYPES[sym.name] == true
+end
+
+--- Whether a check covers a record or a member with this extraction mode:
+--- the records the corpus documents itself, the see-below ones, which the
+--- corpus documents on a page of their own without details, and the
+--- implementation-defined ones, such as the classes in a `detail` namespace.
+--- A dependency belongs to another library.
+--- @param extraction string The extraction mode of the symbol.
+--- @return boolean True when the mode is `regular`, `see-below` or
+---         `implementation-defined`.
+function helpers.is_checked(extraction)
+    return extraction == "regular"
+        or extraction == "see-below"
+        or extraction == "implementation-defined"
+end
+
+--- The declaration of a member: the location of its first declaration, which
+--- is the one in the class body, or its definition when it records none, as
+--- an inline member function or a nested class does.
+--- @param sym table The symbol to locate.
+--- @return table The location, or nil when the symbol records none.
+function helpers.declaration(sym)
+    local locations = sym.loc and sym.loc.loc
+    return (locations and locations[1]) or (sym.loc and sym.loc.defLoc)
+end
+
+--- Register a transform that checks every record the corpus documents.
+--- It returns without checking when the run does not extract private members,
+--- which the checks that compare declaration lines need. For each record
+--- `is_checked` accepts, `record_findings(children, record, qualified)`,
+--- given the qualified name of the record, returns the
+--- findings, each a table with a `name` and a `message`, and each distinct
+--- `qualified::name: message` is reported once as an error.
+--- @param name string The name of the transform.
+--- @param record_findings function Takes the symbols grouped by parent id, a
+---        record and its qualified name, and returns its findings.
+function helpers.register_record_check(name, record_findings)
+    mrdocs.register_transform(name, function(ctx)
+        if not ctx.config.extractPrivate then
+            return
+        end
+        local by_id = helpers.index_by_id(ctx)
+        local children = helpers.index_by_parent(ctx)
+        local reported = {}
+        for _, record in ipairs(ctx.corpus.symbols) do
+            if record.kind == "record" and helpers.is_checked(record.extraction) then
+                local qualified = helpers.qualified_name(by_id, record)
+                for _, finding in ipairs(record_findings(children, record, qualified)) do
+                    local text = qualified .. "::" .. finding.name .. ": " .. finding.message
+                    if not reported[text] then
+                        reported[text] = true
+                        ctx.report.error(text)
+                    end
+                end
+            end
+        end
+    end)
 end
 
 return helpers

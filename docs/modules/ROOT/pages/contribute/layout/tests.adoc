@@ -64,11 +64,13 @@ The fixtures under `fixtures/snippets/extensions/` are snippets shown in the doc
 |`tests/self-doc/`
 |The `mrdocs-self-doc` tests. Its own `CMakeLists.txt` defines them, and `addons/` holds the addons they load with `--addons-supplemental`, on top of the built-in ones.
 
-`addons/extensions/self_doc_checks/` is one directory extension. `init.lua` loads the three checks, and `helpers.lua` holds the code they share.
+`addons/extensions/self_doc_checks/` is one directory extension. `init.lua` loads the checks, and `helpers.lua` holds the code they share.
 
 * `type_names.lua` holds the `type-names` transform. It warns about each type in `namespace mrdocs` whose name is not `PascalCase`.
 * `function_names.lua` holds the `function-names` transform. It warns about each free function that is not `camelCase` and each class whose member functions mix naming styles.
 * `export_markers.lua` holds the `export-markers` transform. It reports an error for each public declaration whose `MRDOCS_DECL` or `MRDOCS_VISIBLE` marker is missing or wrong.
+* `member_order.lua` holds the `member-order` transform. It reports an error for each class member out of order: types, then variables, then functions, with private functions last.
+* `overloads_together.lua` holds the `overloads-together` transform. It reports an error for each overload that another function separates from the previous one.
 
 `export-markers/` holds the test of that check, `mrdocs-self-doc-export-markers`.
 
@@ -127,6 +129,9 @@ The root build adds `tests/` when `MRDOCS_BUILD_TESTS` is on.
 
 |`mrdocs-self-doc` and `mrdocs-self-doc-private` tests
 |`tests/self-doc/CMakeLists.txt`. They run `mrdocs` over its own build file with the `noop` generator, read the `*.hpp` and `*.ipp` files, and load the addons in `tests/self-doc/addons`. The second one also extracts private members.
+
+|`mrdocs-self-doc-src` test
+|`tests/self-doc/CMakeLists.txt`. It runs the same checks over the headers in `src/` too, with their private members.
 
 |`mrdocs-self-doc-export-markers` test
 |`tests/self-doc/CMakeLists.txt`. It runs `export-markers/CheckExportMarkers.cmake`, which checks the errors of the `export-markers` transform over the cases in `tests/self-doc/export-markers`.

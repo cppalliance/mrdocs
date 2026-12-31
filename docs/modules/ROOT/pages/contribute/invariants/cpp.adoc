@@ -27,6 +27,74 @@ formatError("Failed to parse '{}'", name).throwError();
 No tool checks this rule.
 ====
 
+[#data-members-first]
+== Data members first
+
+A class declares its data members before its member functions.
+Within an access level, types come first, then variables, then functions.
+Private functions go at the end.
+
+[source,cpp]
+----
+// Wrong: a reader finds the data after the functions.
+class Corpus
+{
+public:
+    void addSymbol(Symbol symbol);
+
+private:
+    SymbolTable symbols_;
+};
+
+// Accepted: the data member comes first.
+class Corpus
+{
+    SymbolTable symbols_;
+
+public:
+    void addSymbol(Symbol symbol);
+};
+----
+
+.Guard
+[NOTE]
+====
+The `member-order` check of the self-documentation test, where MrDocs runs on its own code, reports a member out of order.
+====
+
+[#overloads-together]
+== Overloads together
+
+The overloads of a function that share an access level sit together, with no other function between them.
+The constructors count as one group.
+
+[source,cpp]
+----
+// Wrong: size() separates the two find() overloads.
+class Index
+{
+public:
+    Symbol const* find(SymbolID id) const;
+    std::size_t size() const;
+    Symbol const* find(std::string_view name) const;
+};
+
+// Accepted: the overloads of find() are neighbors.
+class Index
+{
+public:
+    Symbol const* find(SymbolID id) const;
+    Symbol const* find(std::string_view name) const;
+    std::size_t size() const;
+};
+----
+
+.Guard
+[NOTE]
+====
+The `overloads-together` check of the self-documentation test reports an overload that another function separates from the previous one.
+====
+
 [#comments]
 == Reference documentation describes present code
 

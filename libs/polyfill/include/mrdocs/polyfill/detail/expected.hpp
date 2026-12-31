@@ -86,6 +86,8 @@ namespace detail
             std::destroy_at(guarded_);
         }
 
+        ExpectedGuard(ExpectedGuard const&) = delete;
+
         constexpr
         ~ExpectedGuard()
         {
@@ -94,8 +96,6 @@ namespace detail
                 std::construct_at(guarded_, std::move(tmp_));
             }
         }
-
-        ExpectedGuard(ExpectedGuard const&) = delete;
 
         ExpectedGuard& operator=(ExpectedGuard const&) = delete;
 

@@ -47,6 +47,10 @@ class MRDOCS_VISIBLE SymbolID
     std::uint8_t data_[20]{};
 
 public:
+    /** Underlying byte storage.
+    */
+    using value_type = std::uint8_t;
+
     /** Sentinel ID used to represent “no symbol.”
     */
     static const SymbolID invalid;
@@ -54,10 +58,6 @@ public:
     /** Sentinel ID representing the global namespace.
     */
     static const SymbolID global;
-
-    /** Underlying byte storage.
-    */
-    using value_type = std::uint8_t;
 
     /** Construct a zero-initialized identifier.
     */

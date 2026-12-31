@@ -33,11 +33,6 @@ class OutputSink
     // separator.
     std::string root_;
 
-    // Resolve `relPath` under the output directory. Reject an empty path,
-    // an absolute path, or a path that escapes the directory.
-    Expected<std::string>
-    resolveUnderRoot(std::string_view relPath) const;
-
 public:
     /** Construct a sink rooted at the given output directory.
     */
@@ -59,6 +54,12 @@ public:
     */
     Expected<void>
     write(std::string_view relPath, std::string_view contents, bool append = false);
+
+private:
+    // Resolve `relPath` under the output directory. Reject an empty path,
+    // an absolute path, or a path that escapes the directory.
+    Expected<std::string>
+    resolveUnderRoot(std::string_view relPath) const;
 };
 
 } // mrdocs::script

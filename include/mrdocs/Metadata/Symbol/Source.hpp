@@ -28,10 +28,6 @@ namespace mrdocs {
 struct MRDOCS_VISIBLE
     SourceInfo
 {
-    /** Construct with no locations.
-    */
-    constexpr SourceInfo() = default;
-
     /** Location where the entity was defined
 
         KRYSTIAN NOTE: this is used for entities which cannot be
@@ -46,6 +42,10 @@ struct MRDOCS_VISIBLE
         This does not include the definition.
     */
     std::vector<Location> Loc;
+
+    /** Construct with no locations.
+    */
+    constexpr SourceInfo() = default;
 
     /** Polymorphic base needs a virtual destructor.
     */

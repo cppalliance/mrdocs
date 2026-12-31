@@ -91,9 +91,6 @@ class any_runner
 {
     any_runner* prev_;
 
-    static any_runner*&
-    instance_impl() noexcept;
-
 public:
     static any_runner& instance() noexcept;
 
@@ -106,6 +103,10 @@ public:
         char const* expr, char const* func,
         char const* file, int line) = 0;
     virtual std::ostream& log() noexcept = 0;
+
+private:
+    static any_runner*&
+    instance_impl() noexcept;
 };
 
 //------------------------------------------------

@@ -45,16 +45,16 @@ namespace mrdocs {
 class MRDOCS_DECL
     GeneratorRegistry
 {
+    // Guards generators_.
+    mutable std::mutex mutex_;
+    std::vector<std::shared_ptr<Generator const>> generators_;
+
 public:
     /** Constructor.
 
         The registry starts with the generators that ship with MrDocs.
     */
     GeneratorRegistry();
-
-    /** Destructor.
-    */
-    ~GeneratorRegistry();
 
     /** Copy and move are deleted.
 
@@ -64,6 +64,10 @@ public:
     */
     GeneratorRegistry(GeneratorRegistry const&) = delete;
     GeneratorRegistry& operator=(GeneratorRegistry const&) = delete;
+
+    /** Destructor.
+    */
+    ~GeneratorRegistry();
 
     /** Install a generator.
 
@@ -99,11 +103,6 @@ public:
     */
     Generator const*
     find(std::string_view id) const noexcept;
-
-private:
-    // Guards generators_.
-    mutable std::mutex mutex_;
-    std::vector<std::shared_ptr<Generator const>> generators_;
 };
 
 } // mrdocs

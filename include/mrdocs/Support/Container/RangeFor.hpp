@@ -111,17 +111,6 @@ class RangeFor<Container>::iterator
     friend class RangeFor;
     friend struct value_type;
 
-    iterator(
-        Container const& C,
-        const_iterator it) noexcept
-        : it_(it)
-        , begin_(C.begin())
-        , last_(C.begin() != C.end() ?
-            std::prev(C.end()) : C.end())
-        , end_(C.end())
-    {
-    }
-
 public:
     /** Proxy value type.
     */
@@ -204,6 +193,18 @@ public:
     bool operator!=(iterator const& it) const noexcept
     {
         return it_ != it.it_;
+    }
+
+private:
+    iterator(
+        Container const& C,
+        const_iterator it) noexcept
+        : it_(it)
+        , begin_(C.begin())
+        , last_(C.begin() != C.end() ?
+            std::prev(C.end()) : C.end())
+        , end_(C.end())
+    {
     }
 };
 

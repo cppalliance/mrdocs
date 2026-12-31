@@ -196,14 +196,6 @@ class MRDOCS_DOM_DECL
     using impl_type = std::shared_ptr<FunctionImpl>;
     impl_type impl_;
 
-    explicit
-    Function(
-        std::shared_ptr<FunctionImpl> impl) noexcept
-        : impl_(std::move(impl))
-    {
-        assert(impl_);
-    }
-
 public:
     /** Destructor.
     */
@@ -327,6 +319,15 @@ public:
     template<class T, class... Args>
     requires std::derived_from<T, FunctionImpl>
     friend Function newFunction(Args&&... args);
+
+private:
+    explicit
+    Function(
+        std::shared_ptr<FunctionImpl> impl) noexcept
+        : impl_(std::move(impl))
+    {
+        assert(impl_);
+    }
 };
 
 //------------------------------------------------

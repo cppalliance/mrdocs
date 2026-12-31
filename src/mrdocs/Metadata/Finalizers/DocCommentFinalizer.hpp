@@ -33,30 +33,6 @@ namespace mrdocs {
     are not checked.
 */
 class DocCommentFinalizer {
-    Corpus& corpus_;
-    Config const& config_;
-    report::Reporter& reporter_;
-
-    /* Broken references for which we have already emitted
-       a warning.
-     */
-    std::set<std::pair<std::string, std::string>> refWarned_;
-
-    /* Info objects whose briefs have been finalized
-     */
-    std::set<Symbol const*> finalized_brief_;
-
-    /* Info objects whose metadata has been finalized
-     */
-    std::set<Symbol const*> finalized_metadata_;
-
-    /* Info objects that have been finalized
-
-        This is used to avoid recursion when finalizing
-        references.
-     */
-    std::set<Symbol const*> finalized_;
-
     // A comparison function that sorts locations by:
     // 1) ascending full path
     // 2) descending line number
@@ -81,6 +57,30 @@ class DocCommentFinalizer {
         }
     };
 
+    Corpus& corpus_;
+    Config const& config_;
+    report::Reporter& reporter_;
+
+    /* Broken references for which we have already emitted
+       a warning.
+     */
+    std::set<std::pair<std::string, std::string>> refWarned_;
+
+    /* Info objects whose briefs have been finalized
+     */
+    std::set<Symbol const*> finalized_brief_;
+
+    /* Info objects whose metadata has been finalized
+     */
+    std::set<Symbol const*> finalized_metadata_;
+
+    /* Info objects that have been finalized
+
+        This is used to avoid recursion when finalizing
+        references.
+     */
+    std::set<Symbol const*> finalized_;
+
     /*  Warnings that should be emitted after finalization
 
         The warnings are initially stored in this container
@@ -96,15 +96,9 @@ class DocCommentFinalizer {
     std::size_t warningCount_ = 0;
     bool warningLimitReached_ = false;
 
-    // The max-errors cap only applies when warnings are errors; otherwise the
-    // full report is always shown.
-    bool
-    warningBudgetRemaining() const noexcept
-    {
-        return !reporter_.warnAsError()
-            || config_.maxErrors == 0
-            || warningCount_ < config_.maxErrors;
-    }
+    mutable std::optional<
+        std::unordered_map<std::string, std::vector<FunctionSymbol const*>>>
+        functionsByLocation_;
 
 public:
     DocCommentFinalizer(
@@ -350,6 +344,9 @@ private:
     void
     warnParamErrors(FunctionSymbol const& I);
 
+    void
+    warnParamErrors(MacroSymbol const& I);
+
     /** The named parameters of every other function declared at the same
         file, line, and column as I. Several functions at one location come
         from a macro expansion and share the one comment written above it,
@@ -358,13 +355,6 @@ private:
     */
     std::vector<std::string_view>
     siblingParamNames(FunctionSymbol const& I) const;
-
-    mutable std::optional<
-        std::unordered_map<std::string, std::vector<FunctionSymbol const*>>>
-        functionsByLocation_;
-
-    void
-    warnParamErrors(MacroSymbol const& I);
 
     void
     warnNoParamDocs();
@@ -380,6 +370,16 @@ private:
 
     void
     warnUnnamedParams(FunctionSymbol const& I);
+
+    // The max-errors cap only applies when warnings are errors; otherwise the
+    // full report is always shown.
+    bool
+    warningBudgetRemaining() const noexcept
+    {
+        return !reporter_.warnAsError()
+            || config_.maxErrors == 0
+            || warningCount_ < config_.maxErrors;
+    }
 };
 
 } // mrdocs

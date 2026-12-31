@@ -35,6 +35,20 @@ class FunctionObjectFinalizer
     Config const& config_;
     report::Reporter& reporter_;
 
+public:
+    FunctionObjectFinalizer(
+        Corpus& corpus,
+        Config const& config,
+        report::Reporter& reporter)
+        : corpus_(corpus)
+        , config_(config)
+        , reporter_(reporter)
+    {}
+
+    void
+    build();
+
+private:
     /** Check if a record qualifies as a function object type via
         auto-detection: its only public non-special members are
         operator() overloads.
@@ -92,19 +106,6 @@ class FunctionObjectFinalizer
         VariableSymbol& V,
         std::vector<SymbolID>& sourceList,
         std::vector<SymbolID>& targetList);
-
-public:
-    FunctionObjectFinalizer(
-        Corpus& corpus,
-        Config const& config,
-        report::Reporter& reporter)
-        : corpus_(corpus)
-        , config_(config)
-        , reporter_(reporter)
-    {}
-
-    void
-    build();
 };
 
 } // mrdocs

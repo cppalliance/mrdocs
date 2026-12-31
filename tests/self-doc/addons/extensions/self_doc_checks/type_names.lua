@@ -6,8 +6,9 @@ local is_pascal_case, is_exempt
 
 -- Guard the naming convention for types: every public record, enum, typedef
 -- and concept in the `mrdocs` namespace is named in PascalCase. Types in a
--- `detail` namespace and private or protected members are implementation
--- details and are skipped. Each type that breaks the rule is reported through
+-- `detail` namespace, private or protected members, and declarations in a
+-- source file or under `src/` are implementation details and are skipped.
+-- Each type that breaks the rule is reported through
 -- ctx.report, so the self-documentation test (which runs with warnings as
 -- errors) fails on it. Concepts, aliases, traits and container member types
 -- are named like their std:: counterparts and are excused (see `is_exempt`).
@@ -20,6 +21,7 @@ mrdocs.register_transform("type-names", function(ctx)
             if qualified:sub(1, 8) == "mrdocs::"
                 and not is_pascal_case(sym.name)
                 and not helpers.is_implementation_detail(by_id, sym)
+                and not helpers.is_declared_in_source(sym)
                 and not is_exempt(by_id, children, sym, qualified) then
                 ctx.report.warn(qualified .. ": type names should use PascalCase")
             end

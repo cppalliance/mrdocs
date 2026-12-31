@@ -60,11 +60,11 @@ struct MRDOCS_VISIBLE StringList
     /// Return an iterator to the first string.
     auto begin() { return values.begin(); }
 
-    /// Return an iterator past the last string.
-    auto end() { return values.end(); }
-
     /// Return a const iterator to the first string.
     auto begin() const { return values.begin(); }
+
+    /// Return an iterator past the last string.
+    auto end() { return values.end(); }
 
     /// Return a const iterator past the last string.
     auto end() const { return values.end(); }

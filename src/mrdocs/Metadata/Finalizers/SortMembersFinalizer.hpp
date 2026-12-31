@@ -29,27 +29,6 @@ class SortMembersFinalizer
     Corpus& corpus_;
     Config const& config_;
 
-    void
-    sortMembers(std::vector<SymbolID>& ids);
-
-    void
-    sortMembers(RecordInterface& I);
-
-    void
-    sortMembers(RecordTranche& I);
-
-    void
-    sortMembers(NamespaceTranche& I);
-
-    void
-    sortNamespaceMembers(std::vector<SymbolID>& id);
-
-    void
-    sortRecordMembers(std::vector<SymbolID>& id);
-
-    void
-    sortOverloadMembers(std::vector<SymbolID>& id);
-
 public:
     SortMembersFinalizer(Corpus& corpus, Config const& config)
         : corpus_(corpus)
@@ -76,6 +55,28 @@ public:
 
     void
     operator()(Symbol&) {}
+
+private:
+    void
+    sortMembers(std::vector<SymbolID>& ids);
+
+    void
+    sortMembers(RecordInterface& I);
+
+    void
+    sortMembers(RecordTranche& I);
+
+    void
+    sortMembers(NamespaceTranche& I);
+
+    void
+    sortNamespaceMembers(std::vector<SymbolID>& id);
+
+    void
+    sortRecordMembers(std::vector<SymbolID>& id);
+
+    void
+    sortOverloadMembers(std::vector<SymbolID>& id);
 };
 
 } // mrdocs

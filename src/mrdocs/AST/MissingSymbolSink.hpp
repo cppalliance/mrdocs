@@ -220,42 +220,6 @@ class CollectingDiagConsumer : public clang::DiagnosticConsumer {
     clang::DiagnosticsEngine &DE_;
     bool Replaying_ = false;
 
-    static std::string
-    firstQuoted(llvm::StringRef s)
-    {
-        std::size_t l = s.find('\''),
-                    r = (l == llvm::StringRef::npos) ? l : s.find('\'', l + 1);
-        return (l != llvm::StringRef::npos && r != llvm::StringRef::npos
-                && r > l + 1) ?
-                   s.substr(l + 1, r - l - 1).str() :
-                   std::string{};
-    }
-
-    static std::pair<std::string_view, std::string_view>
-    firstAndSecondQuoted(llvm::StringRef s)
-    {
-        std::size_t l1 = s.find('\'');
-        if (l1 == llvm::StringRef::npos)
-        {
-            return { std::string_view{}, std::string_view{} };
-        }
-        std::size_t r1 = s.find('\'', l1 + 1);
-        if (r1 == llvm::StringRef::npos)
-        {
-            return { std::string_view{}, std::string_view{} };
-        }
-        std::size_t l2 = s.find('\'', r1 + 1);
-        if (l2 == llvm::StringRef::npos)
-        {
-            return { s.substr(l1 + 1, r1 - l1 - 1), std::string_view{} };
-        }
-        std::size_t r2 = s.find('\'', l2 + 1);
-        if (r2 == llvm::StringRef::npos)
-        {
-            return { s.substr(l1 + 1, r1 - l1 - 1), std::string_view{} };
-        }
-        return { s.substr(l1 + 1, r1 - l1 - 1), s.substr(l2 + 1, r2 - l2 - 1) };
-    }
 public:
     CollectingDiagConsumer(
         MissingSymbolSink &S,
@@ -422,6 +386,44 @@ public:
         }
 
         Downstream_->EndSourceFile();
+    }
+
+private:
+    static std::string
+    firstQuoted(llvm::StringRef s)
+    {
+        std::size_t l = s.find('\''),
+                    r = (l == llvm::StringRef::npos) ? l : s.find('\'', l + 1);
+        return (l != llvm::StringRef::npos && r != llvm::StringRef::npos
+                && r > l + 1) ?
+                   s.substr(l + 1, r - l - 1).str() :
+                   std::string{};
+    }
+
+    static std::pair<std::string_view, std::string_view>
+    firstAndSecondQuoted(llvm::StringRef s)
+    {
+        std::size_t l1 = s.find('\'');
+        if (l1 == llvm::StringRef::npos)
+        {
+            return { std::string_view{}, std::string_view{} };
+        }
+        std::size_t r1 = s.find('\'', l1 + 1);
+        if (r1 == llvm::StringRef::npos)
+        {
+            return { std::string_view{}, std::string_view{} };
+        }
+        std::size_t l2 = s.find('\'', r1 + 1);
+        if (l2 == llvm::StringRef::npos)
+        {
+            return { s.substr(l1 + 1, r1 - l1 - 1), std::string_view{} };
+        }
+        std::size_t r2 = s.find('\'', l2 + 1);
+        if (r2 == llvm::StringRef::npos)
+        {
+            return { s.substr(l1 + 1, r1 - l1 - 1), std::string_view{} };
+        }
+        return { s.substr(l1 + 1, r1 - l1 - 1), s.substr(l2 + 1, r2 - l2 - 1) };
     }
 };
 

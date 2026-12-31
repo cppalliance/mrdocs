@@ -41,9 +41,10 @@ local classify, is_free_exempt, is_checked_function, mirrors_std_type
 --   `STD_CONTAINER_MEMBERS` do not count.
 --
 -- Functions in a `detail` namespace, private and protected members, inherited
--- members and the `polyfill` and `describe` namespaces are skipped. Each
--- violation is reported through ctx.report, so the self-documentation test
--- (which runs with warnings as errors) fails on it.
+-- members, declarations in a source file or under `src/`, and the `polyfill`
+-- and `describe` namespaces are skipped. Each violation is reported through
+-- ctx.report, so the self-documentation test (which runs with warnings as
+-- errors) fails on it.
 mrdocs.register_transform("function-names", function(ctx)
     local by_id = helpers.index_by_id(ctx)
     local children = helpers.index_by_parent(ctx)
@@ -55,7 +56,8 @@ mrdocs.register_transform("function-names", function(ctx)
             local qualified = helpers.qualified_name(by_id, sym)
             if qualified:sub(1, 8) == "mrdocs::"
                 and not helpers.is_exempt_namespace(qualified)
-                and not helpers.is_implementation_detail(by_id, sym) then
+                and not helpers.is_implementation_detail(by_id, sym)
+                and not helpers.is_declared_in_source(sym) then
                 if parent and parent.kind == "namespace" then
                     local style = classify(sym.name)
                     if style ~= "camel"

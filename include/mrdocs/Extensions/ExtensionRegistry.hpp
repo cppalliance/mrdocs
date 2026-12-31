@@ -129,19 +129,6 @@ public:
         LibraryRegistry
     {
     public:
-        /** Constructor.
-
-            The registry starts with no library loaded.
-        */
-        LibraryRegistry();
-
-        /** Destructor.
-        */
-        ~LibraryRegistry();
-
-        LibraryRegistry(LibraryRegistry const&) = delete;
-        LibraryRegistry& operator=(LibraryRegistry const&) = delete;
-
         /** What the entry point of a library installed.
 
             This is the record kept for each library. A program has no use
@@ -156,6 +143,28 @@ public:
         };
 
     private:
+        // Held while a library is looked up, opened, run and recorded, so
+        // that concurrent loads of one library run its entry point once.
+        std::mutex mutex_;
+        // The libraries whose entry point has run, by canonical path.
+        std::map<std::string, Record> byPath_;
+
+    public:
+        /** Constructor.
+
+            The registry starts with no library loaded.
+        */
+        LibraryRegistry();
+
+        LibraryRegistry(LibraryRegistry const&) = delete;
+
+        /** Destructor.
+        */
+        ~LibraryRegistry();
+
+        LibraryRegistry& operator=(LibraryRegistry const&) = delete;
+
+    private:
         /** The loader opens libraries, runs entry points and records them.
         */
         friend Expected<void> loadPlugin(
@@ -165,14 +174,30 @@ public:
             ExtensionRegistry&,
             LibraryRegistry&,
             report::Reporter&);
-
-        // Held while a library is looked up, opened, run and recorded, so
-        // that concurrent loads of one library run its entry point once.
-        std::mutex mutex_;
-        // The libraries whose entry point has run, by canonical path.
-        std::map<std::string, Record> byPath_;
     };
 
+private:
+    // One strong handle per loaded script to its engine (a type-erased
+    // Context that keeps the VM alive). The transforms of a Lua script
+    // and all the generators a script registered keep the engine alive
+    // too. The transforms of a JavaScript script do not: their functions
+    // point into the interpreter without owning it, so for those scripts
+    // these handles are what keeps the engine running. They are declared
+    // before transforms_ so the engine outlives the functions that use it.
+    std::vector<std::shared_ptr<void>> engines_;
+    // The extension files already loaded, so that loading them again is a
+    // no-op.
+    std::set<std::string> loadedPaths_;
+    // The record of the native libraries, possibly shared with other
+    // registries.
+    std::shared_ptr<LibraryRegistry> libraries_;
+    // The generators of every origin. They may call into an engine, so
+    // they are declared after engines_. The registry is not movable, so it
+    // is held by pointer to keep this class movable.
+    std::unique_ptr<GeneratorRegistry> generators_;
+    std::vector<std::shared_ptr<Transform const>> transforms_;
+
+public:
     /** Constructor.
 
         The registry starts with the generators that ship with MrDocs, no
@@ -191,10 +216,6 @@ public:
     */
     explicit ExtensionRegistry(std::shared_ptr<LibraryRegistry> libraries);
 
-    /** Destructor.
-    */
-    ~ExtensionRegistry();
-
     /** Move constructor.
 
         The registry owns the scripting engines and the generators, so it
@@ -202,6 +223,10 @@ public:
         assigned to.
     */
     ExtensionRegistry(ExtensionRegistry&&) noexcept;
+
+    /** Destructor.
+    */
+    ~ExtensionRegistry();
 
     /** Move assignment.
     */
@@ -316,27 +341,6 @@ public:
         Corpus& corpus,
         Config const& config,
         report::Reporter& reporter) const;
-
-private:
-    // One strong handle per loaded script to its engine (a type-erased
-    // Context that keeps the VM alive). The transforms of a Lua script
-    // and all the generators a script registered keep the engine alive
-    // too. The transforms of a JavaScript script do not: their functions
-    // point into the interpreter without owning it, so for those scripts
-    // these handles are what keeps the engine running. They are declared
-    // before transforms_ so the engine outlives the functions that use it.
-    std::vector<std::shared_ptr<void>> engines_;
-    // The extension files already loaded, so that loading them again is a
-    // no-op.
-    std::set<std::string> loadedPaths_;
-    // The record of the native libraries, possibly shared with other
-    // registries.
-    std::shared_ptr<LibraryRegistry> libraries_;
-    // The generators of every origin. They may call into an engine, so
-    // they are declared after engines_. The registry is not movable, so it
-    // is held by pointer to keep this class movable.
-    std::unique_ptr<GeneratorRegistry> generators_;
-    std::vector<std::shared_ptr<Transform const>> transforms_;
 };
 
 } // mrdocs

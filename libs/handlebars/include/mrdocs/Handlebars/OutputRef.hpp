@@ -44,48 +44,6 @@ class MRDOCS_HANDLEBARS_VISIBLE OutputRef
     fptr fptr_;
     std::size_t indent_ = 0;
 
-    template<class St>
-    static
-    void
-    append_to_output(void * out, std::string_view sv) {
-        St& st = *static_cast<St*>( out );
-        st.append( sv.data(), sv.data() + sv.size() );
-    }
-
-    // write to output
-    template<class Os>
-    static
-    void
-    write_to_output(void * out, std::string_view sv) {
-        Os& os = *static_cast<Os*>( out );
-        os.write( sv.data(), sv.size() );
-    }
-
-    // stream to output
-    template<class Os>
-    static
-    void
-    stream_to_output(void * out, std::string_view sv) {
-        Os& os = *static_cast<Os*>( out );
-        os << sv;
-    }
-
-    // stream to output
-    static
-    void
-    noop_output(void *, std::string_view) {}
-
-    // Noop constructor
-    // Used as implementation detail by Handlebars environment
-    OutputRef()
-        : out_( nullptr )
-        , fptr_( &noop_output )
-    {}
-
-    MRDOCS_HANDLEBARS_DECL
-    OutputRef&
-    write_impl( std::string_view sv );
-
 public:
     /** Constructor for std::string output
 
@@ -193,6 +151,49 @@ public:
     {
         return indent_;
     }
+
+private:
+    template<class St>
+    static
+    void
+    append_to_output(void * out, std::string_view sv) {
+        St& st = *static_cast<St*>( out );
+        st.append( sv.data(), sv.data() + sv.size() );
+    }
+
+    // write to output
+    template<class Os>
+    static
+    void
+    write_to_output(void * out, std::string_view sv) {
+        Os& os = *static_cast<Os*>( out );
+        os.write( sv.data(), sv.size() );
+    }
+
+    // stream to output
+    template<class Os>
+    static
+    void
+    stream_to_output(void * out, std::string_view sv) {
+        Os& os = *static_cast<Os*>( out );
+        os << sv;
+    }
+
+    // stream to output
+    static
+    void
+    noop_output(void *, std::string_view) {}
+
+    // Noop constructor
+    // Used as implementation detail by Handlebars environment
+    OutputRef()
+        : out_( nullptr )
+        , fptr_( &noop_output )
+    {}
+
+    MRDOCS_HANDLEBARS_DECL
+    OutputRef&
+    write_impl( std::string_view sv );
 };
 
 /** HTML escapes the specified string

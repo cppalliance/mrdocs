@@ -33,57 +33,7 @@ class BaseMembersFinalizer
     report::Reporter& reporter_;
     std::unordered_set<SymbolID> finalized_;
 
-    // `baseId` is the base as written in the base-specifier: the primary
-    // template for a specialization. Copied members record it as the class
-    // they are inherited from.
-    void
-    inheritBaseMembers(
-        RecordSymbol& I,
-        RecordSymbol const& B,
-        SymbolID const& baseId,
-        AccessKind A,
-        SourceInfo const& baseLoc);
-
-    void
-    inheritBaseMembers(
-        SymbolID const& derivedId,
-        SymbolID const& baseId,
-        RecordInterface& derived,
-        RecordInterface const& base,
-        AccessKind A,
-        SourceInfo const& baseLoc);
-
-    void
-    inheritBaseMembers(
-        SymbolID const& derivedId,
-        SymbolID const& baseId,
-        RecordTranche& derived,
-        RecordTranche const& base,
-        SourceInfo const& baseLoc);
-
-    void
-    inheritBaseMembers(
-        SymbolID const& derivedId,
-        SymbolID const& baseId,
-        std::vector<SymbolID>& derived,
-        std::vector<SymbolID> const& base,
-        std::unordered_set<std::string> const& derivedNames,
-        SourceInfo const& baseLoc);
-
-    // The names the members of a tranche go by.
-    std::unordered_set<std::string>
-    memberNames(RecordTranche const& T) const;
-
 public:
-    BaseMembersFinalizer(
-        Corpus& corpus,
-        Config const& config,
-        report::Reporter& reporter)
-        : corpus_(corpus)
-        , config_(config)
-        , reporter_(reporter)
-    {}
-
     /** A base of a record, resolved for inheriting from it.
 
         Shared with `HiddenFriendsFinalizer`, which walks the same base
@@ -107,6 +57,15 @@ public:
         */
         SourceInfo RelocateLoc;
     };
+
+    BaseMembersFinalizer(
+        Corpus& corpus,
+        Config const& config,
+        report::Reporter& reporter)
+        : corpus_(corpus)
+        , config_(config)
+        , reporter_(reporter)
+    {}
 
     /** The ids of every record in the corpus, in source order.
 
@@ -152,6 +111,47 @@ public:
     void
     operator()(RecordSymbol& I);
 
+private:
+    // `baseId` is the base as written in the base-specifier: the primary
+    // template for a specialization. Copied members record it as the class
+    // they are inherited from.
+    void
+    inheritBaseMembers(
+        RecordSymbol& I,
+        RecordSymbol const& B,
+        SymbolID const& baseId,
+        AccessKind A,
+        SourceInfo const& baseLoc);
+
+    void
+    inheritBaseMembers(
+        SymbolID const& derivedId,
+        SymbolID const& baseId,
+        RecordInterface& derived,
+        RecordInterface const& base,
+        AccessKind A,
+        SourceInfo const& baseLoc);
+
+    void
+    inheritBaseMembers(
+        SymbolID const& derivedId,
+        SymbolID const& baseId,
+        RecordTranche& derived,
+        RecordTranche const& base,
+        SourceInfo const& baseLoc);
+
+    void
+    inheritBaseMembers(
+        SymbolID const& derivedId,
+        SymbolID const& baseId,
+        std::vector<SymbolID>& derived,
+        std::vector<SymbolID> const& base,
+        std::unordered_set<std::string> const& derivedNames,
+        SourceInfo const& baseLoc);
+
+    // The names the members of a tranche go by.
+    std::unordered_set<std::string>
+    memberNames(RecordTranche const& T) const;
 };
 
 } // mrdocs

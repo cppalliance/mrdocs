@@ -276,6 +276,27 @@ protected:
     virtual std::string defaultHighlightScript() const;
 
 private:
+    // The tagfile writers behind the public overloads. `params` and
+    // `multipage` are the generator's options block and page mode, read
+    // once by the caller.
+    Expected<void>
+    buildTagfile(
+        std::ostream& os,
+        Corpus const& corpus,
+        Config const& config,
+        report::Reporter& reporter,
+        dom::Object const& params,
+        bool multipage) const;
+
+    Expected<void>
+    buildTagfile(
+        std::string_view fileName,
+        Corpus const& corpus,
+        Config const& config,
+        report::Reporter& reporter,
+        dom::Object const& params,
+        bool multipage) const;
+
     // Collect the stylesheets and scripts a page references, as data only
     // (no files are written). See the .cpp for details.
     Expected<StylesData>
@@ -302,27 +323,6 @@ private:
         Config const& config,
         report::Reporter& reporter,
         dom::Object const& params) const;
-
-    // The tagfile writers behind the public overloads. `params` and
-    // `multipage` are the generator's options block and page mode, read
-    // once by the caller.
-    Expected<void>
-    buildTagfile(
-        std::ostream& os,
-        Corpus const& corpus,
-        Config const& config,
-        report::Reporter& reporter,
-        dom::Object const& params,
-        bool multipage) const;
-
-    Expected<void>
-    buildTagfile(
-        std::string_view fileName,
-        Corpus const& corpus,
-        Config const& config,
-        report::Reporter& reporter,
-        dom::Object const& params,
-        bool multipage) const;
 };
 
 } // hbs
