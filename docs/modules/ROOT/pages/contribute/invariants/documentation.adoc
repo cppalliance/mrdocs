@@ -121,6 +121,25 @@ docs/modules/ROOT/pages/contribute/invariants/cpp.adoc:31: "Data members first" 
 `utils/lint/check_invariant_guards.py` runs as the `invariant-guard` guard of `lint.py`, on the pages your branch changes. It can't tell whether a guard is true, only that it is there.
 ====
 
+[#doc-examples]
+== Long examples come from files
+
+In the pages for users, a block of {cpp}, JavaScript or Lua with more than 5 lines comes from a file that a test runs, through `include::`.
+A shorter block can stay in the page.
+
+A block of 9 lines written in the page fails:
+
+[source,text]
+----
+docs/modules/ROOT/pages/extensions/corpus-transforms.adoc:94: JavaScript block of 9 lines, the cap is 5; move the code to a file that a test runs, and include it
+----
+
+.Guard
+[NOTE]
+====
+`utils/lint/check_doc_examples.py` runs as the `doc-examples` guard of `lint.py`, on the blocks your branch changes. It skips the pages under `contribute/`, and it can't tell whether a test runs the included file.
+====
+
 [#commands-registry]
 == Every command is documented
 

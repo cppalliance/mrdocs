@@ -21,17 +21,19 @@ any guard failed and 0 otherwise.
 4. `section-title`: `check_section_titles.py`.
 5. `invariant-guard`: `check_invariant_guards.py`, which checks that each
    section of the invariant pages has one `.Guard` block.
-6. `header-rules`: `check_header_rules.py`, which checks that a header guard
+6. `doc-examples`: `check_doc_examples.py`, which checks that the long C++,
+   JavaScript and Lua blocks of the user pages come from files.
+7. `header-rules`: `check_header_rules.py`, which checks that a header guard
    matches its path and a public header is included as `<mrdocs/...>`. The
    rules live in `header_rules.py`, which `utils/format/format.py` imports to
    fix the same lines. Formatting is advice, so no guard fails on it.
-7. `unit-test-mirror`: `check_unit_test_mirror.py`, which checks that each
+8. `unit-test-mirror`: `check_unit_test_mirror.py`, which checks that each
    unit test file `tests/unit/<path>.cpp` has a header `<path>.hpp` under
    `include/mrdocs/` or `src/mrdocs/`.
-8. `yaml-schema`: `utils/codegen/generate-yaml-schema.py --check`.
-9. `bootstrap-options`: `utils/docs/generate_bootstrap_options.py --check`.
-10. `commands-registry`: `utils/docs/check_commands_registry.py`.
-11. `json-schemas`: `npx -y -p ajv-cli -- ajv compile -s SCHEMA` on the config
+9. `yaml-schema`: `utils/codegen/generate-yaml-schema.py --check`.
+10. `bootstrap-options`: `utils/docs/generate_bootstrap_options.py --check`.
+11. `commands-registry`: `utils/docs/check_commands_registry.py`.
+12. `json-schemas`: `npx -y -p ajv-cli -- ajv compile -s SCHEMA` on the config
     schema and the generator schema under docs/modules/ROOT/attachments/schemas.
     Without `npx` on the path the guard did not run: the run prints a warning
     that names the guard, the missing program and how to get it, and its last
@@ -41,10 +43,10 @@ any guard failed and 0 otherwise.
 Every guard judges only what the change touched. The change is everything
 since the merge base of HEAD with the default branch of `upstream` (else
 `upstream/develop`, else `origin/develop`), counting uncommitted edits and
-untracked files that git does not ignore. Guards 1 to 7 judge the entries,
-READMEs, pages, section titles, source lines and unit test files the change
-added, renamed, removed or edited. Each of guards 8 to 11 declares the paths it
-reads and writes, plus `lint.py` itself, as globs where `*` also matches `/`,
+untracked files that git does not ignore. Guards 1 to 8 judge the entries,
+READMEs, pages, section titles, code blocks, source lines and unit test files the
+change added, renamed, removed or edited. Each of guards 9 to 12
+declares the paths it reads and writes, plus `lint.py` itself, as globs where `*` also matches `/`,
 and runs only when the change touched one of them. Otherwise it prints `<guard>: not affected` and
 passes. When it runs it compares whole files, and takes seconds. `--base REF`
 picks another base and `--all` makes every guard judge the whole tree.
@@ -122,6 +124,8 @@ GUARDS = [
     Guard("section-title", [[HERE / "check_section_titles.py"]],
           incremental=True, writes_sarif=True),
     Guard("invariant-guard", [[HERE / "check_invariant_guards.py"]],
+          incremental=True, writes_sarif=True),
+    Guard("doc-examples", [[HERE / "check_doc_examples.py"]],
           incremental=True, writes_sarif=True),
     Guard("header-rules", [[HERE / "check_header_rules.py"]],
           incremental=True, takes_files=True, writes_sarif=True),

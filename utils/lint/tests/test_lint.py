@@ -40,11 +40,11 @@ sys.exit(%(code)d)
 '''
 
 NAMES = ("layout", "readme-length", "page-length", "section-title", "invariant-guard",
-         "header-rules", "unit-test-mirror", "yaml-schema", "bootstrap-options",
+         "doc-examples", "header-rules", "unit-test-mirror", "yaml-schema", "bootstrap-options",
          "commands-registry", "json-schemas")
 INCREMENTAL = NAMES
 TAKE_THE_SCOPE = ("layout", "readme-length", "page-length", "section-title", "invariant-guard",
-                  "header-rules", "unit-test-mirror")
+                  "doc-examples", "header-rules", "unit-test-mirror")
 BY_PATHS = ("yaml-schema", "bootstrap-options", "commands-registry", "json-schemas")
 
 

@@ -47,6 +47,7 @@ RULE_PAGES = {
     "page-length": "documentation",
     "section-title": "documentation",
     "invariant-guard": "documentation",
+    "doc-examples": "documentation",
     "commands-registry": "documentation",
     "header-rules": "naming-and-layout",
     "clang-format": "formatting",
