@@ -1,0 +1,6 @@
+# MrDocs documents the library and writes the tagfile Doxygen reads.
+source-root: .
+generator: html
+multipage: true
+tagfile: lib.tag.xml
+warn-if-undocumented: false
