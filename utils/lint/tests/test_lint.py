@@ -322,6 +322,18 @@ class LintTests(unittest.TestCase):
             self.assertEqual(lint.main([]), 0)
         self.assertIn("'--base', %r" % commit, self._stub_args(out.getvalue())["header-rules"])
 
+    def test_every_check_script_is_a_guard(self):
+        run = {command[0] for guard in lint.GUARDS for command in guard.commands}
+        scripts = [script for directory in ("utils/lint", "utils/docs")
+                   for script in sorted((lint.REPO / directory).glob("check_*.py"))]
+        self.assertTrue(scripts)
+        self.assertEqual([script.name for script in scripts if script not in run], [])
+
+    def test_every_lint_script_has_a_run_target(self):
+        targets = (lint.REPO / "utils/bootstrap/src/configs/run_configs.json").read_text(encoding="utf-8")
+        scripts = sorted((lint.REPO / "utils/lint").glob("check_*.py"))
+        self.assertEqual([script.name for script in scripts if "/utils/lint/%s\"" % script.name not in targets], [])
+
     def test_the_real_guards_run_in_the_documented_order(self):
         self.assertEqual([guard.name for guard in lint.GUARDS], list(NAMES))
         commands = {guard.name: [[Path(str(c[0])).name] + [str(a) for a in c[1:]]
