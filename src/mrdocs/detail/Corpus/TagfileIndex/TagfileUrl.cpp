@@ -12,10 +12,38 @@
 #include <mrdocs/Support/String/String.hpp>
 #include <algorithm>
 #include <format>
+#include <vector>
 
 namespace mrdocs::detail::tagfile {
 
 namespace {
+
+/*  Return whether a text starts with a URL scheme: a colon before any `/`, `?` or `#`, as in `javascript:`.
+*/
+bool
+hasScheme(std::string_view text)
+{
+    std::size_t const colon = text.find(':');
+    return colon != std::string_view::npos &&
+        colon < text.find_first_of("/?#");
+}
+
+/*  Return whether an anchor file points outside the documentation set.
+
+    Such a file has a scheme (`https://x`), starts with `/` or a backslash,
+    which a browser reads as `/`, or starts with a control character, which
+    a browser strips before reading the link.
+*/
+bool
+leavesDocumentationSet(std::string_view anchorFile)
+{
+    unsigned char const first = static_cast<unsigned char>(anchorFile.front());
+    return hasScheme(anchorFile) ||
+        first == '/' ||
+        first == '\\' ||
+        first < 0x20 ||
+        first == 0x7F;
+}
 
 /*  Return the length of the scheme and host a URL starts with.
 
@@ -56,14 +84,102 @@ authorityEnd(std::string_view url)
 
 } // (anon)
 
+bool
+isNonUrlPrefix(std::string_view const baseUrl)
+{
+    std::size_t const colon = baseUrl.find(':');
+    return hasScheme(baseUrl) &&
+        colon != 0 &&
+        !baseUrl.substr(colon + 1).starts_with("//");
+}
+
 std::string
-withDelimitersEncoded(std::string_view const text)
+normalizeBaseUrl(std::string_view const baseUrl)
+{
+    if (baseUrl.empty())
+    {
+        return "./";
+    }
+    if (isNonUrlPrefix(baseUrl) ||
+        baseUrl.find_first_of("?#") != std::string_view::npos)
+    {
+        return std::string(baseUrl);
+    }
+
+    // The scheme and the host are kept as they are
+    std::string_view const prefix =
+        baseUrl.substr(0, authorityEnd(baseUrl));
+    std::string_view path = baseUrl.substr(prefix.size());
+    bool const rooted = !prefix.empty() || path.starts_with('/');
+    if (path.starts_with('/'))
+    {
+        path.remove_prefix(1);
+    }
+
+    // An empty segment is a segment like any other, as in `a//b`, and a
+    // final `/` ends the segment before it
+    std::vector<std::string_view> segments;
+    while (!path.empty())
+    {
+        std::size_t const slash = path.find('/');
+        std::string_view const segment = path.substr(0, slash);
+        path = slash == std::string_view::npos
+            ? std::string_view() : path.substr(slash + 1);
+        if (segment == ".")
+        {
+            continue;
+        }
+        if (segment != "..")
+        {
+            segments.push_back(segment);
+        }
+        else if (!segments.empty() && segments.back() != "..")
+        {
+            segments.pop_back();
+        }
+        else if (!rooted)
+        {
+            segments.push_back(segment);
+        }
+    }
+
+    std::string result(prefix);
+    if (rooted)
+    {
+        result += '/';
+        // A path that starts with `//` and follows no host would be read
+        // as a host
+        if (prefix.empty() && !segments.empty() && segments.front().empty())
+        {
+            result += "./";
+        }
+    }
+    else if (prefix.empty() &&
+        (segments.empty() || segments.front() != ".."))
+    {
+        // A relative base URL that does not climb out keeps a `./`, so
+        // that it reads as a relative link in every generator
+        result = "./";
+    }
+    for (std::string_view const segment: segments)
+    {
+        result += segment;
+        result += '/';
+    }
+    return result;
+}
+
+std::string
+withDelimitersEncoded(
+    std::string_view const text,
+    std::size_t const asWritten)
 {
     static constexpr std::string_view delimiters = " \"<>[]{}\t\n\r";
 
     // The scheme and the host are left as they are, so the brackets of an
     // IPv6 host stay
-    std::size_t const keptEnd = authorityEnd(text);
+    std::size_t const keptEnd = std::min(
+        std::max(authorityEnd(text), asWritten), text.size());
     std::string result(text.substr(0, keptEnd));
     for (char const c: text.substr(keptEnd))
     {
@@ -87,10 +203,21 @@ makeTagfileUrl(
 {
     std::string url(baseUrl);
 
-    // A configured base URL may or may not end with a slash
-    if (!url.empty() && !url.ends_with('/'))
+    // A configured base URL may or may not end with a slash, while an
+    // anchor file read from a tagfile never begins with one. Under an
+    // empty base URL the anchor file follows `./`, so it stays a path
+    // relative to the documentation set whatever characters it starts
+    // with. A prefix that is not a URL takes the anchor file as it is.
+    if (!isNonUrlPrefix(url))
     {
-        url += '/';
+        if (url.empty())
+        {
+            url = "./";
+        }
+        else if (!url.ends_with('/'))
+        {
+            url += '/';
+        }
     }
     url += anchorFile;
     if (!anchor.empty())
@@ -104,7 +231,8 @@ makeTagfileUrl(
 bool
 isUsableAnchorFile(std::string_view const anchorFile)
 {
-    return !trim(anchorFile).empty();
+    std::string_view const trimmed = trim(anchorFile);
+    return !trimmed.empty() && !leavesDocumentationSet(trimmed);
 }
 
 } // mrdocs::detail::tagfile

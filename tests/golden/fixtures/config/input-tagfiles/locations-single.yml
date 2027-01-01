@@ -5,8 +5,11 @@ generator: [html, adoc]
 # writes an xref to it.
 input-tagfiles:
   other.tag.xml: ../other/html
+  ext.tag.xml: html/ext
   geomlib.tag.xml: /libs/geom/
   ns.tag.xml: https://ns.example/docs/
+  cdn.tag.xml: //cdn.example/docs
+  prefix.tag.xml: 'docs:geom:'
   # Hand-written, with an anchor holding colons and a page name holding
   # characters that would end a link, under a location with a space and
   # braces, which AsciiDoc would read as an attribute reference.

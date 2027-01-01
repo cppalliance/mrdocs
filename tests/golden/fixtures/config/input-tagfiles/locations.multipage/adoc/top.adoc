@@ -17,5 +17,7 @@ struct top;
 
 It refers to xref:../other/html/other/socket.html[`other&colon;&colon;socket`], link:/libs/geom/classgeom_1_1circle.html[`geom&colon;&colon;circle`] and https://ns.example/docs/ns/response_factory.html[`ns&colon;&colon;response&lowbar;factory`]&period;
 
+It also refers to docs:geom:named/widget.html[`named&colon;&colon;widget`], with a location that is not a URL, and to xref:./html/ext/thing.html[`ext&colon;&colon;thing`], whose location has no leading dot&period; The location of link://cdn.example/docs/cdn/widget.html[`cdn&colon;&colon;widget`] is a URL without a scheme&period;
+
 
 [.small]#Created with https://www.mrdocs.com[MrDocs]#

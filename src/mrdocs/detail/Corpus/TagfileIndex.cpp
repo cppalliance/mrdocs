@@ -363,8 +363,10 @@ url(EntryIndex const entry) const
     {
         return std::nullopt;
     }
-    return withDelimitersEncoded(makeTagfileUrl(
-        baseUrls_[e.baseUrlIndex], str(e.anchorFile), str(e.anchor)));
+    std::string const& baseUrl = baseUrls_[e.baseUrlIndex];
+    return withDelimitersEncoded(
+        makeTagfileUrl(baseUrl, str(e.anchorFile), str(e.anchor)),
+        isNonUrlPrefix(baseUrl) ? baseUrl.size() : 0);
 }
 
 std::optional<bool>
