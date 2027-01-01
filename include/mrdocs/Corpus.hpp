@@ -103,6 +103,14 @@ public:
         bool skipInherited = false;
     };
 
+    /** Options to write the qualified name of a Symbol.
+    */
+    struct MRDOCS_VISIBLE QualifiedNameOptions
+    {
+        /// Whether to write the template arguments of a specialization, as in `lib::box<int>::get`
+        bool templateArguments = false;
+    };
+
     // A corpus moves but is not copied: its lookup cache points at the
     // symbols the corpus owns, so a copy would point into the original. A
     // move keeps the address of every symbol but the global namespace, which
@@ -353,6 +361,31 @@ public:
         qualifiedName(I, temp);
         return temp;
     }
+
+    /** Return the fully qualified name of `I`, with options.
+
+        # Example
+        @code{.cpp}
+        namespace lib {
+        template <class T> struct box;
+        template <> struct box<int> { int get(); };
+        }
+        @endcode
+
+        With `get` as the symbol of the member function:
+
+        @code{.cpp}
+        assert(corpus.qualifiedName(get) == "lib::box::get");
+        assert(corpus.qualifiedName(get, {.templateArguments = true}) ==
+            "lib::box<int>::get");
+        @endcode
+
+        @param I The Symbol to name.
+        @param options The options of the name.
+        @return The name, which is empty for the global namespace.
+    */
+    std::string
+    qualifiedName(Symbol const& I, QualifiedNameOptions const& options) const;
 
     /** Populate `result` with a qualified name relative to `context`.
         @param I The Symbol to name.

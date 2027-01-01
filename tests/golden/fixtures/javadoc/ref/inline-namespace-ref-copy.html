@@ -1,0 +1,463 @@
+<html lang="en">
+<head>
+<title>Reference</title>
+<meta charset="utf-8">
+</head>
+<body>
+<div>
+<h1>Reference</h1>
+<div class="symbol">
+<div class="header">
+<h2 id="index">Global namespace</h2>
+</div><!-- /header -->
+<h3>Namespaces</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#a"><code>a</code></a> </td></tr>
+<tr><td><a href="#lib"><code>lib</code></a> </td></tr>
+<tr><td><a href="#other"><code>other</code></a> </td></tr>
+<tr><td><a href="#v1"><code>v1</code></a>  <span class="small">[inline]</span></td></tr>
+</tbody>
+</table>
+
+<h3>Types</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#S"><code>S</code></a> </td><td>A type that is its own member typedef</td></tr>
+<tr><td><a href="#v1-g"><code>g</code></a>  <span class="small">[v1]</span></td><td>In a global inline namespace</td></tr>
+</tbody>
+</table>
+
+<h3>Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#refs"><code>refs</code></a> </td><td>References with and without the inline namespaces</td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="a">a</h2>
+</div><!-- /header -->
+<h3>Namespaces</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#a-b"><code>b</code></a>  <span class="small">[inline]</span></td></tr>
+<tr><td><a href="#a-b-c"><code>c</code></a>  <span class="small">[inline]</span> <span class="small">[b]</span></td></tr>
+<tr><td><a href="#a-v1-n"><code>n</code></a>  <span class="small">[v1]</span></td></tr>
+<tr><td><a href="#a-v1"><code>v1</code></a>  <span class="small">[inline]</span></td></tr>
+</tbody>
+</table>
+
+<h3>Types</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#a-b-c-x"><code>x</code></a>  <span class="small">[b::c]</span></td><td>The nested one</td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="a-b"><a href="#a">a</a>::b</h2>
+</div><!-- /header -->
+<h3>Namespaces</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#a-b-c"><code>c</code></a>  <span class="small">[inline]</span></td></tr>
+</tbody>
+</table>
+
+<h3>Types</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#a-b-c-x"><code>x</code></a>  <span class="small">[c]</span></td><td>The nested one</td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="a-b-c"><a href="#a">a</a>::<a href="#a-b">b</a>::c</h2>
+</div><!-- /header -->
+<h3>Types</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#a-b-c-x"><code>x</code></a> </td><td>The nested one</td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="a-b-c-x"><a href="#a">a</a>::<a href="#a-b">b</a>::<a href="#a-b-c">c</a>::x</h2>
+<div class="brief">
+<p>The nested one</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;inline-namespace-ref.cpp&gt;</code></p>
+<pre><code class="source-code cpp">struct x;</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="a-v1"><a href="#a">a</a>::v1</h2>
+</div><!-- /header -->
+<h3>Namespaces</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#a-v1-n"><code>n</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="a-v1-n"><a href="#a">a</a>::<a href="#a-v1">v1</a>::n</h2>
+</div><!-- /header -->
+<h3>Namespaces</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#a-v1-n-v1"><code>v1</code></a>  <span class="small">[inline]</span></td></tr>
+</tbody>
+</table>
+
+<h3>Types</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#a-v1-n-v1-y"><code>y</code></a>  <span class="small">[v1]</span></td><td>The same name in two contexts</td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="a-v1-n-v1"><a href="#a">a</a>::<a href="#a-v1">v1</a>::<a href="#a-v1-n">n</a>::v1</h2>
+</div><!-- /header -->
+<h3>Types</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#a-v1-n-v1-y"><code>y</code></a> </td><td>The same name in two contexts</td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="a-v1-n-v1-y"><a href="#a">a</a>::<a href="#a-v1">v1</a>::<a href="#a-v1-n">n</a>::<a href="#a-v1-n-v1">v1</a>::y</h2>
+<div class="brief">
+<p>The same name in two contexts</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;inline-namespace-ref.cpp&gt;</code></p>
+<pre><code class="source-code cpp">struct y;</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib">lib</h2>
+</div><!-- /header -->
+<h3>Namespaces</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-v2"><code>v2</code></a>  <span class="small">[inline]</span></td></tr>
+</tbody>
+</table>
+
+<h3>Types</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-v2-widget"><code>widget</code></a>  <span class="small">[v2]</span></td><td>A widget</td></tr>
+</tbody>
+</table>
+
+<h3>Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-inside"><code>inside</code></a> </td><td>Inside lib</td></tr>
+<tr><td><a href="#lib-v2-make_widget"><code>make_widget</code></a>  <span class="small">[v2]</span></td><td>Make a widget</td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-v2"><a href="#lib">lib</a>::v2</h2>
+</div><!-- /header -->
+<h3>Types</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-v2-widget"><code>widget</code></a> </td><td>A widget</td></tr>
+</tbody>
+</table>
+
+<h3>Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-v2-make_widget"><code>make_widget</code></a> </td><td>Make a widget</td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-v2-widget"><a href="#lib">lib</a>::<a href="#lib-v2">v2</a>::widget</h2>
+<div class="brief">
+<p>A widget</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;inline-namespace-ref.cpp&gt;</code></p>
+<pre><code class="source-code cpp">struct widget;</code></pre>
+</div><!-- /synopsis -->
+<div class="non-member-functions">
+<h3>Non-Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-v2-make_widget"><code>make_widget</code></a></td><td>Make a widget</td></tr>
+</tbody>
+</table>
+</div><!-- /non-member-functions -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-v2-make_widget"><a href="#lib">lib</a>::<a href="#lib-v2">v2</a>::make_widget</h2>
+<div class="brief">
+<p>Make a widget</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;inline-namespace-ref.cpp&gt;</code></p>
+<pre><code class="source-code cpp"><a href="#lib-v2-widget">widget</a>
+make_widget();</code></pre>
+</div><!-- /synopsis -->
+<div class="return-value">
+<h3>Return Value</h3>
+<p>A widget</p>
+</div><!-- /return-value -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-inside"><a href="#lib">lib</a>::inside</h2>
+<div class="brief">
+<p>Inside lib</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;inline-namespace-ref.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+inside();</code></pre>
+</div><!-- /synopsis -->
+<div class="description">
+<h3>Description</h3>
+<p>See <a href="#lib-v2-widget"><code>v2::widget</code></a> and <a href="#lib-v2-make_widget"><code>v2::make_widget</code></a></p>
+</div><!-- /description -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="other">other</h2>
+</div><!-- /header -->
+<h3>Namespaces</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#other-v2"><code>v2</code></a> </td><td>A real namespace named like the inline one in lib</td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="other-v2"><a href="#other">other</a>::v2</h2>
+<div class="brief">
+<p>A real namespace named like the inline one in lib</p></div><!-- /brief -->
+</div><!-- /header -->
+<h3>Types</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#other-v2-gadget"><code>gadget</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="other-v2-gadget"><a href="#other">other</a>::<a href="#other-v2">v2</a>::gadget</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;inline-namespace-ref.cpp&gt;</code></p>
+<pre><code class="source-code cpp">struct gadget;</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="v1">v1</h2>
+</div><!-- /header -->
+<h3>Types</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#v1-g"><code>g</code></a> </td><td>In a global inline namespace</td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="v1-g"><a href="#v1">v1</a>::g</h2>
+<div class="brief">
+<p>In a global inline namespace</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;inline-namespace-ref.cpp&gt;</code></p>
+<pre><code class="source-code cpp">struct g;</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="S">S</h2>
+<div class="brief">
+<p>A type that is its own member typedef</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;inline-namespace-ref.cpp&gt;</code></p>
+<pre><code class="source-code cpp">struct S;</code></pre>
+</div><!-- /synopsis -->
+<h3>Type Aliases</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#S-type"><code>type</code></a> </td></tr>
+</tbody>
+</table>
+
+<h3>Data Members</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#S-x"><code>x</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="S-type"><a href="#S">S</a>::type</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;inline-namespace-ref.cpp&gt;</code></p>
+<pre><code class="source-code cpp">using type = <a href="#S">S</a>;</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="S-x"><a href="#S">S</a>::x</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;inline-namespace-ref.cpp&gt;</code></p>
+<pre><code class="source-code cpp">int x;</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="refs">refs</h2>
+<div class="brief">
+<p>References with and without the inline namespaces</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;inline-namespace-ref.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+refs();</code></pre>
+</div><!-- /synopsis -->
+<div class="description">
+<h3>Description</h3>
+<p>See <a href="#lib-v2-widget"><code>lib::widget</code></a>, <a href="#lib-v2-widget"><code>lib::v2::widget</code></a> and <a href="#lib-v2-widget"><code>::lib::v2::widget</code></a></p>
+<p>See <a href="#lib-v2-make_widget"><code>lib::v2::make_widget</code></a> and <a href="#lib-v2-make_widget"><code>lib::v2::make_widget()</code></a></p>
+<p>See <a href="#a-b-c-x"><code>a::x</code></a>, <a href="#a-b-c-x"><code>a::b::x</code></a>, <a href="#a-b-c-x"><code>a::b::c::x</code></a> and <a href="#a-b-c-x"><code>a::c::x</code></a></p>
+<p>See <a href="#other-v2-gadget"><code>other::v2::gadget</code></a></p>
+<p>See <a href="#v1-g"><code>v1::g</code></a>, <a href="#v1-g"><code>::v1::g</code></a> and <a href="#v1-g"><code>g</code></a></p>
+<p>See <a href="#S-x"><code>S::type::type::type::x</code></a></p>
+<p>See <a href="#a-v1-n-v1-y"><code>a::v1::n::v1::y</code></a> and <a href="#a-v1-n-v1-y"><code>a::n::y</code></a></p>
+</div><!-- /description -->
+</div><!-- /symbol -->
+
+</div>
+<footer class="mrdocs-footer">
+<span>Created with <a href="https://www.mrdocs.com">MrDocs</a></span>
+</footer>
+</body>
+</html>

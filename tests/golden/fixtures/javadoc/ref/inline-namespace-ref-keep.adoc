@@ -1,0 +1,402 @@
+= Reference
+:mrdocs:
+
+[#index]
+== Global namespace
+
+=== Namespaces
+
+[cols="1"]
+|===
+| Name
+| link:#a[`a`] 
+| link:#lib[`lib`] 
+| link:#other[`other`] 
+| link:#v1[`v1`]  [.small]#[inline]#
+|===
+
+
+=== Types
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#S[`S`] 
+| A type that is its own member typedef
+|===
+
+
+=== Functions
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#refs[`refs`] 
+| References with and without the inline namespaces
+|===
+
+
+[#a]
+== a
+
+=== Namespaces
+
+[cols="1"]
+|===
+| Name
+| link:#a-b[`b`]  [.small]#[inline]#
+| link:#a-v1[`v1`]  [.small]#[inline]#
+|===
+
+
+[#a-b]
+== link:#a[a]::b
+
+=== Namespaces
+
+[cols="1"]
+|===
+| Name
+| link:#a-b-c[`c`]  [.small]#[inline]#
+|===
+
+
+[#a-b-c]
+== link:#a[a]::link:#a-b[b]::c
+
+=== Types
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#a-b-c-x[`x`] 
+| The nested one
+|===
+
+
+[#a-b-c-x]
+== link:#a[a]::link:#a-b[b]::link:#a-b-c[c]::x
+
+The nested one
+
+=== Synopsis
+
+Declared in `&lt;inline&hyphen;namespace&hyphen;ref&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+struct x;
+----
+
+[#a-v1]
+== link:#a[a]::v1
+
+=== Namespaces
+
+[cols="1"]
+|===
+| Name
+| link:#a-v1-n[`n`] 
+|===
+
+
+[#a-v1-n]
+== link:#a[a]::link:#a-v1[v1]::n
+
+=== Namespaces
+
+[cols="1"]
+|===
+| Name
+| link:#a-v1-n-v1[`v1`]  [.small]#[inline]#
+|===
+
+
+[#a-v1-n-v1]
+== link:#a[a]::link:#a-v1[v1]::link:#a-v1-n[n]::v1
+
+=== Types
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#a-v1-n-v1-y[`y`] 
+| The same name in two contexts
+|===
+
+
+[#a-v1-n-v1-y]
+== link:#a[a]::link:#a-v1[v1]::link:#a-v1-n[n]::link:#a-v1-n-v1[v1]::y
+
+The same name in two contexts
+
+=== Synopsis
+
+Declared in `&lt;inline&hyphen;namespace&hyphen;ref&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+struct y;
+----
+
+[#lib]
+== lib
+
+=== Namespaces
+
+[cols="1"]
+|===
+| Name
+| link:#lib-v2[`v2`]  [.small]#[inline]#
+|===
+
+
+=== Functions
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#lib-inside[`inside`] 
+| Inside lib
+|===
+
+
+[#lib-v2]
+== link:#lib[lib]::v2
+
+=== Types
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#lib-v2-widget[`widget`] 
+| A widget
+|===
+
+
+=== Functions
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#lib-v2-make_widget[`make&lowbar;widget`] 
+| Make a widget
+|===
+
+
+[#lib-v2-widget]
+== link:#lib[lib]::link:#lib-v2[v2]::widget
+
+A widget
+
+=== Synopsis
+
+Declared in `&lt;inline&hyphen;namespace&hyphen;ref&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+struct widget;
+----
+
+=== Non-Member Functions
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#lib-v2-make_widget[`make&lowbar;widget`]
+| Make a widget
+|===
+
+[#lib-v2-make_widget]
+== link:#lib[lib]::link:#lib-v2[v2]::make&lowbar;widget
+
+Make a widget
+
+=== Synopsis
+
+Declared in `&lt;inline&hyphen;namespace&hyphen;ref&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+link:#lib-v2-widget[widget]
+make&lowbar;widget();
+----
+
+=== Return Value
+
+A widget
+
+[#lib-inside]
+== link:#lib[lib]::inside
+
+Inside lib
+
+=== Synopsis
+
+Declared in `&lt;inline&hyphen;namespace&hyphen;ref&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+void
+inside();
+----
+
+=== Description
+
+See link:#lib-v2-widget[`v2&colon;&colon;widget`] and link:#lib-v2-make_widget[`v2&colon;&colon;make&lowbar;widget`]
+
+[#other]
+== other
+
+=== Namespaces
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#other-v2[`v2`] 
+| A real namespace named like the inline one in lib
+|===
+
+
+[#other-v2]
+== link:#other[other]::v2
+
+A real namespace named like the inline one in lib
+
+=== Types
+
+[cols="1"]
+|===
+| Name
+| link:#other-v2-gadget[`gadget`] 
+|===
+
+
+[#other-v2-gadget]
+== link:#other[other]::link:#other-v2[v2]::gadget
+
+=== Synopsis
+
+Declared in `&lt;inline&hyphen;namespace&hyphen;ref&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+struct gadget;
+----
+
+[#v1]
+== v1
+
+=== Types
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#v1-g[`g`] 
+| In a global inline namespace
+|===
+
+
+[#v1-g]
+== link:#v1[v1]::g
+
+In a global inline namespace
+
+=== Synopsis
+
+Declared in `&lt;inline&hyphen;namespace&hyphen;ref&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+struct g;
+----
+
+[#S]
+== S
+
+A type that is its own member typedef
+
+=== Synopsis
+
+Declared in `&lt;inline&hyphen;namespace&hyphen;ref&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+struct S;
+----
+
+=== Type Aliases
+
+[cols="1"]
+|===
+| Name
+| link:#S-type[`type`] 
+|===
+
+
+=== Data Members
+
+[cols="1"]
+|===
+| Name
+| link:#S-x[`x`] 
+|===
+
+
+[#S-type]
+== link:#S[S]::type
+
+=== Synopsis
+
+Declared in `&lt;inline&hyphen;namespace&hyphen;ref&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+using type = link:#S[S];
+----
+
+[#S-x]
+== link:#S[S]::x
+
+=== Synopsis
+
+Declared in `&lt;inline&hyphen;namespace&hyphen;ref&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+int x;
+----
+
+[#refs]
+== refs
+
+References with and without the inline namespaces
+
+=== Synopsis
+
+Declared in `&lt;inline&hyphen;namespace&hyphen;ref&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+void
+refs();
+----
+
+=== Description
+
+See link:#lib-v2-widget[`lib&colon;&colon;widget`], link:#lib-v2-widget[`lib&colon;&colon;v2&colon;&colon;widget`] and link:#lib-v2-widget[`&colon;&colon;lib&colon;&colon;v2&colon;&colon;widget`]
+
+See link:#lib-v2-make_widget[`lib&colon;&colon;v2&colon;&colon;make&lowbar;widget`] and link:#lib-v2-make_widget[`lib&colon;&colon;v2&colon;&colon;make&lowbar;widget()`]
+
+See link:#a-b-c-x[`a&colon;&colon;x`], link:#a-b-c-x[`a&colon;&colon;b&colon;&colon;x`], link:#a-b-c-x[`a&colon;&colon;b&colon;&colon;c&colon;&colon;x`] and link:#a-b-c-x[`a&colon;&colon;c&colon;&colon;x`]
+
+See link:#other-v2-gadget[`other&colon;&colon;v2&colon;&colon;gadget`]
+
+See link:#v1-g[`v1&colon;&colon;g`], link:#v1-g[`&colon;&colon;v1&colon;&colon;g`] and link:#v1-g[`g`]
+
+See link:#S-x[`S&colon;&colon;type&colon;&colon;type&colon;&colon;type&colon;&colon;x`]
+
+See link:#a-v1-n-v1-y[`a&colon;&colon;v1&colon;&colon;n&colon;&colon;v1&colon;&colon;y`] and link:#a-v1-n-v1-y[`a&colon;&colon;n&colon;&colon;y`]
+
+
+[.small]#Created with https://www.mrdocs.com[MrDocs]#

@@ -12,10 +12,8 @@
 #include <mrdocs/Generators/hbs/detail/TagfileWriter/MetadataAsText.hpp>
 #include <mrdocs/Metadata.hpp>
 #include <test_suite/test_suite.hpp>
-#include <algorithm>
 #include <cstddef>
 #include <iterator>
-#include <string>
 #include <string_view>
 #include <vector>
 
@@ -115,8 +113,9 @@ struct MetadataAsTextTest
             {"lib::from_box", "lib::box<int>"},
             {"lib::from_alias", "lib::base"},
             {"lib::from_box_alias", "lib::box<int>"},
-            {"lib::from_alias_template", "lib::boxed<int>"},
-            {"lib::from_alias_argument", "lib::boxed<I>"},
+            {"lib::from_alias_template", "lib::box<int>"},
+            {"lib::from_alias_argument", "lib::box<int>"},
+            // The corpus does not say which class `T::type` is
             {"lib::from_member", "lib::member<c>"}};
         for (Case const& c : cases)
         {
@@ -129,30 +128,37 @@ struct MetadataAsTextTest
     }
 
     void
-    testNamesWithTemplateArguments()
+    testPotentiallyInlinedMember()
     {
         Corpus const corpus = buildTestCorpus(
+            "inline namespace v1 { struct top {}; }\n"
             "namespace lib {\n"
-            "template <class... T> struct list { struct inner {}; };\n"
-            "template <> struct list<> { struct inner {}; };\n"
-            "template <> struct list<int> { struct inner {}; };\n"
+            "inline namespace v3 {\n"
+            "struct late {};\n"
+            "template <class T> struct box;\n"
+            "template <> struct box<int> { struct inner {}; };\n"
+            "}\n"
             "}\n");
-        std::vector<std::string> names;
-        for (Symbol const& symbol : corpus)
-        {
-            if (symbol.Name == "inner")
-            {
-                names.push_back(
-                    qualifiedNameWithTemplateArguments(corpus, symbol));
-            }
-        }
-        std::ranges::sort(names);
-        std::vector<std::string> const expected = {
-            "lib::list::inner", "lib::list<>::inner", "lib::list<int>::inner"};
-        BOOST_TEST((names == expected));
+        Symbol const& lib = corpus.lookup("lib").value();
+        Symbol const& v3 = corpus.lookup("lib::v3").value();
+        Symbol const& late = corpus.lookup("lib::late").value();
+        Symbol const& box = corpus.lookup("lib::box<int>").value();
+        Symbol const& inner = corpus.lookup("lib::box<int>::inner").value();
+        Symbol const& top = corpus.lookup("top").value();
         BOOST_TEST_EQ(
-            qualifiedNameWithTemplateArguments(
-                corpus, corpus.globalNamespace()), "");
+            nameAsPotentiallyInlinedMemberOf(corpus, late, lib), "lib::late");
+        BOOST_TEST_EQ(
+            nameAsPotentiallyInlinedMemberOf(corpus, late, v3),
+            "lib::v3::late");
+        BOOST_TEST_EQ(
+            nameAsPotentiallyInlinedMemberOf(corpus, box, lib),
+            "lib::box<int>");
+        BOOST_TEST_EQ(
+            nameAsPotentiallyInlinedMemberOf(corpus, inner, box),
+            "lib::v3::box<int>::inner");
+        BOOST_TEST_EQ(
+            nameAsPotentiallyInlinedMemberOf(
+                corpus, top, corpus.globalNamespace()), "top");
     }
 
     void
@@ -161,7 +167,7 @@ struct MetadataAsTextTest
         testTemplateParameter();
         testFunctionParameters();
         testBaseClass();
-        testNamesWithTemplateArguments();
+        testPotentiallyInlinedMember();
     }
 };
 

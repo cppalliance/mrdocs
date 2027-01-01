@@ -1,0 +1,6 @@
+# move: the members of the inline namespace are documented in the namespace
+# around it, and the inline namespace is not in the corpus. The references that
+# name it stay plain text and warn.
+inline-namespace-members: move
+warn-broken-ref: true
+warn-as-error: false

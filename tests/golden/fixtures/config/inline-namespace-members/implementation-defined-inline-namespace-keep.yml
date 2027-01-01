@@ -1,0 +1,8 @@
+# keep: the member stays in the inline namespace, and the namespace takes the
+# extraction mode of its members, so nothing documents the namespace or the
+# member.
+inline-namespace-members: keep
+implementation-defined: [lib::impl]
+generator: [xml, adoc]
+warn-broken-ref: true
+warn-as-error: true

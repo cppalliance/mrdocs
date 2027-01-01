@@ -327,6 +327,18 @@
         "default": "copy-dependencies"
       },
       {
+        "name": "inline-namespace-members",
+        "brief": "Determine where the members of an inline namespace are documented",
+        "details": "Determine where the members of an inline namespace are documented. When set to `move`, the members are documented in the enclosing namespace, and the inline namespace itself has no page. A member with a name that is ambiguous in the enclosing namespace is not documented, and MrDocs warns about it. When set to `keep`, the members stay in the inline namespace, which gets a page of its own, and the page of the enclosing namespace lists only the inline namespace. When set to `copy`, the members stay in the inline namespace and the enclosing namespace lists them too, so a name without the inline namespace also resolves. Under `move`, the inline namespace has no name in the documentation, so a reference to `lib::v2` or `lib::v2::f` finds nothing. Under `keep` and `copy`, a reference can name the inline namespace, and the tagfile MrDocs writes lists the inline namespace and the hoisted names of its members, so another documentation set can link to a member with either spelling. Under `move` the inline namespace has no page, so the tagfile lists only the hoisted names. The tables of the pages mark an inline namespace with `[inline]`. Under `copy`, a member listed in an enclosing namespace carries the name of the inline namespace that declares it, such as `[v2022]`.",
+        "type": "enum",
+        "values": [
+          "move",
+          "keep",
+          "copy"
+        ],
+        "default": "keep"
+      },
+      {
         "name": "inherit-hidden-friends",
         "brief": "Determine how derived classes inherit hidden friends of base classes",
         "details": "Determine how derived classes inherit hidden friends of base classes, that is, friend functions found only through argument-dependent lookup on the class. When set to `never`, hidden friends of base classes are not inherited at all, and no relationship is stored: a hidden friend appears only on the class that declares it. When set to `reference`, derived classes list hidden friends of base classes but references are still linked to the base class. When set to `copy-dependencies`, a reference is created by default and a copy is created when the base class is a dependency. When set to `copy-all`, a copy is created for each hidden friend as if it were declared alongside the derived class. If the base class is a dependency, the extraction mode is copied from the new parent. Through a protected or private base, only hidden friends whose parameters never name the base are inherited: calling any other would need a derived-to-base conversion the caller cannot perform.",

@@ -1,2 +1,3 @@
 generator: [xml, adoc]
 multipage: false
+inline-namespace-members: move

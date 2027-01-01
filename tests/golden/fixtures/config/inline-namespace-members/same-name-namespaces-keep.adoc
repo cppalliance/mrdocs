@@ -1,0 +1,153 @@
+= Reference
+:mrdocs:
+
+[#index]
+== Global namespace
+
+=== Namespaces
+
+[cols="1"]
+|===
+| Name
+| link:#lib[`lib`] 
+|===
+
+
+[#lib]
+== lib
+
+=== Namespaces
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#lib-detail[`detail`] 
+| A namespace of the namespace around the inline namespace&period;
+| link:#lib-v3[`v3`]  [.small]#[inline]#
+| The inline namespace of the library&colon; its members are members of `lib` too&period;
+|===
+
+
+=== Types
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#lib-widget[`widget`] 
+| A type of the namespace around the inline namespace&period;
+|===
+
+
+[#lib-detail]
+== link:#lib[lib]::detail
+
+A namespace of the namespace around the inline namespace&period;
+
+=== Types
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#lib-detail-a[`a`] 
+| A type of the namespace around the inline namespace&period;
+|===
+
+
+[#lib-detail-a]
+== link:#lib[lib]::link:#lib-detail[detail]::a
+
+A type of the namespace around the inline namespace&period;
+
+=== Synopsis
+
+Declared in `&lt;same&hyphen;name&hyphen;namespaces&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+struct a;
+----
+
+[#lib-v3]
+== link:#lib[lib]::v3
+
+The inline namespace of the library&colon; its members are members of `lib` too&period;
+
+=== Namespaces
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#lib-v3-detail[`detail`] 
+| A namespace of the inline namespace&period; It has the name of the namespace of the namespace around it, and it is not that namespace&period;
+|===
+
+
+=== Types
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#lib-v3-widget[`widget`] 
+| A type of the inline namespace&period; It has the name of the type of the namespace around it, and it is not that type&period;
+|===
+
+
+[#lib-v3-detail]
+== link:#lib[lib]::link:#lib-v3[v3]::detail
+
+A namespace of the inline namespace&period; It has the name of the namespace of the namespace around it, and it is not that namespace&period;
+
+=== Types
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#lib-v3-detail-b[`b`] 
+| A type of `lib&colon;&colon;v3&colon;&colon;detail`, and not of `lib&colon;&colon;detail`&period;
+|===
+
+
+[#lib-v3-detail-b]
+== link:#lib[lib]::link:#lib-v3[v3]::link:#lib-v3-detail[detail]::b
+
+A type of `lib&colon;&colon;v3&colon;&colon;detail`, and not of `lib&colon;&colon;detail`&period;
+
+=== Synopsis
+
+Declared in `&lt;same&hyphen;name&hyphen;namespaces&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+struct b;
+----
+
+[#lib-v3-widget]
+== link:#lib[lib]::link:#lib-v3[v3]::widget
+
+A type of the inline namespace&period; It has the name of the type of the namespace around it, and it is not that type&period;
+
+=== Synopsis
+
+Declared in `&lt;same&hyphen;name&hyphen;namespaces&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+struct widget;
+----
+
+[#lib-widget]
+== link:#lib[lib]::widget
+
+A type of the namespace around the inline namespace&period;
+
+=== Synopsis
+
+Declared in `&lt;same&hyphen;name&hyphen;namespaces&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+struct widget;
+----
+
+
+[.small]#Created with https://www.mrdocs.com[MrDocs]#

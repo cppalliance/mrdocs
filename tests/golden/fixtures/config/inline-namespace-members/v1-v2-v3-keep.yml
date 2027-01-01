@@ -1,0 +1,6 @@
+# keep: the members stay in the inline namespace, which gets a page of its
+# own, and the namespace around it lists only the inline namespace.
+inline-namespace-members: keep
+warn-broken-ref: true
+warn-as-error: true
+generator: [xml, html, adoc]

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mrdocs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://mrdocs.com/docs/mrdocs/master/_attachments/schemas/generators/mrdocs.rng">
+<namespace>
+  <anchor>index</anchor>
+  <kind>namespace</kind>
+  <id>4ZrjxJnU1LA5xSyrWMNuXTvSYKwt</id>
+  <extraction>regular</extraction>
+  <members>
+    <namespaces>3qdKhKhuYsvERYG8cY8KoqdRtpz6</namespaces>
+  </members>
+</namespace>
+<namespace>
+  <name>lib</name>
+  <anchor>lib</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>implementation-defined-inline-namespace.cpp</shortPath>
+        <sourcePath>implementation-defined-inline-namespace.cpp</sourcePath>
+        <lineNumber>8</lineNumber>
+        <columnNumber>1</columnNumber>
+      </location>
+    </loc>
+  </loc>
+  <kind>namespace</kind>
+  <id>3qdKhKhuYsvERYG8cY8KoqdRtpz6</id>
+  <extraction>regular</extraction>
+  <parent>4ZrjxJnU1LA5xSyrWMNuXTvSYKwt</parent>
+  <members>
+    <records>YaQ5YbJhKSNToq1sQV61qnr3vNt 3QQXDoYSDzCozJmvrKVtrxyS475V</records>
+  </members>
+</namespace>
+<record>
+  <name>a</name>
+  <anchor>a</anchor>
+  <loc>
+    <defLoc>
+      <shortPath>implementation-defined-inline-namespace.cpp</shortPath>
+      <sourcePath>implementation-defined-inline-namespace.cpp</sourcePath>
+      <lineNumber>11</lineNumber>
+      <columnNumber>1</columnNumber>
+      <documented/>
+    </defLoc>
+  </loc>
+  <kind>record</kind>
+  <id>YaQ5YbJhKSNToq1sQV61qnr3vNt</id>
+  <extraction>regular</extraction>
+  <parent>3qdKhKhuYsvERYG8cY8KoqdRtpz6</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>A type of the namespace around the inline namespace.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <keyKind>struct</keyKind>
+</record>
+<record>
+  <name>impl</name>
+  <anchor>impl</anchor>
+  <loc>
+    <defLoc>
+      <shortPath>implementation-defined-inline-namespace.cpp</shortPath>
+      <sourcePath>implementation-defined-inline-namespace.cpp</sourcePath>
+      <lineNumber>18</lineNumber>
+      <columnNumber>1</columnNumber>
+      <documented/>
+    </defLoc>
+  </loc>
+  <kind>record</kind>
+  <id>3QQXDoYSDzCozJmvrKVtrxyS475V</id>
+  <extraction>implementation-defined</extraction>
+  <parent>3qdKhKhuYsvERYG8cY8KoqdRtpz6</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>A type the library does not document.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <keyKind>struct</keyKind>
+</record>
+</mrdocs>

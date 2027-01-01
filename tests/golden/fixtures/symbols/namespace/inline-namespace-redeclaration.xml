@@ -17,7 +17,7 @@
       <location>
         <shortPath>inline-namespace-redeclaration.cpp</shortPath>
         <sourcePath>inline-namespace-redeclaration.cpp</sourcePath>
-        <lineNumber>6</lineNumber>
+        <lineNumber>4</lineNumber>
         <columnNumber>1</columnNumber>
       </location>
     </loc>
@@ -27,8 +27,8 @@
   <extraction>regular</extraction>
   <parent>4ZrjxJnU1LA5xSyrWMNuXTvSYKwt</parent>
   <members>
-    <namespaces>41YjLuBqXt6jbnVbANexffyZ2rch</namespaces>
-    <functions>244EPsKbGKMHQkcAhQAq6bnmBnYN</functions>
+    <namespaces>2iKTjVbmUXDvQn5TVbgLRPcrrbC5</namespaces>
+    <functions>2iCAHgA33KzpmA4cjyqR5aFa6fyP 244EPsKbGKMHQkcAhQAq6bnmBnYN</functions>
   </members>
 </namespace>
 <namespace>
@@ -39,23 +39,23 @@
       <location>
         <shortPath>inline-namespace-redeclaration.cpp</shortPath>
         <sourcePath>inline-namespace-redeclaration.cpp</sourcePath>
-        <lineNumber>15</lineNumber>
+        <lineNumber>14</lineNumber>
         <columnNumber>1</columnNumber>
       </location>
       <location>
         <shortPath>inline-namespace-redeclaration.cpp</shortPath>
         <sourcePath>inline-namespace-redeclaration.cpp</sourcePath>
-        <lineNumber>26</lineNumber>
+        <lineNumber>24</lineNumber>
         <columnNumber>1</columnNumber>
       </location>
     </loc>
   </loc>
   <kind>namespace</kind>
-  <id>41YjLuBqXt6jbnVbANexffyZ2rch</id>
+  <id>2iKTjVbmUXDvQn5TVbgLRPcrrbC5</id>
   <extraction>regular</extraction>
   <parent>2buXaq5YEtJhY4cNxSRtzAbdAXba</parent>
   <members>
-    <functions>4FJMcDMzSCZmrRvbFsY7x1Zp8833</functions>
+    <functions>3Swzrteu4DcVkuXxHqmohcrikse3 E1T7xm9YKirkvSEkhBmQmw5rCH5</functions>
   </members>
 </namespace>
 <function>
@@ -66,10 +66,65 @@
       <location>
         <shortPath>inline-namespace-redeclaration.cpp</shortPath>
         <sourcePath>inline-namespace-redeclaration.cpp</sourcePath>
-        <lineNumber>17</lineNumber>
+        <lineNumber>16</lineNumber>
         <columnNumber>1</columnNumber>
         <documented/>
       </location>
+      <location>
+        <shortPath>inline-namespace-redeclaration.cpp</shortPath>
+        <sourcePath>inline-namespace-redeclaration.cpp</sourcePath>
+        <lineNumber>25</lineNumber>
+        <columnNumber>1</columnNumber>
+      </location>
+    </loc>
+  </loc>
+  <kind>function</kind>
+  <id>3Swzrteu4DcVkuXxHqmohcrikse3</id>
+  <extraction>regular</extraction>
+  <parent>2iKTjVbmUXDvQn5TVbgLRPcrrbC5</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>Declared in both openings of </literal>
+        </text>
+        <code>
+          <kind>code</kind>
+          <children>
+            <text>
+              <kind>text</kind>
+              <literal>inner</literal>
+            </text>
+          </children>
+        </code>
+        <text>
+          <kind>text</kind>
+          <literal>, which are one namespace.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <returnType>
+    <named>
+      <kind>named</kind>
+      <name>
+        <identifier>
+          <kind>identifier</kind>
+          <identifier>void</identifier>
+        </identifier>
+      </name>
+      <fundamentalType>void</fundamentalType>
+    </named>
+  </returnType>
+  <funcClass>normal</funcClass>
+</function>
+<function>
+  <name>other</name>
+  <anchor>other</anchor>
+  <loc>
+    <loc>
       <location>
         <shortPath>inline-namespace-redeclaration.cpp</shortPath>
         <sourcePath>inline-namespace-redeclaration.cpp</sourcePath>
@@ -80,16 +135,78 @@
     </loc>
   </loc>
   <kind>function</kind>
-  <id>4FJMcDMzSCZmrRvbFsY7x1Zp8833</id>
+  <id>E1T7xm9YKirkvSEkhBmQmw5rCH5</id>
   <extraction>regular</extraction>
-  <parent>41YjLuBqXt6jbnVbANexffyZ2rch</parent>
+  <parent>2iKTjVbmUXDvQn5TVbgLRPcrrbC5</parent>
   <doc>
     <brief>
       <kind>brief</kind>
       <children>
         <text>
           <kind>text</kind>
-          <literal>A helper reached through the inline namespace: app::abi::inner::helper.</literal>
+          <literal>Declared only in the second opening of </literal>
+        </text>
+        <code>
+          <kind>code</kind>
+          <children>
+            <text>
+              <kind>text</kind>
+              <literal>inner</literal>
+            </text>
+          </children>
+        </code>
+        <text>
+          <kind>text</kind>
+          <literal>.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <returnType>
+    <named>
+      <kind>named</kind>
+      <name>
+        <identifier>
+          <kind>identifier</kind>
+          <identifier>void</identifier>
+        </identifier>
+      </name>
+      <fundamentalType>void</fundamentalType>
+    </named>
+  </returnType>
+  <funcClass>normal</funcClass>
+</function>
+<function>
+  <name>gadget</name>
+  <anchor>gadget</anchor>
+  <loc>
+    <defLoc>
+      <shortPath>inline-namespace-redeclaration.cpp</shortPath>
+      <sourcePath>inline-namespace-redeclaration.cpp</sourcePath>
+      <lineNumber>33</lineNumber>
+      <columnNumber>1</columnNumber>
+    </defLoc>
+    <loc>
+      <location>
+        <shortPath>inline-namespace-redeclaration.cpp</shortPath>
+        <sourcePath>inline-namespace-redeclaration.cpp</sourcePath>
+        <lineNumber>12</lineNumber>
+        <columnNumber>1</columnNumber>
+        <documented/>
+      </location>
+    </loc>
+  </loc>
+  <kind>function</kind>
+  <id>2iCAHgA33KzpmA4cjyqR5aFa6fyP</id>
+  <extraction>regular</extraction>
+  <parent>2buXaq5YEtJhY4cNxSRtzAbdAXba</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>Declared in the inline namespace and defined outside it.</literal>
         </text>
       </children>
     </brief>
@@ -116,14 +233,7 @@
       <location>
         <shortPath>inline-namespace-redeclaration.cpp</shortPath>
         <sourcePath>inline-namespace-redeclaration.cpp</sourcePath>
-        <lineNumber>13</lineNumber>
-        <columnNumber>1</columnNumber>
-        <documented/>
-      </location>
-      <location>
-        <shortPath>inline-namespace-redeclaration.cpp</shortPath>
-        <sourcePath>inline-namespace-redeclaration.cpp</sourcePath>
-        <lineNumber>24</lineNumber>
+        <lineNumber>22</lineNumber>
         <columnNumber>1</columnNumber>
         <documented/>
       </location>
@@ -134,23 +244,25 @@
   <extraction>regular</extraction>
   <parent>2buXaq5YEtJhY4cNxSRtzAbdAXba</parent>
   <doc>
-    <document>
-      <paragraph>
-        <kind>paragraph</kind>
-        <children>
-          <text>
-            <kind>text</kind>
-            <literal>Defined directly inside the inline ABI namespace.</literal>
-          </text>
-        </children>
-      </paragraph>
-    </document>
     <brief>
       <kind>brief</kind>
       <children>
         <text>
           <kind>text</kind>
-          <literal>Perform the action.</literal>
+          <literal>Another function, and not a redeclaration of the one in </literal>
+        </text>
+        <code>
+          <kind>code</kind>
+          <children>
+            <text>
+              <kind>text</kind>
+              <literal>abi</literal>
+            </text>
+          </children>
+        </code>
+        <text>
+          <kind>text</kind>
+          <literal>.</literal>
         </text>
       </children>
     </brief>

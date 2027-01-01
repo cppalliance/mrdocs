@@ -311,7 +311,7 @@ getNTTPFromExpr(clang::Expr const* E, unsigned const Depth)
 }
 
 clang::Decl const*
-getParent(clang::Decl const* D)
+getParent(clang::Decl const* D, bool const skipInlineNamespaces)
 {
     while((D = cast_if_present<clang::Decl>(D->getDeclContext())))
     {
@@ -334,8 +334,8 @@ getParent(clang::Decl const* D)
             // we treat anonymous namespaces as "transparent"
             if (auto const* ND = dyn_cast<clang::NamespaceDecl>(D);
                 ND &&
-                (ND->isInlineNamespace() ||
-                 ND->isAnonymousNamespace()))
+                (ND->isAnonymousNamespace() ||
+                 (skipInlineNamespaces && ND->isInlineNamespace())))
             {
                 break;
             }

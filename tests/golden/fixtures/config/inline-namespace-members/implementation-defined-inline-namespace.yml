@@ -1,0 +1,7 @@
+# move: the member moves into the namespace around the inline
+# namespace, which is documented because it holds a regular member as well,
+# and the member stays implementation-defined.
+inline-namespace-members: move
+implementation-defined: [lib::impl]
+warn-broken-ref: true
+warn-as-error: true

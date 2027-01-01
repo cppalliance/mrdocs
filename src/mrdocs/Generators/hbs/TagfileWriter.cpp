@@ -120,7 +120,9 @@ writeNamespace(
             return;
         }
 
-        if (U.Kind != SymbolKind::Namespace)
+        // An inline namespace has an element in the compound of the namespace
+        // around it, whatever it holds, so that one gets a compound
+        if (U.Kind != SymbolKind::Namespace || U.asNamespace().IsInline)
         {
             onlyNamespaces = false;
         }
@@ -139,8 +141,11 @@ writeNamespace(
         tags_.close("compound");
     }
 
-    // Write compound elements for the members of this namespace.
-    corpus_->visitMembers(I, [this](auto const& J)
+    // Write compound elements for the members of this namespace. With
+    // `inline-namespace-members: copy`, the members of an inline namespace
+    // are here too, and their compounds are written with that namespace.
+    constexpr Corpus::VisitMembersOptions own{.skipInherited = true};
+    corpus_->visitMembers<own>(I, [this](auto const& J)
         {
             this->operator()(J);
         });
@@ -167,7 +172,7 @@ writeScope(
     tags_.open("compound", {{ "kind", kind }});
     tags_.write("name", copyName
         ? *copyName
-        : detail::qualifiedNameWithTemplateArguments(corpus_.getCorpus(), I));
+        : corpus_->qualifiedName(I, {.templateArguments = true}));
     tags_.write("filename", generateFilename(I));
     if constexpr (T::isRecord())
     {
@@ -200,7 +205,8 @@ writeScope(
         // Write compound elements for the nested records. Only those
         // genuinely nested in this record (Parent == I.id): the members
         // inherited from a base are described in the compound of the base.
-        corpus_->visitMembers<Corpus::VisitMembersOptions{.skipInherited = true}>(I, [this]<typename U>(U const& J)
+        constexpr Corpus::VisitMembersOptions own{.skipInherited = true};
+        corpus_->visitMembers<own>(I, [this]<typename U>(U const& J)
         {
             if constexpr (U::isRecord() || U::isConcept() || U::isUsing())
             {
@@ -213,17 +219,81 @@ writeScope(
     }
 }
 
+template<class T, class F>
+requires std::derived_from<T, Symbol> &&
+    SymbolKindVisitor<F>
+void
+TagfileWriter::
+visitPotentiallyInlinedMembers(T const& I, F&& f) const
+{
+    std::unordered_set<SymbolID> seen;
+    visitPotentiallyInlinedMembers(I, f, seen);
+}
+
+template<class T, class F>
+requires std::derived_from<T, Symbol> &&
+    SymbolKindVisitor<F>
+void
+TagfileWriter::
+visitPotentiallyInlinedMembers(
+    T const& I, F&& f, std::unordered_set<SymbolID>& seen) const
+{
+    std::vector<NamespaceSymbol const*> inlineNamespaces;
+    // The members of a namespace can have an inline namespace as the parent
+    constexpr Corpus::VisitMembersOptions options{
+        .skipInherited = T::isRecord()};
+    corpus_->visitMembers<options>(I, [&]<typename U>(U const& J)
+    {
+        if (!seen.insert(J.id).second)
+        {
+            return;
+        }
+        f(J);
+        if constexpr (U::isNamespace())
+        {
+            if (J.IsInline)
+            {
+                inlineNamespaces.push_back(&J);
+            }
+        }
+    });
+    // The members of an inline namespace are members of the namespace around
+    // it as well, and `Corpus::visitMembers` reaches them only through the
+    // inline namespace
+    for (NamespaceSymbol const* const J : inlineNamespaces)
+    {
+        visitPotentiallyInlinedMembers(*J, f, seen);
+    }
+}
+
 template<class T>
 requires std::derived_from<T, Symbol>
 void
 TagfileWriter::
 writeMembers(T const& I)
 {
-    // The members a record inherits are described in the compound of the base
-    constexpr Corpus::VisitMembersOptions options{.skipInherited = true};
+    // The inline namespaces of a namespace, and the namespaces that are
+    // members of an inline namespace of it
+    if constexpr (T::isNamespace())
+    {
+        visitPotentiallyInlinedMembers(I, [&]<typename U>(U const& J)
+        {
+            if constexpr (U::isNamespace())
+            {
+                if ((J.IsInline || J.Parent != I.id) &&
+                    hbs::shouldGenerate(J, corpus_.config()))
+                {
+                    tags_.write(
+                        "namespace",
+                        detail::nameAsPotentiallyInlinedMemberOf(
+                            corpus_.getCorpus(), J, I));
+                }
+            }
+        });
+    }
 
     // The records nested in the scope
-    corpus_->visitMembers<options>(I, [&]<typename U>(U const& J)
+    visitPotentiallyInlinedMembers(I, [&]<typename U>(U const& J)
     {
         if constexpr (U::isRecord())
         {
@@ -232,7 +302,7 @@ writeMembers(T const& I)
             {
                 tags_.write(
                     "class",
-                    detail::qualifiedNameWithTemplateArguments(corpus_.getCorpus(), J),
+                    detail::nameAsPotentiallyInlinedMemberOf(corpus_.getCorpus(), J, I),
                     {{"kind", toString(J.KeyKind)}});
             }
         }
@@ -245,7 +315,7 @@ writeMembers(T const& I)
                 {
                     tags_.write(
                         "class",
-                        detail::qualifiedNameWithTemplateArguments(corpus_.getCorpus(), J),
+                        detail::nameAsPotentiallyInlinedMemberOf(corpus_.getCorpus(), J, I),
                         {{"kind", toString(target->KeyKind)}});
                 }
             }
@@ -255,7 +325,7 @@ writeMembers(T const& I)
     // The members that are not records. The members a record inherits are
     // described in the compound of the base class it inherits them from,
     // also when the record holds copies of them.
-    corpus_->visitMembers<options>(I, [&]<typename U>(U const& J)
+    visitPotentiallyInlinedMembers(I, [&]<typename U>(U const& J)
     {
         if ((T::isRecord() && J.InheritedFrom) ||
             !hbs::shouldGenerate(J, corpus_.config()))
@@ -320,7 +390,7 @@ writeFunctionMember(FunctionSymbol const& I)
         I.FuncClass != FunctionClass::Destructor &&
         I.FuncClass != FunctionClass::Conversion;
     tags_.write("type", hasType ? toString(*I.ReturnType) : std::string());
-    tags_.write("name", detail::nameWithTemplateArguments(I));
+    tags_.write("name", nameWithTemplateArguments(I));
     auto [anchorFile, anchor] = generateFileAndAnchor(I);
     tags_.write("anchorfile", anchorFile);
     tags_.write("anchor", anchor);
@@ -478,7 +548,7 @@ writeUsedRecord(UsingSymbol const& I)
     if (RecordSymbol const* const target = usedRecord(I))
     {
         std::string const name =
-            detail::qualifiedNameWithTemplateArguments(corpus_.getCorpus(), I);
+            corpus_->qualifiedName(I, {.templateArguments = true});
         writeScope(*target, &name);
     }
 }

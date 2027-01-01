@@ -1,31 +1,33 @@
-// An inline namespace is transparent: MrDocs skips it in the parent chain, so a
-// symbol reached through the inline namespace and the same symbol named past it
-// are one entity and must share a SymbolID. This holds whether the inline
-// namespace sits directly above the symbol or higher up the path.
+// Declarations outside an inline namespace that have the name of one of its
+// members. Some of them declare the same symbol, and others a new one.
 
 namespace app {
 
 inline namespace abi {
 
-/// Perform the action.
-///
-/// Defined directly inside the inline ABI namespace.
+/// Not in the output: `app::widget()` is ambiguous in a program.
 void widget();
 
+/// Declared in the inline namespace and defined outside it.
+void gadget();
+
 namespace inner {
-/// A helper reached through the inline namespace: app::abi::inner::helper.
+/// Declared in both openings of `inner`, which are one namespace.
 void helper();
 }
 
 } // namespace abi
 
-/// A redeclaration naming the function directly in the enclosing namespace,
-/// past the transparent inline namespace.
+/// Another function, and not a redeclaration of the one in `abi`.
 void widget();
 
 namespace inner {
-/// The same helper named past the inline namespace: app::inner::helper.
 void helper();
+
+/// Declared only in the second opening of `inner`.
+void other();
 }
 
 } // namespace app
+
+void app::gadget() {}

@@ -1,0 +1,315 @@
+<html lang="en">
+<head>
+<title>Reference</title>
+<meta charset="utf-8">
+</head>
+<body>
+<div>
+<h1>Reference</h1>
+<div class="symbol">
+<div class="header">
+<h2 id="index">Global namespace</h2>
+</div><!-- /header -->
+<h3>Namespaces</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#a"><code>a</code></a> </td></tr>
+<tr><td><a href="#lib"><code>lib</code></a> </td></tr>
+</tbody>
+</table>
+
+<h3>Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#nested"><code>nested</code></a> </td><td>A function of the global namespace.</td></tr>
+<tr><td><a href="#outside"><code>outside</code></a> </td><td>A function of the global namespace.</td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="a">a</h2>
+</div><!-- /header -->
+<h3>Namespaces</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#a-b"><code>b</code></a>  <span class="small">[inline]</span></td><td>An inline namespace inside a namespace that is not inline.</td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="a-b"><a href="#a">a</a>::b</h2>
+<div class="brief">
+<p>An inline namespace inside a namespace that is not inline.</p></div><!-- /brief -->
+</div><!-- /header -->
+<h3>Namespaces</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#a-b-c"><code>c</code></a> </td><td>A namespace inside the inline namespace.</td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="a-b-c"><a href="#a">a</a>::<a href="#a-b">b</a>::c</h2>
+<div class="brief">
+<p>A namespace inside the inline namespace.</p></div><!-- /brief -->
+</div><!-- /header -->
+<h3>Types</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#a-b-c-x"><code>x</code></a> </td><td>A type of a namespace that an inline namespace holds.</td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="a-b-c-x"><a href="#a">a</a>::<a href="#a-b">b</a>::<a href="#a-b-c">c</a>::x</h2>
+<div class="brief">
+<p>A type of a namespace that an inline namespace holds.</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;v1-v2-v3.cpp&gt;</code></p>
+<pre><code class="source-code cpp">struct x;</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib">lib</h2>
+</div><!-- /header -->
+<h3>Namespaces</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-v1"><code>v1</code></a> </td><td>A namespace that is not inline.</td></tr>
+<tr><td><a href="#lib-v2"><code>v2</code></a> </td><td>A namespace that is not inline.</td></tr>
+<tr><td><a href="#lib-v3"><code>v3</code></a>  <span class="small">[inline]</span></td><td>The inline namespace: its members are members of <code>lib</code> too.</td></tr>
+</tbody>
+</table>
+
+<h3>Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-inside"><code>inside</code></a> </td><td>A function of the namespace.</td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-v1"><a href="#lib">lib</a>::v1</h2>
+<div class="brief">
+<p>A namespace that is not inline.</p></div><!-- /brief -->
+</div><!-- /header -->
+<h3>Types</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-v1-widget"><code>widget</code></a> </td><td>A type of the namespace that is not inline.</td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-v1-widget"><a href="#lib">lib</a>::<a href="#lib-v1">v1</a>::widget</h2>
+<div class="brief">
+<p>A type of the namespace that is not inline.</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;v1-v2-v3.cpp&gt;</code></p>
+<pre><code class="source-code cpp">struct widget;</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-v2"><a href="#lib">lib</a>::v2</h2>
+<div class="brief">
+<p>A namespace that is not inline.</p></div><!-- /brief -->
+</div><!-- /header -->
+<h3>Types</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-v2-widget"><code>widget</code></a> </td><td>A type of the namespace that is not inline.</td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-v2-widget"><a href="#lib">lib</a>::<a href="#lib-v2">v2</a>::widget</h2>
+<div class="brief">
+<p>A type of the namespace that is not inline.</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;v1-v2-v3.cpp&gt;</code></p>
+<pre><code class="source-code cpp">struct widget;</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-v3"><a href="#lib">lib</a>::v3</h2>
+<div class="brief">
+<p>The inline namespace: its members are members of <code>lib</code> too.</p></div><!-- /brief -->
+</div><!-- /header -->
+<h3>Namespaces</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-v3-nested"><code>nested</code></a>  <span class="small">[inline]</span></td><td>An inline namespace inside the inline namespace.</td></tr>
+</tbody>
+</table>
+
+<h3>Types</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-v3-widget"><code>widget</code></a> </td><td>A type of the inline namespace.</td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-v3-nested"><a href="#lib">lib</a>::<a href="#lib-v3">v3</a>::nested</h2>
+<div class="brief">
+<p>An inline namespace inside the inline namespace.</p></div><!-- /brief -->
+</div><!-- /header -->
+<h3>Types</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-v3-nested-x"><code>x</code></a> </td><td>A type of the nested inline namespace.</td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-v3-nested-x"><a href="#lib">lib</a>::<a href="#lib-v3">v3</a>::<a href="#lib-v3-nested">nested</a>::x</h2>
+<div class="brief">
+<p>A type of the nested inline namespace.</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;v1-v2-v3.cpp&gt;</code></p>
+<pre><code class="source-code cpp">struct x;</code></pre>
+</div><!-- /synopsis -->
+<div class="description">
+<h3>Description</h3>
+<p>Named with the inline namespace around it, <code>nested::x</code>, and without it, <code>x</code>, which is the same type.</p>
+</div><!-- /description -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-v3-widget"><a href="#lib">lib</a>::<a href="#lib-v3">v3</a>::widget</h2>
+<div class="brief">
+<p>A type of the inline namespace.</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;v1-v2-v3.cpp&gt;</code></p>
+<pre><code class="source-code cpp">struct widget;</code></pre>
+</div><!-- /synopsis -->
+<div class="description">
+<h3>Description</h3>
+<p>Named with the inline namespace, <code>v3::widget</code>, and without it, <code>widget</code>, which is the same type.</p>
+</div><!-- /description -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-inside"><a href="#lib">lib</a>::inside</h2>
+<div class="brief">
+<p>A function of the namespace.</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;v1-v2-v3.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+inside();</code></pre>
+</div><!-- /synopsis -->
+<div class="description">
+<h3>Description</h3>
+<p>The namespaces, <a href="#lib-v1"><code>v1</code></a>, <a href="#lib-v2"><code>v2</code></a> and <a href="#lib-v3"><code>v3</code></a>. The type of the inline namespace, named with it, <a href="#lib-v3-widget"><code>v3::widget</code></a>, and without it, <a href="#lib-v3-widget"><code>widget</code></a>. The types of the namespaces that are not inline, which keep the name of the namespace: <a href="#lib-v1-widget"><code>v1::widget</code></a> and <a href="#lib-v2-widget"><code>v2::widget</code></a>. The nested inline namespace, <a href="#lib-v3-nested"><code>nested</code></a>, and its type, <a href="#lib-v3-nested-x"><code>nested::x</code></a>.</p>
+</div><!-- /description -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="nested">nested</h2>
+<div class="brief">
+<p>A function of the global namespace.</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;v1-v2-v3.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+nested();</code></pre>
+</div><!-- /synopsis -->
+<div class="description">
+<h3>Description</h3>
+<p>A type of a namespace that an inline namespace holds, named with the inline namespace, <a href="#a-b-c-x"><code>a::b::c::x</code></a>, and without it, <a href="#a-b-c-x"><code>a::c::x</code></a>. The namespaces themselves, <a href="#a-b"><code>a::b</code></a> and <a href="#a-b-c"><code>a::c</code></a>.</p>
+</div><!-- /description -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="outside">outside</h2>
+<div class="brief">
+<p>A function of the global namespace.</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;v1-v2-v3.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+outside();</code></pre>
+</div><!-- /synopsis -->
+<div class="description">
+<h3>Description</h3>
+<p>The type of the inline namespace, named with it, <a href="#lib-v3-widget"><code>lib::v3::widget</code></a>, and without it, <a href="#lib-v3-widget"><code>lib::widget</code></a>. The types of the namespaces that are not inline, <a href="#lib-v1-widget"><code>lib::v1::widget</code></a> and <a href="#lib-v2-widget"><code>lib::v2::widget</code></a>. The nested inline namespace, named with the inline namespace around it, <a href="#lib-v3-nested"><code>lib::v3::nested</code></a>, and without it, <a href="#lib-v3-nested"><code>lib::nested</code></a>. The namespaces themselves, <a href="#lib-v1"><code>lib::v1</code></a>, <a href="#lib-v2"><code>lib::v2</code></a> and <a href="#lib-v3"><code>lib::v3</code></a>.</p>
+</div><!-- /description -->
+</div><!-- /symbol -->
+
+</div>
+<footer class="mrdocs-footer">
+<span>Created with <a href="https://www.mrdocs.com">MrDocs</a></span>
+</footer>
+</body>
+</html>

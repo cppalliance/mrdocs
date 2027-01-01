@@ -1,0 +1,7 @@
+# move: the members of the inline namespaces are documented in
+# the namespace around them, and an inline namespace with no members and no
+# documentation is removed like any other namespace with no members and no
+# documentation.
+inline-namespace-members: move
+warn-broken-ref: true
+warn-as-error: true

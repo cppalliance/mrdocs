@@ -1,0 +1,7 @@
+# copy: the members stay in the inline namespace, which gets a page of its
+# own, and the namespace around it lists them as well, so that the name
+# without the inline namespace is a member of both.
+inline-namespace-members: copy
+warn-broken-ref: true
+warn-as-error: true
+generator: [xml, html, adoc]

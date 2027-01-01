@@ -1,0 +1,6 @@
+# move: the overloads of the inline namespace are documented in
+# the namespace around it, in one set with the overload of that namespace.
+inline-namespace-members: move
+generator: [xml, adoc]
+warn-broken-ref: true
+warn-as-error: true

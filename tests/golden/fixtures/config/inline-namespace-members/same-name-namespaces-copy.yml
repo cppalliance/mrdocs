@@ -1,0 +1,7 @@
+# copy: as `keep`, and the namespace around the inline namespace lists the
+# namespace and the type of the inline namespace as well, next to the ones of
+# the same names that it holds.
+inline-namespace-members: copy
+generator: [xml, adoc]
+warn-broken-ref: true
+warn-as-error: true

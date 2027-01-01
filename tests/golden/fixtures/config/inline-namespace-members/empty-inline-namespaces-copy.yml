@@ -1,0 +1,6 @@
+# copy: as `keep`, and the namespace around the inline namespaces lists the
+# documented one as well, which has no members to copy.
+inline-namespace-members: copy
+generator: [xml, adoc]
+warn-broken-ref: true
+warn-as-error: true

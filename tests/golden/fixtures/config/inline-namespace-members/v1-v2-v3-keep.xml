@@ -1,0 +1,834 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mrdocs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://mrdocs.com/docs/mrdocs/master/_attachments/schemas/generators/mrdocs.rng">
+<namespace>
+  <anchor>index</anchor>
+  <kind>namespace</kind>
+  <id>4ZrjxJnU1LA5xSyrWMNuXTvSYKwt</id>
+  <extraction>regular</extraction>
+  <members>
+    <namespaces>3NcuJBjetYBRQhEMrDJaHBWhDZJw 3qdKhKhuYsvERYG8cY8KoqdRtpz6</namespaces>
+    <functions>onw7WtuU7uUjyXsiumY3M8NeYyw m5rjAW9ENAUa7UuAwdMN1x2tqyr</functions>
+  </members>
+</namespace>
+<namespace>
+  <name>a</name>
+  <anchor>a</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>v1-v2-v3.cpp</shortPath>
+        <sourcePath>v1-v2-v3.cpp</sourcePath>
+        <lineNumber>82</lineNumber>
+        <columnNumber>1</columnNumber>
+      </location>
+    </loc>
+  </loc>
+  <kind>namespace</kind>
+  <id>3NcuJBjetYBRQhEMrDJaHBWhDZJw</id>
+  <extraction>regular</extraction>
+  <parent>4ZrjxJnU1LA5xSyrWMNuXTvSYKwt</parent>
+  <members>
+    <namespaces>3FgyitpqBhapCxC3zcPimFyQ7hGX</namespaces>
+  </members>
+</namespace>
+<namespace>
+  <name>b</name>
+  <anchor>b</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>v1-v2-v3.cpp</shortPath>
+        <sourcePath>v1-v2-v3.cpp</sourcePath>
+        <lineNumber>85</lineNumber>
+        <columnNumber>1</columnNumber>
+        <documented/>
+      </location>
+    </loc>
+  </loc>
+  <kind>namespace</kind>
+  <id>3FgyitpqBhapCxC3zcPimFyQ7hGX</id>
+  <extraction>regular</extraction>
+  <parent>3NcuJBjetYBRQhEMrDJaHBWhDZJw</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>An inline namespace inside a namespace that is not inline.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <isInline/>
+  <members>
+    <namespaces>2CXWm8WP1rMJ9ZLz4Y7fbYAUxqkg</namespaces>
+  </members>
+</namespace>
+<namespace>
+  <name>c</name>
+  <anchor>c</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>v1-v2-v3.cpp</shortPath>
+        <sourcePath>v1-v2-v3.cpp</sourcePath>
+        <lineNumber>88</lineNumber>
+        <columnNumber>1</columnNumber>
+        <documented/>
+      </location>
+    </loc>
+  </loc>
+  <kind>namespace</kind>
+  <id>2CXWm8WP1rMJ9ZLz4Y7fbYAUxqkg</id>
+  <extraction>regular</extraction>
+  <parent>3FgyitpqBhapCxC3zcPimFyQ7hGX</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>A namespace inside the inline namespace.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <members>
+    <records>En1B5RHGyD9a2WrvUTai19JBhvJ</records>
+  </members>
+</namespace>
+<record>
+  <name>x</name>
+  <anchor>x</anchor>
+  <loc>
+    <defLoc>
+      <shortPath>v1-v2-v3.cpp</shortPath>
+      <sourcePath>v1-v2-v3.cpp</sourcePath>
+      <lineNumber>92</lineNumber>
+      <columnNumber>1</columnNumber>
+      <documented/>
+    </defLoc>
+  </loc>
+  <kind>record</kind>
+  <id>En1B5RHGyD9a2WrvUTai19JBhvJ</id>
+  <extraction>regular</extraction>
+  <parent>2CXWm8WP1rMJ9ZLz4Y7fbYAUxqkg</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>A type of a namespace that an inline namespace holds.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <keyKind>struct</keyKind>
+</record>
+<namespace>
+  <name>lib</name>
+  <anchor>lib</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>v1-v2-v3.cpp</shortPath>
+        <sourcePath>v1-v2-v3.cpp</sourcePath>
+        <lineNumber>5</lineNumber>
+        <columnNumber>1</columnNumber>
+      </location>
+    </loc>
+  </loc>
+  <kind>namespace</kind>
+  <id>3qdKhKhuYsvERYG8cY8KoqdRtpz6</id>
+  <extraction>regular</extraction>
+  <parent>4ZrjxJnU1LA5xSyrWMNuXTvSYKwt</parent>
+  <members>
+    <namespaces>haZJhQZtJ8ArfVACttGyHDGV34W 35t23EYMTh5igSeYPYFQL4TPxdF3 37vmTTRkpCBm7xEULnT2KNvtoVhE</namespaces>
+    <functions>41QZfcypyoNQSCoSzoyZR2fDh6gr</functions>
+  </members>
+</namespace>
+<namespace>
+  <name>v1</name>
+  <anchor>v1</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>v1-v2-v3.cpp</shortPath>
+        <sourcePath>v1-v2-v3.cpp</sourcePath>
+        <lineNumber>8</lineNumber>
+        <columnNumber>1</columnNumber>
+        <documented/>
+      </location>
+    </loc>
+  </loc>
+  <kind>namespace</kind>
+  <id>haZJhQZtJ8ArfVACttGyHDGV34W</id>
+  <extraction>regular</extraction>
+  <parent>3qdKhKhuYsvERYG8cY8KoqdRtpz6</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>A namespace that is not inline.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <members>
+    <records>3q9jTR2yNJXx4B3CLgoMt6Box66G</records>
+  </members>
+</namespace>
+<record>
+  <name>widget</name>
+  <anchor>widget</anchor>
+  <loc>
+    <defLoc>
+      <shortPath>v1-v2-v3.cpp</shortPath>
+      <sourcePath>v1-v2-v3.cpp</sourcePath>
+      <lineNumber>12</lineNumber>
+      <columnNumber>1</columnNumber>
+      <documented/>
+    </defLoc>
+  </loc>
+  <kind>record</kind>
+  <id>3q9jTR2yNJXx4B3CLgoMt6Box66G</id>
+  <extraction>regular</extraction>
+  <parent>haZJhQZtJ8ArfVACttGyHDGV34W</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>A type of the namespace that is not inline.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <keyKind>struct</keyKind>
+</record>
+<namespace>
+  <name>v2</name>
+  <anchor>v2</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>v1-v2-v3.cpp</shortPath>
+        <sourcePath>v1-v2-v3.cpp</sourcePath>
+        <lineNumber>19</lineNumber>
+        <columnNumber>1</columnNumber>
+        <documented/>
+      </location>
+    </loc>
+  </loc>
+  <kind>namespace</kind>
+  <id>35t23EYMTh5igSeYPYFQL4TPxdF3</id>
+  <extraction>regular</extraction>
+  <parent>3qdKhKhuYsvERYG8cY8KoqdRtpz6</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>A namespace that is not inline.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <members>
+    <records>4GhfY5xBCJeAyS89uVTM9DME4NVa</records>
+  </members>
+</namespace>
+<record>
+  <name>widget</name>
+  <anchor>widget</anchor>
+  <loc>
+    <defLoc>
+      <shortPath>v1-v2-v3.cpp</shortPath>
+      <sourcePath>v1-v2-v3.cpp</sourcePath>
+      <lineNumber>23</lineNumber>
+      <columnNumber>1</columnNumber>
+      <documented/>
+    </defLoc>
+  </loc>
+  <kind>record</kind>
+  <id>4GhfY5xBCJeAyS89uVTM9DME4NVa</id>
+  <extraction>regular</extraction>
+  <parent>35t23EYMTh5igSeYPYFQL4TPxdF3</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>A type of the namespace that is not inline.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <keyKind>struct</keyKind>
+</record>
+<namespace>
+  <name>v3</name>
+  <anchor>v3</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>v1-v2-v3.cpp</shortPath>
+        <sourcePath>v1-v2-v3.cpp</sourcePath>
+        <lineNumber>30</lineNumber>
+        <columnNumber>1</columnNumber>
+        <documented/>
+      </location>
+    </loc>
+  </loc>
+  <kind>namespace</kind>
+  <id>37vmTTRkpCBm7xEULnT2KNvtoVhE</id>
+  <extraction>regular</extraction>
+  <parent>3qdKhKhuYsvERYG8cY8KoqdRtpz6</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>The inline namespace: its members are members of </literal>
+        </text>
+        <code>
+          <kind>code</kind>
+          <children>
+            <text>
+              <kind>text</kind>
+              <literal>lib</literal>
+            </text>
+          </children>
+        </code>
+        <text>
+          <kind>text</kind>
+          <literal> too.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <isInline/>
+  <members>
+    <namespaces>4J3TAEQ6ZDYzxPGBt55QrnwHyKYY</namespaces>
+    <records>R7kWWNqt79StLSjTsqYQtWwJxEo</records>
+  </members>
+</namespace>
+<namespace>
+  <name>nested</name>
+  <anchor>nested</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>v1-v2-v3.cpp</shortPath>
+        <sourcePath>v1-v2-v3.cpp</sourcePath>
+        <lineNumber>42</lineNumber>
+        <columnNumber>1</columnNumber>
+        <documented/>
+      </location>
+    </loc>
+  </loc>
+  <kind>namespace</kind>
+  <id>4J3TAEQ6ZDYzxPGBt55QrnwHyKYY</id>
+  <extraction>regular</extraction>
+  <parent>37vmTTRkpCBm7xEULnT2KNvtoVhE</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>An inline namespace inside the inline namespace.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <isInline/>
+  <members>
+    <records>3k7R7oBezupC7SZ4j5DZJzxDj6iH</records>
+  </members>
+</namespace>
+<record>
+  <name>x</name>
+  <anchor>x</anchor>
+  <loc>
+    <defLoc>
+      <shortPath>v1-v2-v3.cpp</shortPath>
+      <sourcePath>v1-v2-v3.cpp</sourcePath>
+      <lineNumber>49</lineNumber>
+      <columnNumber>1</columnNumber>
+      <documented/>
+    </defLoc>
+  </loc>
+  <kind>record</kind>
+  <id>3k7R7oBezupC7SZ4j5DZJzxDj6iH</id>
+  <extraction>regular</extraction>
+  <parent>4J3TAEQ6ZDYzxPGBt55QrnwHyKYY</parent>
+  <doc>
+    <document>
+      <paragraph>
+        <kind>paragraph</kind>
+        <children>
+          <text>
+            <kind>text</kind>
+            <literal>Named with the inline namespace around it, </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>nested::x</literal>
+            <id>3k7R7oBezupC7SZ4j5DZJzxDj6iH</id>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal>, and without it, </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>x</literal>
+            <id>3k7R7oBezupC7SZ4j5DZJzxDj6iH</id>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal>, which is the same type.</literal>
+          </text>
+        </children>
+      </paragraph>
+    </document>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>A type of the nested inline namespace.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <keyKind>struct</keyKind>
+</record>
+<record>
+  <name>widget</name>
+  <anchor>widget</anchor>
+  <loc>
+    <defLoc>
+      <shortPath>v1-v2-v3.cpp</shortPath>
+      <sourcePath>v1-v2-v3.cpp</sourcePath>
+      <lineNumber>37</lineNumber>
+      <columnNumber>1</columnNumber>
+      <documented/>
+    </defLoc>
+  </loc>
+  <kind>record</kind>
+  <id>R7kWWNqt79StLSjTsqYQtWwJxEo</id>
+  <extraction>regular</extraction>
+  <parent>37vmTTRkpCBm7xEULnT2KNvtoVhE</parent>
+  <doc>
+    <document>
+      <paragraph>
+        <kind>paragraph</kind>
+        <children>
+          <text>
+            <kind>text</kind>
+            <literal>Named with the inline namespace, </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>v3::widget</literal>
+            <id>R7kWWNqt79StLSjTsqYQtWwJxEo</id>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal>, and without it, </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>widget</literal>
+            <id>R7kWWNqt79StLSjTsqYQtWwJxEo</id>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal>, which is the same type.</literal>
+          </text>
+        </children>
+      </paragraph>
+    </document>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>A type of the inline namespace.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <keyKind>struct</keyKind>
+</record>
+<function>
+  <name>inside</name>
+  <anchor>inside</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>v1-v2-v3.cpp</shortPath>
+        <sourcePath>v1-v2-v3.cpp</sourcePath>
+        <lineNumber>65</lineNumber>
+        <columnNumber>1</columnNumber>
+        <documented/>
+      </location>
+    </loc>
+  </loc>
+  <kind>function</kind>
+  <id>41QZfcypyoNQSCoSzoyZR2fDh6gr</id>
+  <extraction>regular</extraction>
+  <parent>3qdKhKhuYsvERYG8cY8KoqdRtpz6</parent>
+  <doc>
+    <document>
+      <paragraph>
+        <kind>paragraph</kind>
+        <children>
+          <text>
+            <kind>text</kind>
+            <literal>The namespaces, </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>v1</literal>
+            <id>haZJhQZtJ8ArfVACttGyHDGV34W</id>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal>, </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>v2</literal>
+            <id>35t23EYMTh5igSeYPYFQL4TPxdF3</id>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal> and </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>v3</literal>
+            <id>37vmTTRkpCBm7xEULnT2KNvtoVhE</id>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal>. The type of the inline namespace, named with it, </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>v3::widget</literal>
+            <id>R7kWWNqt79StLSjTsqYQtWwJxEo</id>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal>, and without it, </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>widget</literal>
+            <id>R7kWWNqt79StLSjTsqYQtWwJxEo</id>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal>. The types of the namespaces that are not inline, which keep the name of the namespace: </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>v1::widget</literal>
+            <id>3q9jTR2yNJXx4B3CLgoMt6Box66G</id>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal> and </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>v2::widget</literal>
+            <id>4GhfY5xBCJeAyS89uVTM9DME4NVa</id>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal>. The nested inline namespace, </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>nested</literal>
+            <id>4J3TAEQ6ZDYzxPGBt55QrnwHyKYY</id>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal>, and its type, </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>nested::x</literal>
+            <id>3k7R7oBezupC7SZ4j5DZJzxDj6iH</id>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal>.</literal>
+          </text>
+        </children>
+      </paragraph>
+    </document>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>A function of the namespace.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <returnType>
+    <named>
+      <kind>named</kind>
+      <name>
+        <identifier>
+          <kind>identifier</kind>
+          <identifier>void</identifier>
+        </identifier>
+      </name>
+      <fundamentalType>void</fundamentalType>
+    </named>
+  </returnType>
+  <funcClass>normal</funcClass>
+</function>
+<function>
+  <name>nested</name>
+  <anchor>nested</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>v1-v2-v3.cpp</shortPath>
+        <sourcePath>v1-v2-v3.cpp</sourcePath>
+        <lineNumber>108</lineNumber>
+        <columnNumber>1</columnNumber>
+        <documented/>
+      </location>
+    </loc>
+  </loc>
+  <kind>function</kind>
+  <id>onw7WtuU7uUjyXsiumY3M8NeYyw</id>
+  <extraction>regular</extraction>
+  <parent>4ZrjxJnU1LA5xSyrWMNuXTvSYKwt</parent>
+  <doc>
+    <document>
+      <paragraph>
+        <kind>paragraph</kind>
+        <children>
+          <text>
+            <kind>text</kind>
+            <literal>A type of a namespace that an inline namespace holds, named with the inline namespace, </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>a::b::c::x</literal>
+            <id>En1B5RHGyD9a2WrvUTai19JBhvJ</id>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal>, and without it, </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>a::c::x</literal>
+            <id>En1B5RHGyD9a2WrvUTai19JBhvJ</id>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal>. The namespaces themselves, </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>a::b</literal>
+            <id>3FgyitpqBhapCxC3zcPimFyQ7hGX</id>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal> and </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>a::c</literal>
+            <id>2CXWm8WP1rMJ9ZLz4Y7fbYAUxqkg</id>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal>.</literal>
+          </text>
+        </children>
+      </paragraph>
+    </document>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>A function of the global namespace.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <returnType>
+    <named>
+      <kind>named</kind>
+      <name>
+        <identifier>
+          <kind>identifier</kind>
+          <identifier>void</identifier>
+        </identifier>
+      </name>
+      <fundamentalType>void</fundamentalType>
+    </named>
+  </returnType>
+  <funcClass>normal</funcClass>
+</function>
+<function>
+  <name>outside</name>
+  <anchor>outside</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>v1-v2-v3.cpp</shortPath>
+        <sourcePath>v1-v2-v3.cpp</sourcePath>
+        <lineNumber>79</lineNumber>
+        <columnNumber>1</columnNumber>
+        <documented/>
+      </location>
+    </loc>
+  </loc>
+  <kind>function</kind>
+  <id>m5rjAW9ENAUa7UuAwdMN1x2tqyr</id>
+  <extraction>regular</extraction>
+  <parent>4ZrjxJnU1LA5xSyrWMNuXTvSYKwt</parent>
+  <doc>
+    <document>
+      <paragraph>
+        <kind>paragraph</kind>
+        <children>
+          <text>
+            <kind>text</kind>
+            <literal>The type of the inline namespace, named with it, </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>lib::v3::widget</literal>
+            <id>R7kWWNqt79StLSjTsqYQtWwJxEo</id>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal>, and without it, </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>lib::widget</literal>
+            <id>R7kWWNqt79StLSjTsqYQtWwJxEo</id>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal>. The types of the namespaces that are not inline, </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>lib::v1::widget</literal>
+            <id>3q9jTR2yNJXx4B3CLgoMt6Box66G</id>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal> and </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>lib::v2::widget</literal>
+            <id>4GhfY5xBCJeAyS89uVTM9DME4NVa</id>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal>. The nested inline namespace, named with the inline namespace around it, </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>lib::v3::nested</literal>
+            <id>4J3TAEQ6ZDYzxPGBt55QrnwHyKYY</id>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal>, and without it, </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>lib::nested</literal>
+            <id>4J3TAEQ6ZDYzxPGBt55QrnwHyKYY</id>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal>. The namespaces themselves, </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>lib::v1</literal>
+            <id>haZJhQZtJ8ArfVACttGyHDGV34W</id>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal>, </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>lib::v2</literal>
+            <id>35t23EYMTh5igSeYPYFQL4TPxdF3</id>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal> and </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>lib::v3</literal>
+            <id>37vmTTRkpCBm7xEULnT2KNvtoVhE</id>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal>.</literal>
+          </text>
+        </children>
+      </paragraph>
+    </document>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>A function of the global namespace.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <returnType>
+    <named>
+      <kind>named</kind>
+      <name>
+        <identifier>
+          <kind>identifier</kind>
+          <identifier>void</identifier>
+        </identifier>
+      </name>
+      <fundamentalType>void</fundamentalType>
+    </named>
+  </returnType>
+  <funcClass>normal</funcClass>
+</function>
+</mrdocs>

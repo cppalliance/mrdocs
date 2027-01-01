@@ -1,0 +1,152 @@
+= Reference
+:mrdocs:
+
+[#index]
+== Global namespace
+
+=== Namespaces
+
+[cols="1"]
+|===
+| Name
+| link:#lib[`lib`] 
+|===
+
+
+[#lib]
+== lib
+
+=== Namespaces
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#lib-v3[`v3`]  [.small]#[inline]#
+| The inline namespace of the library&colon; its members are members of `lib` too&period;
+|===
+
+
+=== Functions
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#lib-f[`f`] 
+| A function of the namespace around the inline namespace&period;
+| link:#lib-v3-f-03[`f`]  [.small]#[v3]#
+| An overload of the function of the same name&period;
+| link:#lib-v3-g[`g`]  [.small]#[v3]#
+| A function of the inline namespace&period;
+|===
+
+
+[#lib-v3]
+== link:#lib[lib]::v3
+
+The inline namespace of the library&colon; its members are members of `lib` too&period;
+
+=== Functions
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#lib-v3-f-03[`f`] 
+| An overload of the function of the same name&period;
+| link:#lib-v3-g[`g`] 
+| A function of the inline namespace&period;
+|===
+
+
+[#lib-v3-f-03]
+== link:#lib[lib]::link:#lib-v3[v3]::f
+
+An overload of the function of the same name&period;
+
+=== Synopses
+
+Declared in `&lt;overloads&period;cpp&gt;`
+
+An overload of the function of the same name&period;
+
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+void
+link:#lib-v3-f-0a[f](char);
+----
+
+[.small]#link:#lib-v3-f-0a[_» more&period;&period;&period;_]#
+
+An overload of the function of the same name&period;
+
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+void
+link:#lib-v3-f-0c[f](double);
+----
+
+[.small]#link:#lib-v3-f-0c[_» more&period;&period;&period;_]#
+
+[#lib-v3-f-0a]
+== link:#lib[lib]::link:#lib-v3[v3]::f
+
+An overload of the function of the same name&period;
+
+=== Synopsis
+
+Declared in `&lt;overloads&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+void
+f(char);
+----
+
+[#lib-v3-f-0c]
+== link:#lib[lib]::link:#lib-v3[v3]::f
+
+An overload of the function of the same name&period;
+
+=== Synopsis
+
+Declared in `&lt;overloads&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+void
+f(double);
+----
+
+[#lib-v3-g]
+== link:#lib[lib]::link:#lib-v3[v3]::g
+
+A function of the inline namespace&period;
+
+=== Synopsis
+
+Declared in `&lt;overloads&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+void
+g();
+----
+
+[#lib-f]
+== link:#lib[lib]::f
+
+A function of the namespace around the inline namespace&period;
+
+=== Synopsis
+
+Declared in `&lt;overloads&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+void
+f(int);
+----
+
+
+[.small]#Created with https://www.mrdocs.com[MrDocs]#

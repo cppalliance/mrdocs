@@ -73,47 +73,19 @@ templateParameterAsText(
 std::string
 functionParametersAsText(FunctionSymbol const& function);
 
-/*  Return the name of a symbol with its template arguments.
-
-    The specialization `box<int>` has the `Name` `box`, and this returns
-    `box<int>`. An explicit specialization with no arguments gives `list<>`.
-
-    @param symbol The symbol.
-*/
-std::string
-nameWithTemplateArguments(Symbol const& symbol);
-
-/*  Return the qualified name of a symbol, with the template arguments of each scope.
-
-    The member `get_int` of `lib::box<int>` gives `lib::box<int>::get_int`,
-    and the primary template gives `lib::box::get_int`. The global namespace
-    gives an empty text.
-
-    @param corpus The corpus with the symbol.
-    @param symbol The symbol.
-*/
-std::string
-qualifiedNameWithTemplateArguments(
-    Corpus const& corpus, Symbol const& symbol);
-
 /*  Return the name of a base class, qualified from the global namespace.
 
     # Example
     @code{.cpp}
     namespace lib {
     template <class T> struct box {};
-    using int_box = box<int>;
-    struct derived : int_box {};
+    template <class T> using boxed = box<T>;
+    struct derived : boxed<int> {};
     }
     @endcode
 
     The base of `derived` gives `lib::box<int>`. A reader of the tagfile looks
-    for that class, and has no members for the alias `lib::int_box`.
-
-    # Alias templates
-    With `template <class T> using boxed = box<T>`, a base `boxed<int>` gives
-    `lib::boxed<int>`. The corpus has the type of the alias as `box<T>`,
-    without the arguments.
+    for that class, and has no members for the alias `lib::boxed<int>`.
 
     # Classes that are not in the corpus
     With `using text = std::string` in `lib`, a base `text` gives `lib::text`
@@ -125,6 +97,26 @@ qualifiedNameWithTemplateArguments(
 */
 std::string
 baseClassAsText(Corpus const& corpus, BaseInfo const& base);
+
+/*  Return the qualified name of a member of a namespace or of its inline namespaces.
+
+    # Example
+    @code{.cpp}
+    namespace lib {
+    inline namespace v3 { struct late {}; }
+    }
+    @endcode
+
+    With `lib` as the scope, `late` gives `lib::late`. With `v3` as the scope,
+    it gives `lib::v3::late`.
+
+    @param corpus The corpus with both symbols.
+    @param member The member.
+    @param scope The namespace or the class that `member` is a member of.
+*/
+std::string
+nameAsPotentiallyInlinedMemberOf(
+    Corpus const& corpus, Symbol const& member, Symbol const& scope);
 
 } // mrdocs::detail
 

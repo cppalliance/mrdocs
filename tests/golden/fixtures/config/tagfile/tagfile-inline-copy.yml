@@ -1,0 +1,7 @@
+multipage: true
+generator: html
+tagfile: reference.tag.xml
+# copy: the tagfile has a compound for the inline namespace, with the members
+# in it, and the namespace around it lists both the inline namespace and the
+# members, which is what Doxygen writes.
+inline-namespace-members: copy

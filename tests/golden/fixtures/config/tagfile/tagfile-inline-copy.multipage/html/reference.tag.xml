@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<tagfile>
+<compound kind="namespace">
+  <name>lib</name>
+  <filename>lib.html</filename>
+  <namespace>lib::nested</namespace>
+  <namespace>lib::v3</namespace>
+  <class kind="struct">lib::widget</class>
+  <class kind="struct">lib::x</class>
+</compound>
+<compound kind="namespace">
+  <name>lib::v1</name>
+  <filename>lib/v1.html</filename>
+  <class kind="struct">lib::v1::widget</class>
+</compound>
+<compound kind="struct">
+  <name>lib::v1::widget</name>
+  <filename>lib/v1/widget.html</filename>
+</compound>
+<compound kind="namespace">
+  <name>lib::v2</name>
+  <filename>lib/v2.html</filename>
+  <class kind="struct">lib::v2::widget</class>
+</compound>
+<compound kind="struct">
+  <name>lib::v2::widget</name>
+  <filename>lib/v2/widget.html</filename>
+</compound>
+<compound kind="namespace">
+  <name>lib::v3</name>
+  <filename>lib/v3.html</filename>
+  <namespace>lib::v3::nested</namespace>
+  <class kind="struct">lib::v3::widget</class>
+  <class kind="struct">lib::v3::x</class>
+</compound>
+<compound kind="namespace">
+  <name>lib::v3::nested</name>
+  <filename>lib/v3/nested.html</filename>
+  <class kind="struct">lib::v3::nested::x</class>
+</compound>
+<compound kind="struct">
+  <name>lib::v3::nested::x</name>
+  <filename>lib/v3/nested/x.html</filename>
+</compound>
+<compound kind="struct">
+  <name>lib::v3::widget</name>
+  <filename>lib/v3/widget.html</filename>
+</compound>
+</tagfile>

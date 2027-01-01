@@ -1,0 +1,7 @@
+# copy: as `keep`, and the namespace around the inline namespace lists the
+# member as well, which stays implementation-defined there.
+inline-namespace-members: copy
+implementation-defined: [lib::impl]
+generator: [xml, adoc]
+warn-broken-ref: true
+warn-as-error: true

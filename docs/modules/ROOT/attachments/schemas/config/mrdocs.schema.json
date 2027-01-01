@@ -424,6 +424,16 @@
       ],
       "title": "Determine how derived classes inherit hidden friends of base classes"
     },
+    "inline-namespace-members": {
+      "default": "keep",
+      "description": "Determine where the members of an inline namespace are documented. When set to `move`, the members are documented in the enclosing namespace, and the inline namespace itself has no page. A member with a name that is ambiguous in the enclosing namespace is not documented, and MrDocs warns about it. When set to `keep`, the members stay in the inline namespace, which gets a page of its own, and the page of the enclosing namespace lists only the inline namespace. When set to `copy`, the members stay in the inline namespace and the enclosing namespace lists them too, so a name without the inline namespace also resolves. Under `move`, the inline namespace has no name in the documentation, so a reference to `lib::v2` or `lib::v2::f` finds nothing. Under `keep` and `copy`, a reference can name the inline namespace, and the tagfile MrDocs writes lists the inline namespace and the hoisted names of its members, so another documentation set can link to a member with either spelling. Under `move` the inline namespace has no page, so the tagfile lists only the hoisted names. The tables of the pages mark an inline namespace with `[inline]`. Under `copy`, a member listed in an enclosing namespace carries the name of the inline namespace that declares it, such as `[v2022]`.",
+      "enum": [
+        "move",
+        "keep",
+        "copy"
+      ],
+      "title": "Determine where the members of an inline namespace are documented"
+    },
     "input": {
       "default": [
         "<source-root>/."

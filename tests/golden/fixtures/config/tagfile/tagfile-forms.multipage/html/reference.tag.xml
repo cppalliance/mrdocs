@@ -211,35 +211,35 @@
 </compound>
 <compound kind="struct">
   <name>lib::fm</name>
-  <filename>lib/fm-0b.html</filename>
+  <filename>lib/fm-0d.html</filename>
   <templarg>class T</templarg>
   <templarg>class C</templarg>
   <member kind="function">
     <type>void</type>
     <name>prim</name>
-    <anchorfile>lib/fm-0b/prim.html</anchorfile>
+    <anchorfile>lib/fm-0d/prim.html</anchorfile>
     <anchor/>
     <arglist>()</arglist>
   </member>
 </compound>
 <compound kind="struct">
   <name>lib::fm&lt;tag_a&gt;</name>
-  <filename>lib/fm-03.html</filename>
+  <filename>lib/fm-07.html</filename>
   <member kind="function">
     <type>void</type>
     <name>fa</name>
-    <anchorfile>lib/fm-03/fa.html</anchorfile>
+    <anchorfile>lib/fm-07/fa.html</anchorfile>
     <anchor/>
     <arglist>()</arglist>
   </member>
 </compound>
 <compound kind="struct">
   <name>lib::fm&lt;tag_b&gt;</name>
-  <filename>lib/fm-05.html</filename>
+  <filename>lib/fm-0f.html</filename>
   <member kind="function">
     <type>void</type>
     <name>fb</name>
-    <anchorfile>lib/fm-05/fb.html</anchorfile>
+    <anchorfile>lib/fm-0f/fb.html</anchorfile>
     <anchor/>
     <arglist>()</arglist>
   </member>

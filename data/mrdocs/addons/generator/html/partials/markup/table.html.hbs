@@ -33,6 +33,6 @@
 <tr>{{#each headers}}<th>{{this}}</th>{{/each}}</tr>
 </thead>
 {{/if}}<tbody>
-{{#each items as | item |}}<tr>{{#each ../columns as | column_spec |}}<td>{{> markup/cell (lookup item column_spec)}}</td>{{/each}}</tr>
+{{#each items as | item |}}<tr>{{#each ../columns as | column_spec |}}<td>{{> markup/cell (lookup item column_spec) listingNamespace=../../listingNamespace}}</td>{{/each}}</tr>
 {{/each}}</tbody>
 </table>

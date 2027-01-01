@@ -1,0 +1,305 @@
+= Reference
+:mrdocs:
+
+[#index]
+== Global namespace
+
+=== Namespaces
+
+[cols="1"]
+|===
+| Name
+| link:#a[`a`] 
+| link:#lib[`lib`] 
+|===
+
+
+=== Functions
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#nested[`nested`] 
+| A function of the global namespace&period;
+| link:#outside[`outside`] 
+| A function of the global namespace&period;
+|===
+
+
+[#a]
+== a
+
+=== Namespaces
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#a-b[`b`]  [.small]#[inline]#
+| An inline namespace inside a namespace that is not inline&period;
+|===
+
+
+[#a-b]
+== link:#a[a]::b
+
+An inline namespace inside a namespace that is not inline&period;
+
+=== Namespaces
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#a-b-c[`c`] 
+| A namespace inside the inline namespace&period;
+|===
+
+
+[#a-b-c]
+== link:#a[a]::link:#a-b[b]::c
+
+A namespace inside the inline namespace&period;
+
+=== Types
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#a-b-c-x[`x`] 
+| A type of a namespace that an inline namespace holds&period;
+|===
+
+
+[#a-b-c-x]
+== link:#a[a]::link:#a-b[b]::link:#a-b-c[c]::x
+
+A type of a namespace that an inline namespace holds&period;
+
+=== Synopsis
+
+Declared in `&lt;v1&hyphen;v2&hyphen;v3&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+struct x;
+----
+
+[#lib]
+== lib
+
+=== Namespaces
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#lib-v1[`v1`] 
+| A namespace that is not inline&period;
+| link:#lib-v2[`v2`] 
+| A namespace that is not inline&period;
+| link:#lib-v3[`v3`]  [.small]#[inline]#
+| The inline namespace&colon; its members are members of `lib` too&period;
+|===
+
+
+=== Functions
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#lib-inside[`inside`] 
+| A function of the namespace&period;
+|===
+
+
+[#lib-v1]
+== link:#lib[lib]::v1
+
+A namespace that is not inline&period;
+
+=== Types
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#lib-v1-widget[`widget`] 
+| A type of the namespace that is not inline&period;
+|===
+
+
+[#lib-v1-widget]
+== link:#lib[lib]::link:#lib-v1[v1]::widget
+
+A type of the namespace that is not inline&period;
+
+=== Synopsis
+
+Declared in `&lt;v1&hyphen;v2&hyphen;v3&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+struct widget;
+----
+
+[#lib-v2]
+== link:#lib[lib]::v2
+
+A namespace that is not inline&period;
+
+=== Types
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#lib-v2-widget[`widget`] 
+| A type of the namespace that is not inline&period;
+|===
+
+
+[#lib-v2-widget]
+== link:#lib[lib]::link:#lib-v2[v2]::widget
+
+A type of the namespace that is not inline&period;
+
+=== Synopsis
+
+Declared in `&lt;v1&hyphen;v2&hyphen;v3&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+struct widget;
+----
+
+[#lib-v3]
+== link:#lib[lib]::v3
+
+The inline namespace&colon; its members are members of `lib` too&period;
+
+=== Namespaces
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#lib-v3-nested[`nested`]  [.small]#[inline]#
+| An inline namespace inside the inline namespace&period;
+|===
+
+
+=== Types
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#lib-v3-widget[`widget`] 
+| A type of the inline namespace&period;
+|===
+
+
+[#lib-v3-nested]
+== link:#lib[lib]::link:#lib-v3[v3]::nested
+
+An inline namespace inside the inline namespace&period;
+
+=== Types
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#lib-v3-nested-x[`x`] 
+| A type of the nested inline namespace&period;
+|===
+
+
+[#lib-v3-nested-x]
+== link:#lib[lib]::link:#lib-v3[v3]::link:#lib-v3-nested[nested]::x
+
+A type of the nested inline namespace&period;
+
+=== Synopsis
+
+Declared in `&lt;v1&hyphen;v2&hyphen;v3&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+struct x;
+----
+
+=== Description
+
+Named with the inline namespace around it, `nested&colon;&colon;x`, and without it, `x`, which is the same type&period;
+
+[#lib-v3-widget]
+== link:#lib[lib]::link:#lib-v3[v3]::widget
+
+A type of the inline namespace&period;
+
+=== Synopsis
+
+Declared in `&lt;v1&hyphen;v2&hyphen;v3&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+struct widget;
+----
+
+=== Description
+
+Named with the inline namespace, `v3&colon;&colon;widget`, and without it, `widget`, which is the same type&period;
+
+[#lib-inside]
+== link:#lib[lib]::inside
+
+A function of the namespace&period;
+
+=== Synopsis
+
+Declared in `&lt;v1&hyphen;v2&hyphen;v3&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+void
+inside();
+----
+
+=== Description
+
+The namespaces, link:#lib-v1[`v1`], link:#lib-v2[`v2`] and link:#lib-v3[`v3`]&period; The type of the inline namespace, named with it, link:#lib-v3-widget[`v3&colon;&colon;widget`], and without it, link:#lib-v3-widget[`widget`]&period; The types of the namespaces that are not inline, which keep the name of the namespace&colon; link:#lib-v1-widget[`v1&colon;&colon;widget`] and link:#lib-v2-widget[`v2&colon;&colon;widget`]&period; The nested inline namespace, link:#lib-v3-nested[`nested`], and its type, link:#lib-v3-nested-x[`nested&colon;&colon;x`]&period;
+
+[#nested]
+== nested
+
+A function of the global namespace&period;
+
+=== Synopsis
+
+Declared in `&lt;v1&hyphen;v2&hyphen;v3&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+void
+nested();
+----
+
+=== Description
+
+A type of a namespace that an inline namespace holds, named with the inline namespace, link:#a-b-c-x[`a&colon;&colon;b&colon;&colon;c&colon;&colon;x`], and without it, link:#a-b-c-x[`a&colon;&colon;c&colon;&colon;x`]&period; The namespaces themselves, link:#a-b[`a&colon;&colon;b`] and link:#a-b-c[`a&colon;&colon;c`]&period;
+
+[#outside]
+== outside
+
+A function of the global namespace&period;
+
+=== Synopsis
+
+Declared in `&lt;v1&hyphen;v2&hyphen;v3&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+void
+outside();
+----
+
+=== Description
+
+The type of the inline namespace, named with it, link:#lib-v3-widget[`lib&colon;&colon;v3&colon;&colon;widget`], and without it, link:#lib-v3-widget[`lib&colon;&colon;widget`]&period; The types of the namespaces that are not inline, link:#lib-v1-widget[`lib&colon;&colon;v1&colon;&colon;widget`] and link:#lib-v2-widget[`lib&colon;&colon;v2&colon;&colon;widget`]&period; The nested inline namespace, named with the inline namespace around it, link:#lib-v3-nested[`lib&colon;&colon;v3&colon;&colon;nested`], and without it, link:#lib-v3-nested[`lib&colon;&colon;nested`]&period; The namespaces themselves, link:#lib-v1[`lib&colon;&colon;v1`], link:#lib-v2[`lib&colon;&colon;v2`] and link:#lib-v3[`lib&colon;&colon;v3`]&period;
+
+
+[.small]#Created with https://www.mrdocs.com[MrDocs]#

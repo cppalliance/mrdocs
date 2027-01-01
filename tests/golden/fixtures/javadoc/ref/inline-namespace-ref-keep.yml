@@ -1,0 +1,6 @@
+# The copies of inline-namespace-ref.cpp set the option, so the outputs of the
+# three settings can be compared file by file.
+generator: [xml, adoc, html]
+inline-namespace-members: keep
+warn-broken-ref: true
+warn-as-error: true

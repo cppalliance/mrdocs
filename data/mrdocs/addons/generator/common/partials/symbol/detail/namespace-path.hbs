@@ -1,0 +1,16 @@
+{{!--
+    Renders the name of a namespace relative to a namespace around it, such
+    as `a::b`.
+
+    Expected Context: {Namespace Symbol} declared under `listingNamespace`
+
+    Parameters:
+        listingNamespace: the id of the namespace the name is relative to.
+
+    Example:
+        {{> symbol/detail/namespace-path symbol listingNamespace=id }}
+--}}
+{{~#if (and parent (ne parent listingNamespace))~}}
+{{~> symbol/detail/namespace-path (@root.mrdocs.corpus.get parent) listingNamespace=listingNamespace~}}::
+{{~/if~}}
+{{~name~}}
