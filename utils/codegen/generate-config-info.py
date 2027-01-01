@@ -453,7 +453,7 @@ def generate_config_schema_hpp(config):
             for [key, value] in option['filename-mapping'].items():
                 contents += f'{pad}    {{ {escape_as_cpp_string(key)}, {escape_as_cpp_string(value)} }},\n'
             contents += f'{pad}}},\n'
-        if 'default' in option:
+        if 'default' in option and not option.get('keeps-empty'):
             # Print option and its default
             cpp_default_value = to_cpp_default_value(option, False)
             # print the default in cpp
@@ -895,7 +895,10 @@ def generate_option_declaration(option, style=None):
     # Generate the declaration
     code_type = to_cpp_type(option) if style == 'cpp' else to_toolargs_type(option)
     contents += f'{code_type} {to_camel_case(option_name)}'
-    if style == 'cpp' and option["type"] in ['enum', 'bool', 'unsigned', 'int']:
+    # An option that keeps an empty value starts at its default, so that
+    # normalization has none to put in place of an empty one
+    if style == 'cpp' and (option["type"] in ['enum', 'bool', 'unsigned', 'int']
+                           or option.get('keeps-empty')):
         # Enums should be initialized in the hpp file
         cpp_default_value = to_cpp_default_value(option, True)
         if cpp_default_value:

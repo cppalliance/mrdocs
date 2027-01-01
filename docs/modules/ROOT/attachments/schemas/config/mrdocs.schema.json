@@ -332,7 +332,7 @@
         "type": "object"
       },
       "default": {},
-      "description": "An object whose keys are generator ids (for example, `adoc`, `html`, `xml`) and whose values are objects of settings for that generator. These settings typically take precedence over the top-level options for the same generator.",
+      "description": "An object whose keys are generator ids (for example, `adoc`, `html`, `xml`) and whose values are objects of settings for that generator. These settings typically take precedence over the top-level options for the same generator. A block can set `output` and `multipage`. The generators with templates (`adoc`, `html` and those of addons) write a tagfile, so their blocks can also set `tagfile`, and an empty value turns the tagfile off for that generator alone.",
       "title": "Per-generator settings keyed by generator id",
       "type": "object"
     },
@@ -737,8 +737,8 @@
       "type": "array"
     },
     "tagfile": {
-      "default": "<output-dir>/reference.tag.xml",
-      "description": "Specifies the full path (filename) where the generated tagfile should be saved. If left empty, no tagfile will be generated.",
+      "default": "reference.tag.xml",
+      "description": "Where the generated tagfile is saved. A relative value resolves against the output folder of each generator, so `tags/lib.tag.xml` with `output: out` writes `out/tags/lib.tag.xml`. An absolute value is used as given. When several generators run, an absolute value, or one that climbs out of the folder with `..`, would make them overwrite each other, so each writes the file name alone in its own folder. If left empty, no tagfile will be generated. A generator takes its own value in `generator-options`.",
       "title": "Path for the tagfile",
       "type": "string"
     },
