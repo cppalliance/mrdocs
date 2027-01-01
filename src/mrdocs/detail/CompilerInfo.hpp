@@ -9,8 +9,8 @@
 // Official repository: https://github.com/cppalliance/mrdocs
 //
 
-#ifndef MRDOCS_LIB_COMPILERINFO_HPP
-#define MRDOCS_LIB_COMPILERINFO_HPP
+#ifndef MRDOCS_LIB_DETAIL_COMPILERINFO_HPP
+#define MRDOCS_LIB_DETAIL_COMPILERINFO_HPP
 
 #include <mrdocs/ADT/Optional.hpp>
 #include <mrdocs/Support/Reporter.hpp>
@@ -23,7 +23,7 @@
 #include <vector>
 
 
-namespace mrdocs {
+namespace mrdocs::detail {
 
 /**
  * @brief Get the compiler verbose output.
@@ -152,7 +152,7 @@ getCompilersDefaultIncludeDir(
     bool useSystemLibc,
     report::Reporter& reporter);
 
-} // mrdocs
+} // mrdocs::detail
 
 
-#endif // MRDOCS_LIB_COMPILERINFO_HPP
+#endif // MRDOCS_LIB_DETAIL_COMPILERINFO_HPP

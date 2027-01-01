@@ -19,7 +19,7 @@ include::partial$workflow.adoc[]
 | `src/mrdocs/ConfigOptions.json` (the schema), `include/mrdocs/Config.hpp` and `src/mrdocs/Config.cpp` (loading), `tools/mrdocs/src/Main.cpp` (the command line)
 
 | Compilation database
-| `src/mrdocs/MrDocsCompilationDatabase.cpp`, `src/mrdocs/CompilationDatabaseBuilder.cpp`
+| `src/mrdocs/detail/MrDocsCompilationDatabase.cpp`, `src/mrdocs/detail/CompilationDatabaseBuilder.cpp`
 
 | Extraction
 | `src/mrdocs/AST/` (see <<extraction>>)
@@ -75,7 +75,7 @@ The worked case is `OverloadsFinalizer`, which folds overloaded functions into s
 
 . Create `<Name>Finalizer.hpp` and `<Name>Finalizer.cpp` beside the others. The build globs the directory, so no build file changes.
 . Give the class a `Corpus&` and a `Config const&`, both taken by the constructor.
-. Add a `build()` member that finds the global namespace with `corpus_.find(SymbolID::global)` and visits down from it, as `OverloadsFinalizer` does.
+. Add a `build()` member that finds the global namespace with `corpus_.get(SymbolID::global)` and visits down from it, as `OverloadsFinalizer` does.
 . Give `operator()` an overload for each kind of symbol you care about, and a no-op `operator()(Symbol&) {}` for the rest.
 . Add a block to `Corpus::finalize`, after the finalizers it depends on, that creates the finalizer and calls `build()`.
 . Guard that block with the option that enables it, as the block for `OverloadsFinalizer` does with `if (config.overloads)` in `Corpus.cpp`.

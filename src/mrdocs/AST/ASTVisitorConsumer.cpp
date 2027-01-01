@@ -32,7 +32,7 @@ HandleTranslationUnit(clang::ASTContext& Context)
         *sema_,
         macroDefs_);
     visitor.build();
-    ex_.report(std::move(visitor.results()), std::move(diags), std::move(visitor.undocumented()));
+    ex_.report(visitor.results(), std::move(diags), std::move(visitor.undocumented()));
 }
 
 } // mrdocs

@@ -27,6 +27,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 namespace mrdocs {
 
@@ -110,13 +111,20 @@ struct PluginTest
         BOOST_TEST(plugin.registerTransform("suffixer",
             [](TransformExtensionContext const& ctx) -> Expected<void>
             {
+                std::vector<SymbolID> widgets;
                 for (Symbol const& symbol : *ctx.corpus)
                 {
                     if (symbol.Name == "Widget")
                     {
-                        ctx.corpus->find(symbol.id)->Name +=
-                            std::string(ctx.params.get("suffix").getString());
+                        widgets.push_back(symbol.id);
                     }
+                }
+                std::string const suffix(ctx.params.get("suffix").getString());
+                for (SymbolID const& id : widgets)
+                {
+                    ctx.corpus->modify(id, [&](Symbol& symbol) {
+                        symbol.Name += suffix;
+                    });
                 }
                 return {};
             }).has_value());

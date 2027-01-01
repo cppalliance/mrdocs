@@ -9,17 +9,17 @@
 // Official repository: https://github.com/cppalliance/mrdocs
 //
 
-#ifndef MRDOCS_LIB_MRDOCSCOMPILATIONDATABASE_HPP
-#define MRDOCS_LIB_MRDOCSCOMPILATIONDATABASE_HPP
+#ifndef MRDOCS_LIB_DETAIL_MRDOCSCOMPILATIONDATABASE_HPP
+#define MRDOCS_LIB_DETAIL_MRDOCSCOMPILATIONDATABASE_HPP
 
-#include "Support/Filesystem/Temp.hpp"
+#include "../Support/Filesystem/Temp.hpp"
 #include <mrdocs/Config.hpp>
 #include <clang/Tooling/JSONCompilationDatabase.h>
 #include <llvm/ADT/StringMap.h>
 #include <vector>
 
 
-namespace mrdocs {
+namespace mrdocs::detail {
 
 /** A compilation database for MrDocs.
 
@@ -111,8 +111,8 @@ public:
     }
 };
 
-} // mrdocs
+} // mrdocs::detail
 
 
-#endif // MRDOCS_LIB_MRDOCSCOMPILATIONDATABASE_HPP
+#endif // MRDOCS_LIB_DETAIL_MRDOCSCOMPILATIONDATABASE_HPP
 

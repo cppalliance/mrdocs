@@ -31,7 +31,7 @@ listSubclasses(mrdocs::report::Reporter& report, mrdocs::Corpus const& corpus,
 {
     for (mrdocs::SymbolID const& id : record.Derived)
     {
-        auto const* child = corpus.find(id);
+        mrdocs::Optional<mrdocs::Symbol const&> const child = corpus.get(id);
         if (!child)
         {
             continue;

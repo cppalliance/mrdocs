@@ -9,14 +9,14 @@
 // Official repository: https://github.com/cppalliance/mrdocs
 //
 
-#ifndef MRDOCS_LIB_COMPILATIONDATABASEBUILDER_HPP
-#define MRDOCS_LIB_COMPILATIONDATABASEBUILDER_HPP
+#ifndef MRDOCS_LIB_DETAIL_COMPILATIONDATABASEBUILDER_HPP
+#define MRDOCS_LIB_DETAIL_COMPILATIONDATABASEBUILDER_HPP
 
 #include "MrDocsCompilationDatabase.hpp"
 #include <mrdocs/Config.hpp>
 
 
-namespace mrdocs {
+namespace mrdocs::detail {
 
 /** Build the compilation database described by the configuration.
 
@@ -29,7 +29,7 @@ generateCompilationDatabase(
     Config const& config,
     report::Reporter& reporter);
 
-} // mrdocs
+} // mrdocs::detail
 
 
-#endif // MRDOCS_LIB_COMPILATIONDATABASEBUILDER_HPP
+#endif // MRDOCS_LIB_DETAIL_COMPILATIONDATABASEBUILDER_HPP

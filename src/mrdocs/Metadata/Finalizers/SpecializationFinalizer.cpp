@@ -48,17 +48,21 @@ processRecord(RecordSymbol const& I)
     {
         return;
     }
-    Symbol* primary = corpus_.find(I.Template->Primary);
+    Optional<RecordSymbol const&> primary =
+        corpus_.get<RecordSymbol>(I.Template->Primary);
     if (!primary
-        || primary->Extraction != ExtractionMode::Regular
-        || !primary->isRecord())
+        || primary->Extraction != ExtractionMode::Regular)
     {
         return;
     }
-    primary->asRecordPtr()->Specializations.push_back(I.id);
-    Symbol* self = corpus_.find(I.id);
-    MRDOCS_ASSERT(self && self->isRecord());
-    self->asRecordPtr()->IsListedOnPrimary = true;
+    SymbolID const id = I.id;
+    corpus_.modify<RecordSymbol>(primary->id, [&](RecordSymbol& P) {
+        P.Specializations.push_back(id);
+    });
+    bool const found = corpus_.modify<RecordSymbol>(id, [](RecordSymbol& self) {
+        self.IsListedOnPrimary = true;
+    });
+    MRDOCS_ASSERT(found);
 }
 
 void
@@ -70,17 +74,21 @@ processFunction(FunctionSymbol const& I)
     {
         return;
     }
-    Symbol* primary = corpus_.find(I.Template->Primary);
+    Optional<FunctionSymbol const&> primary =
+        corpus_.get<FunctionSymbol>(I.Template->Primary);
     if (!primary
-        || primary->Extraction != ExtractionMode::Regular
-        || !primary->isFunction())
+        || primary->Extraction != ExtractionMode::Regular)
     {
         return;
     }
-    primary->asFunctionPtr()->Specializations.push_back(I.id);
-    Symbol* self = corpus_.find(I.id);
-    MRDOCS_ASSERT(self && self->isFunction());
-    self->asFunctionPtr()->IsListedOnPrimary = true;
+    SymbolID const id = I.id;
+    corpus_.modify<FunctionSymbol>(primary->id, [&](FunctionSymbol& P) {
+        P.Specializations.push_back(id);
+    });
+    bool const found = corpus_.modify<FunctionSymbol>(id, [](FunctionSymbol& self) {
+        self.IsListedOnPrimary = true;
+    });
+    MRDOCS_ASSERT(found);
 }
 
 void
@@ -92,40 +100,50 @@ processGuide(GuideSymbol const& I)
     {
         return;
     }
-    Symbol* deduced = corpus_.find(deducedId);
+    Optional<RecordSymbol const&> deduced = corpus_.get<RecordSymbol>(deducedId);
     if (!deduced
-        || deduced->Extraction != ExtractionMode::Regular
-        || !deduced->isRecord())
+        || deduced->Extraction != ExtractionMode::Regular)
     {
         return;
     }
-    deduced->asRecordPtr()->DeductionGuides.push_back(I.id);
+    SymbolID const id = I.id;
+    corpus_.modify<RecordSymbol>(deducedId, [&](RecordSymbol& D) {
+        D.DeductionGuides.push_back(id);
+    });
 }
 
 void
 SpecializationFinalizer::
-sortBackPointers()
+sortBackPointers(std::vector<SymbolID> const& ids)
 {
+    // The lists are sorted in copies, since the order reads the corpus,
+    // and the copies then replace the lists
     SymbolIDCompareForListingFn const pred{corpus_, config_};
-    for (Symbol const& I : corpus_)
+    for (SymbolID const& id : ids)
     {
-        if (I.isRecord())
+        if (Optional<RecordSymbol const&> R = corpus_.get<RecordSymbol>(id))
         {
-            RecordSymbol const& R = I.asRecord();
-            if (!R.Specializations.empty() || !R.DeductionGuides.empty())
+            if (!R->Specializations.empty() || !R->DeductionGuides.empty())
             {
-                RecordSymbol* mut = corpus_.find(I.id)->asRecordPtr();
-                std::ranges::sort(mut->Specializations, pred);
-                std::ranges::sort(mut->DeductionGuides, pred);
+                std::vector<SymbolID> specializations = R->Specializations;
+                std::vector<SymbolID> guides = R->DeductionGuides;
+                std::ranges::sort(specializations, pred);
+                std::ranges::sort(guides, pred);
+                corpus_.modify<RecordSymbol>(id, [&](RecordSymbol& record) {
+                    record.Specializations = std::move(specializations);
+                    record.DeductionGuides = std::move(guides);
+                });
             }
         }
-        else if (I.isFunction())
+        else if (Optional<FunctionSymbol const&> F = corpus_.get<FunctionSymbol>(id))
         {
-            FunctionSymbol const& F = I.asFunction();
-            if (!F.Specializations.empty())
+            if (!F->Specializations.empty())
             {
-                FunctionSymbol* mut = corpus_.find(I.id)->asFunctionPtr();
-                std::ranges::sort(mut->Specializations, pred);
+                std::vector<SymbolID> specializations = F->Specializations;
+                std::ranges::sort(specializations, pred);
+                corpus_.modify<FunctionSymbol>(id, [&](FunctionSymbol& function) {
+                    function.Specializations = std::move(specializations);
+                });
             }
         }
     }
@@ -135,25 +153,36 @@ void
 SpecializationFinalizer::
 build()
 {
+    // The IDs are collected first because changing a symbol takes it out
+    // of the table and puts it back, which changes the order of the
+    // iteration
+    std::vector<SymbolID> ids;
+    ids.reserve(corpus_.size());
     for (Symbol const& I : corpus_)
     {
-        if (I.Extraction == ExtractionMode::Regular)
+        ids.push_back(I.id);
+    }
+    for (SymbolID const& id : ids)
+    {
+        Optional<Symbol const&> I = corpus_.get(id);
+        MRDOCS_CHECK_OR_CONTINUE(I);
+        if (I->Extraction == ExtractionMode::Regular)
         {
-            if (I.isRecord())
+            if (I->isRecord())
             {
-                processRecord(I.asRecord());
+                processRecord(I->asRecord());
             }
-            else if (I.isFunction())
+            else if (I->isFunction())
             {
-                processFunction(I.asFunction());
+                processFunction(I->asFunction());
             }
-            else if (I.isGuide())
+            else if (I->isGuide())
             {
-                processGuide(I.asGuide());
+                processGuide(I->asGuide());
             }
         }
     }
-    sortBackPointers();
+    sortBackPointers(ids);
 }
 
 } // mrdocs

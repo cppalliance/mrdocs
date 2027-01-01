@@ -49,9 +49,15 @@ Nothing under `src/` is public: private headers live beside their sources in `sr
 
 |`include/mrdocs/detail/`
 |Implementation details of the public headers, in the `mrdocs::detail` namespace.
+
+|`include/mrdocs/detail/<name>/`
+|Implementation details of `include/mrdocs/<name>.hpp`.
 |===
 
 The top-level headers (`Config.hpp`, `Corpus.hpp`, `Generator.hpp`, `Metadata.hpp`, `Plugin.hpp`, `Session.hpp`, `Transform.hpp` and others) are the entry points of those modules.
+
+*An `impl/` directory beside a header holds the code of its templates*, in a file of the same name that the header includes last.
+For instance, `Corpus.hpp` includes `impl/Corpus.hpp`.
 
 == Build integration
 

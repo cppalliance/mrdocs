@@ -189,7 +189,7 @@ inheritHiddenFriends(
     // has no page to link to, so rendering it would produce a placeholder.
     auto const hasPageId = [&](SymbolID const id) -> bool
     {
-        Symbol const* s = corpus_.find(id);
+        Optional<Symbol const&> s = corpus_.get(id);
         return s && hasPage(s->Extraction);
     };
 
@@ -202,7 +202,7 @@ inheritHiddenFriends(
     // Every surfaced friend is recorded in inheritedHiddenFriends_ so a
     // class derived from this one surfaces it transitively.
     auto const process = [&](
-        FunctionSymbol& friendFn,
+        FunctionSymbol const& friendFn,
         SymbolID const& substId,
         SymbolID const& declaringId)
     {
@@ -238,9 +238,9 @@ inheritHiddenFriends(
         // When a copy is wanted and the derived class has a page, build it
         // first: its substituted signature decides whether the copy is kept
         // or the original is referenced instead.
-        std::unique_ptr<Symbol> copySym;
+        Polymorphic<Symbol> copySym = nullOf<Polymorphic<Symbol>>();
         FunctionSymbol* copyFn = nullptr;
-        NamespaceSymbol* ns = nullptr;
+        SymbolID nsId = SymbolID::invalid;
         if (copy && emit)
         {
             // Copy the hidden friend to the nearest visible ancestor
@@ -248,20 +248,20 @@ inheritHiddenFriends(
             // filtered `detail` namespace surfaces next to the derived class
             // that uses it rather than next to the base's (possibly
             // filtered) namespace.
-            Symbol* nsPtr = corpus_.find(I.Parent);
+            Optional<Symbol const&> nsPtr = corpus_.get(I.Parent);
             while (nsPtr &&
                    !(nsPtr->isNamespace() &&
                      nsPtr->Extraction == ExtractionMode::Regular))
             {
-                nsPtr = corpus_.find(nsPtr->Parent);
+                nsPtr = corpus_.get(nsPtr->Parent);
             }
             MRDOCS_CHECK_OR(nsPtr && nsPtr->isNamespace());
-            ns = nsPtr->asNamespacePtr();
+            nsId = nsPtr->id;
 
             copySym = visit(friendFn, [&]<class T>(T const& other)
-                -> std::unique_ptr<Symbol>
+                -> Polymorphic<Symbol>
             {
-                return std::make_unique<T>(other);
+                return Polymorphic<Symbol>(std::in_place_type<T>, other);
             });
             copySym->Parent = nsPtr->id;
             copySym->id = SymbolID::createFromString(
@@ -332,22 +332,24 @@ inheritHiddenFriends(
             // An undocumented friend is still surfaced: give it a doc so the
             // `relates` entry below has somewhere to live, mirroring the copy
             // path.
-            if (!friendFn.doc)
-            {
-                friendFn.doc.emplace();
-            }
-            auto& relates = friendFn.doc->relates;
-            if (std::ranges::none_of(
-                    relates,
-                    [&](doc::ReferenceInline const& ref)
-                    {
-                        return ref.id == I.id;
-                    }))
-            {
-                doc::ReferenceInline ref(I.Name);
-                ref.id = I.id;
-                relates.push_back(std::move(ref));
-            }
+            corpus_.modify<FunctionSymbol>(friendFn.id, [&](FunctionSymbol& fn) {
+                if (!fn.doc)
+                {
+                    fn.doc.emplace();
+                }
+                auto& relates = fn.doc->relates;
+                if (std::ranges::none_of(
+                        relates,
+                        [&](doc::ReferenceInline const& ref)
+                        {
+                            return ref.id == I.id;
+                        }))
+                {
+                    doc::ReferenceInline ref(I.Name);
+                    ref.id = I.id;
+                    relates.push_back(std::move(ref));
+                }
+            });
             return;
         }
 
@@ -364,7 +366,7 @@ inheritHiddenFriends(
         bool alreadyDeclared = false;
         for (SymbolID const& ownId : hiddenFriends_[I.id])
         {
-            Symbol* ownPtr = corpus_.find(ownId);
+            Optional<Symbol const&> ownPtr = corpus_.get(ownId);
             if (!ownPtr || !ownPtr->isFunction())
             {
                 continue;
@@ -384,7 +386,7 @@ inheritHiddenFriends(
                 {
                     continue;
                 }
-                Symbol* madePtr = corpus_.find(made.copyId);
+                Optional<Symbol const&> madePtr = corpus_.get(made.copyId);
                 if (madePtr && madePtr->isFunction() &&
                     sameSignature(madePtr->asFunction(), *copyFn))
                 {
@@ -413,16 +415,18 @@ inheritHiddenFriends(
         // derived class, not the base whose page may not exist.
         copyFn->HiddenFriendOf = I.id;
 
-        ns->Members.Functions.push_back(copySym->id);
+        corpus_.modify<NamespaceSymbol>(nsId, [&](NamespaceSymbol& ns) {
+            ns.Members.Functions.push_back(copySym->id);
+        });
         inheritedHiddenFriends_[I.id].push_back(
             {friendFn.id, substId, copySym->id, declaringId});
-        corpus_.info_.insert(std::move(copySym));
+        corpus_.insert(std::move(copySym));
     };
 
     // Friends the base itself declares, substituting its own base type.
     for (SymbolID const& friendId : hiddenFriends_[B.id])
     {
-        Symbol* friendPtr = corpus_.find(friendId);
+        Optional<Symbol const&> friendPtr = corpus_.get(friendId);
         MRDOCS_CHECK_OR_CONTINUE(friendPtr);
         if (!friendPtr->isFunction())
         {
@@ -436,13 +440,13 @@ inheritHiddenFriends(
     for (InheritedHiddenFriend const& made :
          inheritedHiddenFriends_[B.id])
     {
-        Symbol* friendPtr = corpus_.find(made.friendId);
+        Optional<Symbol const&> friendPtr = corpus_.get(made.friendId);
         MRDOCS_CHECK_OR_CONTINUE(friendPtr);
         if (!friendPtr->isFunction())
         {
             continue;
         }
-        FunctionSymbol& friendFn = friendPtr->asFunction();
+        FunctionSymbol const& friendFn = friendPtr->asFunction();
         if (!friendFn.HiddenFriendOf.has_value())
         {
             continue;
@@ -463,9 +467,9 @@ build()
     std::vector<SymbolID> const records = BaseMembersFinalizer::recordsInSourceOrder(corpus_);
     for (SymbolID const& id : records)
     {
-        Symbol* symbol = corpus_.find(id);
-        MRDOCS_CHECK_OR_CONTINUE(symbol && symbol->isRecord());
-        operator()(symbol->asRecord());
+        Optional<RecordSymbol const&> record = corpus_.get<RecordSymbol>(id);
+        MRDOCS_CHECK_OR_CONTINUE(record);
+        operator()(*record);
     }
 }
 
@@ -473,7 +477,7 @@ void
 HiddenFriendsFinalizer::
 indexHiddenFriends()
 {
-    for (auto const& symbol : corpus_.info_)
+    for (auto const& symbol : corpus_.symbols_)
     {
         auto const* fn = symbol->asFunctionPtr();
         if (!fn || !fn->HiddenFriendOf)
@@ -492,7 +496,7 @@ indexHiddenFriends()
 
 void
 HiddenFriendsFinalizer::
-operator()(RecordSymbol& I)
+operator()(RecordSymbol const& I)
 {
     reporter_.trace(
         "Inheriting hidden friends for record '{}'",

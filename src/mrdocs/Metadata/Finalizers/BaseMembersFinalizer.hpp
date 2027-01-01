@@ -13,7 +13,6 @@
 #define MRDOCS_LIB_METADATA_FINALIZERS_BASEMEMBERSFINALIZER_HPP
 
 #include <mrdocs/Corpus.hpp>
-#include <mrdocs/detail/Corpus.hpp>
 #include <vector>
 
 namespace mrdocs {
@@ -44,7 +43,7 @@ public:
         /** The record to inherit from: the implicit specialization when
             one was extracted, otherwise the base as written.
         */
-        RecordSymbol* Record;
+        RecordSymbol const* Record;
 
         /** The base as written in the base-specifier: the primary template
             for a specialization. Copies record it as the class they are
@@ -52,8 +51,8 @@ public:
         */
         SymbolID AsWritten;
 
-        /** Replacement location for copies when the base has no page of
-            its own; empty when it does.
+        /** Replacement location for copies when the project does not
+            document the base; empty when it does.
         */
         SourceInfo RelocateLoc;
     };
@@ -87,7 +86,7 @@ public:
     static
     Optional<ResolvedBase>
     resolveBase(
-        Corpus& corpus,
+        Corpus const& corpus,
         Config const& config,
         RecordSymbol const& I,
         BaseInfo const& baseI);
@@ -102,27 +101,19 @@ public:
         std::vector<SymbolID> const records = recordsInSourceOrder(corpus_);
         for (SymbolID const& id : records)
         {
-            Symbol* symbol = corpus_.find(id);
-            MRDOCS_CHECK_OR_CONTINUE(symbol && symbol->isRecord());
-            operator()(symbol->asRecord());
+            Optional<RecordSymbol const&> record = corpus_.get<RecordSymbol>(id);
+            MRDOCS_CHECK_OR_CONTINUE(record);
+            operator()(*record);
         }
     }
 
     void
-    operator()(RecordSymbol& I);
+    operator()(RecordSymbol const& record);
 
 private:
     // `baseId` is the base as written in the base-specifier: the primary
     // template for a specialization. Copied members record it as the class
     // they are inherited from.
-    void
-    inheritBaseMembers(
-        RecordSymbol& I,
-        RecordSymbol const& B,
-        SymbolID const& baseId,
-        AccessKind A,
-        SourceInfo const& baseLoc);
-
     void
     inheritBaseMembers(
         SymbolID const& derivedId,

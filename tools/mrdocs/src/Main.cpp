@@ -241,10 +241,7 @@ DoGenerateAction(
     report::Reporter& log = session.log();
     MRDOCS_TRY(Corpus built, Corpus::build(config, log));
     Corpus& corpus = corpusStorage.emplace(std::move(built));
-    // The global namespace is always extracted, so a size of 1 means no
-    // declaration other than the global namespace was found. Treat that
-    // the same as a truly empty corpus here.
-    if (corpus.size() <= 1)
+    if (corpus.empty())
     {
         if (config.errorOnEmptyCorpus)
         {

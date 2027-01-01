@@ -16,7 +16,7 @@
 #include <mrdocs/Config.hpp>
 #include <mrdocs/Extensions/ExtensionRegistry.hpp>
 #include <mrdocs/Generator.hpp>
-#include <mrdocs/MrDocsCompilationDatabase.hpp>
+#include <mrdocs/detail/MrDocsCompilationDatabase.hpp>
 #include <mrdocs/Session.hpp>
 #include <mrdocs/Support/Concurrency/ThreadPool.hpp>
 #include <mrdocs/Support/Reporter.hpp>
@@ -116,7 +116,7 @@ private:
     handleCompilationDatabase(
         llvm::StringRef filePath,
         Generator const& gen,
-        MrDocsCompilationDatabase const& compilations,
+        detail::MrDocsCompilationDatabase const& compilations,
         Config const& config);
 };
 

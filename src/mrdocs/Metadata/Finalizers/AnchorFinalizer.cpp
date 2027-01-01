@@ -23,6 +23,8 @@
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <utility>
+#include <vector>
 
 namespace mrdocs {
 namespace {
@@ -161,16 +163,16 @@ public:
         if constexpr (SymbolParent<InfoTy> && !std::same_as<InfoTy, OverloadsSymbol>)
         {
             // Visit the members of the symbol and build legible names
-            constexpr Corpus::TraverseOptions opts = {.skipInherited = true};
-            corpus_.traverse(opts, I, [this, &I](Symbol const& M)
+            constexpr Corpus::VisitMembersOptions opts = {.skipInherited = true};
+            corpus_.visitMembers<opts>(I, [this, &I](Symbol const& M)
                 {
                     auto const raw = getRawUnqualified(M);
                     buildLegibleMember(M, raw);
 
-                    // Traverse non inherited function overloads inline
+                    // Visit non inherited function overloads inline
                     if (auto* MO = M.asOverloadsPtr())
                     {
-                        corpus_.traverse(*MO, [this, &I](Symbol const& M2)
+                        corpus_.visitMembers(*MO, [this, &I](Symbol const& M2)
                             {
                                 // Not inherited in regard to I
                                 MRDOCS_CHECK_OR(M2.Parent == I.id);
@@ -185,7 +187,7 @@ public:
 
             // Visit the members of the symbol to build legible names
             // for their members
-            corpus_.traverse(opts, I, [this](Symbol const& M)
+            corpus_.visitMembers<opts>(I, [this](Symbol const& M)
                 {
                     visit(M, *this);
                 });
@@ -203,7 +205,7 @@ public:
     std::string
     getRawUnqualified(SymbolID const& id)
     {
-        Symbol const* I = corpus_.find(id);
+        Optional<Symbol const&> I = corpus_.get(id);
         MRDOCS_ASSERT(I);
         return getRawUnqualified(*I);
     }
@@ -320,7 +322,7 @@ public:
             // NOTE: This may not perfectly disambiguate against siblings
             // because the per-scope disambiguation_map_ is ephemeral,
             // but it avoids a hard crash and produces a stable name.
-            Symbol const& I = corpus_.get(id);
+            Symbol const& I = *corpus_.get(id);
             auto const raw = getRawUnqualified(I);
             buildLegibleMember(I, raw);
             it = map_.find(I.id);
@@ -381,25 +383,35 @@ build()
     // legible name (unique among its siblings). The generator assembles
     // the qualified fragment or multipage path on demand by walking the
     // parent chain and joining these per-symbol anchors.
+    //
+    // The anchors are computed first, from a snapshot of the corpus,
+    // because changing a symbol takes it out of the table and puts it
+    // back, which changes the order of the iteration.
+    std::vector<std::pair<SymbolID, std::string>> anchors;
+    anchors.reserve(corpus_.size() + 1);
     if (!config_.legibleNames)
     {
+        anchors.emplace_back(SymbolID::global, toBase16Str(SymbolID::global));
         for (Symbol const& I : corpus_)
         {
-            if (Symbol* M = corpus_.find(I.id))
-            {
-                M->Anchor = toBase16Str(I.id);
-            }
+            anchors.emplace_back(I.id, toBase16Str(I.id));
         }
-        return;
     }
-
-    LegibleNameTable names(corpus_, "index");
-    for (Symbol const& I : corpus_)
+    else
     {
-        if (Symbol* M = corpus_.find(I.id))
+        LegibleNameTable names(corpus_, "index");
+        anchors.emplace_back(
+            SymbolID::global, names.getUnqualified(SymbolID::global));
+        for (Symbol const& I : corpus_)
         {
-            M->Anchor = names.getUnqualified(I.id);
+            anchors.emplace_back(I.id, names.getUnqualified(I.id));
         }
+    }
+    for (auto& [id, anchor] : anchors)
+    {
+        corpus_.modify(id, [&](Symbol& M) {
+            M.Anchor = std::move(anchor);
+        });
     }
 }
 

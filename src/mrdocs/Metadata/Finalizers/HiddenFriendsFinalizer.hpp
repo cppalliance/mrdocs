@@ -12,7 +12,6 @@
 #define MRDOCS_LIB_METADATA_FINALIZERS_HIDDENFRIENDSFINALIZER_HPP
 
 #include <mrdocs/Corpus.hpp>
-#include <mrdocs/detail/Corpus.hpp>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
@@ -77,7 +76,7 @@ public:
     build();
 
     void
-    operator()(RecordSymbol& I);
+    operator()(RecordSymbol const& I);
 
 private:
     void

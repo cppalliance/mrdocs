@@ -27,6 +27,7 @@
 #include <clang/Tooling/Tooling.h>
 #include <llvm/ADT/SmallBitVector.h>
 #include <llvm/ADT/SmallPtrSet.h>
+#include <unordered_map>
 #include <vector>
 
 namespace mrdocs {
@@ -278,8 +279,32 @@ class ASTVisitor
     // Owned by `ASTAction`.
     std::vector<CollectedMacro>& macroDefs_;
 
-    // An unordered set of all extracted Info declarations
-    detail::SymbolSet info_;
+    // The symbols the visitor extracted, keyed by their IDs.
+    //
+    // Every symbol the traversal created, owned as a
+    // `Polymorphic<Symbol>` under its own ID.
+    //
+    // # Example
+    //
+    // For `namespace lib { struct widget; }`, the global
+    // namespace, `lib` and `lib::widget`, each under its ID.
+    //
+    // # Key apart from the symbol
+    //
+    // The traversal fills a symbol over many calls, and finds it by
+    // ID meanwhile, such as the parent a member adds itself to. A map
+    // keeps the key apart from the symbol, so the symbol can change in
+    // place, and `results` hands the symbols over as a
+    // `detail::SymbolSet`, whose elements are const.
+    //
+    // # Filled by
+    //
+    // upsert and populateMacros.
+    //
+    // # Read by
+    //
+    // find, checkUndocumented and results.
+    std::unordered_map<SymbolID, Polymorphic<Symbol>> info_;
 
     /*  The symbols we would extract if they were documented
 
@@ -432,18 +457,12 @@ public:
     void
     build();
 
-    /** Get the set of extracted Info declarations.
+    /** Move the extracted symbols into a set, and return it.
 
-        This function returns a reference to the set of Info
-        declarations that have been extracted by the ASTVisitor.
-
-        @return A reference to the detail::SymbolSet containing the extracted Info declarations.
+        The visitor keeps none of them.
     */
-    detail::SymbolSet&
-    results()
-    {
-        return info_;
-    }
+    detail::SymbolSet
+    results();
 
     /** Get the set of extracted Info declarations.
 
@@ -1254,7 +1273,7 @@ private:
     /*  Get Info from ASTVisitor detail::SymbolSet
      */
     Symbol*
-    find(SymbolID const& id) const;
+    find(SymbolID const& id);
 
      /*  Get Info from ASTVisitor detail::SymbolSet
 
@@ -1263,7 +1282,7 @@ private:
         to get the Info object for the declaration.
      */
     Symbol*
-    find(clang::Decl const* D) const;
+    find(clang::Decl const* D);
 
     /*  Find or traverse a declaration
 

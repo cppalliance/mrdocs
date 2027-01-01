@@ -29,6 +29,7 @@
 #include <string>
 #include <string_view>
 #include <tuple>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -136,13 +137,14 @@ qualifiedName(mrdocs::Corpus const& corpus, mrdocs::Symbol const& symbol)
     mrdocs::Symbol const* current = &symbol;
     while (true)
     {
-        mrdocs::Symbol const* scope = corpus.find(current->Parent);
+        mrdocs::Optional<mrdocs::Symbol const&> const scope =
+            corpus.get(current->Parent);
         if (!scope || scope->Parent == mrdocs::SymbolID::invalid)
         {
             break;
         }
         result = nameWithArguments(*scope) + "::" + result;
-        current = scope;
+        current = &*scope;
     }
     return result;
 }
@@ -307,6 +309,9 @@ apply(
     mrdocs::report::Reporter&) const
 {
 // tag::brief-select[]
+    // A change takes the symbol out of the corpus and puts it back, so the
+    // walk collects the symbols to change, with their messages, first
+    std::vector<std::pair<mrdocs::SymbolID, std::string>> deprecated;
     for (mrdocs::Symbol const& symbol : corpus)
     {
 // end::brief-select[]
@@ -330,25 +335,27 @@ apply(
         {
             continue;
         }
+        deprecated.emplace_back(symbol.id, std::move(*message));
+    }
 // end::brief-select[]
 
-        // A corpus is walked as const. Changing a symbol means asking for it
-        // by id, which is where the corpus hands out a mutable reference.
+    // A corpus is walked as const. Changing a symbol means handing a
+    // function to `modify`, which takes the symbol out of the corpus,
+    // calls the function with it, and puts it back.
 // tag::brief-write[]
-        mrdocs::Symbol* const target = corpus.find(symbol.id);
-        if (!target)
-        {
-            continue;
-        }
-        if (!target->doc)
-        {
-            target->doc.emplace();
-        }
-        if (!target->doc->brief)
-        {
-            target->doc->brief = mrdocs::doc::BriefBlock(
-                message->empty() ? "Deprecated." : "Deprecated: " + *message);
-        }
+    for (auto const& [id, message] : deprecated)
+    {
+        corpus.modify(id, [&](mrdocs::Symbol& target) {
+            if (!target.doc)
+            {
+                target.doc.emplace();
+            }
+            if (!target.doc->brief)
+            {
+                target.doc->brief = mrdocs::doc::BriefBlock(
+                    message.empty() ? "Deprecated." : "Deprecated: " + message);
+            }
+        });
     }
 // end::brief-write[]
     return {};

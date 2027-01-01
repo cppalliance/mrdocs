@@ -50,23 +50,28 @@
 #include <mrdocs/Support/Filesystem/Glob.hpp>
 #include <mrdocs/Support/Reporter.hpp>
 #include <mrdocs/Transform.hpp>
+#include <algorithm>
+#include <compare>
 #include <cstddef>
 #include <format>
 #include <memory>
 #include <string>
 #include <utility>
+#include <vector>
 
 using namespace mrdocs;
 
 std::size_t
-probeTraversal(Corpus const& corpus, NamespaceSymbol const& I)
+probeMembers(Corpus const& corpus, NamespaceSymbol const& I)
 {
-    Corpus::TraverseOptions opts;
-    opts.ordered = true;
-    opts.recursive = true;
     std::size_t count = corpus.size();
-    corpus.traverse(opts, I, [&count](auto const&)
-        { ++count; });
+    std::vector<Symbol const*> members;
+    corpus.visitMembers<Corpus::VisitMembersOptions{.skipInherited = true}>(
+        I, [&members](auto const& J)
+        { members.push_back(&J); });
+    std::ranges::sort(members, [](Symbol const* a, Symbol const* b)
+        { return std::is_lt(*a <=> *b); });
+    count += members.size();
     for ([[maybe_unused]] Symbol const& J : corpus)
     {
         ++count;
@@ -77,7 +82,7 @@ probeTraversal(Corpus const& corpus, NamespaceSymbol const& I)
 std::string
 probeNames(Corpus const& corpus, SymbolID const& id)
 {
-    Symbol const& I = corpus.get(id);
+    Symbol const& I = *corpus.get(id);
     return corpus.qualifiedName(I) + corpus.qualifiedName(I, id);
 }
 
@@ -106,7 +111,7 @@ public:
         report::Reporter&) const override
     {
         Expected<void> result;
-        if (corpus.find(SymbolID::global) == nullptr)
+        if (!corpus.exists(SymbolID::global))
         {
             result = Unexpected(formatError("the global namespace is missing"));
         }
@@ -226,7 +231,7 @@ probeRegisterCallables(PluginContext& context)
     MRDOCS_TRY(context.registerTransform("probe-callable",
         [](TransformExtensionContext const& ctx) -> Expected<void>
         {
-            if (ctx.corpus->find(SymbolID::global) == nullptr)
+            if (!ctx.corpus->exists(SymbolID::global))
             {
                 return Unexpected(formatError("the global namespace is missing"));
             }

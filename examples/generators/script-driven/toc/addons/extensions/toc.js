@@ -7,21 +7,13 @@ mrdocs.register_generator("toc", function(ctx) {
 
 /**
  * Build the top-level navigation nodes for the whole corpus: the page-level
- * children of the global namespace (the one symbol with no `parent`), each
- * expanded into a node tree.
+ * children of the global namespace, each expanded into a node tree.
  * @param {object} corpus - `ctx.corpus`.
  * @returns {object[]} The root nav nodes.
  */
 function buildRoots(corpus) {
-  let root = null;
-  for (let i = 0; i < corpus.symbols.length; ++i) {
-    if (!corpus.symbols[i].parent) {
-      root = corpus.symbols[i];
-      break;
-    }
-  }
   const roots = [];
-  const topIds = root ? childIds(root) : [];
+  const topIds = childIds(corpus.globalNamespace);
   for (let j = 0; j < topIds.length; ++j) {
     const top = corpus.get(topIds[j]);
     if (top && top.name) {

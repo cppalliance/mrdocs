@@ -22,6 +22,7 @@
 #include <mrdocs/Metadata.hpp>
 #include <mrdocs/Plugin.hpp>
 #include <mrdocs/Transform.hpp>
+#include <vector>
 
 MRDOCS_PLUGIN_MAIN(plugin)
 {
@@ -36,12 +37,19 @@ MRDOCS_PLUGIN_MAIN(plugin)
     return plugin.registerTransform("reload-append",
         [](mrdocs::TransformExtensionContext const& ctx) -> mrdocs::Expected<void>
         {
+            std::vector<mrdocs::SymbolID> widgets;
             for (mrdocs::Symbol const& symbol : *ctx.corpus)
             {
                 if (symbol.Name.starts_with("Widget"))
                 {
-                    ctx.corpus->find(symbol.id)->Name += "X";
+                    widgets.push_back(symbol.id);
                 }
+            }
+            for (mrdocs::SymbolID const& id : widgets)
+            {
+                ctx.corpus->modify(id, [](mrdocs::Symbol& symbol) {
+                    symbol.Name += "X";
+                });
             }
             return {};
         });

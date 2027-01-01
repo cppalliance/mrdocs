@@ -8,15 +8,15 @@
 // Official repository: https://github.com/cppalliance/mrdocs
 //
 
-#include <mrdocs/CompilerInfo.hpp>
 #include <mrdocs/Support/Filesystem/Path.hpp>
+#include <mrdocs/detail/CompilerInfo.hpp>
 #include <test_suite/test_suite.hpp>
 #include <llvm/Support/FileSystem.h>
 #include <llvm/Support/Path.h>
 #include <string>
 #include <vector>
 
-namespace mrdocs {
+namespace mrdocs::detail {
 
 struct CompilerInfo_test
 {
@@ -123,6 +123,6 @@ struct CompilerInfo_test
 
 TEST_SUITE(
     CompilerInfo_test,
-    "clang.mrdocs.CompilerInfo");
+    "clang.mrdocs.detail.CompilerInfo");
 
-} // namespace mrdocs
+} // namespace mrdocs::detail

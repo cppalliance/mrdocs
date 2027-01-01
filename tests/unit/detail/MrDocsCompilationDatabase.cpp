@@ -10,7 +10,7 @@
 // Official repository: https://github.com/cppalliance/mrdocs
 //
 
-#include <mrdocs/MrDocsCompilationDatabase.hpp>
+#include <mrdocs/detail/MrDocsCompilationDatabase.hpp>
 #include <mrdocs/SingleFileDB.hpp>
 #include <mrdocs/Config.hpp>
 #include <mrdocs/Support/Concurrency/ThreadPool.hpp>
@@ -37,7 +37,7 @@ struct MrDocsCompilationDatabase_test {
         std::unordered_map<std::string, std::vector<std::string>>
             defaultIncludePaths;
         report::Reporter reporter;
-        MrDocsCompilationDatabase compilations(
+        detail::MrDocsCompilationDatabase compilations(
             "",
             SingleFileDB(std::move(cc)),
             config,

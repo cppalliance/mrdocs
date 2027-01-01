@@ -13,7 +13,6 @@
 
 #include "Function.hpp"
 #include <mrdocs/Corpus.hpp>
-#include <mrdocs/detail/Corpus.hpp>
 #include <utility>
 
 namespace mrdocs {
@@ -26,12 +25,11 @@ overloadFunctionsRange(OverloadsSymbol const& O, Corpus& corpus_)
     return O.Members |
         std::views::filter([&](SymbolID const& id)
             {
-                Symbol const* const symbol = corpus_.find(id);
-                return symbol && symbol->isFunction();
+                return corpus_.get<FunctionSymbol>(id).has_value();
             }) |
         std::views::transform([&](SymbolID const& id) -> FunctionSymbol const&
             {
-                return corpus_.find(id)->asFunction();
+                return *corpus_.get<FunctionSymbol>(id);
             });
 }
 

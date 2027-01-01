@@ -12,7 +12,7 @@
 #define MRDOCS_LIB_METADATA_FINALIZERS_DOCCOMMENT_FUNCTION_HPP
 
 #include <mrdocs/Corpus.hpp>
-#include <mrdocs/detail/Corpus.hpp>
+#include <mrdocs/detail/Corpus/SymbolSet.hpp>
 #include <mrdocs/Support/Container/Algorithm.hpp>
 #include <llvm/ADT/SmallVector.h>
 #include <format>
@@ -195,8 +195,8 @@ getInfo(
 {
     SymbolID const id = R->namedSymbol();
     MRDOCS_CHECK_OR(id, nullptr);
-    Symbol const* Rinfo = corpus.find(id);
-    return Rinfo;
+    Optional<Symbol const&> Rinfo = corpus.get(id);
+    return Rinfo ? &*Rinfo : nullptr;
 }
 
 doc::BriefBlock const*

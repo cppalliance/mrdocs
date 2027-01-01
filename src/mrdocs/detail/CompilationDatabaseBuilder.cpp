@@ -10,17 +10,17 @@
 //
 
 #include "CompilationDatabaseBuilder.hpp"
+#include "../Support/CMakeExecution.hpp"
+#include "../Support/Filesystem/Temp.hpp"
 #include "CompilerInfo.hpp"
 #include "MrDocsSettingsDB.hpp"
-#include "Support/CMakeExecution.hpp"
-#include "Support/Filesystem/Temp.hpp"
 #include <mrdocs/Support/Container/Algorithm.hpp>
 #include <mrdocs/Support/Reporter.hpp>
 #include <llvm/Support/MemoryBuffer.h>
 #include <optional>
 
 
-namespace mrdocs {
+namespace mrdocs::detail {
 
 namespace {
 
@@ -345,5 +345,5 @@ generateCompilationDatabase(
     return generateCompilationDatabaseWithCMake(config, dbPath, reporter);
 }
 
-} // mrdocs
+} // mrdocs::detail
 

@@ -13,7 +13,6 @@
 #define MRDOCS_LIB_METADATA_FINALIZERS_DERIVEDFINALIZER_HPP
 
 #include <mrdocs/Corpus.hpp>
-#include <mrdocs/detail/Corpus.hpp>
 #include <utility>
 
 namespace mrdocs {

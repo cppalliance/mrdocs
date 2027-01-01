@@ -522,7 +522,7 @@ Builder(
             {
                 return nullptr;
             }
-            Symbol const* sym = domCorpus.getCorpus().find(*id);
+            Optional<Symbol const&> const sym = domCorpus.getCorpus().get(*id);
             if (!sym)
             {
                 return nullptr;
@@ -557,7 +557,7 @@ Builder(
             {
                 return nullptr;
             }
-            Symbol const* sym = domCorpus.getCorpus().find(*id);
+            Optional<Symbol const&> const sym = domCorpus.getCorpus().get(*id);
             if (!sym)
             {
                 return nullptr;
@@ -592,7 +592,7 @@ Builder(
             {
                 return false;
             }
-            Symbol const* sym = domCorpus.getCorpus().find(*id);
+            Optional<Symbol const&> const sym = domCorpus.getCorpus().get(*id);
             return sym &&
                 sym->Extraction == ExtractionMode::ImplementationDefined;
         }));

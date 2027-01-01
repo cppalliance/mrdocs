@@ -45,14 +45,14 @@ struct SortMembersFinalizerTest
         Expected<Corpus> corpus = Corpus::build(config, reporter);
         BOOST_TEST(corpus.has_value());
         MRDOCS_CHECK_OR(corpus, {});
-        Expected<Symbol const&> E = std::as_const(*corpus).lookup("E");
+        Expected<Symbol const&> E = corpus->lookup("E");
         BOOST_TEST(E.has_value());
         MRDOCS_CHECK_OR(E, {});
         std::string names;
         for (SymbolID const& id : E->asEnum().Constants)
         {
             names += names.empty() ? "" : " ";
-            names += corpus->get(id).Name;
+            names += corpus->get(id)->Name;
         }
         return names;
     }

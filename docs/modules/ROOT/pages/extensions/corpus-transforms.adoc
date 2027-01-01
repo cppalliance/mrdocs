@@ -82,7 +82,7 @@ the transform "brief-filler" failed: [script]:2: transform-options.brief-filler.
 
 === Iterating symbols
 
-The `ctx.corpus` object provides functions that expose the symbol graph. The `ctx.corpus.symbols` field is a flat array containing every extracted symbol. Scripts that need queries like "all members of `X`" simply walk the array and filter.
+The `ctx.corpus` object provides functions that expose the symbol graph. The `ctx.corpus.symbols` field is a flat array containing every extracted symbol. The global namespace is not one of them, and a script reads it from `ctx.corpus.globalNamespace`. Scripts that need queries like "all members of `X`" simply walk the array and filter.
 
 For instance, the following scripts count the symbols of each kind and report the totals at the end of the run:
 
@@ -239,7 +239,11 @@ include::example$examples/extensions/project-conventions/warnings.txt[]
 [[modifying-the-corpus]]
 == Modifying the corpus
 
-Assigning to a field of a symbol writes to the corpus, which a transform gets mutable and a generator gets as `const`. A {cpp} transform writes through the mutable reference it asks the corpus for by id.
+A script that assigns to a field of a symbol writes to a copy of that symbol. When the script returns, MrDocs stores each copy the script changed in the corpus and drops the copies it only read. A generator gets the corpus as `const`.
+
+A {cpp} transform walks the corpus as `const` and changes a symbol by passing its id and a function to `Corpus::modify`. The corpus takes the symbol out, calls the function with it, and puts it back.
+
+A walk over the corpus can't call `modify`: the symbol goes back at another place in the order of the walk, and the walk would see it twice or miss another symbol. A transform that changes many symbols collects their ids first and then changes each one.
 
 Most extensions read some attribute of a symbol and write back a string, an enumerator, or a small structured value. For instance, a codebase where a function named `is_<name>` is a predicate returning `true` if its `<name>` holds can repeat that in the brief:
 

@@ -9,8 +9,8 @@
 // Official repository: https://github.com/cppalliance/mrdocs
 //
 
-#ifndef MRDOCS_LIB_MRDOCSSETTINGSDB_HPP
-#define MRDOCS_LIB_MRDOCSSETTINGSDB_HPP
+#ifndef MRDOCS_LIB_DETAIL_MRDOCSSETTINGSDB_HPP
+#define MRDOCS_LIB_DETAIL_MRDOCSSETTINGSDB_HPP
 
 #include <mrdocs/Config.hpp>
 #include <mrdocs/Support/Filesystem/Path.hpp>
@@ -20,7 +20,7 @@
 #include <vector>
 
 
-namespace mrdocs {
+namespace mrdocs::detail {
 
 /** A compilation database generated from the mrdocs.yml options
 */
@@ -45,7 +45,7 @@ public:
     getAllCompileCommands() const override;
 };
 
-} // mrdocs
+} // mrdocs::detail
 
 
 #endif

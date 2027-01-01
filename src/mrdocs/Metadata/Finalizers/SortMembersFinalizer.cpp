@@ -27,14 +27,14 @@ sortMembers(std::vector<SymbolID>& ids)
 
 void
 SortMembersFinalizer::
-orderConstants(EnumSymbol& E)
+orderConstants(EnumSymbol const& E)
 {
     std::string file;
     std::vector<std::tuple<unsigned, unsigned, SymbolID>> positions;
     positions.reserve(E.Constants.size());
     for (SymbolID const& id : E.Constants)
     {
-        Symbol const* const constant = corpus_.find(id);
+        Optional<Symbol const&> const constant = corpus_.get(id);
         MRDOCS_CHECK_OR(constant);
         Optional<Location> const loc = getPrimaryLocation(*constant);
         MRDOCS_CHECK_OR(loc);
@@ -52,15 +52,24 @@ orderConstants(EnumSymbol& E)
     std::ranges::sort(positions, {}, position);
     MRDOCS_CHECK_OR(std::ranges::adjacent_find(positions, {}, position) ==
         positions.end());
-    std::ranges::transform(positions, E.Constants.begin(),
-        [](auto const& entry) { return std::get<2>(entry); });
+
+    std::vector<SymbolID> ordered;
+    ordered.reserve(positions.size());
+    for (auto const& entry : positions)
+    {
+        ordered.push_back(std::get<2>(entry));
+    }
+    MRDOCS_CHECK_OR(ordered != E.Constants);
+    corpus_.modify<EnumSymbol>(E.id, [&](EnumSymbol& I) {
+        I.Constants = std::move(ordered);
+    });
 }
 
 void
 SortMembersFinalizer::
 sortMembers(NamespaceTranche& T)
 {
-    // Sort every member bucket. The lists come from the description,
+    // Sort every member bucket. The lists are found in the description,
     // so adding a member to NamespaceTranche (e.g. Macros) is sorted
     // automatically, with no hand-maintained list to keep in sync.
     describe::for_each_member<NamespaceTranche>([&](auto const d) {
@@ -90,44 +99,45 @@ namespace {
 template <class T>
 constexpr
 auto
-toDerivedView(std::vector<SymbolID> const& ids, Corpus& c)
+toDerivedView(std::vector<SymbolID> const& ids, Corpus const& c)
 {
     return ids |
-       std::views::transform([&c](SymbolID const& id) {
-            return c.find(id);
+        std::views::transform([&c](SymbolID const& id) {
+            return c.get<T>(id);
         }) |
-       std::views::filter([](Symbol* infoPtr) {
-            return infoPtr != nullptr;
-       }) |
-      std::views::transform([](Symbol* infoPtr) -> T* {
-         return dynamic_cast<T*>(infoPtr);
-      }) |
-      std::views::filter([](T* ptr) {
-         return ptr != nullptr;
-      }) |
-      std::views::transform([](T* ptr) -> T& {
-         return *ptr;
-      });
+        std::views::filter([](Optional<T const&> const& symbol) {
+            return symbol.has_value();
+        }) |
+        std::views::transform([](Optional<T const&> const& symbol) -> T const& {
+            return *symbol;
+        });
 }
 }
 
 void
 SortMembersFinalizer::
-operator()(NamespaceSymbol& I)
+operator()(NamespaceSymbol const& I)
 {
-    // Sort members of all tranches
-    sortMembers(I.Members);
+    // Sort a copy of the members, which the comparison reads the corpus
+    // for, then store it in the namespace
+    NamespaceTranche sorted = I.Members;
+    sortMembers(sorted);
+    SymbolID const id = I.id;
+    corpus_.modify<NamespaceSymbol>(id, [&](NamespaceSymbol& N) {
+        N.Members = std::move(sorted);
+    });
+    NamespaceSymbol const& N = *corpus_.get<NamespaceSymbol>(id);
 
     // Recursively sort members of child namespaces, records, and overloads
-    for (RecordSymbol& RI: toDerivedView<RecordSymbol>(I.Members.Records, corpus_))
+    for (RecordSymbol const& RI: toDerivedView<RecordSymbol>(N.Members.Records, corpus_))
     {
         operator()(RI);
     }
-    for (NamespaceSymbol& RI: toDerivedView<NamespaceSymbol>(I.Members.Namespaces, corpus_))
+    for (NamespaceSymbol const& RI: toDerivedView<NamespaceSymbol>(N.Members.Namespaces, corpus_))
     {
         operator()(RI);
     }
-    for (OverloadsSymbol& RI: toDerivedView<OverloadsSymbol>(I.Members.Functions, corpus_))
+    for (OverloadsSymbol const& RI: toDerivedView<OverloadsSymbol>(N.Members.Functions, corpus_))
     {
         operator()(RI);
     }
@@ -135,59 +145,58 @@ operator()(NamespaceSymbol& I)
 
 void
 SortMembersFinalizer::
-operator()(RecordSymbol& I)
+operator()(RecordSymbol const& I)
 {
-    // Sort members of all tranches if sorting is enabled for records
+    // Sort a copy of the members of all tranches if sorting is enabled
+    // for records, then store it in the record
+    SymbolID const id = I.id;
     if (config_.sortMembers)
     {
-        sortMembers(I.Interface);
+        RecordInterface sorted = I.Interface;
+        sortMembers(sorted);
+        corpus_.modify<RecordSymbol>(id, [&](RecordSymbol& R) {
+            R.Interface = std::move(sorted);
+        });
     }
+    RecordSymbol const& R = *corpus_.get<RecordSymbol>(id);
 
     // Recursively sort members of child records and overloads
-    for (RecordSymbol& RI: toDerivedView<RecordSymbol>(I.Interface.Public.Records, corpus_))
+    for (RecordTranche const* T: {
+             &R.Interface.Public, &R.Interface.Protected, &R.Interface.Private })
     {
-        operator()(RI);
+        for (RecordSymbol const& RI: toDerivedView<RecordSymbol>(T->Records, corpus_))
+        {
+            operator()(RI);
+        }
     }
-    for (RecordSymbol& RI: toDerivedView<RecordSymbol>(I.Interface.Protected.Records, corpus_))
+    for (RecordTranche const* T: {
+             &R.Interface.Public, &R.Interface.Protected, &R.Interface.Private })
     {
-        operator()(RI);
+        for (OverloadsSymbol const& RI: toDerivedView<OverloadsSymbol>(T->Functions, corpus_))
+        {
+            operator()(RI);
+        }
     }
-    for (RecordSymbol& RI: toDerivedView<RecordSymbol>(I.Interface.Private.Records, corpus_))
+    for (RecordTranche const* T: {
+             &R.Interface.Public, &R.Interface.Protected, &R.Interface.Private })
     {
-        operator()(RI);
-    }
-    for (OverloadsSymbol& RI: toDerivedView<OverloadsSymbol>(I.Interface.Public.Functions, corpus_))
-    {
-        operator()(RI);
-    }
-    for (OverloadsSymbol& RI: toDerivedView<OverloadsSymbol>(I.Interface.Protected.Functions, corpus_))
-    {
-        operator()(RI);
-    }
-    for (OverloadsSymbol& RI: toDerivedView<OverloadsSymbol>(I.Interface.Private.Functions, corpus_))
-    {
-        operator()(RI);
-    }
-    for (OverloadsSymbol& RI: toDerivedView<OverloadsSymbol>(I.Interface.Public.StaticFunctions, corpus_))
-    {
-        operator()(RI);
-    }
-    for (OverloadsSymbol& RI: toDerivedView<OverloadsSymbol>(I.Interface.Protected.StaticFunctions, corpus_))
-    {
-        operator()(RI);
-    }
-    for (OverloadsSymbol& RI: toDerivedView<OverloadsSymbol>(I.Interface.Private.StaticFunctions, corpus_))
-    {
-        operator()(RI);
+        for (OverloadsSymbol const& RI: toDerivedView<OverloadsSymbol>(T->StaticFunctions, corpus_))
+        {
+            operator()(RI);
+        }
     }
 }
 
 void
 SortMembersFinalizer::
-operator()(OverloadsSymbol& I)
+operator()(OverloadsSymbol const& I)
 {
-    // Sort the member functions
-    sortMembers(I.Members);
+    // Sort a copy of the member functions, then store it in the set
+    std::vector<SymbolID> sorted = I.Members;
+    sortMembers(sorted);
+    corpus_.modify<OverloadsSymbol>(I.id, [&](OverloadsSymbol& O) {
+        O.Members = std::move(sorted);
+    });
 }
 
 } // mrdocs

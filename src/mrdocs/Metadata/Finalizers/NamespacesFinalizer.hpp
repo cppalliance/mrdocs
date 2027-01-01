@@ -12,7 +12,6 @@
 #define MRDOCS_LIB_METADATA_FINALIZERS_NAMESPACESFINALIZER_HPP
 
 #include <mrdocs/Corpus.hpp>
-#include <mrdocs/detail/Corpus.hpp>
 
 namespace mrdocs {
 
@@ -27,7 +26,6 @@ class NamespacesFinalizer
     Corpus& corpus_;
     Config const& config_;
     report::Reporter& reporter_;
-    std::unordered_set<SymbolID> finalized_;
 
 public:
     enum class FinalizerResult {
@@ -48,14 +46,14 @@ public:
     void
     build()
     {
-        Symbol* info = corpus_.find(SymbolID::global);
+        Optional<Symbol const&> info = corpus_.get(SymbolID::global);
         MRDOCS_CHECK_OR(info);
         MRDOCS_ASSERT(info->isNamespace());
         operator()(info->asNamespace());
     }
 
     FinalizerResult
-    operator()(NamespaceSymbol& I);
+    operator()(NamespaceSymbol const& namespaceSymbol);
 };
 
 } // mrdocs

@@ -18,7 +18,7 @@
 #include <mrdocs/Config.hpp>
 #include <mrdocs/Corpus.hpp>
 #include <mrdocs/Generator.hpp>
-#include <mrdocs/MrDocsCompilationDatabase.hpp>
+#include <mrdocs/detail/MrDocsCompilationDatabase.hpp>
 #include <mrdocs/Session.hpp>
 #include <mrdocs/SingleFileDB.hpp>
 #include <mrdocs/Support/Container/Algorithm.hpp>
@@ -36,6 +36,24 @@
 #include <vector>
 
 namespace mrdocs {
+
+/** Builds a corpus from a compilation database, which is private in Corpus.
+
+    Each test file has a database of its own, with one command, that no file
+    on disk holds.
+*/
+struct CorpusTestAccess
+{
+    /// Build a corpus from a configuration and a compilation database.
+    static Expected<Corpus>
+    build(
+        Config const& config,
+        detail::MrDocsCompilationDatabase const& compilations,
+        report::Reporter& reporter)
+    {
+        return Corpus::build(config, compilations, reporter);
+    }
+};
 
 namespace {
 
@@ -432,7 +450,7 @@ handleFile(
                     {    "clang", { MRDOCS_TEST_FILES_DIR "/external-include" } },
                     { "clang-cl", { MRDOCS_TEST_FILES_DIR "/external-include" } },
             };
-            MrDocsCompilationDatabase compilations(
+            detail::MrDocsCompilationDatabase compilations(
                 llvm::StringRef(files::getParentDir(filePath)),
                 db,
                 config,
@@ -470,7 +488,7 @@ Expected<void>
 TestRunner::handleCompilationDatabase(
     llvm::StringRef filePath,
     Generator const& gen,
-    MrDocsCompilationDatabase const& compilations,
+    detail::MrDocsCompilationDatabase const& compilations,
     Config const& config)
 {
     // Extensions live outside the corpus: load the fixture's extensions into
@@ -488,7 +506,7 @@ TestRunner::handleCompilationDatabase(
     MRDOCS_TRY(Session session, Session::create(sessionSettings, libraries_));
     configureLog(session);
     session.log().debug("Building Corpus", filePath);
-    MRDOCS_TRY(Corpus built, Corpus::build(config, compilations, session.log()));
+    MRDOCS_TRY(Corpus built, CorpusTestAccess::build(config, compilations, session.log()));
     Corpus& corpus = corpusStorage.emplace(std::move(built));
     MRDOCS_TRY(session.applyTransforms(corpus));
 
