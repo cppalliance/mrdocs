@@ -63,16 +63,18 @@ operator<=>(Polymorphic<Name> const& lhs, Polymorphic<Name> const& rhs)
         {
             return *lhs <=> *rhs;
         }
-        return visit(*lhs, detail::VisitCompareFn<Name>(*rhs));
+        return visit(*lhs, [&]<class Kind>(Kind const& concrete)
+        {
+            return concrete <=> static_cast<Kind const&>(*rhs);
+        });
     }
     return lhs->Kind <=> rhs->Kind;
 }
 
 // Defined out of line, not inline in a header: the body resolves `lhs <=>
-// rhs`, which drives the visitor comparison and `has_describe_derived<Name>`.
-// This translation unit includes Name.hpp, so the kinds are already
-// registered here; a header-inline body could be parsed before the
-// registration and cache the trait as false (Clang <= 19).
+// rhs`, which visits the names as their derived classes. This translation
+// unit includes Name.hpp, so those classes are complete here, where
+// NameBase.hpp only declares them.
 bool
 operator==(Polymorphic<Name> const& lhs, Polymorphic<Name> const& rhs)
 {

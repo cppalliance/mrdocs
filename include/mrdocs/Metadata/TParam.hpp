@@ -33,20 +33,6 @@ MRDOCS_DESCRIBE_DERIVED_BEGIN(TParam)
 #include <mrdocs/Metadata/TParam/TParamInfoNodes.inc>
 MRDOCS_DESCRIBE_DERIVED_END(TParam)
 
-/** Compare polymorphic template parameters.
-*/
-MRDOCS_DECL
-std::strong_ordering
-operator<=>(Polymorphic<TParam> const& lhs, Polymorphic<TParam> const& rhs);
-
-/** Equality helper for polymorphic template parameters.
-*/
-inline
-bool
-operator==(Polymorphic<TParam> const& lhs, Polymorphic<TParam> const& rhs) {
-    return lhs <=> rhs == std::strong_ordering::equal;
-}
-
 static_assert(tagged_hierarchy<TParam>);
 
 } // mrdocs

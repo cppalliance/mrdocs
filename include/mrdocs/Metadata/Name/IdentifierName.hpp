@@ -42,7 +42,20 @@ struct MRDOCS_VISIBLE IdentifierName final
     auto
     operator<=>(IdentifierName const& other) const
     {
-        return asName() <=> other.asName();
+        // A call of the member: `a <=> b` also considers the operator of
+        // described types, which asks for the derived classes of `Name`
+        // before their list is declared, and GCC keeps that answer
+        return asName().operator<=>(other.asName());
+    }
+
+    /** Return `true` when two identifiers compare equal with `<=>`.
+    */
+    bool
+    operator==(IdentifierName const& other) const
+    {
+        // A call of the member, as in `<=>`: `*this <=> other` asks if this
+        // class describes its members before the macro below describes them
+        return std::is_eq(this->operator<=>(other));
     }
 };
 

@@ -589,31 +589,6 @@ makeChar(FundamentalTypeKind& kind) noexcept
     return false;
 }
 
-std::strong_ordering
-operator<=>(Polymorphic<Type> const& lhs, Polymorphic<Type> const& rhs)
-{
-    MRDOCS_ASSERT(!lhs.valueless_after_move());
-    MRDOCS_ASSERT(!rhs.valueless_after_move());
-    auto& lhsRef = *lhs;
-    auto& rhsRef = *rhs;
-    if (lhsRef.Kind == rhsRef.Kind)
-    {
-        return visit(lhsRef, detail::VisitCompareFn<Type>(rhsRef));
-    }
-    return lhsRef.Kind <=> rhsRef.Kind;
-}
-
-// Defined out of line, not inline in a header: the body resolves `lhs <=>
-// rhs`, which drives the visitor comparison and `has_describe_derived<Type>`.
-// This translation unit includes Type.hpp, so the kinds are already
-// registered here; a header-inline body could be parsed before the
-// registration and cache the trait as false (Clang <= 19).
-bool
-operator==(Polymorphic<Type> const& lhs, Polymorphic<Type> const& rhs)
-{
-    return std::is_eq(lhs <=> rhs);
-}
-
 namespace {
 // Get an optional reference to the inner type
 template <

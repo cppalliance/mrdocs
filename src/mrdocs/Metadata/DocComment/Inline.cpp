@@ -17,12 +17,6 @@
 
 namespace mrdocs::doc {
 
-std::strong_ordering
-operator<=>(Polymorphic<Inline> const& lhs, Polymorphic<Inline> const& rhs)
-{
-    return compareDerived(lhs, rhs);
-}
-
 void
 ltrim(Polymorphic<Inline>& el)
 {

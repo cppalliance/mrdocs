@@ -50,20 +50,6 @@ MRDOCS_DESCRIBE_DERIVED_END(Inline)
 
 static_assert(tagged_hierarchy<Inline>);
 
-/** Three-way comparison for polymorphic inline elements.
-*/
-MRDOCS_DECL
-std::strong_ordering
-operator<=>(Polymorphic<Inline> const& lhs, Polymorphic<Inline> const& rhs);
-
-/** Equality delegates to the three-way comparison.
-*/
-inline
-bool
-operator==(Polymorphic<Inline> const& lhs, Polymorphic<Inline> const& rhs) {
-    return std::is_eq(lhs <=> rhs);
-}
-
 /** Removes leading whitespace from the inline element.
 
     @param el The Polymorphic<Inline> to trim.

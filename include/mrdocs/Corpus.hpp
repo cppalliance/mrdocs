@@ -361,7 +361,7 @@ public:
                         {
                             return std::is_lt(cmp);
                         }
-                        return std::is_lt(compareDerived(lhsSymbol, rhsSymbol));
+                        return std::is_lt(compareForListing(lhsSymbol, rhsSymbol));
                     });
                 if (!opts.skipInherited)
                 {

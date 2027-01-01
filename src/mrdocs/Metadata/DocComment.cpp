@@ -23,22 +23,6 @@
 
 
 namespace mrdocs {
-namespace doc {
-
-std::strong_ordering
-operator<=>(Polymorphic<TextInline> const& lhs, Polymorphic<TextInline> const& rhs)
-{
-    MRDOCS_ASSERT(!lhs.valueless_after_move());
-    MRDOCS_ASSERT(!rhs.valueless_after_move());
-    if (lhs->Kind == rhs->Kind)
-    {
-        return visit(*lhs, detail::VisitCompareFn<TextInline>(*rhs));
-    }
-    return lhs->Kind <=> rhs->Kind;
-}
-
-} // doc
-
 //------------------------------------------------
 
 DocComment::DocComment() noexcept = default;
@@ -47,13 +31,6 @@ DocComment::DocComment(
     std::vector<Polymorphic<doc::Block>> blocks)
     : Document(std::move(blocks))
 {
-}
-
-bool
-DocComment::
-operator!=(DocComment const& other) const noexcept
-{
-    return !(*this == other);
 }
 
 void

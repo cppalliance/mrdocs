@@ -95,12 +95,6 @@ struct MRDOCS_VISIBLE VariableSymbol final
         : SymbolCommonBase(ID)
     {
     }
-
-    /** Compare variables by type, flags, and initializer.
-    */
-    MRDOCS_DECL
-    std::strong_ordering
-    operator<=>(VariableSymbol const& other) const;
 };
 
 MRDOCS_DESCRIBE_STRUCT(

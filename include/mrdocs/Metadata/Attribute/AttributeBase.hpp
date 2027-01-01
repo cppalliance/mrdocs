@@ -171,26 +171,6 @@ protected:
     AttributeCommonBase& operator=(AttributeCommonBase&&) = default;
 };
 
-/** Compare two polymorphic attributes by visitor dispatch.
-*/
-MRDOCS_DECL
-std::strong_ordering
-operator<=>(Polymorphic<Attribute> const&, Polymorphic<Attribute> const&);
-
-/** Equality for two polymorphic attributes.
-
-    Declared here, next to `operator<=>`, and defined out of line in
-    Attributes.cpp. It must be visible wherever `Polymorphic<Attribute>` is
-    compared, so that `equality_comparable<Polymorphic<Attribute>>` holds
-    (for example when an `Optional<Polymorphic<Attribute>>` member is
-    compared through the reflected `operator<=>`). Keeping the body out of
-    line also keeps it away from the kind registration hazard that a
-    header-inline body would hit (see Attributes.cpp).
-*/
-MRDOCS_DECL
-bool
-operator==(Polymorphic<Attribute> const&, Polymorphic<Attribute> const&);
-
 } // mrdocs
 
 #endif // MRDOCS_API_METADATA_ATTRIBUTE_ATTRIBUTEBASE_HPP

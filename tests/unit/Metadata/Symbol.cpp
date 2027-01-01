@@ -33,6 +33,9 @@ constexpr bool cannotBeSliced =
 
 struct SymbolTest
 {
+    SymbolID const id =
+        SymbolID::createFromString("mrdocs-unit-test-widget");
+
     // A copy of one of these alone would drop the members of the derived
     // object. The bases are covered by `tagged_hierarchy`
     void
@@ -61,6 +64,150 @@ struct SymbolTest
         static_assert(SpecializationName::isSpecialization());
         static_assert(SpecializationName::kind_id == NameKind::Specialization);
         static_assert(NamedType::isNamed());
+    }
+
+    /*  Check that records that differ only in `IsFinal` tie in a listing.
+
+        A listing reads the members of `Symbol` alone for what it does not
+        name.
+    */
+    void
+    test_listing_ties() const
+    {
+        RecordSymbol widget(id);
+        widget.Name = "widget";
+        RecordSymbol sealed(id);
+        sealed.Name = "widget";
+        sealed.IsFinal = true;
+        BOOST_TEST(std::is_eq(compareForListing(sealed, widget)));
+    }
+
+    /*  Return the type a source names `text`.
+    */
+    static Polymorphic<Type>
+    namedType(std::string_view const text)
+    {
+        IdentifierName name;
+        name.Identifier = text;
+        NamedType type;
+        type.Name = Polymorphic<Name>(std::move(name));
+        return Polymorphic<Type>(std::move(type));
+    }
+
+    /*  Check that a listing puts `void f(int)` before `int f(int, int)`.
+
+        `int` is before `void`, so the test tells the number of parameters
+        from the return type, which is the first described member of a
+        function.
+    */
+    void
+    test_listing_functions() const
+    {
+        FunctionSymbol one(id);
+        one.Name = "f";
+        one.ReturnType = namedType("void");
+        one.Params.resize(1);
+        one.Params[0].Type = namedType("int");
+
+        FunctionSymbol two(id);
+        two.Name = "f";
+        two.ReturnType = namedType("int");
+        two.Params.resize(2);
+        two.Params[0].Type = namedType("int");
+        two.Params[1].Type = namedType("int");
+
+        BOOST_TEST(std::is_gt(one.ReturnType <=> two.ReturnType));
+        BOOST_TEST(std::is_lt(compareForListing(one, two)));
+        BOOST_TEST(std::is_gt(compareForListing(two, one)));
+    }
+
+    /*  Check that a listing puts `void f(int)` before a `void f(int, int)` declared above it.
+
+        The two overloads differ in their line and their parameters only.
+        `compareMembers` reads `Loc`, a member of `Symbol`, before `Params`,
+        so it puts the overload with two parameters first.
+    */
+    void
+    test_listing_ignores_source_order() const
+    {
+        FunctionSymbol two(id);
+        two.Name = "f";
+        two.Loc.Loc.emplace_back("f.hpp", "f.hpp", "f.hpp", 1, 6, false);
+        two.ReturnType = namedType("void");
+        two.Params.resize(2);
+        two.Params[0].Type = namedType("int");
+        two.Params[1].Type = namedType("int");
+
+        FunctionSymbol one(id);
+        one.Name = "f";
+        one.Loc.Loc.emplace_back("f.hpp", "f.hpp", "f.hpp", 2, 6, false);
+        one.ReturnType = namedType("void");
+        one.Params.resize(1);
+        one.Params[0].Type = namedType("int");
+
+        BOOST_TEST(std::is_lt(compareForListing(one, two)));
+        BOOST_TEST(std::is_gt(compareForListing(two, one)));
+        BOOST_TEST(std::is_gt(compareMembers<FunctionSymbol>(one, two)));
+        BOOST_TEST(std::is_lt(compareMembers<FunctionSymbol>(two, one)));
+    }
+
+    /*  Check that a listing puts `void f(int)` before a `void f(int, int)` with an earlier anchor.
+
+        The anchors are those of a finished corpus, where a suffix from the
+        hash of the ID tells two overloads apart. `compareMembers` reads
+        `Anchor` before `Loc` and `Params`, so it puts the overload with two
+        parameters first, an order that means nothing to a reader.
+    */
+    void
+    test_listing_ignores_anchors() const
+    {
+        FunctionSymbol one(id);
+        one.Name = "f";
+        one.Anchor = "f-0c";
+        one.Loc.Loc.emplace_back("f.hpp", "f.hpp", "f.hpp", 1, 6, false);
+        one.ReturnType = namedType("void");
+        one.Params.resize(1);
+        one.Params[0].Type = namedType("int");
+
+        FunctionSymbol two(id);
+        two.Name = "f";
+        two.Anchor = "f-0a";
+        two.Loc.Loc.emplace_back("f.hpp", "f.hpp", "f.hpp", 2, 6, false);
+        two.ReturnType = namedType("void");
+        two.Params.resize(2);
+        two.Params[0].Type = namedType("int");
+        two.Params[1].Type = namedType("int");
+
+        BOOST_TEST(std::is_lt(compareForListing(one, two)));
+        BOOST_TEST(std::is_gt(compareForListing(two, one)));
+        BOOST_TEST(std::is_gt(compareMembers<FunctionSymbol>(one, two)));
+        BOOST_TEST(std::is_lt(compareMembers<FunctionSymbol>(two, one)));
+    }
+
+    /*  Check that a listing orders guides by what they deduce before the number of parameters.
+
+        `box(int, int) -> A` is before `box(int) -> B`, although it takes
+        more parameters. For every other kind that takes parameters, their
+        number is the criterion after the name.
+    */
+    void
+    test_listing_guides() const
+    {
+        GuideSymbol toA(id);
+        toA.Name = "box";
+        toA.Deduced = namedType("A");
+        toA.Params.resize(2);
+        toA.Params[0].Type = namedType("int");
+        toA.Params[1].Type = namedType("int");
+
+        GuideSymbol toB(id);
+        toB.Name = "box";
+        toB.Deduced = namedType("B");
+        toB.Params.resize(1);
+        toB.Params[0].Type = namedType("int");
+
+        BOOST_TEST(std::is_lt(compareForListing(toA, toB)));
+        BOOST_TEST(std::is_gt(compareForListing(toB, toA)));
     }
 
     /*  Check that `compareForListing` is a strict weak order for every
@@ -247,6 +394,11 @@ struct SymbolTest
     {
         test_common_bases_are_not_copyable();
         test_kind_of_a_class();
+        test_listing_ties();
+        test_listing_functions();
+        test_listing_ignores_source_order();
+        test_listing_ignores_anchors();
+        test_listing_guides();
         test_strict_weak_order();
         test_order_of_mixed_parents();
     }

@@ -46,20 +46,6 @@ MRDOCS_DESCRIBE_DERIVED_BEGIN(Block)
 #include <mrdocs/Metadata/DocComment/Block/BlockNodes.inc>
 MRDOCS_DESCRIBE_DERIVED_END(Block)
 
-/** Three-way comparison between polymorphic block wrappers.
-*/
-MRDOCS_DECL
-std::strong_ordering
-operator<=>(Polymorphic<Block> const& lhs, Polymorphic<Block> const& rhs);
-
-/** Equality delegates to the three-way comparison.
-*/
-inline bool
-operator==(Polymorphic<Block> const& lhs, Polymorphic<Block> const& rhs)
-{
-    return lhs <=> rhs == std::strong_ordering::equal;
-}
-
 static_assert(tagged_hierarchy<Block>);
 
 /** Removes leading whitespace from the block.
