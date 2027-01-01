@@ -9,9 +9,8 @@
 
 mrdocs.register_transform("set-name", function(ctx)
 {
-    for (var i = 0; i < ctx.corpus.symbols.length; ++i)
+    for (var sym of ctx.corpus)
     {
-        var sym = ctx.corpus.symbols[i];
         if (sym.kind === "function")
         {
             sym.name = "renamed_" + sym.name;

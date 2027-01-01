@@ -26,6 +26,7 @@
 #include "Metadata/Finalizers/SortMembersFinalizer.hpp"
 #include "Metadata/Finalizers/SpecializationFinalizer.hpp"
 #include "detail/CompilationDatabaseBuilder.hpp"
+#include "detail/Corpus/CorpusObject.hpp"
 #include "detail/MrDocsCompilationDatabase.hpp"
 #include "Support/Debug.hpp"
 #include "Support/ExecutionContext.hpp"
@@ -1092,6 +1093,18 @@ Corpus::
 invalidateLookupCache() noexcept
 {
     lookupCache_.clear();
+}
+
+void
+tag_invoke(dom::ValueFromTag, dom::Value& corpusObject, Corpus& corpus)
+{
+    corpusObject = detail::makeCorpusObject(corpus);
+}
+
+void
+tag_invoke(dom::ValueFromTag, dom::Value& corpusObject, Corpus const& corpus)
+{
+    corpusObject = detail::makeCorpusObject(corpus);
 }
 
 } // mrdocs

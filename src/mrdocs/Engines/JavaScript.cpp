@@ -70,6 +70,7 @@
 //
 
 #include <mrdocs/Dom.hpp>
+#include "../Support/Proxy.hpp"
 #include <mrdocs/Engines/JavaScript.hpp>
 #include <mrdocs/Handlebars.hpp>
 #include <mrdocs/Support/Error/Assert.hpp>
@@ -92,6 +93,7 @@
 #include <string>
 #include <string_view>
 #include <thread>
+#include <unordered_map>
 #include <unordered_set>
 #include <utility>
 #include <vector>
@@ -625,6 +627,15 @@ toJsValue(dom::Value const& v, std::shared_ptr<Context::Impl> const& impl);
 
 // Base class for native holders used by proxies/functions.
 struct NativeHolder {
+    // The identity of the DOM value when the script object was made
+    ValueIdentity identity;
+
+    // The script object, which owns this holder. This is no reference to it
+    jerry_value_t scriptObject = 0;
+
+    // Return the identity of the DOM value now
+    virtual ValueIdentity currentIdentity() const = 0;
+
     virtual ~NativeHolder() = default;
 };
 
@@ -633,6 +644,16 @@ struct NativeHolder {
 struct DomValueHolder : NativeHolder {
     std::shared_ptr<Context::Impl> impl;
     dom::Value value;  // The original DOM value (Object or Array)
+
+    // Whether the target refers to its proxy (see `holdProxy`)
+    bool targetHoldsProxy = false;
+
+    ValueIdentity currentIdentity() const override
+    {
+        return value.isArray()
+            ? valueIdentityOf(value.getArray())
+            : valueIdentityOf(value.getObject());
+    }
 
     // free_cb defined after Context::Impl to access unregisterHolder
     static void free_cb(void* p, jerry_object_native_info_t*);
@@ -709,6 +730,14 @@ struct Context::Impl {
     // This handles the case where objects are still referenced from globals.
     std::unordered_set<NativeHolder*> holders;
 
+    // The holder of each DOM object, array and function that a script can
+    // still reach, by the identity of the DOM value. A script then gets the
+    // same object each time, so `symbol.doc === symbol.doc`.
+    //
+    // The map holds no reference to the script object, so the garbage
+    // collector can free it, and `unregisterHolder` then removes the entry.
+    std::unordered_map<ValueIdentity, NativeHolder*> scriptObjects;
+
     void registerHolder(NativeHolder* h)
     {
         holders.insert(h);
@@ -717,6 +746,32 @@ struct Context::Impl {
     void unregisterHolder(NativeHolder* h)
     {
         holders.erase(h);
+        auto const it = scriptObjects.find(h->identity);
+        if (it != scriptObjects.end() && it->second == h)
+        {
+            scriptObjects.erase(it);
+        }
+    }
+
+    // Record the script object of a holder as the one of its DOM value
+    void keepScriptObject(NativeHolder* h, jerry_value_t scriptObject)
+    {
+        h->scriptObject = scriptObject;
+        scriptObjects.insert_or_assign(h->identity, h);
+    }
+
+    // Return a new reference to the script object of a DOM value, or nothing
+    // when no script holds one
+    std::optional<jerry_value_t>
+    findScriptObject(ValueIdentity const& identity) const
+    {
+        auto const it = scriptObjects.find(identity);
+        MRDOCS_CHECK_OR(it != scriptObjects.end(), std::nullopt);
+        // The proxy of an element has another target once its vector moved,
+        // and a new C++ object can have the old one by then
+        MRDOCS_CHECK_OR(
+            it->second->currentIdentity() == identity, std::nullopt);
+        return jerry_value_copy(it->second->scriptObject);
     }
 
     Impl()
@@ -780,6 +835,7 @@ struct Context::Impl {
             delete h;
         }
         holders.clear();
+        scriptObjects.clear();
 
         // Context is now destroyed. Set jerry_ctx to nullptr and mark dead.
         jerry_ctx = nullptr;

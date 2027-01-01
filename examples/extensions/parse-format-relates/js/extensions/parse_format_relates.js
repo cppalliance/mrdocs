@@ -1,6 +1,5 @@
 mrdocs.register_transform("parse-format-relates", function(ctx) {
-    for (let i = 0; i < ctx.corpus.symbols.length; ++i) {
-        const s = ctx.corpus.symbols[i];
+    for (const s of ctx.corpus) {
         if (s.kind === "function") {
             const pname = partnerName(s.name);
             const partner = pname ? ctx.corpus.lookup(pname) : null;

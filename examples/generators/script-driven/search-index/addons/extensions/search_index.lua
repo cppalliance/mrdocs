@@ -2,7 +2,7 @@ local url_for
 
 mrdocs.register_generator("search-index", function(ctx)
   local entries = {}
-  for _, sym in ipairs(ctx.corpus.symbols) do
+  for _, sym in pairs(ctx.corpus) do
     local name = sym.name or ""
     if name ~= "" then
       local entry = {}

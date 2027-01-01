@@ -167,7 +167,7 @@ writeScope(
     tags_.open("compound", {{ "kind", kind }});
     tags_.write("name", copyName
         ? *copyName
-        : detail::qualifiedNameWithTemplateArguments(*corpus_, I));
+        : detail::qualifiedNameWithTemplateArguments(corpus_.getCorpus(), I));
     tags_.write("filename", generateFilename(I));
     if constexpr (T::isRecord())
     {
@@ -183,7 +183,7 @@ writeScope(
         }
         for (BaseInfo const& base: I.Bases)
         {
-            tags_.write("base", detail::baseClassAsText(*corpus_, base));
+            tags_.write("base", detail::baseClassAsText(corpus_.getCorpus(), base));
         }
         writeMembers(I);
     }
@@ -232,7 +232,7 @@ writeMembers(T const& I)
             {
                 tags_.write(
                     "class",
-                    detail::qualifiedNameWithTemplateArguments(*corpus_, J),
+                    detail::qualifiedNameWithTemplateArguments(corpus_.getCorpus(), J),
                     {{"kind", toString(J.KeyKind)}});
             }
         }
@@ -245,7 +245,7 @@ writeMembers(T const& I)
                 {
                     tags_.write(
                         "class",
-                        detail::qualifiedNameWithTemplateArguments(*corpus_, J),
+                        detail::qualifiedNameWithTemplateArguments(corpus_.getCorpus(), J),
                         {{"kind", toString(target->KeyKind)}});
                 }
             }
@@ -478,7 +478,7 @@ writeUsedRecord(UsingSymbol const& I)
     if (RecordSymbol const* const target = usedRecord(I))
     {
         std::string const name =
-            detail::qualifiedNameWithTemplateArguments(*corpus_, I);
+            detail::qualifiedNameWithTemplateArguments(corpus_.getCorpus(), I);
         writeScope(*target, &name);
     }
 }

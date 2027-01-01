@@ -82,7 +82,7 @@ In very few lines of code, this extension declares a `symbols-json` generator th
 include::example$examples/generators/script-driven/json/addons/extensions/json.js[]
 ----
 
-Select it with `--generator=symbols-json`. Because `ctx.corpus.symbols` is already plain data, the whole generator is one `JSON.stringify` call. The global namespace is not one of those symbols, so the script adds it first. The shape is yours: `map` or `filter` the array, or read `ctx.params` to add options, before writing it. The id has to be new: a generator whose id is taken, by a built-in generator or by another extension, is refused, so this one cannot be called `json`, the id of the built-in xref:generators/json.adoc[JSON generator], which is the same idea implemented in C++.
+Select it with `--generator=symbols-json`. Because the symbols of `ctx.corpus` are already plain data, the whole generator is one `JSON.stringify` call. The global namespace is not one of those symbols, so the script adds it first. The shape is yours: `map` or `filter` the array, or read `ctx.params` to add options, before writing it. The id has to be new: a generator whose id is taken, by a built-in generator or by another extension, is refused, so this one cannot be called `json`, the id of the built-in xref:generators/json.adoc[JSON generator], which is the same idea implemented in C++.
 
 The output is an array of every symbol, each a full DOM object as seen by the templates, with parent/child relationships expressed as `id` references. Its first entry, the global namespace, begins (the file continues with one object per symbol):
 

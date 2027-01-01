@@ -12,7 +12,9 @@
 
 #include <mrdocs/Config.hpp>
 #include <mrdocs/Corpus.hpp>
+#include <mrdocs/Dom.hpp>
 #include <mrdocs/Metadata.hpp>
+#include <mrdocs/Support/DescribedToDom.hpp>
 #include <compare>
 #include <tuple>
 
@@ -257,6 +259,12 @@ compareForListing(
         }
     }
     return compareForListing(a, b);
+}
+
+void
+tag_invoke(dom::ValueFromTag, dom::Value& symbolObject, Symbol const& symbol)
+{
+    symbolObject = describedToDom(symbol);
 }
 
 } // mrdocs

@@ -14,6 +14,7 @@
 #define MRDOCS_API_METADATA_SYMBOL_HPP
 
 #include <mrdocs/Platform.hpp>
+#include <mrdocs/Dom.hpp>
 #include <mrdocs/Metadata/Symbol/SymbolBase.hpp>
 #include <mrdocs/Support/Describe/Describe.hpp>
 #include <compare>
@@ -119,6 +120,25 @@ compareForListing(
     Symbol const& b,
     Config const& config,
     Corpus const& corpus);
+
+/** Convert a symbol to its DOM object, with the members of its derived class.
+
+    The object is a read-only view of the symbol, which must outlive it.
+    References to other symbols are their base58 IDs.
+
+    # Example
+    @code{.cpp}
+    Symbol const& circle = corpus.lookup("lib::circle").value();
+    dom::Value const object = dom::valueFrom(circle);
+    assert(object.get("kind").getString() == "record");
+    @endcode
+
+    @param symbolObject The value that receives the object.
+    @param symbol The symbol to view.
+*/
+MRDOCS_DECL
+void
+tag_invoke(dom::ValueFromTag, dom::Value& symbolObject, Symbol const& symbol);
 
 } // mrdocs
 

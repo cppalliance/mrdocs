@@ -334,12 +334,12 @@ end)
         ScopedTempDirectory td("mrdocs-scriptgen");
         BOOST_TEST(td);
         std::string const outDir = files::appendPath(td.path(), "out");
-        // `ctx.corpus.symbols` is iterable; over this corpus it yields the
+        // `ctx.corpus` is iterable; over this corpus it yields the
         // global namespace plus the extracted `Widget`.
         Expected<void> ran = runRegisteredGenerator("lua", R"LUA(
 mrdocs.register_generator("selftest", function(ctx)
   local parts = {}
-  for _, sym in ipairs(ctx.corpus.symbols) do
+  for _, sym in pairs(ctx.corpus) do
     parts[#parts + 1] = sym.name
   end
   ctx.output.write("index.txt", table.concat(parts, ","))

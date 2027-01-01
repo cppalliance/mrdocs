@@ -14,7 +14,6 @@
 #include "AddonPaths.hpp"
 #include <mrdocs/Config.hpp>
 #include <mrdocs/Corpus.hpp>
-#include <mrdocs/Metadata/DomCorpus.hpp>
 #include <mrdocs/Metadata/Symbol/ExtractionMode.hpp>
 #include <mrdocs/Metadata/Symbol/SymbolID.hpp>
 #include <mrdocs/Support/DescribedToDom.hpp>
@@ -496,14 +495,13 @@ Builder(
     registerDefaultHelpers(hbs_);
 
     // Build the shared `mrdocs` root object once. `mrdocs.corpus` is the
-    // corpus DOM built from the described types (symbols/get/lookup, see
-    // buildCorpusDom), to which the generator adds a `url` function:
+    // object of the corpus, to which the generator adds a `getUrl` function:
     // given a symbol object it returns the (absolute) href to that
     // symbol's page, which is presentation logic (output mode,
     // primary-vs-dependency) that only the generator knows. `relativize`
     // still turns the result relative to the page being rendered.
     // `getUrl` computes a symbol's page URL.
-    dom::Value corpusVal = buildCorpusDom(domCorpus.getCorpus());
+    dom::Value corpusVal = dom::valueFrom(domCorpus.getCorpus());
     corpusVal.getObject().set("getUrl", dom::makeInvocable(
         [this](dom::Value const& symV) -> dom::Value
         {
@@ -671,7 +669,7 @@ createContext(Symbol const& I)
     // from `data.root.page.url` to make hrefs relative to this page.
     page.set("url", domCorpus.getURL(I));
     ctx.set("page", page);
-    ctx.set("symbol", domCorpus.get(I.id));
+    ctx.set("symbol", dom::valueFrom(I));
     ctx.set("mrdocs", mrdocs_);
     ctx.set("config", describedToDom(domCorpus.config()));
     // The active generator's id, so templates can index per-generator

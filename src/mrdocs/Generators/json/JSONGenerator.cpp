@@ -15,7 +15,6 @@
 #include <mrdocs/Dom/Object.hpp>
 #include <mrdocs/Dom/Value.hpp>
 #include <mrdocs/Handlebars/Engine.hpp>
-#include <mrdocs/Metadata/DomCorpus.hpp>
 #include <mrdocs/Metadata/Symbol.hpp>
 #include <mrdocs/Support/Error/Error.hpp>
 #include <mrdocs/Support/Generator.hpp>
@@ -120,7 +119,7 @@ struct SymbolCollector
         {
             return;
         }
-        dom::Value v = buildSymbolDom(I);
+        dom::Value v = dom::valueFrom(I);
         if (!includeMeta || !emitEmpty)
         {
             v = filterValue(v, includeMeta, emitEmpty);

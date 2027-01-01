@@ -16,7 +16,7 @@
 #include <mrdocs/Extensions/TransformExtensionContext.hpp>
 #include <mrdocs/Generator.hpp>
 #include <mrdocs/Metadata.hpp>
-#include <mrdocs/Support/DescribedToDom/CachedDescribedObject.hpp>
+#include <mrdocs/Support/DescribedToDom/CachedDescribedObjectProxyAdapter.hpp>
 #include <mrdocs/Support/Reporter.hpp>
 #include <mrdocs/Support/Report/ReportDom.hpp>
 #include <mrdocs/Transform.hpp>
@@ -88,7 +88,7 @@ constexpr std::string_view keepLua = R"lua(mrdocs.register_transform("saver", fu
 end)
 mrdocs.register_transform("reader", function(ctx)
     local tag = saved.params.tag .. saved.config.output:sub(1, 0)
-    for _, sym in ipairs(ctx.corpus.symbols) do
+    for _, sym in pairs(ctx.corpus) do
         if sym.name == "Widget" then sym.name = tag end
     end
 end)
@@ -98,8 +98,7 @@ constexpr std::string_view keepJs = R"js(var saved;
 mrdocs.register_transform("saver", function(ctx) { saved = ctx; });
 mrdocs.register_transform("reader", function(ctx) {
     var tag = saved.params.tag + saved.config.output.slice(0, 0);
-    for (var i = 0; i < ctx.corpus.symbols.length; ++i) {
-        var sym = ctx.corpus.symbols[i];
+    for (var sym of ctx.corpus) {
         if (sym.name === "Widget") { sym.name = tag; }
     }
 });
@@ -107,9 +106,15 @@ mrdocs.register_transform("reader", function(ctx) {
 
 } // (anon)
 
+using TransformExtensionContextProxyAdapter =
+    CachedDescribedObjectProxyAdapter<TransformExtensionContext>;
+
+using GeneratorExtensionContextProxyAdapter =
+    CachedDescribedObjectProxyAdapter<GeneratorExtensionContext>;
+
 // The object a script receives as `ctx`: the keys added by hand overlaid on a
 // described context, in Lua and in JavaScript.
-struct CachedDescribedObjectTest
+struct CachedDescribedObjectProxyAdapterTest
 {
     // The reporter the configurations, corpora and extensions of the test
     // report to, declared first so that it outlives them.
@@ -174,16 +179,16 @@ struct CachedDescribedObjectTest
         };
         dom::Value const transformCtx(dom::overlayObject(
             makeExtras(),
-            dom::newObject<CachedDescribedObject<TransformExtensionContext>>(
-                transform)));
+            dom::newObject<ObjectProxy<TransformExtensionContextProxyAdapter>>(
+                TransformExtensionContextProxyAdapter(transform))));
         expectNoMetaKey(transformCtx);
         expectExtrasFirst(transformCtx);
         GeneratorExtensionContext const generator = makeGeneratorExtensionContext(
             NamedGenerator(), *corpus, *config_, reporter_);
         dom::Value const generatorCtx(dom::overlayObject(
             makeExtras(),
-            dom::newObject<CachedDescribedObject<GeneratorExtensionContext>>(
-                generator)));
+            dom::newObject<ObjectProxy<GeneratorExtensionContextProxyAdapter>>(
+                GeneratorExtensionContextProxyAdapter(generator))));
         expectNoMetaKey(generatorCtx);
         expectExtrasFirst(generatorCtx);
     }
@@ -252,7 +257,7 @@ struct CachedDescribedObjectTest
 };
 
 TEST_SUITE(
-    CachedDescribedObjectTest,
-    "clang.mrdocs.Support.DescribedToDom.CachedDescribedObject");
+    CachedDescribedObjectProxyAdapterTest,
+    "clang.mrdocs.Support.DescribedToDom.CachedDescribedObjectProxyAdapter");
 
 } // mrdocs

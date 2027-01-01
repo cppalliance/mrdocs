@@ -173,11 +173,11 @@ public:
 
     /** Return true if the array is empty.
     */
-    bool empty() const noexcept;
+    bool empty() const;
 
     /** Return the number of elements in the array.
     */
-    size_type size() const noexcept;
+    size_type size() const;
 
     /** Return the i-th element, without bounds checking.
 

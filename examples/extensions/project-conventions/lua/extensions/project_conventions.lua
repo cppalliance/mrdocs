@@ -6,7 +6,7 @@ local node_text, symbol_brief, is_low_quality_brief
 -- diagnostics. The one convention checked here flags a "low-quality brief": a
 -- brief that reads like a stray comment rather than a description.
 mrdocs.register_transform("project-conventions", function(ctx)
-    for _, sym in ipairs(ctx.corpus.symbols) do
+    for _, sym in pairs(ctx.corpus) do
         local brief = symbol_brief(sym)
         if is_low_quality_brief(brief) then
             ctx.report.warn(sym.name .. ': low-quality brief: "' .. brief .. '"')

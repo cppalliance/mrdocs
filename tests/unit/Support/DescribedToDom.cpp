@@ -95,7 +95,7 @@ struct DescribedToDomTest
     void
     test_single_text_object_collapse()
     {
-        // A Word value reflects as its one string, not as an object...
+        // A Word value becomes its one string, not as an object...
         Word const word{"hello"};
         dom::Value const v = describedToDom(word);
         BOOST_TEST(v.isString());

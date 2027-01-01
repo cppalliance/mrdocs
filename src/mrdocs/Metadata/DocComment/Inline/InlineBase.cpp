@@ -12,7 +12,6 @@
 //
 
 #include <mrdocs/Metadata/DocComment/Inline.hpp>
-#include <mrdocs/Metadata/DomCorpus.hpp>
 #include <mrdocs/Support/String/String.hpp>
 
 namespace mrdocs::doc {

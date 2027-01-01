@@ -4,7 +4,7 @@
 -- for it.
 
 mrdocs.register_transform("clear-doc", function(ctx)
-    for _, sym in ipairs(ctx.corpus.symbols) do
+    for _, sym in pairs(ctx.corpus) do
         if sym.kind == "function" then
             sym.doc = nil
         end

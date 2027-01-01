@@ -63,7 +63,7 @@ addSee(mrdocs::Symbol& target, std::string const& name,
 void
 relatePartner(mrdocs::Corpus& corpus, mrdocs::SymbolID const& id)
 {
-    mrdocs::Symbol const& symbol = *corpus.find(id);
+    mrdocs::Symbol const& symbol = *corpus.get(id);
     if (!symbol.isFunction())
     {
         return;

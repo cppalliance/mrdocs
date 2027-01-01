@@ -4,7 +4,7 @@
 -- its brief.
 
 mrdocs.register_transform("rename-functions", function(ctx)
-    for _, sym in ipairs(ctx.corpus.symbols) do
+    for _, sym in pairs(ctx.corpus) do
         if sym.kind == "function" then
             sym.name = "renamed_" .. sym.name
         end
@@ -12,7 +12,7 @@ mrdocs.register_transform("rename-functions", function(ctx)
 end)
 
 mrdocs.register_transform("set-brief", function(ctx)
-    for _, sym in ipairs(ctx.corpus.symbols) do
+    for _, sym in pairs(ctx.corpus) do
         if sym.kind == "function" then
             sym.doc = {
                 brief = {

@@ -15,7 +15,6 @@
 #include <mrdocs/Platform.hpp>
 #include <mrdocs/Corpus.hpp>
 #include <mrdocs/Metadata/DocComment.hpp>
-#include <mrdocs/Metadata/DomCorpus.hpp>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -23,15 +22,13 @@
 
 namespace mrdocs::hbs {
 
-/** A specialized DomCorpus for generating Handlebars values.
-
-    This class extends @ref DomCorpus to provide
-    additional functionality specific to Handlebars
-    generation.
-
+/** The corpus of one render pass, with the options and the links of its pages.
 */
-class HandlebarsCorpus final : public DomCorpus
+class HandlebarsCorpus final
 {
+    // The corpus the pages document, owned by the caller
+    Corpus const& corpus_;
+
 public:
     /** File extension for the markup files.
     */
@@ -94,7 +91,7 @@ public:
         dom::Object params,
         std::string_view fileExtension,
         std::vector<std::string> formatChain)
-        : DomCorpus(corpus)
+        : corpus_(corpus)
         , fileExtension(fileExtension)
         , formatChain(std::move(formatChain))
         , config_(config)
@@ -109,13 +106,21 @@ public:
     */
     Config const& config() const noexcept { return config_; }
 
-    /** Construct a dom::Object from the given Info.
-
-        @param I The Info object to construct from.
-        @return A dom::Object representing the Info.
+    /** Return the corpus the pages document.
     */
-    dom::Object
-    construct(Symbol const& I) const override;
+    Corpus const&
+    getCorpus() const noexcept
+    {
+        return corpus_;
+    }
+
+    /** Return a pointer to the corpus the pages document.
+    */
+    Corpus const*
+    operator->() const noexcept
+    {
+        return &corpus_;
+    }
 
     /** Get the page URL for a symbol, or empty if it has none.
 

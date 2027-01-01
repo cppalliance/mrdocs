@@ -11,7 +11,6 @@
 
 #include <mrdocs/Support/Radix.hpp>
 #include <mrdocs/Corpus.hpp>
-#include <mrdocs/Metadata/DomCorpus.hpp>
 #include <mrdocs/Metadata/Symbol/Function.hpp>
 #include <mrdocs/Metadata/Symbol/Namespace.hpp>
 #include <mrdocs/Metadata/Symbol/Overloads.hpp>

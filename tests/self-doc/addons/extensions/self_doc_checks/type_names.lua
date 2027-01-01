@@ -15,7 +15,7 @@ local is_pascal_case, is_exempt
 mrdocs.register_transform("type-names", function(ctx)
     local by_id = helpers.index_by_id(ctx)
     local children = helpers.index_by_parent(ctx)
-    for _, sym in ipairs(ctx.corpus.symbols) do
+    for _, sym in pairs(ctx.corpus) do
         if TYPE_KINDS[sym.kind] and sym.name and sym.name ~= "" then
             local qualified = helpers.qualified_name(by_id, sym)
             if qualified:sub(1, 8) == "mrdocs::"

@@ -10,7 +10,7 @@ local function paragraph(literal)
 end
 
 mrdocs.register_transform("definition-list", function(ctx)
-    for _, sym in ipairs(ctx.corpus.symbols) do
+    for _, sym in pairs(ctx.corpus) do
         if sym.kind == "function" then
             sym.doc = {
                 document = {

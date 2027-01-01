@@ -24,8 +24,6 @@
 
 namespace mrdocs {
 
-class DomCorpus;
-
 /* Forward declarations
  */
 #define INFO(Type) struct Type##TParam;

@@ -21,8 +21,6 @@
 
 namespace mrdocs {
 
-class DomCorpus;
-
 /* Forward declarations
  */
 #define INFO(PascalName) struct PascalName##Attribute;

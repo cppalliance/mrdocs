@@ -23,8 +23,6 @@
 
 namespace mrdocs {
 
-class DomCorpus;
-
 /** Source location of a symbol or entity.
 */
 struct MRDOCS_VISIBLE

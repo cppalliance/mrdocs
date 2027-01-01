@@ -92,7 +92,7 @@ mrdocs.register_transform("export-markers", function(ctx)
     local by_id = helpers.index_by_id(ctx)
     local members = {}
     local statics = {}
-    for _, sym in ipairs(ctx.corpus.symbols) do
+    for _, sym in pairs(ctx.corpus) do
         if sym.kind == "function" and sym.parent then
             members[sym.parent] = members[sym.parent] or {}
             table.insert(members[sym.parent], sym)
@@ -102,7 +102,7 @@ mrdocs.register_transform("export-markers", function(ctx)
         end
     end
     local template_names = {}
-    for _, sym in ipairs(ctx.corpus.symbols) do
+    for _, sym in pairs(ctx.corpus) do
         if sym.kind == "record" and sym.template and sym.name ~= "" then
             template_names[helpers.qualified_name(by_id, sym)] = true
         end
@@ -115,7 +115,7 @@ mrdocs.register_transform("export-markers", function(ctx)
             ctx.report.error(text)
         end
     end
-    for _, sym in ipairs(ctx.corpus.symbols) do
+    for _, sym in pairs(ctx.corpus) do
         if sym.extraction == "regular"
             and not sym.inheritedFrom
             and sym.name and sym.name ~= ""

@@ -146,7 +146,7 @@ public:
         // Held while a library is looked up, opened, run and recorded, so
         // that concurrent loads of one library run its entry point once.
         std::mutex mutex_;
-        // The libraries whose entry point has run, by canonical path.
+        // The libraries that have run their entry point, by canonical path.
         std::map<std::string, Record> byPath_;
 
     public:
@@ -177,6 +177,14 @@ public:
     };
 
 private:
+    // A transform and where it comes from. The ones of scripts share one
+    // corpus object in a run.
+    struct InstalledTransform
+    {
+        std::shared_ptr<Transform const> transform;
+        bool fromScript = false;
+    };
+
     // One strong handle per loaded script to its engine (a type-erased
     // Context that keeps the VM alive). The transforms of a Lua script
     // and all the generators a script registered keep the engine alive
@@ -195,7 +203,7 @@ private:
     // they are declared after engines_. The registry is not movable, so it
     // is held by pointer to keep this class movable.
     std::unique_ptr<GeneratorRegistry> generators_;
-    std::vector<std::shared_ptr<Transform const>> transforms_;
+    std::vector<InstalledTransform> transforms_;
 
 public:
     /** Constructor.
@@ -324,9 +332,9 @@ public:
         at the first one that fails. Each transform reads its own
         `transform-options` block with @ref getTransformParams. Run this after the corpus is built and
         finalized and before any generator runs, so the mutations are
-        visible to every output format. The corpus forgets its remembered
-        name lookups after each transform, so the next one resolves names
-        against what the previous ones wrote.
+        visible to every output format. Each change a transform makes goes
+        through the corpus, which forgets its remembered name lookups, so the
+        next transform resolves names against what the previous ones wrote.
 
         @param corpus The corpus to transform. It must outlive the
         registry, because a script may keep it.

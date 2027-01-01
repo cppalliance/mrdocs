@@ -18,14 +18,6 @@
 
 namespace mrdocs::hbs {
 
-dom::Object
-HandlebarsCorpus::
-construct(Symbol const& I) const
-{
-    // A view of the described members of the C++ object
-    return this->DomCorpus::construct(I);
-}
-
 std::string
 HandlebarsCorpus::
 getURL(Symbol const& I) const

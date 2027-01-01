@@ -25,7 +25,6 @@
 #include <string_view>
 
 namespace mrdocs {
-class DomCorpus;
 namespace dom {
     struct ValueFromTag;
     class Value;

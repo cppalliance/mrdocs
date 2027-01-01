@@ -1,0 +1,30 @@
+{
+    "symbols": [
+        {
+            "anchor": "index",
+            "loc": {
+                "loc": []
+            },
+            "kind": "namespace",
+            "id": "4ZrjxJnU1LA5xSyrWMNuXTvSYKwt",
+            "extraction": "regular",
+            "attributes": [],
+            "isInline": false,
+            "isAnonymous": false,
+            "usingDirectives": [],
+            "members": {
+                "namespaces": [],
+                "namespaceAliases": [],
+                "typedefs": [],
+                "records": [],
+                "enums": [],
+                "functions": [],
+                "variables": [],
+                "concepts": [],
+                "guides": [],
+                "usings": [],
+                "macros": []
+            }
+        }
+    ]
+}

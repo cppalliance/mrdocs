@@ -7,7 +7,7 @@ A *corpus transform* is a pipeline extension that rewrites metadata across many 
 * Tag symbols by group, and
 * Mark generated code as "implementation defined" according to project conventions.
 
-Transforms run once, after the corpus is built and finalized and before any generator runs, so every output format sees the change. After a transform runs, the corpus forgets the lookups by name it remembered, so the generators see a symbol that a transform renames under its new name.
+Transforms run once, after the corpus is built and finalized and before any generator runs, so every output format sees the change.
 
 [NOTE]
 ====
@@ -67,7 +67,7 @@ include::example$snippets/extensions/transform-options/transform-options.yml[]
 
 Every transform registered as a function receives a cpp:TransformExtensionContext[], which holds the corpus, the configuration, the transform's own options block and the reporter. A plugin receives the object itself. A script receives a proxy of it as `ctx`, whose keys are the fields of the object (`ctx.corpus`, `ctx.config`, `ctx.params`, `ctx.report`), as xref:extensions/defining-extensions.adoc#input-parameters[Defining Extensions] says.
 
-The rest of this page uses the corpus: in a script a flat view that the sections below walk and change, and in {cpp} the cpp:Corpus[] itself, a range of cpp:Symbol[] objects.
+The rest of this page uses the corpus: in a script a set of symbols that the sections below walk and change, and in {cpp} the cpp:Corpus[] itself, a range of cpp:Symbol[] objects.
 
 === Errors
 
@@ -82,7 +82,29 @@ the transform "brief-filler" failed: [script]:2: transform-options.brief-filler.
 
 === Iterating symbols
 
-The `ctx.corpus` object provides functions that expose the symbol graph. The `ctx.corpus.symbols` field is a flat array containing every extracted symbol. The global namespace is not one of them, and a script reads it from `ctx.corpus.globalNamespace`. Scripts that need queries like "all members of `X`" simply walk the array and filter.
+The `ctx.corpus` object holds every extracted symbol, and it works like a JavaScript `Set`: a loop visits each symbol once, and `ctx.corpus.size` is the number of symbols. The global namespace is not one of them. A script reads it from `ctx.corpus.globalNamespace`.
+
+To filter or sort the symbols, collect them in an array first:
+
+[tabs]
+======
+JavaScript::
++
+[source,javascript]
+----
+const records = [...ctx.corpus].filter((s) => s.kind === "record");
+----
+
+Lua::
++
+[source,lua]
+----
+local records = {}
+for _, s in pairs(ctx.corpus) do
+    if s.kind == "record" then records[#records + 1] = s end
+end
+----
+======
 
 For instance, the following scripts count the symbols of each kind and report the totals at the end of the run:
 
@@ -120,7 +142,7 @@ Run on the shapes of xref:#looking-up-a-symbol[the next section], the {cpp} vers
 include::example$examples/extensions/count-by-kind/expected.txt[]
 ----
 
-Each entry in `ctx.corpus.symbols` is a proxy for a live Mr.Docs symbol, and the fields of each object are at xref:generators/reference.adoc[the DOM reference]. In {cpp}, iterating the corpus yields the cpp:Symbol[] objects themselves, and `symbol.Kind` and `symbol.Name` are plain members. The array itself (internally represented by a set) is fixed in size: read it, iterate it, filter it, but copy the entries you keep into your own array or table before trimming or reordering them.
+Each element of `ctx.corpus` is a proxy for a live Mr.Docs symbol, and the fields of each object are at xref:generators/reference.adoc[the DOM reference]. In {cpp}, iterating the corpus yields the cpp:Symbol[] objects themselves, and `symbol.Kind` and `symbol.Name` are plain members.
 
 [#looking-up-a-symbol]
 === Looking up a symbol
@@ -239,11 +261,12 @@ include::example$examples/extensions/project-conventions/warnings.txt[]
 [[modifying-the-corpus]]
 == Modifying the corpus
 
-A script that assigns to a field of a symbol writes to a copy of that symbol. When the script returns, MrDocs stores each copy the script changed in the corpus and drops the copies it only read. A generator gets the corpus as `const`.
+A transform can modify the symbols of the corpus, and it can add and remove symbols.
 
-A {cpp} transform walks the corpus as `const` and changes a symbol by passing its id and a function to `Corpus::modify`. The corpus takes the symbol out, calls the function with it, and puts it back.
+[#modifying-symbols]
+=== Modifying symbols
 
-A walk over the corpus can't call `modify`: the symbol goes back at another place in the order of the walk, and the walk would see it twice or miss another symbol. A transform that changes many symbols collects their ids first and then changes each one.
+Assigning to a field of a symbol modifies the corpus right away. A {cpp} transform passes the id of the symbol and a function that changes it.
 
 Most extensions read some attribute of a symbol and write back a string, an enumerator, or a small structured value. For instance, a codebase where a function named `is_<name>` is a predicate returning `true` if its `<name>` holds can repeat that in the brief:
 
@@ -307,15 +330,67 @@ include::example$examples/extensions/brief-from-name/expected.adoc[tags=!footer]
 
 The runtime validates each assignment and raises an exception on an invalid value. An uncaught error in an extension aborts the build and includes the script's path and the error message.
 
-=== Corpus shape invariants
+[WARNING]
+====
+A script can write any field of a symbol, and some of these changes can break the corpus.
+For instance, a new `id` must be a valid symbol ID that no other symbol has.
+The relationships that use the old ID are not updated, so the parent still lists the symbol under the old one.
+====
 
-What a transform changes has to leave the corpus in the shape finalization left it in:
+[#adding-and-removing-symbols]
+=== Adding and removing symbols
 
-* A symbol keeps its id and its kind.
-* Every symbol id written into the corpus names a symbol the corpus has, so a transform cannot create or destroy a symbol.
-* A transform does not redo what finalization derived: sorted member lists, overload sets, copied briefs and resolved references.
+A script adds a symbol with `ctx.corpus.add(symbol)` and removes one with `ctx.corpus.delete(id)`.
 
-Within those limits a transform changes what it likes: doc comments, attributes, and which members a list holds and in what order.
+For instance, this library has one factory function for each shape:
+
+.`merge-factories.cpp`
+[source,cpp]
+----
+include::example$examples/extensions/merge-factories/input/merge-factories.cpp[]
+----
+
+To give readers one page for all of them, this transform removes the `make_<shape>` functions and adds one function, `make_shape`, that documents them:
+
+[tabs]
+======
+JavaScript::
++
+.`addons/extensions/merge_factories.js`
+[source,javascript]
+----
+include::example$examples/extensions/merge-factories/js/extensions/merge_factories.js[]
+----
+
+Lua::
++
+.`addons/extensions/merge_factories.lua`
+[source,lua]
+----
+include::example$examples/extensions/merge-factories/lua/extensions/merge_factories.lua[]
+----
+
+{cpp}::
++
+.`merge-factories/plugin/plugin.cpp`
+[source,cpp]
+----
+include::example$examples/extensions/merge-factories/plugin/plugin.cpp[tag=transform,indent=0]
+----
++
+.`merge-factories/plugin/plugin.cpp`
+[source,cpp]
+----
+include::example$examples/extensions/merge-factories/plugin/plugin.cpp[tag=merge]
+----
+======
+
+The transform also updates the member list of the namespace, because MrDocs documents only the functions in that list. The new function takes the ID of one that it replaces.
+
+[.adoc-preview]
+========
+include::example$examples/extensions/merge-factories/expected.adoc[tags=!footer]
+========
 
 == Cross-linking Symbols
 

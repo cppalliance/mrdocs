@@ -426,12 +426,6 @@ Lua wins every row:
 * Building a string one piece at a time is where JavaScript falls furthest behind: JerryScript copies on every concatenation, while Lua's `table.concat` builds the result once.
 * For a corpus of 100,000 symbols, a JavaScript transform that reads two properties of every symbol takes well under a second. The same Lua transform takes a tenth of that.
 
-=== Symbols as values
-
-In both engines `ctx.corpus.symbols` is lazy. Reading it costs nothing, and each element becomes a script value when the script reaches it. A loop over every symbol of any corpus works, and so does keeping the ones you filtered out. On the Mr.Docs corpus, keeping 102,624 JavaScript symbol proxies alive at once took 129 ms and added 5.4 MB, about 53 bytes each. Lua kept every symbol in under 600 KB.
-
-Each read builds a fresh value, in both engines, so two reads of the same element are not the same object. Compare symbols by `id`, not by identity. Do not rely on `indexOf`, `includes` or a `Set` to find or remove duplicate symbol objects in JavaScript, or on table keys in Lua.
-
 === Memory
 
 Lua stores native (typically 64-bit) pointers and takes every value from the system allocator, one call at a time. Its values can live anywhere in memory, so there is no block to run out of, and Lua frees a value when its garbage collector finds it is no longer used. A Lua script is therefore limited by the machine's memory, like the rest of Mr.Docs.

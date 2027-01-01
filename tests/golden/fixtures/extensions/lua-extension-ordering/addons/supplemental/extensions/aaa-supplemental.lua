@@ -4,7 +4,7 @@
 -- root is the later one. Its rename is overwritten by the other script's.
 
 mrdocs.register_transform("aaa-supplemental", function(ctx)
-    for _, sym in ipairs(ctx.corpus.symbols) do
+    for _, sym in pairs(ctx.corpus) do
         if sym.kind == "function" then
             sym.name = "from_supplemental"
         end

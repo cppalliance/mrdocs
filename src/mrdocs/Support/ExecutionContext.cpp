@@ -12,7 +12,6 @@
 //
 
 #include "ExecutionContext.hpp"
-#include <mrdocs/Metadata/Reduce.hpp>
 #include <mrdocs/Metadata.hpp>
 #include <mrdocs/Metadata/Symbol/Namespace.hpp>
 #include <mrdocs/Support/Error/Assert.hpp>
@@ -22,34 +21,6 @@
 
 
 namespace mrdocs {
-
-namespace {
-
-#if 0
-/** Merges a vector of Info objects.
-
-    This function is used to merge a vector of Info objects with the same
-    SymbolID. The function assumes that all Info objects are of the same type.
-    If they are not, the function will fail.
-
-    @param Values The vector of Info objects to merge.
-*/
-mrdocs::Expected<Polymorphic<Symbol>>
-mergeInfos(std::vector<Polymorphic<Symbol>>& Values)
-{
-    if(Values.empty() || Values[0].valueless_after_move())
-    {
-        return Unexpected(formatError("no info values to merge"));
-    }
-
-    return visit(*Values[0], [&]<typename T>(T&) mutable
-        {
-            return reduce<T>(Values);
-        });
-}
-#endif
-
-} // (anon)
 
 // ----------------------------------------------------------------
 // ExecutionContext
