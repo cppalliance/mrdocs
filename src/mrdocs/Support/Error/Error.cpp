@@ -31,14 +31,6 @@ formatWhere(
 {
   return std::format("{}:{}", files::makeProjectRelative(loc.file_name()),
                      loc.line());
-#if 0
-    return std::format(
-        "{}@{}({})",
-        loc.function_name(),
-        files::makeProjectRelative(
-            loc.file_name()),
-        loc.line());
-#endif
 }
 
 std::string

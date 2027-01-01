@@ -1,21 +1,20 @@
-// Drive `ctx.corpus.symbols` through Array.prototype instead of an index
-// loop. The corpus array is a lazy proxy over a live C++ container, and
-// these methods are generic over `length` and indexed reads, so `filter`,
+// Drive the symbols of the corpus through Array.prototype. The corpus is a
+// set, and `[...ctx.corpus]` is an array of its symbols, so `filter`,
 // `forEach`, `map` and `for...of` must all see every symbol and the
 // `set` trap must still reach the live Symbol when called on an element
 // produced by them.
 
 mrdocs.register_transform("array-methods", function(ctx)
 {
-    var symbols = ctx.corpus.symbols;
+    var symbols = [...ctx.corpus];
     if (!Array.isArray(symbols))
-        throw new Error("ctx.corpus.symbols is not an array");
+        throw new Error("[...ctx.corpus] is not an array");
 
     var functions = symbols.filter(function(sym) {
         return sym.kind === "function";
     });
 
-    // The order of ctx.corpus.symbols is not stable across platforms, so
+    // The order of the corpus is not stable across platforms, so
     // nothing here may depend on an element's position: the new name is
     // built from the function's own name and the count of functions.
     var names = functions.map(function(sym) { return sym.name; });

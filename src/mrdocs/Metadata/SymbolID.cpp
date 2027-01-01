@@ -12,7 +12,6 @@
 
 #include <mrdocs/Support/Radix.hpp>
 #include <mrdocs/Dom.hpp>
-#include <mrdocs/Metadata/DomCorpus.hpp>
 #include <mrdocs/Metadata/Symbol/SymbolID.hpp>
 #include <llvm/Support/SHA1.h>
 #include <array>

@@ -16,7 +16,6 @@
 #include <mrdocs/Engines/JavaScript.hpp>
 #include <mrdocs/Engines/Lua.hpp>
 #include <mrdocs/Handlebars.hpp>
-#include <mrdocs/Metadata/DomCorpus.hpp>
 #include <mrdocs/Support/Error/Error.hpp>
 #include <map>
 #include <ostream>
@@ -48,9 +47,8 @@ class Builder
     std::function<void(handlebars::OutputRef&, std::string_view)> escapeFn_;
 
     // The `mrdocs` root object shared by every rendered page, exposed to
-    // templates as `@root.mrdocs`. Its `corpus` member is the shared,
-    // lazy corpus DOM (see buildCorpusDom) plus a generator-specific
-    // `url` function; built once because it is O(symbols) to set up.
+    // templates as `@root.mrdocs`. Its `corpus` member is the object of the
+    // corpus with the `getUrl` function of the generator.
     dom::Value mrdocs_;
 
 public:

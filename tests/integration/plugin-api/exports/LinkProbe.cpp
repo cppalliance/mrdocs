@@ -15,8 +15,8 @@
 // out-of-line functions that need an export attribute of their own. A
 // missing attribute is an unresolved external here, and nothing else in the
 // tree would notice. Sorting the members is what earns the traversal its
-// place: it compares every symbol kind, so it reaches far more of the API
-// than it names.
+// place: the `<=>` of symbols compares every symbol kind, so it reaches far
+// more of the API than it names.
 //
 // The library is linked and then loaded by the tool, in the test
 // mrdocs-plugin-api-link-test-loads. It has no entry point, so the load ends
@@ -43,7 +43,6 @@
 #include <mrdocs/Generator.hpp>
 #include <mrdocs/Handlebars/Engine.hpp>
 #include <mrdocs/Metadata.hpp>
-#include <mrdocs/Metadata/DomCorpus.hpp>
 #include <mrdocs/Metadata/Specifiers/OperatorKind.hpp>
 #include <mrdocs/Plugin.hpp>
 #include <mrdocs/Session.hpp>
@@ -167,7 +166,7 @@ probeDomAndTemplates(Corpus const& corpus)
         result += toString(array) + toString(dom::Value(dom::String("s")));
     }
     result += std::format("{}", value);
-    result += toString(buildCorpusDom(corpus));
+    result += toString(dom::valueFrom(corpus));
     SymbolID id = SymbolID::createFromString("0000000000000000000000000000000000000000");
     result += id == SymbolID::global ? "global" : "other";
     Expected<std::string> failed = Unexpected(Error("probe"));
@@ -208,7 +207,8 @@ public:
         Config const& config,
         report::Reporter& reporter) const override
     {
-        DomCorpus domCorpus(corpus);
+        dom::Value const root = dom::valueFrom(corpus.globalNamespace());
+        reporter.print(report::Level::info, root.isObject() ? "object" : "none");
         reporter.print(report::Level::info, config.configDir());
         return {};
     }

@@ -55,7 +55,3 @@ include::example$snippets/generators/json/options.yml[]
 == Schema
 
 The JSON mirrors the DOM one-to-one: every field is named exactly as the xref:generators/reference.adoc[DOM reference] documents it, since the generator serializes that DOM directly. A field shown as `members` in the DOM is a `members` key here, `loc` is `loc`, and so on. Values follow JSON types: strings, numbers, booleans, arrays, and nested objects.
-
-== Rolling your own with a script
-
-This built-in is a convenience. The corpus reaches a script as plain data too, so the same output is a few lines of JavaScript through a xref:extensions/programmatic-generators.adoc[script-driven generator]: `JSON.stringify([ctx.corpus.globalNamespace, ...ctx.corpus.symbols])` serializes it directly. Reach for a script when you want to reshape the JSON, filter symbols, or wire up your own options. Pick a new id for it, since this built-in already uses `json`. The xref:extensions/programmatic-generators.adoc#outputting-the-corpus[JSON example] on the Programmatic Generators page shows the whole thing.

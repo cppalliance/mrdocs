@@ -17,7 +17,6 @@
 #include <mrdocs/Platform.hpp>
 #include <mrdocs/ADT/Polymorphic.hpp>
 #include <mrdocs/Metadata/DocComment/Inline/InlineKind.hpp>
-#include <mrdocs/Metadata/DomCorpus.hpp>
 #include <mrdocs/Support/Describe/Compare.hpp>
 #include <mrdocs/Support/Describe/Describe.hpp>
 #include <string>

@@ -40,7 +40,7 @@ namespace {
 // A script transform that appends the `suffix` of its own options to the name
 // of the Widget.
 constexpr std::string_view suffixerLua = R"lua(mrdocs.register_transform("suffixer", function(ctx)
-    for _, sym in ipairs(ctx.corpus.symbols) do
+    for _, sym in pairs(ctx.corpus) do
         if sym.name == "Widget" then
             sym.name = sym.name .. ctx.params.suffix
         end
@@ -53,7 +53,7 @@ end)
 // a `doc` option, so the other tests run as if it were not there.
 constexpr std::string_view emptyTablesLua = R"lua(mrdocs.register_transform("empty-tables", function(ctx)
     if not ctx.params.doc then return end
-    for _, sym in ipairs(ctx.corpus.symbols) do
+    for _, sym in pairs(ctx.corpus) do
         if sym.name == "Widget" then
             sym.doc = {}
             sym.doc.brief = "A widget."
@@ -78,9 +78,8 @@ constexpr std::string_view reportJs = R"js(mrdocs.register_transform("report", f
 // count in `@COUNTED@`.
 constexpr std::string_view keeperLua = R"lua(local keeper
 mrdocs.register_transform("keeper", function(ctx)
-    local symbols = ctx.corpus.symbols
     local kept = {}
-    for i = 1, #symbols do kept[i] = symbols[i] end
+    for _, symbol in pairs(ctx.corpus) do kept[#kept + 1] = symbol end
     local file = io.open([==[@COUNTED@]==], "w")
     file:write(#kept, "\n")
     file:close()
@@ -657,9 +656,7 @@ struct ExtensionRegistryTest
         std::vector<std::string> expected;
         for (Symbol const& symbol : *corpus)
         {
-            // The global namespace has no name, which a script sees as nil
-            expected.push_back(
-                symbol.Name.empty() ? "nil\n" : symbol.Name + "\n");
+            expected.push_back(symbol.Name + "\n");
         }
         std::vector<std::string> actual;
         std::size_t start = 0;

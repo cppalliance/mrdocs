@@ -12,8 +12,10 @@ Scope(
     Context const& ctx) noexcept
     : ctx_(ctx)
     , refs_(0)
-    , top_(lua_gettop(ctx.impl_->L))
+    , top_(0)
 {
+    ctx_.impl_->mtx.lock();
+    top_ = lua_gettop(ctx_.impl_->L);
 }
 
 Scope::
@@ -21,6 +23,7 @@ Scope::
 {
     MRDOCS_ASSERT(refs_ == 0);
     reset();
+    ctx_.impl_->mtx.unlock();
 }
 
 Expected<Function>

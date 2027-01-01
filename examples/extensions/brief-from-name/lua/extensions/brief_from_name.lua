@@ -1,7 +1,7 @@
 local fillPredicateDoc
 
 mrdocs.register_transform("brief-from-name", function(ctx)
-    for _, sym in ipairs(ctx.corpus.symbols) do
+    for _, sym in pairs(ctx.corpus) do
         fillPredicateDoc(sym)
     end
 end)

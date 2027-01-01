@@ -50,7 +50,7 @@ mrdocs.register_transform("function-names", function(ctx)
     local children = helpers.index_by_parent(ctx)
     local styles = {}
     local reported = {}
-    for _, sym in ipairs(ctx.corpus.symbols) do
+    for _, sym in pairs(ctx.corpus) do
         if is_checked_function(sym) then
             local parent = by_id[sym.parent]
             local qualified = helpers.qualified_name(by_id, sym)

@@ -10,7 +10,7 @@
 //
 
 #include "ScriptGenerator.hpp"
-#include "../../Support/DescribedToDom/CachedDescribedObject.hpp"
+#include "../../Support/DescribedToDom/CachedDescribedObjectProxyAdapter.hpp"
 #include "../../Support/Report/ReportDom.hpp"
 #include "OutputSink.hpp"
 #include <mrdocs/Config.hpp>
@@ -18,7 +18,6 @@
 #include <mrdocs/Dom.hpp>
 #include <mrdocs/Dom/OverlayObject.hpp>
 #include <mrdocs/Extensions/GeneratorExtensionContext.hpp>
-#include <mrdocs/Metadata/DomCorpus.hpp>
 #include <mrdocs/Metadata/Symbol.hpp>
 #include <mrdocs/Metadata/Symbol/SymbolID.hpp>
 #include <mrdocs/Support/DescribedToDom.hpp>
@@ -95,7 +94,7 @@ buildOutputApi(OutputSink& sink)
 
 // The `ctx` passed to a registered generator script.
 //
-// It is the described `GeneratorExtensionContext`, projected through `describedToDom` (see `CachedDescribedObject`)
+// It is the described `GeneratorExtensionContext`, projected through `describedToDom` (see `CachedDescribedObjectProxyAdapter`)
 // (`corpus`, `config`, `outputPath`, `params`), plus the keys no field of the
 // type produces, which the binding adds by hand because a function cannot be a
 // field of a described type: `ctx.output`, which is `output`,
@@ -119,10 +118,10 @@ generatorExtensionContextDom(GeneratorExtensionContext const& context, dom::Valu
             dom::Value const v =
                 args.empty() ? dom::Value(nullptr) : args.get(0);
             return dom::Value(dom::JSON::stringify(v)); })));
+    using Adapter = CachedDescribedObjectProxyAdapter<GeneratorExtensionContext>;
     return dom::Value(
         dom::overlayObject(
-            extras,
-            dom::newObject<CachedDescribedObject<GeneratorExtensionContext>>(context)));
+            extras, dom::newObject<ObjectProxy<Adapter>>(Adapter(context))));
 }
 
 } // (anon)

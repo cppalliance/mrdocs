@@ -7,7 +7,7 @@
 -- to the concept's documentation page):
 --
 --   local awaitable_id = nil
---   for _, s in ipairs(ctx.corpus.symbols) do
+--   for _, s in pairs(ctx.corpus) do
 --       if s.kind == "concept" and s.name == "Awaitable" then
 --           awaitable_id = s.id
 --           break
@@ -27,7 +27,7 @@
 -- test is self-contained.
 
 mrdocs.register_transform("set-return-type", function(ctx)
-    for _, sym in ipairs(ctx.corpus.symbols) do
+    for _, sym in pairs(ctx.corpus) do
         if sym.kind == "function" and sym.name == "target_function" then
             sym.returnType = {
                 kind = "named",

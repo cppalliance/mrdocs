@@ -5,7 +5,7 @@
 local rules = require("rules")
 
 mrdocs.register_transform("conventions", function(ctx)
-    for _, sym in ipairs(ctx.corpus.symbols) do
+    for _, sym in pairs(ctx.corpus) do
         if sym.kind == "function" then
             sym.name = rules.rename(sym.name)
         end

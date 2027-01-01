@@ -16,7 +16,6 @@
 #include <mrdocs/Platform.hpp>
 #include "HandlebarsCorpus.hpp"
 #include <mrdocs/Generator.hpp>
-#include <mrdocs/Metadata/DomCorpus.hpp>
 #include <array>
 #include <string>
 #include <string_view>

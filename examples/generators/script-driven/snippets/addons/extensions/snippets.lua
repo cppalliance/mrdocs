@@ -15,7 +15,7 @@ local imported = {}
 mrdocs.register_transform("snippets", function(ctx)
   local root = (ctx.params and ctx.params.source) or "example-code"
   local files = {}
-  for _, sym in ipairs(ctx.corpus.symbols) do
+  for _, sym in pairs(ctx.corpus) do
     if sym.name ~= nil and #code_blocks(sym) == 0 then
       local header = header_of(sym)
       if header then
@@ -63,7 +63,7 @@ end)
 mrdocs.register_generator("snippets", function(ctx)
   local groups = {}
   local order = {}
-  for _, sym in ipairs(ctx.corpus.symbols) do
+  for _, sym in pairs(ctx.corpus) do
     if sym.name ~= nil then
       local header = header_of(sym)
       if header then

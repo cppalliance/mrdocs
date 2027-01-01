@@ -23,8 +23,6 @@
 
 namespace mrdocs {
 
-class DomCorpus;
-
 /** Represents an expression
 */
 struct MRDOCS_VISIBLE ExprInfo

@@ -1,6 +1,6 @@
 mrdocs.register_transform("brief-from-name", function(ctx) {
-    for (let i = 0; i < ctx.corpus.symbols.length; ++i) {
-        fillPredicateDoc(ctx.corpus.symbols[i]);
+    for (const sym of ctx.corpus) {
+        fillPredicateDoc(sym);
     }
 });
 

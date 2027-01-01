@@ -8,107 +8,44 @@
 // Official repository: https://github.com/cppalliance/mrdocs
 //
 
-#ifndef MRDOCS_LIB_SUPPORT_DESCRIBEDTODOM_DETAIL_WRITES_HPP
-#define MRDOCS_LIB_SUPPORT_DESCRIBEDTODOM_DETAIL_WRITES_HPP
+#ifndef MRDOCS_LIB_SUPPORT_DESCRIBEDTODOM_DETAIL_ASSIGNFROMDOM_HPP
+#define MRDOCS_LIB_SUPPORT_DESCRIBEDTODOM_DETAIL_ASSIGNFROMDOM_HPP
 
-#include <mrdocs/Support/DescribedToDom/DescribedToDomForward.hpp>
-#include <mrdocs/Support/DescribedToDom/detail/DescribedToDomDetail.hpp>
+#include "normalizeMemberName.hpp"
+#include <mrdocs/ADT/Optional.hpp>
+#include <mrdocs/ADT/Polymorphic.hpp>
+#include <mrdocs/Dom.hpp>
+#include <mrdocs/Metadata/Symbol/SymbolID.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
+#include <mrdocs/Support/Error/Error.hpp>
+#include <mrdocs/Support/Error/Expected.hpp>
+#include <mrdocs/Support/String/String.hpp>
+#include <mrdocs/Support/TypeTraits/TypeTraits.hpp>
+#include <cstddef>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <type_traits>
+#include <utility>
+#include <vector>
 
-namespace mrdocs {
+namespace mrdocs::detail::described_write {
 
-//------------------------------------------------
-//
-// Writes driven by the descriptions
-//
-// Assigns a dom::Value into any described field of a described object.
-// The proxy `set` paths use it to write through to the underlying C++
-// object.
-//
-//------------------------------------------------
+/*  Convert a DOM value to the type of a field, and assign it.
 
-namespace detail::described_write {
+    With `std::vector<bool> flags;`, the array `[true, false]` calls the
+    overload for a vector, which calls the one for `bool` with each element.
+    The string `"on"` is an error, and `flags` keeps its value:
 
-// =====================================================================
-// Polymorphic kind name matching
-// =====================================================================
+        field 'flags' contains a type that cannot be built from a bare string
 
-/** Return the kebab-case name of `Derived`'s kind discriminator.
+    The overloads are declared here because they call each other. The first
+    one is for a type that no other overload takes, and it is always an error.
 
-    A script identifies a concrete kind by a kebab-case name (e.g.
-    `"named-type"`). This returns that name for the fixed kind that
-    `Derived` represents: it default-constructs a `Derived` to read its
-    `Kind` member and renders it. For a discriminator described with
-    `MRDOCS_DESCRIBE_ENUM` the name comes from the matching enumerator;
-    `TypeKind` is deliberately undescribed, so its `toString(TypeKind)`
-    overload is used instead. A `Derived` that is not default-constructible
-    yields the empty string (which never matches a script-supplied name).
-
-    @tparam Derived A concrete kind whose `Kind` member is fixed.
-    @return The discriminator's kebab-case name, or empty if unavailable.
+    @param dest The field.
+    @param fieldName The name of the field, for the errors.
+    @param src The new value.
 */
-template <typename Derived>
-std::string
-computeKindKebabName()
-{
-    if constexpr (!std::is_default_constructible_v<Derived>)
-    {
-        return {};
-    }
-    else
-    {
-        Derived instance;
-        using KindType = std::decay_t<decltype(instance.Kind)>;
-        if constexpr (describe::has_describe_enumerators<KindType>::value)
-        {
-            std::string result;
-            describe::for_each(
-                describe::describe_enumerators<KindType>{},
-                [&](auto enumDesc)
-                {
-                    if (!result.empty())
-                    {
-                        return;
-                    }
-                    if (enumDesc.value == instance.Kind)
-                    {
-                        result = toKebabCase(enumDesc.name);
-                    }
-                });
-            return result;
-        }
-        else if constexpr (requires { toString(instance.Kind); })
-        {
-            return std::string(toString(instance.Kind));
-        }
-        else
-        {
-            return {};
-        }
-    }
-}
-
-/** Whether `name` is the kebab-case kind name of `Derived`.
-
-    Compares `name` against @ref computeKindKebabName for `Derived`,
-    caching the computed name so the (per-process constant) result is
-    rendered only once.
-
-    @tparam Derived A concrete kind whose `Kind` member is fixed.
-    @param name The script-supplied kebab-case name to test.
-    @return `true` when `name` matches `Derived`'s kind name.
-*/
-template <typename Derived>
-bool
-isKindKebabName(std::string_view name)
-{
-    static std::string const cached = computeKindKebabName<Derived>();
-    return !cached.empty() && cached == name;
-}
-
-// =====================================================================
-// assignFromDom overload set
-// =====================================================================
-
 template <typename T>
 Expected<void>
 assignFromDom(T& dest, std::string_view fieldName, dom::Value const& src);
@@ -150,18 +87,22 @@ template <typename T>
 Expected<void>
 assignFromDom(T& dest, std::string_view fieldName, dom::Value const& src);
 
+/*  Assign a DOM value to the member of an object that has the name.
+
+    With `struct param { std::string Name; };`, the name `name` assigns
+    `Name`, and the name `type` returns nothing. The bases of the class are
+    searched after its own members.
+*/
 template <typename T>
 std::optional<Expected<void>>
 trySetMember(T& obj, std::string_view fieldName, dom::Value const& src);
 
+// Defined in `buildPolymorphic.hpp`. A field can hold a polymorphic object,
+// and that object has fields, so the two headers call each other.
 template <typename Poly, typename Place>
 Expected<void>
 buildPolymorphic(
     dom::Value const& src, std::string_view fieldName, Place&& place);
-
-// =====================================================================
-// assignFromDom definitions
-// =====================================================================
 
 template <typename T>
 Expected<void>
@@ -215,7 +156,8 @@ assignFromDom(
     if (!id)
     {
         return Unexpected(formatError(
-            "field '{}' expects a valid base58 SymbolID", fieldName));
+            "field '{}' expects a valid base58 SymbolID, not '{}'",
+            fieldName, src.getString()));
     }
     dest = *id;
     return {};
@@ -459,164 +401,9 @@ trySetMember(T& obj, std::string_view fieldName, dom::Value const& src)
     return outcome;
 }
 
-template <typename Derived>
-Expected<void>
-applyDerivedFields(
-    Derived& instance,
-    dom::Object const& obj,
-    std::string_view fieldName,
-    std::string_view kindStr)
-{
-    Expected<void> result;
-    obj.visit(
-        [&](dom::String key, dom::Value value) -> bool
-        {
-            if (key == "kind") { return true; }
-            std::optional<Expected<void>> outcome =
-                trySetMember<Derived>(instance, key, value);
-            if (!outcome.has_value())
-            {
-                result = Unexpected(formatError(
-                    "field '{}': unknown sub-field '{}' for kind '{}'",
-                    fieldName, key, kindStr));
-                return false;
-            }
-            if (!outcome.value())
-            {
-                result = Unexpected(outcome.value().error());
-                return false;
-            }
-            return true;
-        });
-    return result;
-}
+} // mrdocs::detail::described_write
 
-template <typename Poly, typename Derived, typename Place>
-Expected<void>
-tryBuildDerived(
-    dom::Object const& obj,
-    std::string_view fieldName,
-    std::string_view kindStr,
-    Place& place)
-{
-    if constexpr (std::is_default_constructible_v<Derived>)
-    {
-        Derived instance;
-        Expected<void> r = applyDerivedFields<Derived>(
-            instance, obj, fieldName, kindStr);
-        if (!r) { return Unexpected(r.error()); }
-        place(Poly(std::in_place_type<Derived>, std::move(instance)));
-        return {};
-    }
-    else
-    {
-        return Unexpected(formatError(
-            "field '{}': derived kind '{}' is not default-constructible",
-            fieldName, kindStr));
-    }
-}
+// It uses the declarations above
+#include "buildPolymorphic.hpp"
 
-template <typename Poly, typename Place>
-Expected<void>
-buildPolymorphic(
-    dom::Value const& src, std::string_view fieldName, Place&& place)
-{
-    using Base = typename Poly::value_type;
-
-    // A bare string is shorthand for "the text kind, with the string
-    // as its sole content". The convention is one specific derived
-    // class with the kebab-name `text` as its kind: for an `Inline`
-    // base that lands on `TextInline`, for any other base it must
-    // expose the same kind name. Without it, a string source has no
-    // unambiguous derived class to target and is rejected.
-    if (src.isString())
-    {
-        if constexpr (!describe::has_derived<Base>)
-        {
-            return Unexpected(formatError(
-                "field '{}' is a polymorphic base with no described derived classes",
-                fieldName));
-        }
-        else
-        {
-            Expected<void> result = Unexpected(formatError(
-                "field '{}': no derived class of kind 'text' to accept a "
-                "bare string", fieldName));
-            bool matched = false;
-            describe::for_each(
-                describe::describe_derived<Base>{},
-                [&](auto descriptor)
-                {
-                    if (matched) { return; }
-                    using Descriptor = std::decay_t<decltype(descriptor)>;
-                    using Derived = typename Descriptor::type;
-                    if (!isKindKebabName<Derived>("text")) { return; }
-                    matched = true;
-                    if constexpr (std::is_constructible_v<
-                        Derived, std::string_view>)
-                    {
-                        Derived instance{std::string_view(src.getString())};
-                        place(Poly(std::in_place_type<Derived>,
-                            std::move(instance)));
-                        result = {};
-                    }
-                    else
-                    {
-                        result = Unexpected(formatError(
-                            "field '{}': 'text' kind is not "
-                            "constructible from a string", fieldName));
-                    }
-                });
-            return result;
-        }
-    }
-
-    if (!src.isObject())
-    {
-        return Unexpected(formatError(
-            "field '{}' expects an object describing a polymorphic value",
-            fieldName));
-    }
-    dom::Object const obj = src.getObject();
-    dom::Value kindV = obj.get("kind");
-    if (!kindV.isString())
-    {
-        return Unexpected(formatError(
-            "field '{}' expects an object with a string `kind` field",
-            fieldName));
-    }
-    std::string_view const kindStr = kindV.getString();
-
-    if constexpr (!describe::has_derived<Base>)
-    {
-        return Unexpected(formatError(
-            "field '{}' is a polymorphic base with no described derived classes",
-            fieldName));
-    }
-    else
-    {
-        Expected<void> result = Unexpected(formatError(
-            "field '{}' has no derived class with kind '{}'",
-            fieldName, kindStr));
-        bool matched = false;
-        describe::for_each(
-            describe::describe_derived<Base>{},
-            [&](auto descriptor)
-            {
-                if (matched) { return; }
-                using Descriptor = std::decay_t<decltype(descriptor)>;
-                using Derived = typename Descriptor::type;
-                if (!isKindKebabName<Derived>(kindStr)) { return; }
-                matched = true;
-                result = tryBuildDerived<Poly, Derived>(
-                    obj, fieldName, kindStr, place);
-            });
-        return result;
-    }
-}
-
-} // namespace detail::described_write
-
-} // mrdocs
-
-#endif // MRDOCS_LIB_SUPPORT_DESCRIBEDTODOM_DETAIL_WRITES_HPP
+#endif // MRDOCS_LIB_SUPPORT_DESCRIBEDTODOM_DETAIL_ASSIGNFROMDOM_HPP

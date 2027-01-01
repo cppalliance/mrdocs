@@ -71,8 +71,7 @@ luaToDom(Access& A, int idx)
             lua_rawgeti(A, LUA_REGISTRYINDEX, A->objMetaRef);
             if (lua_rawequal(A, metaIdx, -1))
             {
-                result = dom::Value(*static_cast<dom::Object*>(
-                    lua_touserdata(A, idx)));
+                result = dom::Value(heldValue<dom::Object>(A, idx).value);
                 matched = true;
             }
             lua_pop(A, 1);
@@ -82,8 +81,7 @@ luaToDom(Access& A, int idx)
             lua_rawgeti(A, LUA_REGISTRYINDEX, A->arrMetaRef);
             if (lua_rawequal(A, metaIdx, -1))
             {
-                result = dom::Value(*static_cast<dom::Array*>(
-                    lua_touserdata(A, idx)));
+                result = dom::Value(heldValue<dom::Array>(A, idx).value);
             }
             lua_pop(A, 1);
         }
@@ -114,6 +112,7 @@ struct LuaHelperHandle
     ~LuaHelperHandle()
     {
         Access A(ctx);
+        std::lock_guard<std::recursive_mutex> const lock(A->mtx);
         luaL_unref(A, LUA_REGISTRYINDEX, ref);
     }
 };

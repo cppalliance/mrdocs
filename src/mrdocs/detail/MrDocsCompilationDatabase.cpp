@@ -235,24 +235,6 @@ isValidMrDocsOption(
              clang::options::OPT_clang_ignored_legacy_options_Group,
              clang::options::OPT_clang_ignored_m_Group,
              clang::options::OPT_flang_ignored_w_Group
-#if 0
-            // input file options
-            clang::options::OPT_INPUT,
-
-            // output file options
-            clang::options::OPT_o,
-            clang::options::OPT__SLASH_o,
-            clang::options::OPT__SLASH_Fo,
-            clang::options::OPT__SLASH_Fe,
-            clang::options::OPT__SLASH_Fd,
-            clang::options::OPT__SLASH_FA,
-            clang::options::OPT__SLASH_Fa,
-            clang::options::OPT__SLASH_Fi,
-            clang::options::OPT__SLASH_FR,
-            clang::options::OPT__SLASH_Fr,
-            clang::options::OPT__SLASH_Fm,
-            clang::options::OPT__SLASH_Fx,
-#endif
             // clang::options::OPT__SLASH_TP
             // clang::options::OPT__SLASH_Tp
             // clang::options::OPT__SLASH_TC

@@ -15,7 +15,6 @@
 #include <mrdocs/Corpus.hpp>
 #include <mrdocs/Metadata/DocComment.hpp>
 #include <mrdocs/Metadata/DocComment/Inline/Parts.hpp>
-#include <mrdocs/Metadata/DomCorpus.hpp>
 #include <mrdocs/Support/Describe/Merge.hpp>
 #include <llvm/Support/Error.h>
 #include <llvm/Support/Path.h>

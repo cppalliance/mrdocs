@@ -39,9 +39,16 @@ class MRDOCS_DECL Scope
 
 public:
     /** Create a scope that manages Lua stack references.
+
+        Another thread that creates a scope of the same context waits until
+        this one is destroyed. A thread can have scopes inside each other.
+
         @param ctx Lua context to guard.
     */
     Scope(Context const& ctx) noexcept;
+
+    Scope(Scope const&) = delete;
+    Scope& operator=(Scope const&) = delete;
 
     /** Pop any pending stack references on destruction.
     */

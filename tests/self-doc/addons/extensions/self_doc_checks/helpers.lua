@@ -14,7 +14,7 @@ helpers.EXEMPT_NAMESPACES = {
 --- @return table Symbols keyed by id.
 function helpers.index_by_id(ctx)
     local by_id = {}
-    for _, sym in ipairs(ctx.corpus.symbols) do
+    for _, sym in pairs(ctx.corpus) do
         by_id[sym.id] = sym
     end
     return by_id
@@ -103,7 +103,7 @@ helpers.CONTAINER_MEMBER_TYPES = {
 --- @return table Lists of symbols keyed by parent id.
 function helpers.index_by_parent(ctx)
     local children = {}
-    for _, sym in ipairs(ctx.corpus.symbols) do
+    for _, sym in pairs(ctx.corpus) do
         if sym.parent then
             children[sym.parent] = children[sym.parent] or {}
             table.insert(children[sym.parent], sym)
@@ -226,7 +226,7 @@ function helpers.register_record_check(name, record_findings)
         local by_id = helpers.index_by_id(ctx)
         local children = helpers.index_by_parent(ctx)
         local reported = {}
-        for _, record in ipairs(ctx.corpus.symbols) do
+        for _, record in pairs(ctx.corpus) do
             if record.kind == "record" and helpers.is_checked(record.extraction) then
                 local qualified = helpers.qualified_name(by_id, record)
                 for _, finding in ipairs(record_findings(children, record, qualified)) do

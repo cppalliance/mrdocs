@@ -613,6 +613,98 @@ private:
     }
 };
 
+/** Convert a corpus to a DOM object with writable symbols, as transforms get it.
+
+    A script reads it as `ctx.corpus`. It works like a JavaScript `Set` of
+    symbols:
+
+    @code{.js}
+    for (const symbol of corpus) { symbol.name; }
+    const records = [...corpus].filter((s) => s.kind === "record");
+    corpus.lookup("lib::circle").name = "disk";
+    corpus.delete(corpus.lookup("lib::square"));
+    @endcode
+
+    @li `size` is the number of symbols.
+    @li `globalNamespace` is the global namespace. A corpus always has it, so
+    it is not one of the symbols: loops, `size`, `delete` and `clear` leave
+    it out.
+    @li `get(id)` and `lookup(name, scope)` return a symbol, or null.
+    @li `has(idOrSymbol)` tells whether the corpus holds a symbol.
+    @li `values()` returns an iterator, and `forEach(fn)` calls
+    `fn(symbol, symbol, corpus)`.
+    @li `add(symbol)` builds a symbol of `symbol.kind` with `symbol.id` and
+    returns the corpus. An ID that is invalid or taken is an error.
+    @li `delete(idOrSymbol)` returns whether it removed a symbol, and `clear()`
+    calls @ref Corpus::clear.
+
+    These keys are read-only, and a script can add others to the object.
+
+    # Changes to the corpus
+    A write to a symbol object calls @ref Corpus::modify, so a lookup finds
+    a new `name` at once. A write of `id` moves the symbol to the new ID, and
+    the object follows it. Every field of the object of a deleted symbol
+    is `undefined`, also when a script adds a symbol with the same ID.
+    Neither `add` nor `delete` changes the members of the parent.
+
+    A script gets the same object for a symbol while it holds it, and so for each
+    part of the symbol and each function of the corpus:
+
+    @code{.js}
+    corpus.get(symbol.id) === symbol;  // true
+    symbol.doc === symbol.doc;         // true
+    corpus.lookup === corpus.lookup;   // true
+    @endcode
+
+    An element of a list has another object after a write that makes the list
+    grow. `equals` compares what two objects represent, so it is still true:
+
+    @code{.js}
+    const first = f.params[0];
+    f.params.push({name: "last"});
+    first.equals(f.params[0]);  // true, also when first !== f.params[0]
+    @endcode
+
+    A script can change the corpus inside a loop. The loop skips a symbol
+    deleted before its turn, visits an added one last, and visits each symbol
+    once even when its `id` changes.
+
+    # Lifetime of ctx.corpus
+    The transforms of a run share one object. A script can keep `ctx.corpus`,
+    which is still `ctx.corpus` in the next transform, with the keys the
+    script added. Its loops visit the symbols that the earlier transforms left,
+    also the ones a transform in C++ added. An iterator that `values` returned
+    is valid until its transform ends.
+
+    Each generator receives a read-only `ctx.corpus`.
+
+    @param corpusObject The value that receives the object. It is a new object
+    each time.
+    @param corpus The corpus, which must outlive the object and stay where it
+    is while a script uses it. The object keeps the address of each symbol. When
+    C++ code adds or deletes symbols later, convert the corpus again: the loops
+    of the old object miss the added ones, and are undefined behavior after a
+    deletion.
+*/
+MRDOCS_DECL
+void
+tag_invoke(dom::ValueFromTag, dom::Value& corpusObject, Corpus& corpus);
+
+/** Convert a corpus to a read-only DOM object, as generators get it.
+
+    It has the keys of the object of a corpus that is not `const`, except
+    `add`, `delete` and `clear`, and a write to a symbol is an error. The
+    object holds the keys that a script adds to it, so each thread needs its
+    own.
+
+    @param corpusObject The value that receives the object.
+    @param corpus The corpus, which must outlive the object, and must not
+    change during a loop over the object.
+*/
+MRDOCS_DECL
+void
+tag_invoke(dom::ValueFromTag, dom::Value& corpusObject, Corpus const& corpus);
+
 } // mrdocs
 
 #include <mrdocs/impl/Corpus.hpp>

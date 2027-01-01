@@ -1,7 +1,7 @@
 local partnerName
 
 mrdocs.register_transform("parse-format-relates", function(ctx)
-    for _, s in ipairs(ctx.corpus.symbols) do
+    for _, s in pairs(ctx.corpus) do
         if s.kind == "function" then
             local pname = partnerName(s.name)
             if pname then

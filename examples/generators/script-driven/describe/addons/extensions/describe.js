@@ -20,8 +20,7 @@ mrdocs.register_generator("describe", function(ctx) {
 function groupByHeader(corpus) {
   const order = [];
   const byHeader = {};
-  for (let i = 0; i < corpus.symbols.length; ++i) {
-    const sym = corpus.symbols[i];
+  for (const sym of corpus) {
     const line = describeMacro(corpus, sym);
     if (line === null) {
       continue;

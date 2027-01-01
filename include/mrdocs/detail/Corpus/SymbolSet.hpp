@@ -114,8 +114,8 @@ using SymbolSet = std::unordered_set<
 
     Use it for a set no corpus holds yet, such as the one the execution
     context merges the translation units into. A symbol the corpus holds
-    is changed with `Corpus::modify` instead, which keeps the name index
-    in step with the change.
+    is changed with `Corpus::modify` instead, which also forgets the name
+    lookups the corpus remembers.
 
     @param symbols The set that holds the symbol.
     @param it An iterator to the element of @p symbols to change.

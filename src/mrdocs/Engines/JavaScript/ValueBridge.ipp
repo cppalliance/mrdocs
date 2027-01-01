@@ -17,14 +17,38 @@ setNamedProperty(jerry_value_t obj, char const* name, jerry_value_t value)
     jerry_value_free(key);
 }
 
+// Return the callback for the engine that runs `F`, a lambda with no captures.
+//
+// A DOM value can throw: a write to a read-only object does. The engine is
+// written in C, so the exception becomes a `TypeError` of the script here.
+template <class F>
+static jerry_external_handler_t
+withScriptErrors(F)
+{
+    return [](jerry_call_info_t const* call_info_p,
+              jerry_value_t const args_p[],
+              jerry_length_t argc) -> jerry_value_t
+    {
+        try
+        {
+            return F{}(call_info_p, args_p, argc);
+        }
+        catch (std::exception const& ex)
+        {
+            return jerry_throw_sz(JERRY_ERROR_TYPE, ex.what());
+        }
+    };
+}
+
 // Install `fn` as the `name` trap of a Proxy handler object.
+template <class F>
 static void
 setHandlerTrap(
     jerry_value_t handler,
     char const* name,
-    jerry_external_handler_t fn)
+    F fn)
 {
-    jerry_value_t trap = jerry_function_external(fn);
+    jerry_value_t trap = jerry_function_external(withScriptErrors(fn));
     setNamedProperty(handler, name, trap);
     jerry_value_free(trap);
 }
@@ -57,10 +81,14 @@ makeDataDescriptor(
 // Allocate the holder that keeps `value` alive for a proxy and register
 // it with the context so cleanup() can reclaim it if the GC never does.
 static DomValueHolder*
-newDomValueHolder(dom::Value value, std::shared_ptr<Context::Impl> const& impl)
+newDomValueHolder(
+    dom::Value value,
+    ValueIdentity const& identity,
+    std::shared_ptr<Context::Impl> const& impl)
 {
     auto* holder = new DomValueHolder();
     holder->impl = impl;
+    holder->identity = identity;
     holder->value = std::move(value);
     impl->registerHolder(holder);
     return holder;
@@ -91,7 +119,98 @@ finishDomProxy(
         jerry_value_free(proxy);
         return jerry_object();
     }
+    holder->impl->keepScriptObject(holder, proxy);
     return proxy;
+}
+
+// Make the target of a proxy refer to the proxy, so the garbage collector
+// frees the two together.
+//
+// A trap calls it before it reads or writes a property a script can define on
+// the target, since an accessor of the script runs with the target as `this`:
+//
+//     Object.defineProperty(list, "me", { get() { return this; } });
+//     target = list.me;
+//
+// If `target` could outlive `list`, the holder would name a proxy that is gone.
+static void
+holdProxy(jerry_value_t target, DomValueHolder* holder)
+{
+    MRDOCS_CHECK_OR(!holder->targetHoldsProxy);
+    jerry_value_t const key = makeString("proxy");
+    holder->targetHoldsProxy =
+        jerry_object_set_internal(target, key, holder->scriptObject);
+    jerry_value_free(key);
+}
+
+// Read a property of the target, for a key the DOM value does not have
+static jerry_value_t
+getFromTarget(
+    jerry_value_t target, jerry_value_t key, DomValueHolder* holder)
+{
+    holdProxy(target, holder);
+    return jerry_object_get(target, key);
+}
+
+// Install the traps that keep a proxy usable after a script changes the
+// attributes of the object. A script gets one proxy for each DOM value, so a
+// change to the target stays:
+//
+//     Object.defineProperty(symbol, "seen", { value: true });
+//     Object.keys(symbol);
+//
+// The keys of a proxy are the ones of the DOM value, but the engine requires
+// `ownKeys` to list every key of the target that is not configurable. A key
+// `seen` like that would make each `Object.keys(symbol)` an error. The same
+// holds for every key of a target that is not extensible.
+static void
+setAttributeTraps(jerry_value_t handler)
+{
+    // 'defineProperty' trap: handler.defineProperty(target, prop, descriptor)
+    //
+    // Defines the property on the target, always as configurable. The engine
+    // throws a `TypeError` afterwards when the script asks for
+    // `configurable: false`. The trap cannot do it with a better message,
+    // since a descriptor with no `configurable` arrives here as `false` too.
+    //
+    // The `length` of an array comes from the DOM value, and the one of the
+    // target is never configurable, so a definition of it changes nothing.
+    setHandlerTrap(handler, "defineProperty",
+        [](jerry_call_info_t const*,
+           jerry_value_t const args_p[],
+           jerry_length_t argc) -> jerry_value_t
+        {
+            if (argc < 3)
+                return jerry_boolean(false);
+            if (jerry_value_is_array(args_p[0])
+                && jerry_value_is_string(args_p[1])
+                && toString(args_p[1]) == "length")
+                return jerry_boolean(true);
+            jerry_property_descriptor_t descriptor;
+            jerry_value_t const read =
+                jerry_property_descriptor_from_object(args_p[2], &descriptor);
+            if (jerry_value_is_exception(read))
+                return read;
+            jerry_value_free(read);
+            descriptor.flags |= JERRY_PROP_IS_CONFIGURABLE_DEFINED
+                | JERRY_PROP_IS_CONFIGURABLE;
+            jerry_value_t const defined = jerry_object_define_own_prop(
+                args_p[0], args_p[1], &descriptor);
+            jerry_property_descriptor_free(&descriptor);
+            return defined;
+        });
+
+    // 'preventExtensions' trap: handler.preventExtensions(target) -> boolean
+    //
+    // `Object.freeze` and `Object.seal` call it first, so they change nothing.
+    setHandlerTrap(handler, "preventExtensions",
+        [](jerry_call_info_t const*,
+           jerry_value_t const[],
+           jerry_length_t) -> jerry_value_t
+        {
+            return jerry_throw_sz(JERRY_ERROR_TYPE,
+                "cannot freeze, seal or prevent extensions of a DOM object");
+        });
 }
 
 // Parse a canonical array index as defined by ECMAScript: the decimal
@@ -134,6 +253,73 @@ parseArrayIndex(std::string_view s)
 // native pointer on the proxy target (its first argument), which is
 // what lets one handler serve every object proxy of a context.
 
+// The `[Symbol.iterator]` of an object proxy whose object has a `values`
+// function: it calls `this.values()` and returns the iterator of what that
+// gives, as `Set.prototype[Symbol.iterator]` is `Set.prototype.values` in
+// JavaScript. `for (const s of ctx.corpus)` walks the symbols this way.
+static jerry_value_t
+iterateValues(
+    jerry_call_info_t const* call_info_p,
+    jerry_value_t const[],
+    jerry_length_t)
+{
+    jerry_value_t const self = call_info_p->this_value;
+    jerry_value_t const key = makeString("values");
+    jerry_value_t const valuesFn = jerry_object_get(self, key);
+    jerry_value_free(key);
+    if (jerry_value_is_exception(valuesFn))
+    {
+        return valuesFn;
+    }
+    jerry_value_t const values = jerry_call(valuesFn, self, nullptr, 0);
+    jerry_value_free(valuesFn);
+    if (jerry_value_is_exception(values))
+    {
+        return values;
+    }
+    jerry_value_t const iteratorKey = jerry_symbol(JERRY_SYMBOL_ITERATOR);
+    jerry_value_t const iteratorFn = jerry_object_get(values, iteratorKey);
+    jerry_value_free(iteratorKey);
+    if (jerry_value_is_exception(iteratorFn))
+    {
+        jerry_value_free(values);
+        return iteratorFn;
+    }
+    jerry_value_t const iterator = jerry_call(iteratorFn, values, nullptr, 0);
+    jerry_value_free(iteratorFn);
+    jerry_value_free(values);
+    return iterator;
+}
+
+// The `[Symbol.iterator]` of an object proxy whose object is an iterator. It
+// returns the iterator itself, as in JavaScript, so
+// `for (const s of ctx.corpus.values())` works.
+static jerry_value_t
+iterateSelf(
+    jerry_call_info_t const* call_info_p,
+    jerry_value_t const[],
+    jerry_length_t)
+{
+    return jerry_value_copy(call_info_p->this_value);
+}
+
+// Whether a property key is the well-known `Symbol.iterator`.
+static bool
+isIteratorSymbol(jerry_value_t const prop)
+{
+    if (!jerry_value_is_symbol(prop))
+    {
+        return false;
+    }
+    jerry_value_t const iteratorKey = jerry_symbol(JERRY_SYMBOL_ITERATOR);
+    jerry_value_t const same =
+        jerry_binary_op(JERRY_BIN_OP_STRICT_EQUAL, prop, iteratorKey);
+    jerry_value_free(iteratorKey);
+    bool const result = jerry_value_is_true(same);
+    jerry_value_free(same);
+    return result;
+}
+
 // Build the handler shared by every object proxy of a context.
 static jerry_value_t
 makeObjectProxyHandler()
@@ -151,6 +337,24 @@ makeObjectProxyHandler()
             auto* h = getHolderFromTarget(args_p[0]);
             if (!h)
                 return jerry_undefined();
+
+            // A symbol key is no key of the object. `Symbol.iterator`
+            // iterates what the `values` function of the object returns,
+            // when it has one, or the object itself when it has a `next`
+            // function.
+            if (!jerry_value_is_string(args_p[1]))
+            {
+                if (isIteratorSymbol(args_p[1]))
+                {
+                    auto lock = lockContext(h->impl);
+                    dom::Object const& object = h->value.getObject();
+                    if (object.get("values").isFunction())
+                        return jerry_function_external(iterateValues);
+                    if (object.get("next").isFunction())
+                        return jerry_function_external(iterateSelf);
+                }
+                return getFromTarget(args_p[0], args_p[1], h);
+            }
 
             std::string propName = toString(args_p[1]);
             auto lock = lockContext(h->impl);
@@ -234,10 +438,7 @@ makeObjectProxyHandler()
     // Delegates the assignment to `dom::Object::set` on the underlying
     // holder. The default `dom::Object` writes to its own overlay; the
     // symbol-proxy implementation used by corpus extensions overrides
-    // `set` to mutate the live C++ object instead. A `std::exception`
-    // from that override propagates back here and is rethrown as a JS
-    // `TypeError` so the script sees a real error instead of a silent
-    // assignment.
+    // `set` to mutate the live C++ object instead.
     setHandlerTrap(handler, "set",
         [](jerry_call_info_t const* call_info_p,
            jerry_value_t const args_p[],
@@ -253,17 +454,11 @@ makeObjectProxyHandler()
             auto lock = lockContext(h->impl);
             dom::Value val = toDomValue(args_p[2], h->impl);
 
-            try
-            {
-                h->value.getObject().set(propName, val);
-            }
-            catch (std::exception const& ex)
-            {
-                return jerry_throw_sz(JERRY_ERROR_TYPE, ex.what());
-            }
+            h->value.getObject().set(propName, val);
             return jerry_boolean(true);
         });
 
+    setAttributeTraps(handler);
     return handler;
 }
 
@@ -272,7 +467,7 @@ makeObjectProxyHandler()
 // ------------------------------------------------------------
 // Creates a JavaScript Proxy that wraps a dom::Array. Elements are
 // converted one at a time when a script reads them, so exposing a large
-// array (e.g. `ctx.corpus.symbols`, one entry per symbol in the corpus)
+// array (e.g. `symbol.params`, one entry per parameter of a function)
 // costs nothing until an element is visited, and a loop over it keeps
 // only the current element alive on the JerryScript heap. Converting the
 // array eagerly instead used to build one object proxy per element up
@@ -290,7 +485,7 @@ makeObjectProxyHandler()
 // Reads see the live `dom::Array`, and index writes go through
 // `dom::Array::set`, so a script mutation is visible from C++ and vice
 // versa. A read-only implementation (the `dom::ArrayImpl` default, used
-// by `ctx.corpus.symbols`) throws from `set`, which surfaces as a JS
+// by a generator) throws from `set`, which surfaces as a JS
 // `TypeError`, so `sort` or an index assignment on such an array fails
 // loudly instead of silently doing nothing.
 //
@@ -322,7 +517,7 @@ makeArrayProxyHandler()
             jerry_value_t const target = args_p[0];
             jerry_value_t const prop = args_p[1];
             if (!jerry_value_is_string(prop))
-                return jerry_object_get(target, prop);
+                return getFromTarget(target, prop, h);
 
             std::string propName = toString(prop);
             auto lock = lockContext(h->impl);
@@ -335,7 +530,15 @@ makeArrayProxyHandler()
                     return jerry_undefined();
                 return toJsValue(arr.get(*idx), h->impl);
             }
-            return jerry_object_get(target, prop);
+            // `equals` of a proxy. The other names are methods of `Array`
+            if (auto const* proxy =
+                    dynamic_cast<Proxy const*>(arr.impl().get()))
+            {
+                dom::Value const function = proxy->function(propName);
+                if (!function.isUndefined())
+                    return toJsValue(function, h->impl);
+            }
+            return getFromTarget(target, prop, h);
         });
 
     // 'has' trap: handler.has(target, prop)
@@ -475,6 +678,7 @@ makeArrayProxyHandler()
             }
             if (!idx)
             {
+                holdProxy(target, h);
                 jerry_value_t r = jerry_object_set(target, prop, value);
                 bool const ok = !jerry_value_is_exception(r)
                     && jerry_value_to_boolean(r);
@@ -484,14 +688,7 @@ makeArrayProxyHandler()
 
             auto lock = lockContext(h->impl);
             dom::Value val = toDomValue(value, h->impl);
-            try
-            {
-                h->value.getArray().set(*idx, std::move(val));
-            }
-            catch (std::exception const& ex)
-            {
-                return jerry_throw_sz(JERRY_ERROR_TYPE, ex.what());
-            }
+            h->value.getArray().set(*idx, std::move(val));
             return jerry_boolean(true);
         });
 
@@ -522,6 +719,7 @@ makeArrayProxyHandler()
             return jerry_object_delete(target, prop);
         });
 
+    setAttributeTraps(handler);
     return handler;
 }
 
@@ -543,7 +741,14 @@ sharedProxyHandler(std::shared_ptr<Context::Impl> const& impl, bool forArray)
 static jerry_value_t
 makeObjectProxy(dom::Object obj, std::shared_ptr<Context::Impl> impl)
 {
-    auto* holder = newDomValueHolder(dom::Value(std::move(obj)), impl);
+    ValueIdentity const identity = valueIdentityOf(obj);
+    if (std::optional<jerry_value_t> const found =
+            impl->findScriptObject(identity))
+    {
+        return *found;
+    }
+    auto* holder =
+        newDomValueHolder(dom::Value(std::move(obj)), identity, impl);
     // An empty target: the proxy intercepts all access
     jerry_value_t target = jerry_object();
     return finishDomProxy(target, sharedProxyHandler(impl, false), holder);
@@ -552,7 +757,14 @@ makeObjectProxy(dom::Object obj, std::shared_ptr<Context::Impl> impl)
 static jerry_value_t
 makeArrayProxy(dom::Array arr, std::shared_ptr<Context::Impl> impl)
 {
-    auto* holder = newDomValueHolder(dom::Value(std::move(arr)), impl);
+    ValueIdentity const identity = valueIdentityOf(arr);
+    if (std::optional<jerry_value_t> const found =
+            impl->findScriptObject(identity))
+    {
+        return *found;
+    }
+    auto* holder =
+        newDomValueHolder(dom::Value(std::move(arr)), identity, impl);
     // A real, empty Array as target (see above)
     jerry_value_t target = jerry_array(0);
     return finishDomProxy(target, sharedProxyHandler(impl, true), holder);
@@ -562,6 +774,11 @@ makeArrayProxy(dom::Array arr, std::shared_ptr<Context::Impl> impl)
 struct FunctionHolder : NativeHolder {
     std::shared_ptr<Context::Impl> impl;
     dom::Function fn;
+
+    ValueIdentity currentIdentity() const override
+    {
+        return valueIdentityOf(fn);
+    }
 
     static void
     free_cb(void* p, jerry_object_native_info_t*)
@@ -581,17 +798,24 @@ static jerry_object_native_info_t const kFunctionHolderInfo{ FunctionHolder::fre
 static jerry_value_t
 makeFunctionProxy(dom::Function fn, std::shared_ptr<Context::Impl> impl)
 {
+    ValueIdentity const identity = valueIdentityOf(fn);
+    if (std::optional<jerry_value_t> const found =
+            impl->findScriptObject(identity))
+    {
+        return *found;
+    }
     // Wrap a Dom::Function so JerryScript can call it while keeping the native
     // callable alive via a heap-allocated holder.
     auto* holder = new FunctionHolder();
     holder->impl = impl;
+    holder->identity = identity;
     holder->fn = std::move(fn);
     impl->registerHolder(holder);
 
-    jerry_value_t func = jerry_function_external(
+    jerry_value_t func = jerry_function_external(withScriptErrors(
         [](jerry_call_info_t const* call_info_p,
            jerry_value_t const args_p[],
-           jerry_length_t argc) {
+           jerry_length_t argc) -> jerry_value_t {
         auto* h = static_cast<FunctionHolder*>(
             jerry_object_get_native_ptr(call_info_p->function, &kFunctionHolderInfo));
         if (!h)
@@ -616,9 +840,10 @@ makeFunctionProxy(dom::Function fn, std::shared_ptr<Context::Impl> impl)
                 exp.error().message().c_str());
         }
         return toJsValue(*exp, h->impl);
-    });
+    }));
 
     jerry_object_set_native_ptr(func, &kFunctionHolderInfo, holder);
+    impl->keepScriptObject(holder, func);
     return func;
 }
 

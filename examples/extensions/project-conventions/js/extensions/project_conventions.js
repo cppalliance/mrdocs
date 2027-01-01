@@ -4,8 +4,7 @@
 // diagnostics. The one convention checked here flags a "low-quality brief": a
 // brief that reads like a stray comment rather than a description.
 mrdocs.register_transform("project-conventions", function(ctx) {
-    for (let i = 0; i < ctx.corpus.symbols.length; ++i) {
-        const sym = ctx.corpus.symbols[i];
+    for (const sym of ctx.corpus) {
         const brief = symbolBrief(sym);
         if (isLowQualityBrief(brief)) {
             ctx.report.warn(sym.name + ': low-quality brief: "' + brief + '"');

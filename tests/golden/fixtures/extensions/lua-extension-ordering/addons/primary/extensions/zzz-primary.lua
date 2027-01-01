@@ -5,7 +5,7 @@
 -- rendered output.
 
 mrdocs.register_transform("zzz-primary", function(ctx)
-    for _, sym in ipairs(ctx.corpus.symbols) do
+    for _, sym in pairs(ctx.corpus) do
         if sym.kind == "function" then
             sym.name = "from_primary"
         end

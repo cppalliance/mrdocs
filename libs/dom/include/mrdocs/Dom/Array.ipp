@@ -169,12 +169,12 @@ inline char const* Array::typeKey() const noexcept
     return impl_->typeKey();
 }
 
-inline bool Array::empty() const noexcept
+inline bool Array::empty() const
 {
     return impl_->size() == 0;
 }
 
-inline auto Array::size() const noexcept -> size_type
+inline auto Array::size() const -> size_type
 {
     return impl_->size();
 }

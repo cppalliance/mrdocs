@@ -11,7 +11,6 @@
 
 #include <mrdocs/Metadata/DocComment/Block.hpp>
 #include <mrdocs/Metadata/DocComment/Block/BlockBase.hpp>
-#include <mrdocs/Metadata/DomCorpus.hpp>
 #include <mrdocs/Support/Container/Algorithm.hpp>
 #include <mrdocs/Support/String/String.hpp>
 #include <iostream>

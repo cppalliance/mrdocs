@@ -9,9 +9,10 @@
 // Official repository: https://github.com/cppalliance/mrdocs
 //
 
-#include "../Support/DescribedToDom/CachedDescribedObject.hpp"
+#include "../Support/DescribedToDom/CachedDescribedObjectProxyAdapter.hpp"
 #include "../Support/PluginLoader.hpp"
 #include "../Support/Report/ReportDom.hpp"
+#include "../detail/Corpus/CorpusObject.hpp"
 #include "AddonDiscovery.hpp"
 #include "JsBinding.hpp"
 #include "LoadedExtensions.hpp"
@@ -20,7 +21,6 @@
 #include <mrdocs/Dom/OverlayObject.hpp>
 #include <mrdocs/Extensions/ExtensionRegistry.hpp>
 #include <mrdocs/Extensions/TransformExtensionContext.hpp>
-#include <mrdocs/Metadata/DomCorpus.hpp>
 #include <mrdocs/Support/Error/Assert.hpp>
 #include <mrdocs/Support/Error/Error.hpp>
 #include <mrdocs/Transform.hpp>
@@ -109,29 +109,32 @@ namespace {
 // It is the described `TransformExtensionContext`, projected through
 // `describedToDom`, so each field is a key:
 //
-// - `ctx.corpus`: the navigable corpus the script reads and changes, over
-//   the drafts the transform commits when the script returns.
+// - `ctx.corpus`: the navigable corpus the script reads and changes: each
+//   write to a symbol runs `Corpus::modify`, and `add`, `delete` and
+//   `clear` run `Corpus::insert` and `Corpus::extract`.
 // - `ctx.config`: the generation configuration.
 // - `ctx.params`: the `transform-options.<id>` block of the transform; an
 //   empty object when unset.
 //
-// The binding adds `ctx.report` by hand (see `reportDom`). Any other field
+// `ctx.corpus` is the corpus object of the run, which every script transform
+// receives. The binding adds `ctx.report` by hand (see `reportDom`). Any other field
 // added to `TransformExtensionContext` is a key of `ctx` in every scripting
 // language. The object copies `context`; the corpus, config and reporter it
 // points to have to outlive it.
 dom::Value
 transformExtensionContextDom(
     TransformExtensionContext const& context,
-    std::shared_ptr<CorpusDrafts> const& drafts)
+    dom::Object const& corpusObject)
 {
     MRDOCS_ASSERT(context.report);
     dom::Object extras;
     extras.set("report", reportDom(*context.report));
-    extras.set("corpus", buildCorpusDom(drafts));
+    extras.set("corpus", corpusObject);
+    using Adapter = CachedDescribedObjectProxyAdapter<TransformExtensionContext>;
     return dom::Value(
         dom::overlayObject(
             extras,
-            dom::newObject<CachedDescribedObject<TransformExtensionContext>>(context)));
+            dom::newObject<ObjectProxy<Adapter>>(Adapter(context))));
 }
 
 // A transform an extension script registered: the script's function, run
@@ -157,33 +160,38 @@ public:
 
     // A transform sees the described TransformExtensionContext as `ctx`:
     // `ctx.corpus` (per-symbol proxies plus `get(id)` / `lookup(name)`),
-    // `ctx.config`, its own `ctx.params`, and `ctx.report`. Writes
-    // (`ctx.corpus.symbols[i].name = "..."`) change a draft of the symbol
-    // through the DOM's set path, and the drafts that differ from their
-    // symbols are copied into the corpus when the script returns. The
-    // context is built for each call, and so is the corpus object it
-    // projects: the symbol list of the corpus object is a snapshot, so
-    // sharing one between transforms would let a script change what the
-    // next one sees, or leave it a list that an earlier transform has made
-    // out of date.
+    // `ctx.config`, its own `ctx.params`, and `ctx.report`. Each write
+    // (`ctx.corpus.get(id).name = "..."`) changes the symbol through
+    // `Corpus::modify`, so the next read and the next lookup see it at
+    // once. The context is built for each call, and the corpus object is
+    // the one of the run.
+    Expected<void>
+    applyToObject(
+        dom::Object const& corpusObject,
+        Corpus& corpus,
+        Config const& config,
+        report::Reporter& reporter) const
+    {
+        TransformExtensionContext const context =
+            makeTransformExtensionContext(*this, corpus, config, reporter);
+        dom::Value const ctx =
+            transformExtensionContextDom(context, corpusObject);
+        Expected<dom::Value> const invoked = function_.tryInvoke(ctx);
+        if (!invoked.has_value())
+        {
+            return Unexpected(Error(invoked.error()));
+        }
+        return {};
+    }
+
     Expected<void>
     apply(
         Corpus& corpus,
         Config const& config,
         report::Reporter& reporter) const override
     {
-        TransformExtensionContext const context =
-            makeTransformExtensionContext(*this, corpus, config, reporter);
-        std::shared_ptr<CorpusDrafts> const drafts =
-            std::make_shared<CorpusDrafts>(corpus);
-        dom::Value const ctx = transformExtensionContextDom(context, drafts);
-        Expected<dom::Value> const invoked = function_.tryInvoke(ctx);
-        drafts->commit();
-        if (!invoked.has_value())
-        {
-            return Unexpected(Error(invoked.error()));
-        }
-        return {};
+        return applyToObject(
+            detail::makeCorpusObject(corpus), corpus, config, reporter);
     }
 };
 
@@ -273,8 +281,10 @@ ExtensionRegistry::loadExtensions(
         engines_.push_back(std::move(loaded.vm));
         for (auto& [id, function] : loaded.transforms)
         {
-            transforms_.push_back(std::make_shared<ScriptTransform>(
-                std::move(id), std::move(function)));
+            transforms_.push_back({
+                std::make_shared<ScriptTransform>(
+                    std::move(id), std::move(function)),
+                true});
         }
     }
     return {};
@@ -284,11 +294,13 @@ Expected<void>
 ExtensionRegistry::installTransform(std::shared_ptr<Transform const> transform)
 {
     MRDOCS_CHECK(transform, "cannot install a null transform");
-    if (std::ranges::find(transforms_, transform) != transforms_.end())
+    if (std::ranges::find(
+            transforms_, transform, &InstalledTransform::transform)
+        != transforms_.end())
     {
         return {};
     }
-    transforms_.push_back(std::move(transform));
+    transforms_.push_back({std::move(transform)});
     return {};
 }
 
@@ -299,12 +311,31 @@ ExtensionRegistry::applyTransforms(
     report::Reporter& reporter) const
 {
     // Invoke each transform once, in the order it was added, stopping at
-    // the first failure.
+    // the first failure. Every change a transform makes goes through the
+    // corpus, which then forgets the name lookups it remembers, so the next
+    // transform resolves names against what the previous ones wrote.
+    //
+    // The script transforms share one corpus object, which a script can
+    // keep. A C++ transform changes the corpus without the object, so the
+    // object indices are updated after it because JS requires extra indices
+    // so that it works like a Set. A script transform needs the update too,
+    // to free the symbols it deleted.
+    MRDOCS_CHECK_OR(!transforms_.empty(), {});
+    dom::Object const corpusObject = detail::makeCorpusObject(corpus);
     Expected<void> result;
-    for (std::shared_ptr<Transform const> const& transform : transforms_)
+    for (auto const& [transform, fromScript] : transforms_)
     {
         std::string const id(transform->id());
-        result = transform->apply(corpus, config, reporter);
+        if (fromScript)
+        {
+            result = static_cast<ScriptTransform const&>(*transform)
+                .applyToObject(corpusObject, corpus, config, reporter);
+        }
+        else
+        {
+            result = transform->apply(corpus, config, reporter);
+        }
+        detail::updateCorpusObjectIndices(corpusObject);
         if (!result)
         {
             result = Unexpected(formatError(

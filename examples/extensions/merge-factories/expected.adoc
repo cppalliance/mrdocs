@@ -1,0 +1,54 @@
+= Reference
+:mrdocs:
+
+[#circle]
+== circle
+
+A round shape&period;
+
+=== Synopsis
+
+Declared in `&lt;merge&hyphen;factories&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+struct circle;
+----
+
+[#square]
+== square
+
+A shape with four equal sides&period;
+
+=== Synopsis
+
+Declared in `&lt;merge&hyphen;factories&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+struct square;
+----
+
+[#make_shape]
+== make&lowbar;shape
+
+Make one of the shapes&period;
+
+=== Synopsis
+
+Declared in `&lt;merge&hyphen;factories&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+auto
+make&lowbar;shape();
+----
+
+=== Description
+
+make&lowbar;circle&colon; Make a circle of radius 1&period;
+
+make&lowbar;square&colon; Make a square of side 1&period;
+
+
+[.small]#Created with https://www.mrdocs.com[MrDocs]#

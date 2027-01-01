@@ -10,6 +10,7 @@
 // Official repository: https://github.com/cppalliance/mrdocs
 //
 
+#include "../Support/Proxy.hpp"
 #include "LuaHandlebars.hpp"
 #include <mrdocs/Engines/Lua.hpp>
 #include <mrdocs/Handlebars.hpp>
@@ -17,6 +18,8 @@
 #include <mrdocs/Support/Reporter.hpp>
 #include <llvm/Support/raw_ostream.h>
 #include <format>
+#include <mutex>
+#include <optional>
 #include <print>
 
 // Lua's upstream headers are C-only and ship without `extern "C"` guards.
@@ -47,8 +50,14 @@ static void domValue_push(Access& A, dom::Value const&);
 
 // Convert a Lua value at the given stack index into a `dom::Value`.
 // Used by `__newindex` so scripts can write structured values
-// (tables become objects or arrays based on key shape).
+// (tables become objects or arrays based on key shape), and by `__call`
+// for the arguments a script passes to a DOM function.
 static dom::Value luaValueToDom(lua_State* L, int index);
+
+// Convert a userdata or a function at an absolute stack index into a
+// `dom::Value`: the object or array a DOM userdata holds, or a function
+// that calls the Lua function. Defined once `Access` is.
+static dom::Value luaHandleToDom(lua_State* L, int absIdx);
 
 static dom::Value
 luaTableToDom(lua_State* L, int absIdx)
@@ -125,6 +134,9 @@ luaValueToDom(lua_State* L, int index)
     }
     case LUA_TTABLE:
         return luaTableToDom(L, absIdx);
+    case LUA_TUSERDATA:
+    case LUA_TFUNCTION:
+        return luaHandleToDom(L, absIdx);
     default:
         return dom::Value();
     }
@@ -137,12 +149,22 @@ luaValueToDom(lua_State* L, int index)
 //------------------------------------------------
 
 struct Context::Impl
+    : std::enable_shared_from_this<Context::Impl>
 {
     lua_State* L = nullptr;
+
+    // Serialize access to the state, which a `Scope` and the call of a Lua
+    // function from C++ use. A read of a DOM value makes a userdata and can run
+    // the garbage collector, so it changes the state too
+    std::recursive_mutex mtx;
 
     int objMetaRef = LUA_NOREF;
     int arrMetaRef = LUA_NOREF;
     int funcMetaRef = LUA_NOREF;
+
+    // The table with the userdata of each DOM object, array and function that
+    // a script can still reach (see `pushUserdataOf`)
+    int userdataRef = LUA_NOREF;
 
     ~Impl();
     Impl();
@@ -180,6 +202,10 @@ Impl()
 
 struct Access
 {
+    // The state of a context, named here because only `Access` may name
+    // it, for the code of this file that keeps a state weakly
+    using Impl = Context::Impl;
+
     lua_State* L_ = nullptr;
     Context::Impl* impl_ = nullptr;
 
@@ -323,6 +349,166 @@ luaM_pushstring(
 
 //------------------------------------------------
 //
+// One userdata for each DOM value
+//
+//------------------------------------------------
+
+// Push the table with the userdata of the DOM values, by the hash of the
+// identity of the value. A script then gets the same userdata each time, so
+// `symbol.doc == symbol.doc`, and it can be the key of a table.
+//
+// The values of the table are weak, so Lua removes an entry when no script
+// holds the userdata.
+static
+void
+pushUserdataTable(Access& A)
+{
+    if (A->userdataRef != LUA_NOREF)
+    {
+        lua_rawgeti(A, LUA_REGISTRYINDEX, A->userdataRef);
+        return;
+    }
+    lua_createtable(A, 0, 0);
+    lua_createtable(A, 0, 1);
+    luaM_pushstring(A, "v");
+    lua_setfield(A, -2, "__mode");
+    lua_setmetatable(A, -2);
+    lua_pushvalue(A, -1);
+    A->userdataRef = luaL_ref(A, LUA_REGISTRYINDEX);
+}
+
+// What the userdata of a DOM object, array or function holds
+template <class T>
+struct HeldValue
+{
+    T value;
+
+    // The identity of the value when the userdata was made
+    ValueIdentity identity;
+};
+
+// Return what the userdata of a DOM value of type `T` holds
+template <class T>
+static
+HeldValue<T>&
+heldValue(Access& A, int index)
+{
+    MRDOCS_ASSERT(lua_type(A, index) == LUA_TUSERDATA);
+    return *static_cast<HeldValue<T>*>(lua_touserdata(A, index));
+}
+
+// Return the key of a DOM value in the table of the userdata
+static
+lua_Integer
+userdataKey(ValueIdentity const& identity)
+{
+    return static_cast<lua_Integer>(std::hash<ValueIdentity>()(identity));
+}
+
+// Push the userdata of a DOM value of type `T`. Return false, and push nothing,
+// when no script holds one.
+//
+// The entry can be the one of another DOM value. Two identities can have the
+// same hash, and the proxy of an element has another target once its vector
+// moved, so the identities are compared.
+template <class T>
+static
+bool
+pushUserdataOf(Access& A, ValueIdentity const& identity)
+{
+    pushUserdataTable(A);
+    if (lua_rawgeti(A, -1, userdataKey(identity)) == LUA_TNIL ||
+        heldValue<T>(A, -1).identity != identity ||
+        valueIdentityOf(heldValue<T>(A, -1).value) != identity)
+    {
+        lua_pop(A, 2);
+        return false;
+    }
+    lua_remove(A, -2);
+    return true;
+}
+
+// Remove the entry of a userdata that Lua is finalizing.
+//
+// A collection removes the entry before it calls `__gc`, and a script can have
+// another userdata of the same DOM value by then. `lua_close` calls every
+// `__gc` with the entries in place, and a `__gc` of the script that runs later
+// must not find a destroyed userdata.
+static
+void
+dropUserdataOf(Access& A, int index, ValueIdentity const& identity)
+{
+    index = lua_absindex(A, index);
+    pushUserdataTable(A);
+    lua_rawgeti(A, -1, userdataKey(identity));
+    if (lua_rawequal(A, -1, index))
+    {
+        lua_pushnil(A);
+        lua_rawseti(A, -3, userdataKey(identity));
+    }
+    lua_pop(A, 2);
+}
+
+// Push the userdata of a DOM value, which is the one a script holds or a new
+// one with the metatable that `pushMetatable` pushes
+template <class T>
+static
+void
+pushUserdata(Access& A, T value, void (*pushMetatable)(Access&))
+{
+    ValueIdentity const identity = valueIdentityOf(value);
+    MRDOCS_CHECK_OR(!pushUserdataOf<T>(A, identity));
+    void* const memory = lua_newuserdatauv(A, sizeof(HeldValue<T>), 0);
+    pushMetatable(A);
+    lua_setmetatable(A, -2);
+    std::construct_at(
+        static_cast<HeldValue<T>*>(memory), std::move(value), identity);
+    pushUserdataTable(A);
+    lua_pushvalue(A, -2);
+    lua_rawseti(A, -2, userdataKey(identity));
+    lua_pop(A, 1);
+}
+
+// Destroy what a userdata holds, in its `__gc`
+template <class T>
+static
+void
+destroyUserdata(Access& A, int index)
+{
+    HeldValue<T>& held = heldValue<T>(A, index);
+    dropUserdataOf(A, index, held.identity);
+    std::destroy_at(&held);
+}
+
+// Return the callback for Lua that runs `F`, a lambda with no captures.
+//
+// A DOM value can throw: a write to a read-only object does. Lua is written in
+// C, so the exception becomes an error of the script here. The error is raised
+// after the `catch`, since `lua_error` does not return and would leak the
+// exception.
+template <class F>
+static
+lua_CFunction
+withScriptErrors(F)
+{
+    return [](lua_State* L) -> int
+    {
+        try
+        {
+            return F{}(L);
+        }
+        catch (std::exception const& ex)
+        {
+            luaL_where(L, 1);
+            lua_pushstring(L, ex.what());
+            lua_concat(L, 2);
+        }
+        return lua_error(L);
+    };
+}
+
+//------------------------------------------------
+//
 // dom::Array
 //
 //------------------------------------------------
@@ -333,10 +519,7 @@ dom::Array&
 domArray_get(
     Access& A, int index)
 {
-    MRDOCS_ASSERT(
-        lua_type(A, index) == LUA_TUSERDATA);
-    return *static_cast<dom::Array*>(
-        lua_touserdata(A, index));
+    return heldValue<dom::Array>(A, index).value;
 }
 
 // Push the domArray metatable onto the stack
@@ -361,14 +544,21 @@ domArray_push_metatable(
     // a 1-indexed `__pairs`, this is what makes the standard `ipairs`,
     // `pairs`, and `#` operator work.
     luaM_pushstring(A, "__index");
-    lua_pushcfunction(A,
+    lua_pushcfunction(A, withScriptErrors(
     [](lua_State* L)
     {
         Access A(L);
         if(! lua_isnumber(A, 2))
         {
-            lua_pop(A, lua_gettop(A));
-            lua_pushnil(A);
+            // `equals` of a proxy is the only key that is no number
+            dom::Value function;
+            if (auto const* const proxy = dynamic_cast<Proxy const*>(
+                    domArray_get(A, 1).impl().get());
+                proxy && lua_type(A, 2) == LUA_TSTRING)
+            {
+                function = proxy->function(luaM_getstring(A, 2));
+            }
+            domValue_push(A, function);
             return 1;
         }
         lua_Number raw = lua_tonumber(A, 2);
@@ -386,31 +576,20 @@ domArray_push_metatable(
             lua_pushnil(A);
         }
         return 1;
-    });
+    }));
     lua_settable(A, -3);
-
-#if 0
-    // Effect:      t[k] = v
-    // Signature:   (t, k, v)
-    luaM_pushstring(A, "__newindex");
-    lua_pushcfunction(A,
-    [](lua_State* L)
-    {
-    });
-    lua_settable(A, -3);
-#endif
 
     // Effect:      return #t
     // Signature:   (t)
     luaM_pushstring(A, "__len");
-    lua_pushcfunction(A,
+    lua_pushcfunction(A, withScriptErrors(
     [](lua_State* L)
     {
         Access A(L);
         auto const& arr = domArray_get(A, 1);
         lua_pushinteger(A, static_cast<lua_Integer>(arr.size()));
         return 1;
-    });
+    }));
     lua_settable(A, -3);
 
     // Effect:      return next(t [, index])
@@ -450,7 +629,7 @@ domArray_push_metatable(
     //
     // First key handed to `next` is 1 (Lua convention).
     luaM_pushstring(A, "__pairs");
-    lua_pushcfunction(A,
+    lua_pushcfunction(A, withScriptErrors(
     [](lua_State* L)
     {
         Access A(L);
@@ -459,11 +638,11 @@ domArray_push_metatable(
             lua_pushnumber(A, 1);
         else
             lua_pushnil(A);
-        lua_pushcclosure(A, next, 1);
+        lua_pushcclosure(A, withScriptErrors(next), 1);
         lua_rotate(A, -2, 1);
         lua_pushnil(A);
         return 3;
-    });
+    }));
     lua_settable(A, -3);
 
     // Effect:      ~SharedPtr<dom::Array>
@@ -473,7 +652,7 @@ domArray_push_metatable(
     [](lua_State* L)
     {
         Access A(L);
-        std::destroy_at(&domArray_get(A, 1));
+        destroyUserdata<dom::Array>(A, 1);
         return 0;
     });
     lua_settable(A, -3);
@@ -489,12 +668,7 @@ domArray_push(
     Access& A,
     dom::Array const& arr)
 {
-    auto& arr_ = *static_cast<
-        dom::Array*>(lua_newuserdatauv(
-            A, sizeof(dom::Array), 0));
-    domArray_push_metatable(A);
-    lua_setmetatable(A, -2);
-    std::construct_at(&arr_, arr);
+    pushUserdata(A, arr, domArray_push_metatable);
 }
 
 //------------------------------------------------
@@ -509,10 +683,83 @@ dom::Object&
 domObject_get(
     Access& A, int index)
 {
-    MRDOCS_ASSERT(
-        lua_type(A, index) == LUA_TUSERDATA);
-    return *static_cast<dom::Object*>(
-        lua_touserdata(A, index));
+    return heldValue<dom::Object>(A, index).value;
+}
+
+static
+void
+domObject_push(
+    Access& A,
+    dom::Object const& obj);
+
+// Call a function of an object with no arguments. On failure it pushes the
+// message of the error and returns false.
+static
+bool
+callMember(
+    Access& A,
+    dom::Object const& calledObject,
+    std::string_view const name,
+    dom::Value& returnValue)
+{
+    try
+    {
+        dom::Expected<dom::Value> called =
+            calledObject.get(name).getFunction().call(dom::Array());
+        if (called)
+        {
+            returnValue = std::move(*called);
+            return true;
+        }
+        luaM_pushstring(A, called.error().message());
+    }
+    catch (std::exception const& ex)
+    {
+        luaM_pushstring(A, ex.what());
+    }
+    return false;
+}
+
+// The step of a `for` loop over a JavaScript iterator. The upvalues are the
+// iterator and the number of values it gave. It returns the next number and
+// value, or nil at the end.
+static
+int
+nextOfIterator(lua_State* L)
+{
+    Access A(L);
+    bool failed = false;
+    bool done = false;
+    {
+        dom::Value step;
+        failed = !callMember(
+            A, domObject_get(A, lua_upvalueindex(1)), "next", step);
+        if (!failed && !step.isObject())
+        {
+            failed = true;
+            luaM_pushstring(A, "the `next` function returned no object");
+        }
+        done = failed || step.get("done").isTruthy();
+        if (!done)
+        {
+            lua_Integer const count =
+                lua_tointeger(A, lua_upvalueindex(2)) + 1;
+            lua_pushinteger(A, count);
+            lua_pushvalue(A, -1);
+            lua_replace(A, lua_upvalueindex(2));
+            domValue_push(A, step.get("value"));
+        }
+    }
+    if (failed)
+    {
+        return lua_error(L);
+    }
+    if (done)
+    {
+        lua_pushnil(A);
+        return 1;
+    }
+    return 2;
 }
 
 // Push the domObject metatable onto the stack
@@ -532,7 +779,7 @@ domObject_push_metatable(
     // Effect:      return t[k]
     // Signature:   (t, k)
     luaM_pushstring(A, "__index");
-    lua_pushcfunction(A,
+    lua_pushcfunction(A, withScriptErrors(
     [](lua_State* L)
     {
         Access A(L);
@@ -540,7 +787,7 @@ domObject_push_metatable(
             domObject_get(A, 1).get(
                 luaM_getstring(A, 2)));
         return 1;
-    });
+    }));
     lua_settable(A, -3);
 
     // Effect:      t[k] = v
@@ -550,44 +797,68 @@ domObject_push_metatable(
     // underlying holder. The default `dom::Object` writes to its own
     // overlay; the symbol-proxy implementation used by corpus
     // extensions overrides `set` to mutate the live C++ object
-    // instead. A `std::exception` from that override propagates back
-    // here and is rethrown as a Lua error so the script sees a real
-    // failure instead of a silent assignment.
+    // instead.
     luaM_pushstring(A, "__newindex");
-    lua_pushcfunction(A,
+    lua_pushcfunction(A, withScriptErrors(
     [](lua_State* L)
     {
         Access A(L);
         auto& obj = domObject_get(A, 1);
         auto key = luaM_getstring(A, 2);
         dom::Value value = luaValueToDom(L, 3);
-        try
-        {
-            obj.set(key, std::move(value));
-        }
-        catch (std::exception const& ex)
-        {
-            return luaL_error(L, "%s", ex.what());
-        }
+        obj.set(key, std::move(value));
         return 0;
-    });
+    }));
     lua_settable(A, -3);
 
     // Effect:      return pairs(t)
     // Signature:   (t)
+    //
+    // An object with a `values` function iterates the values of the
+    // iterator that function returns, the way a JavaScript `Set` does:
+    // `pairs(ctx.corpus)` gives a count from 1 and the object of each
+    // symbol. The iterator itself can be given to `pairs` too. Any other
+    // object iterates its keys and values.
     luaM_pushstring(A, "__pairs");
-    lua_pushcfunction(A,
+    lua_pushcfunction(A, withScriptErrors(
     [](lua_State* L)
     {
         Access A(L);
         auto& obj = domObject_get(A, 1);
+        bool hasNext = false;
+        // An error is raised once the C++ objects are gone
+        bool failed = false;
+        {
+            dom::Value iterator = obj;
+            if (obj.get("values").isFunction())
+            {
+                failed = !callMember(A, obj, "values", iterator);
+            }
+            hasNext = !failed && iterator.isObject() &&
+                iterator.getObject().get("next").isFunction();
+            if (hasNext)
+            {
+                domObject_push(A, iterator.getObject());
+            }
+        }
+        if (failed)
+        {
+            return lua_error(L);
+        }
+        if (hasNext)
+        {
+            lua_pushinteger(A, 0);
+            lua_pushcclosure(A, withScriptErrors(
+                [](lua_State* L) { return nextOfIterator(L); }), 2);
+            return 1;
+        }
         if(! obj.empty())
             lua_pushnumber(A, 0);
         else
             lua_pushnil(A);
         // Effect:      return next(t [, index])
         // Signature:   (t [, index])
-        lua_pushcclosure(A,
+        lua_pushcclosure(A, withScriptErrors(
         [](lua_State* L)
         {
             Access A(L);
@@ -621,11 +892,11 @@ domObject_push_metatable(
                 lua_pushnil(A);
             lua_replace(A, lua_upvalueindex(1));
             return 2;
-        }, 1);
+        }), 1);
         lua_rotate(A, -2, 1);
         lua_pushnil(A);
         return 3;
-    });
+    }));
     lua_settable(A, -3);
 
     // Effect:      ~SharedPtr<dom::Object>
@@ -635,7 +906,7 @@ domObject_push_metatable(
     [](lua_State* L)
     {
         Access A(L);
-        std::destroy_at(&domObject_get(A, 1));
+        destroyUserdata<dom::Object>(A, 1);
         return 0;
     });
     lua_settable(A, -3);
@@ -651,12 +922,7 @@ domObject_push(
     Access& A,
     dom::Object const& obj)
 {
-    auto& obj_ = *static_cast<
-        dom::Object*>(lua_newuserdatauv(
-            A, sizeof(dom::Object), 0));
-    domObject_push_metatable(A);
-    lua_setmetatable(A, -2);
-    std::construct_at(&obj_, obj);
+    pushUserdata(A, obj, domObject_push_metatable);
 }
 
 //------------------------------------------------
@@ -669,8 +935,7 @@ static
 dom::Function&
 domFunction_get(Access& A, int index)
 {
-    return *static_cast<dom::Function*>(
-        lua_touserdata(A, index));
+    return heldValue<dom::Function>(A, index).value;
 }
 
 // Push the domFunction metatable onto the stack
@@ -691,11 +956,11 @@ domFunction_push_metatable(
     //              push the resulting dom::Value.
     // Signature:   (userdata, args...)
     //
-    // The userdata at index 1 is the function holder; real call args
-    // start at index 2. Errors from `call` are turned into Lua errors
+    // The userdata at index 1 is the function holder. The call args start at
+    // index 2, or at 3 in a call with a colon, as `corpus:lookup("f")`. Errors from `call` are turned into Lua errors
     // so a script can recover with `pcall`.
     luaM_pushstring(A, "__call");
-    lua_pushcfunction(A,
+    lua_pushcfunction(A, withScriptErrors(
     [](lua_State* L)
     {
         Access A(L);
@@ -707,12 +972,17 @@ domFunction_push_metatable(
         // failure the message is copied onto the Lua stack first; the error
         // is raised only after the scope exits and the C++ objects are gone.
         {
+            dom::Function fn = domFunction_get(A, 1);
+            // `a:equals(b)` is `a.equals(a, b)`, so leave out the `a`
+            ProxyTarget self = valueIdentityOf(fn).target;
+            bool const isMember = std::exchange(self.member, nullptr);
+            bool const hasSelf = isMember && self.address && top > 2 &&
+                proxyTargetOf(luaValueToDom(L, 2)) == self;
             dom::Array args;
-            for (int i = 2; i <= top; ++i)
+            for (int i = hasSelf ? 3 : 2; i <= top; ++i)
             {
                 args.push_back(luaValueToDom(L, i));
             }
-            dom::Function fn = domFunction_get(A, 1);
             Expected<dom::Value> result = fn.call(args);
             if (result)
             {
@@ -722,7 +992,7 @@ domFunction_push_metatable(
             lua_pushstring(L, result.error().reason().c_str());
         }
         return lua_error(L);
-    });
+    }));
     lua_settable(A, -3);
 
     // Effect:      ~dom::Function
@@ -732,7 +1002,7 @@ domFunction_push_metatable(
     [](lua_State* L)
     {
         Access A(L);
-        std::destroy_at(&domFunction_get(A, 1));
+        destroyUserdata<dom::Function>(A, 1);
         return 0;
     });
     lua_settable(A, -3);
@@ -748,11 +1018,7 @@ domFunction_push(
     Access& A,
     dom::Function fn)
 {
-    auto& slot = *static_cast<dom::Function*>(
-        lua_newuserdatauv(A, sizeof(dom::Function), 0));
-    domFunction_push_metatable(A);
-    lua_setmetatable(A, -2);
-    std::construct_at(&slot, std::move(fn));
+    pushUserdata(A, std::move(fn), domFunction_push_metatable);
 }
 
 //------------------------------------------------
@@ -792,6 +1058,107 @@ domValue_push(
     default:
         MRDOCS_UNREACHABLE();
     }
+}
+
+//------------------------------------------------
+
+// The registry reference of a Lua function a script passed to a DOM
+// function, such as the callback of `corpus.forEach`. It holds the state
+// weakly, so a function kept in the state does not keep the state alive,
+// and drops the reference when the last copy of the function goes.
+struct LuaFunctionRef
+{
+    std::weak_ptr<Access::Impl> impl;
+    int ref = LUA_NOREF;
+
+    LuaFunctionRef(std::weak_ptr<Access::Impl> i, int r) noexcept
+        : impl(std::move(i))
+        , ref(r)
+    {
+    }
+
+    LuaFunctionRef(LuaFunctionRef const&) = delete;
+    LuaFunctionRef& operator=(LuaFunctionRef const&) = delete;
+
+    ~LuaFunctionRef()
+    {
+        if (std::shared_ptr<Access::Impl> const state = impl.lock())
+        {
+            std::lock_guard<std::recursive_mutex> const lock(state->mtx);
+            luaL_unref(state->L, LUA_REGISTRYINDEX, ref);
+        }
+    }
+};
+
+static
+dom::Value
+luaHandleToDom(lua_State* L, int absIdx)
+{
+    Access A(L);
+    if (lua_type(L, absIdx) == LUA_TFUNCTION)
+    {
+        lua_pushvalue(L, absIdx);
+        auto const handle = std::make_shared<LuaFunctionRef>(
+            A->weak_from_this(), luaL_ref(L, LUA_REGISTRYINDEX));
+        return dom::Value(dom::makeVariadicInvocable(
+            [handle](dom::Array const& args) -> dom::Expected<dom::Value>
+            {
+                std::shared_ptr<Access::Impl> const state =
+                    handle->impl.lock();
+                if (!state)
+                {
+                    return Unexpected(dom::Error(
+                        "the Lua state of the function is gone"));
+                }
+                std::lock_guard<std::recursive_mutex> const lock(state->mtx);
+                lua_State* const S = state->L;
+                int const top = lua_gettop(S);
+                Access B(S);
+                lua_rawgeti(S, LUA_REGISTRYINDEX, handle->ref);
+                for (std::size_t i = 0; i < args.size(); ++i)
+                {
+                    domValue_push(B, args.get(i));
+                }
+                if (lua_pcall(S, static_cast<int>(args.size()), 1, 0) != LUA_OK)
+                {
+                    std::size_t len = 0;
+                    char const* const text = lua_tolstring(S, -1, &len);
+                    std::string message = text
+                        ? std::string(text, len)
+                        : std::string("error in a Lua function");
+                    lua_settop(S, top);
+                    return Unexpected(dom::Error(std::move(message)));
+                }
+                dom::Value result = luaValueToDom(S, -1);
+                lua_settop(S, top);
+                return result;
+            }));
+    }
+    if (!lua_getmetatable(L, absIdx))
+    {
+        return dom::Value();
+    }
+    dom::Value result;
+    if (A->objMetaRef != LUA_NOREF)
+    {
+        lua_rawgeti(L, LUA_REGISTRYINDEX, A->objMetaRef);
+        if (lua_rawequal(L, -2, -1))
+        {
+            result = dom::Value(domObject_get(A, absIdx));
+        }
+        lua_pop(L, 1);
+    }
+    if (result.isUndefined() && A->arrMetaRef != LUA_NOREF)
+    {
+        lua_rawgeti(L, LUA_REGISTRYINDEX, A->arrMetaRef);
+        if (lua_rawequal(L, -2, -1))
+        {
+            result = dom::Value(domArray_get(A, absIdx));
+        }
+        lua_pop(L, 1);
+    }
+    lua_pop(L, 1);
+    return result;
 }
 
 //------------------------------------------------

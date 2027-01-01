@@ -2,7 +2,7 @@ local read_file, doc_path, paragraphs, blocks, inlines
 
 mrdocs.register_transform("ghostwriter", function(ctx)
   local root = (ctx.params and ctx.params.source) or "external-docs"
-  for _, sym in ipairs(ctx.corpus.symbols) do
+  for _, sym in pairs(ctx.corpus) do
     -- Fill the description from the file when the symbol has none of its own.
     -- The brief written in the header is a separate field, so it is kept; the
     -- writer's file supplies the detailed description the developer left out.

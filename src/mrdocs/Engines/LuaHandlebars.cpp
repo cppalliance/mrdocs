@@ -27,11 +27,6 @@ escapeExpression(
 {
     if(args.empty())
         return lua::Value(); // nil
-    // remove excess arguments
-#if 0
-    if(args.size() > 1)
-        args.erase(args.begin() + 1, args.end());
-#endif
     if(! args.front().isString())
         return std::move(args.front());
     //

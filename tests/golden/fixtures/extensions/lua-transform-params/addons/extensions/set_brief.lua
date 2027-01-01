@@ -4,7 +4,7 @@
 -- from `ctx.params.text`.
 
 mrdocs.register_transform("brief-from-params", function(ctx)
-    for _, sym in ipairs(ctx.corpus.symbols) do
+    for _, sym in pairs(ctx.corpus) do
         if sym.kind == "function" then
             sym.doc = {
                 brief = {
