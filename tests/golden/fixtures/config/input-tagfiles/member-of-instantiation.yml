@@ -1,0 +1,9 @@
+generator: [xml, html]
+# A class template of a library that the project does not extract, with a
+# partial specialization that has a member of the same name as the primary
+# template. The member of an instantiation links to the member of the
+# specialization the arguments select, else to the one of the primary.
+exclude-symbols:
+  - 'lib::**'
+input-tagfiles:
+  member-of-instantiation.tag.xml: https://lib.example/

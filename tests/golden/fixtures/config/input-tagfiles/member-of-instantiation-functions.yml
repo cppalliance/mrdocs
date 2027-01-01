@@ -1,0 +1,9 @@
+generator: [xml, html]
+# Function members of an implicit instantiation of a class template of a
+# library that the project does not extract, named in friend declarations.
+# The name picks the overload by its parameters, and operators and nested
+# classes are found as well.
+exclude-symbols:
+  - 'lib::**'
+input-tagfiles:
+  member-of-instantiation-functions.tag.xml: https://lib.example/

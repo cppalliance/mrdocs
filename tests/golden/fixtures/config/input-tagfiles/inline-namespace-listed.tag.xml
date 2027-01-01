@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<tagfile>
+  <compound kind="namespace">
+    <name>lib</name>
+    <filename>lib.html</filename>
+    <namespace>lib::v1</namespace>
+    <member kind="function">
+      <type>void</type>
+      <name>f</name>
+      <anchorfile>lib_f.html</anchorfile>
+      <anchor/>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="namespace">
+    <name>lib::v1</name>
+    <filename>lib_v1.html</filename>
+    <class kind="struct">lib::v1::widget</class>
+    <member kind="function">
+      <type>void</type>
+      <name>f</name>
+      <anchorfile>lib_v1_f.html</anchorfile>
+      <anchor/>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::v1::widget</name>
+    <filename>lib_v1_widget.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>run</name>
+      <anchorfile>lib_v1_widget.html</anchorfile>
+      <anchor>run</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+</tagfile>

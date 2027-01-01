@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mrdocs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://mrdocs.com/docs/mrdocs/master/_attachments/schemas/generators/mrdocs.rng">
+<namespace>
+  <anchor>index</anchor>
+  <kind>namespace</kind>
+  <id>4ZrjxJnU1LA5xSyrWMNuXTvSYKwt</id>
+  <extraction>regular</extraction>
+  <members>
+    <namespaces>2buXaq5YEtJhY4cNxSRtzAbdAXba 3qdKhKhuYsvERYG8cY8KoqdRtpz6</namespaces>
+  </members>
+</namespace>
+<namespace>
+  <name>app</name>
+  <anchor>app</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>regular-without-page.cpp</shortPath>
+        <sourcePath>regular-without-page.cpp</sourcePath>
+        <lineNumber>14</lineNumber>
+        <columnNumber>1</columnNumber>
+        <documented/>
+      </location>
+    </loc>
+  </loc>
+  <kind>namespace</kind>
+  <id>2buXaq5YEtJhY4cNxSRtzAbdAXba</id>
+  <extraction>regular</extraction>
+  <parent>4ZrjxJnU1LA5xSyrWMNuXTvSYKwt</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>A namespace of the project.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <members>
+    <functions>47JRumJxgh6e5bvnv2cjt9JeE9RQ</functions>
+  </members>
+</namespace>
+<function>
+  <name>paint</name>
+  <anchor>paint</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>regular-without-page.cpp</shortPath>
+        <sourcePath>regular-without-page.cpp</sourcePath>
+        <lineNumber>22</lineNumber>
+        <columnNumber>1</columnNumber>
+        <documented/>
+      </location>
+    </loc>
+  </loc>
+  <kind>function</kind>
+  <id>47JRumJxgh6e5bvnv2cjt9JeE9RQ</id>
+  <extraction>regular</extraction>
+  <parent>2buXaq5YEtJhY4cNxSRtzAbdAXba</parent>
+  <doc>
+    <document>
+      <paragraph>
+        <kind>paragraph</kind>
+        <children>
+          <text>
+            <kind>text</kind>
+            <literal>The namespace </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>lib</literal>
+            <id>3qdKhKhuYsvERYG8cY8KoqdRtpz6</id>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal> has no page here, and the tagfile lists it. The inline namespace </literal>
+          </text>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>lib::v2</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
+            <href>https://lib.example/v2.html</href>
+          </link>
+          <text>
+            <kind>text</kind>
+            <literal> has no page here, and the tagfile lists it. The enumerator </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>lib::color::red</literal>
+            <id>2EkfR1RuZTJtsijJ4cZJKyxd3AqG</id>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal> is on the page of its enum.</literal>
+          </text>
+        </children>
+      </paragraph>
+    </document>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>Paint a widget.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <returnType>
+    <named>
+      <kind>named</kind>
+      <name>
+        <identifier>
+          <kind>identifier</kind>
+          <identifier>void</identifier>
+        </identifier>
+      </name>
+      <fundamentalType>void</fundamentalType>
+    </named>
+  </returnType>
+  <funcClass>normal</funcClass>
+</function>
+<namespace>
+  <name>lib</name>
+  <anchor>lib</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>regular-without-page.cpp</shortPath>
+        <sourcePath>regular-without-page.cpp</sourcePath>
+        <lineNumber>1</lineNumber>
+        <columnNumber>1</columnNumber>
+      </location>
+    </loc>
+  </loc>
+  <kind>namespace</kind>
+  <id>3qdKhKhuYsvERYG8cY8KoqdRtpz6</id>
+  <extraction>regular</extraction>
+  <parent>4ZrjxJnU1LA5xSyrWMNuXTvSYKwt</parent>
+  <members>
+    <records>4GhfY5xBCJeAyS89uVTM9DME4NVa</records>
+    <enums>39tF43xfJRsJQydgtkZYo7PdZqg2</enums>
+  </members>
+</namespace>
+<record>
+  <name>widget</name>
+  <anchor>widget</anchor>
+  <loc>
+    <defLoc>
+      <shortPath>regular-without-page.cpp</shortPath>
+      <sourcePath>regular-without-page.cpp</sourcePath>
+      <lineNumber>3</lineNumber>
+      <columnNumber>1</columnNumber>
+    </defLoc>
+  </loc>
+  <kind>record</kind>
+  <id>4GhfY5xBCJeAyS89uVTM9DME4NVa</id>
+  <extraction>regular</extraction>
+  <parent>3qdKhKhuYsvERYG8cY8KoqdRtpz6</parent>
+  <keyKind>struct</keyKind>
+</record>
+<enum>
+  <name>color</name>
+  <anchor>color</anchor>
+  <loc>
+    <defLoc>
+      <shortPath>regular-without-page.cpp</shortPath>
+      <sourcePath>regular-without-page.cpp</sourcePath>
+      <lineNumber>7</lineNumber>
+      <columnNumber>1</columnNumber>
+      <documented/>
+    </defLoc>
+  </loc>
+  <kind>enum</kind>
+  <id>39tF43xfJRsJQydgtkZYo7PdZqg2</id>
+  <extraction>regular</extraction>
+  <parent>3qdKhKhuYsvERYG8cY8KoqdRtpz6</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>The colors of a widget.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <scoped/>
+  <underlyingType>
+    <named>
+      <kind>named</kind>
+      <name>
+        <identifier>
+          <kind>identifier</kind>
+          <identifier>int</identifier>
+        </identifier>
+      </name>
+      <fundamentalType>int</fundamentalType>
+    </named>
+  </underlyingType>
+  <constants>2EkfR1RuZTJtsijJ4cZJKyxd3AqG</constants>
+</enum>
+<enumConstant>
+  <name>red</name>
+  <anchor>red</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>regular-without-page.cpp</shortPath>
+        <sourcePath>regular-without-page.cpp</sourcePath>
+        <lineNumber>9</lineNumber>
+        <columnNumber>5</columnNumber>
+        <documented/>
+      </location>
+    </loc>
+  </loc>
+  <kind>enum-constant</kind>
+  <id>2EkfR1RuZTJtsijJ4cZJKyxd3AqG</id>
+  <extraction>regular</extraction>
+  <parent>39tF43xfJRsJQydgtkZYo7PdZqg2</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>The color of a warning.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+</enumConstant>
+</mrdocs>

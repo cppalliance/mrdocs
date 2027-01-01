@@ -1,0 +1,10 @@
+generator: [xml, html, adoc]
+# A library template with an explicit specialization that exclude-symbols
+# keeps out of the documentation. A name that refers to the specialization
+# links to its page in the tagfile, in a signature and as a base, and the base
+# adds its members. A name that refers to an implicit instantiation links to
+# the primary template.
+exclude-symbols:
+  - 'lib::**'
+input-tagfiles:
+  explicit-specialization.tag.xml: https://lib.example/

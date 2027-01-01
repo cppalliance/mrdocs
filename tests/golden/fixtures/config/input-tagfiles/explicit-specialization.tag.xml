@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<tagfile>
+  <compound kind="struct">
+    <name>lib::box</name>
+    <filename>box.html</filename>
+    <templarg>class T</templarg>
+    <templarg>class U</templarg>
+  </compound>
+  <compound kind="struct">
+    <name>lib::box&lt;char, int&gt;</name>
+    <filename>box-char.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>spec_only</name>
+      <anchorfile>box-char.html</anchorfile>
+      <anchor>so</anchor>
+      <arglist>()</arglist>
+    </member>
+    <class kind="struct">lib::box&lt;char, int&gt;::declared</class>
+  </compound>
+  <compound kind="struct">
+    <name>lib::box&lt;char, int&gt;::declared</name>
+    <filename>box-char-declared.html</filename>
+  </compound>
+  <compound kind="struct">
+    <name>lib::base</name>
+    <filename>base.html</filename>
+  </compound>
+</tagfile>

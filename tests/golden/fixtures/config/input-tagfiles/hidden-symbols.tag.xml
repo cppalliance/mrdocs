@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<tagfile>
+  <compound kind="struct">
+    <name>ext::widget</name>
+    <filename>widget.html</filename>
+  </compound>
+  <compound kind="namespace">
+    <name>ext</name>
+    <filename>ext.html</filename>
+    <class kind="struct">ext::widget</class>
+    <member kind="enumeration">
+      <type></type>
+      <name>color</name>
+      <anchorfile>ext.html</anchorfile>
+      <anchor>color</anchor>
+      <arglist></arglist>
+      <enumvalue file="ext.html" anchor="color-red">red</enumvalue>
+    </member>
+  </compound>
+</tagfile>

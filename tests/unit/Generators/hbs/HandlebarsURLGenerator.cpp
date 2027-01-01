@@ -93,6 +93,114 @@ struct HandlebarsURLGeneratorTest
         BOOST_TEST(urls.getURL(get).value() == "/lib/box/get.html");
     }
 
+    // A dependency has no page, so its URL comes from the tagfile
+    void
+    testPageOfTagfile()
+    {
+        URLTestProject const project(
+            "namespace geom { struct point {}; }\n"
+            "void f(geom::point);\n",
+            "<tagfile>\n"
+            "<compound kind=\"struct\">\n"
+            "<name>geom::point</name><filename>point.html</filename>\n"
+            "</compound>\n"
+            "<compound kind=\"namespace\">\n"
+            "<name>geom</name><filename>geom.html</filename>\n"
+            "</compound>\n"
+            "</tagfile>\n");
+        Corpus const& corpus = project.corpus;
+        HandlebarsURLGenerator const& urls = project.urls;
+        Symbol const& point = corpus.lookup("geom::point").value();
+        Symbol const& geom = corpus.lookup("geom").value();
+        BOOST_TEST(urls.getURL(point).value() ==
+            "https://geom.example/point.html");
+        BOOST_TEST(urls.getURL(geom).value() ==
+            "https://geom.example/geom.html");
+    }
+
+    // The parameters and the qualifiers tell which member of the tagfile an
+    // overload is
+    void
+    testOverloadsOfTagfile()
+    {
+        URLTestProject const project(
+            "namespace geom {\n"
+            "void g(int);\n"
+            "void g(char);\n"
+            "struct point {\n"
+            "    void m(int) const;\n"
+            "    void m(int) &;\n"
+            "    void m(int) &&;\n"
+            "    void m(int) volatile;\n"
+            "    void v(int);\n"
+            "    void v(int, ...);\n"
+            "};\n"
+            "}\n"
+            "struct user : geom::point { using geom::point::m; using geom::point::v; };\n"
+            "using geom::g;\n",
+            "<tagfile>\n"
+            "<compound kind=\"struct\">\n"
+            "<name>geom::point</name><filename>point.html</filename>\n"
+            "<member kind=\"function\"><name>m</name>\n"
+            "<anchorfile>point.html</anchorfile><anchor>m1</anchor>\n"
+            "<arglist>(int) const</arglist></member>\n"
+            "<member kind=\"function\"><name>m</name>\n"
+            "<anchorfile>point.html</anchorfile><anchor>m2</anchor>\n"
+            "<arglist>(int) &amp;</arglist></member>\n"
+            "<member kind=\"function\"><name>m</name>\n"
+            "<anchorfile>point.html</anchorfile><anchor>m3</anchor>\n"
+            "<arglist>(int) &amp;&amp;</arglist></member>\n"
+            "<member kind=\"function\"><name>m</name>\n"
+            "<anchorfile>point.html</anchorfile><anchor>m4</anchor>\n"
+            "<arglist>(int) volatile</arglist></member>\n"
+            "<member kind=\"function\"><name>v</name>\n"
+            "<anchorfile>point.html</anchorfile><anchor>v1</anchor>\n"
+            "<arglist>(int)</arglist></member>\n"
+            "<member kind=\"function\"><name>v</name>\n"
+            "<anchorfile>point.html</anchorfile><anchor>v2</anchor>\n"
+            "<arglist>(int, ...)</arglist></member>\n"
+            "</compound>\n"
+            "<compound kind=\"namespace\">\n"
+            "<name>geom</name><filename>geom.html</filename>\n"
+            "<member kind=\"function\"><name>g</name>\n"
+            "<anchorfile>geom.html</anchorfile><anchor>g1</anchor>\n"
+            "<arglist>(int)</arglist></member>\n"
+            "<member kind=\"function\"><name>g</name>\n"
+            "<anchorfile>geom.html</anchorfile><anchor>g2</anchor>\n"
+            "<arglist>(char)</arglist></member>\n"
+            "</compound>\n"
+            "</tagfile>\n");
+        Corpus const& corpus = project.corpus;
+        HandlebarsURLGenerator const& urls = project.urls;
+        Symbol const& gInt = corpus.lookup("geom::g(int)").value();
+        Symbol const& gChar = corpus.lookup("geom::g(char)").value();
+        Symbol const& mConst =
+            corpus.lookup("geom::point::m(int) const").value();
+        Symbol const& mLValue = corpus.lookup("geom::point::m(int) &").value();
+        Symbol const& mRValue = corpus.lookup("geom::point::m(int) &&").value();
+        Symbol const& mVolatile =
+            corpus.lookup("geom::point::m(int) volatile").value();
+        Symbol const& v = corpus.lookup("geom::point::v(int)").value();
+        Symbol const& vVariadic =
+            corpus.lookup("geom::point::v(int, ...)").value();
+        BOOST_TEST(urls.getURL(gInt).value() ==
+            "https://geom.example/geom.html#g1");
+        BOOST_TEST(urls.getURL(gChar).value() ==
+            "https://geom.example/geom.html#g2");
+        BOOST_TEST(urls.getURL(mConst).value() ==
+            "https://geom.example/point.html#m1");
+        BOOST_TEST(urls.getURL(mLValue).value() ==
+            "https://geom.example/point.html#m2");
+        BOOST_TEST(urls.getURL(mRValue).value() ==
+            "https://geom.example/point.html#m3");
+        BOOST_TEST(urls.getURL(mVolatile).value() ==
+            "https://geom.example/point.html#m4");
+        BOOST_TEST(urls.getURL(v).value() ==
+            "https://geom.example/point.html#v1");
+        BOOST_TEST(urls.getURL(vVariadic).value() ==
+            "https://geom.example/point.html#v2");
+    }
+
     // A using-declaration of the project has a page, and the function that it
     // names does not
     void
@@ -119,7 +227,8 @@ struct HandlebarsURLGeneratorTest
             }
         }
         Symbol const& g = corpus.lookup("geom::g(int)").value();
-        BOOST_TEST(!urls.getURL(g));
+        BOOST_TEST(urls.getURL(g).value() ==
+            "https://geom.example/geom.html#g1");
     }
 
     // The page of `geom::box<int>` does not document the template, so neither
@@ -167,6 +276,52 @@ struct HandlebarsURLGeneratorTest
             "https://geom.example/point.html");
         BOOST_TEST(!urls.getReferenceURL("geom::nothing"));
         BOOST_TEST(!urls.getReferenceURL(""));
+    }
+
+    // A symbol that the tagfile leaves out links to the class or enum around it
+    //
+    // A namespace does not count, so `geom::missing` has no link although the
+    // tagfile has a page for `geom`.
+    void
+    testDependencyInsideClassOfTagfile()
+    {
+        URLTestProject const project(
+            "namespace geom {\n"
+            "struct shape { struct iterator { struct tag {}; }; };\n"
+            "enum class color { red };\n"
+            "struct missing { struct inner {}; };\n"
+            "}\n"
+            "void f(geom::shape::iterator, geom::shape::iterator::tag,\n"
+            "    geom::missing, geom::missing::inner, geom::color);\n",
+            "<tagfile>\n"
+            "<compound kind=\"struct\">\n"
+            "<name>geom::shape</name><filename>shape.html</filename>\n"
+            "</compound>\n"
+            "<compound kind=\"namespace\">\n"
+            "<name>geom</name><filename>geom.html</filename>\n"
+            "<member kind=\"enumeration\"><name>color</name>\n"
+            "<anchorfile>geom.html</anchorfile><anchor>c1</anchor>\n"
+            "<arglist></arglist></member>\n"
+            "</compound>\n"
+            "</tagfile>\n");
+        Corpus const& corpus = project.corpus;
+        HandlebarsURLGenerator const& urls = project.urls;
+        Symbol const& shape = corpus.lookup("geom::shape").value();
+        Symbol const& iterator = corpus.lookup("geom::shape::iterator").value();
+        Symbol const& tag = corpus.lookup("geom::shape::iterator::tag").value();
+        Symbol const& missing = corpus.lookup("geom::missing").value();
+        Symbol const& inner = corpus.lookup("geom::missing::inner").value();
+        Symbol const& color = corpus.lookup("geom::color").value();
+        BOOST_TEST(urls.getURL(shape).value() ==
+            "https://geom.example/shape.html");
+        BOOST_TEST(urls.getURL(iterator).value() ==
+            "https://geom.example/shape.html");
+        BOOST_TEST(urls.getURL(tag).value() ==
+            "https://geom.example/shape.html");
+        BOOST_TEST(!urls.getURL(missing));
+        BOOST_TEST(!urls.getURL(inner));
+        BOOST_TEST(urls.getURL(color).value() ==
+            "https://geom.example/geom.html#c1");
     }
 
     // The project hides these symbols, so they have no link to a tagfile either
@@ -372,13 +527,70 @@ struct HandlebarsURLGeneratorTest
         BOOST_TEST(urls.getURL(pointer).value() != urls.getURL(primary).value());
     }
 
+    // A specialization that the tagfile leaves out has the page of the primary
+    // template
+    void
+    testLibrarySpecializationInSignature()
+    {
+        URLTestProject const project(
+            "namespace geom {\n"
+            "template <class T> struct list {};\n"
+            "template <class T> struct list<T*> {};\n"
+            "template <class T> struct list<T&> {};\n"
+            "template <> struct list<char> {};\n"
+            "template <> struct list<bool> {};\n"
+            "}\n"
+            "void f(geom::list<int>, geom::list<int*>, geom::list<char>,\n"
+            "    geom::list<int&>, geom::list<bool>);\n",
+            "<tagfile>\n"
+            "<compound kind=\"struct\">\n"
+            "<name>geom::list</name><filename>list.html</filename>\n"
+            "<templarg>class T</templarg>\n"
+            "</compound>\n"
+            "<compound kind=\"struct\">\n"
+            "<name>geom::list&lt; T * &gt;</name><filename>list_ptr.html</filename>\n"
+            "<templarg>class T</templarg>\n"
+            "</compound>\n"
+            "<compound kind=\"struct\">\n"
+            "<name>geom::list&lt; char &gt;</name><filename>list_char.html</filename>\n"
+            "</compound>\n"
+            "</tagfile>\n");
+        Corpus const& corpus = project.corpus;
+        HandlebarsURLGenerator const& urls = project.urls;
+        std::vector<Param> const& params =
+            corpus.lookup("f").value().asFunction().Params;
+        Symbol const& primary =
+            corpus.get(params[0].Type->namedSymbol()).value();
+        Symbol const& pointer =
+            corpus.get(params[1].Type->namedSymbol()).value();
+        Symbol const& ofChar =
+            corpus.get(params[2].Type->namedSymbol()).value();
+        Symbol const& reference =
+            corpus.get(params[3].Type->namedSymbol()).value();
+        Symbol const& ofBool =
+            corpus.get(params[4].Type->namedSymbol()).value();
+        BOOST_TEST(urls.getURL(primary).value() ==
+            "https://geom.example/list.html");
+        BOOST_TEST(urls.getURL(pointer).value() ==
+            "https://geom.example/list_ptr.html");
+        BOOST_TEST(urls.getURL(ofChar).value() ==
+            "https://geom.example/list_char.html");
+        BOOST_TEST(urls.getURL(reference).value() ==
+            "https://geom.example/list.html");
+        BOOST_TEST(urls.getURL(ofBool).value() ==
+            "https://geom.example/list.html");
+    }
+
     void
     run()
     {
         testGeneratedPage();
+        testPageOfTagfile();
+        testOverloadsOfTagfile();
         testUsingDeclaration();
         testTagfileWithoutPrimaryTemplate();
         testReference();
+        testDependencyInsideClassOfTagfile();
         testImplementationDefined();
         testHiddenEnumerator();
         testHiddenEnumeratorOfInstantiation();
@@ -387,6 +599,7 @@ struct HandlebarsURLGeneratorTest
         testPackMatchOfInstantiation();
         testPackSpecializationInSignature();
         testMemberSpecializationInSignature();
+        testLibrarySpecializationInSignature();
     }
 };
 

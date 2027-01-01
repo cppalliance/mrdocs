@@ -1,0 +1,226 @@
+<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
+<tagfile doxygen_version="1.18.0">
+  <compound kind="file">
+    <name>uncertain-specialization.hpp</name>
+    <path></path>
+    <filename>uncertain-specialization_8hpp.html</filename>
+    <class kind="struct">lib::enable_if</class>
+    <class kind="struct">lib::enable_if&lt; true, T &gt;</class>
+    <class kind="struct">lib::is_integral</class>
+    <class kind="struct">lib::is_integral&lt; int &gt;</class>
+    <class kind="struct">lib::formatter</class>
+    <class kind="struct">lib::formatter&lt; T, Char, enable_if_t&lt; is_integral&lt; T &gt;::value &gt; &gt;</class>
+    <class kind="struct">lib::formatter&lt; Char const *, Char &gt;</class>
+    <class kind="struct">lib::k5</class>
+    <class kind="struct">lib::k5&lt; T * &gt;</class>
+    <class kind="struct">lib::opt</class>
+    <class kind="struct">lib::hasher</class>
+    <class kind="struct">lib::hasher&lt; opt&lt; T &gt; &gt;</class>
+    <class kind="struct">lib::k6</class>
+    <namespace>lib</namespace>
+    <concept>lib::integral_like</concept>
+  </compound>
+  <compound kind="struct">
+    <name>lib::enable_if</name>
+    <filename>structlib_1_1enable__if.html</filename>
+    <templarg>bool B</templarg>
+    <templarg>class T</templarg>
+  </compound>
+  <compound kind="struct">
+    <name>lib::enable_if&lt; true, T &gt;</name>
+    <filename>structlib_1_1enable__if_3_01true_00_01_t_01_4.html</filename>
+    <templarg>class T</templarg>
+    <member kind="typedef">
+      <type>T</type>
+      <name>type</name>
+      <anchorfile>structlib_1_1enable__if_3_01true_00_01_t_01_4.html</anchorfile>
+      <anchor>a9a45d75a58aa647819567d0138ed49e8</anchor>
+      <arglist></arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::formatter</name>
+    <filename>structlib_1_1formatter.html</filename>
+    <templarg>class T</templarg>
+    <templarg>class Char</templarg>
+    <templarg>class Enable</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>primary_only</name>
+      <anchorfile>structlib_1_1formatter.html</anchorfile>
+      <anchor>af15674fe22f0e164a8e6f5c0985753c7</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::formatter&lt; Char const *, Char &gt;</name>
+    <filename>structlib_1_1formatter_3_01_char_01const_01_5_00_01_char_01_4.html</filename>
+    <templarg>class Char</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>cstr_only</name>
+      <anchorfile>structlib_1_1formatter_3_01_char_01const_01_5_00_01_char_01_4.html</anchorfile>
+      <anchor>a010aed43f0a8294e9008dd77298a2c05</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>primary_only</name>
+      <anchorfile>structlib_1_1formatter.html</anchorfile>
+      <anchor>af15674fe22f0e164a8e6f5c0985753c7</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::formatter&lt; T, Char, enable_if_t&lt; is_integral&lt; T &gt;::value &gt; &gt;</name>
+    <filename>structlib_1_1formatter_3_01_t_00_01_char_00_01enable__if__t_3_01is__integral_3_01_t_01_4_1_1value_01_4_01_4.html</filename>
+    <templarg>class T</templarg>
+    <templarg>class Char</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>integral_only</name>
+      <anchorfile>structlib_1_1formatter_3_01_t_00_01_char_00_01enable__if__t_3_01is__integral_3_01_t_01_4_1_1value_01_4_01_4.html</anchorfile>
+      <anchor>a26d65eb12dfc2ab88da8301f764e5f9a</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>primary_only</name>
+      <anchorfile>structlib_1_1formatter.html</anchorfile>
+      <anchor>af15674fe22f0e164a8e6f5c0985753c7</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::hasher</name>
+    <filename>structlib_1_1hasher.html</filename>
+    <templarg>class T</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>prim</name>
+      <anchorfile>structlib_1_1hasher.html</anchorfile>
+      <anchor>a5de464972ad07e5cdc0eb1b778091343</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::hasher&lt; opt&lt; T &gt; &gt;</name>
+    <filename>structlib_1_1hasher_3_01opt_3_01_t_01_4_01_4.html</filename>
+    <templarg>integral_like T</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>intopt</name>
+      <anchorfile>structlib_1_1hasher_3_01opt_3_01_t_01_4_01_4.html</anchorfile>
+      <anchor>a34e86550664ee531853b7cde7151a83d</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>prim</name>
+      <anchorfile>structlib_1_1hasher.html</anchorfile>
+      <anchor>a5de464972ad07e5cdc0eb1b778091343</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::is_integral</name>
+    <filename>structlib_1_1is__integral.html</filename>
+    <templarg>class T</templarg>
+    <member kind="variable" static="yes">
+      <type>static constexpr bool</type>
+      <name>value</name>
+      <anchorfile>structlib_1_1is__integral.html</anchorfile>
+      <anchor>a2149abb03a2507a428df5594382926fe</anchor>
+      <arglist></arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::is_integral&lt; int &gt;</name>
+    <filename>structlib_1_1is__integral_3_01int_01_4.html</filename>
+    <member kind="variable" static="yes">
+      <type>static constexpr bool</type>
+      <name>value</name>
+      <anchorfile>structlib_1_1is__integral_3_01int_01_4.html</anchorfile>
+      <anchor>a6b5729274f6ca482a05591aeca336549</anchor>
+      <arglist></arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::k5</name>
+    <filename>structlib_1_1k5.html</filename>
+    <templarg>class T</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>prim</name>
+      <anchorfile>structlib_1_1k5.html</anchorfile>
+      <anchor>a07ab0b9c901360ec8edbd5d312eead1d</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::k5&lt; T * &gt;</name>
+    <filename>structlib_1_1k5_3_01_t_01_5_01_4.html</filename>
+    <templarg>integral_like T</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>intptr</name>
+      <anchorfile>structlib_1_1k5_3_01_t_01_5_01_4.html</anchorfile>
+      <anchor>a8e0cc0c7ba254abb977128e445de9663</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>prim</name>
+      <anchorfile>structlib_1_1k5.html</anchorfile>
+      <anchor>a07ab0b9c901360ec8edbd5d312eead1d</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::k6</name>
+    <filename>structlib_1_1k6.html</filename>
+    <templarg>class T</templarg>
+    <templarg>integral_like auto N</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>prim</name>
+      <anchorfile>structlib_1_1k6.html</anchorfile>
+      <anchor>a04bf2f497f3380f17d2ea0b67fa74267</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::opt</name>
+    <filename>structlib_1_1opt.html</filename>
+    <templarg>class T</templarg>
+  </compound>
+  <compound kind="concept">
+    <name>lib::integral_like</name>
+    <filename>conceptlib_1_1integral__like.html</filename>
+  </compound>
+  <compound kind="namespace">
+    <name>lib</name>
+    <filename>namespacelib.html</filename>
+    <class kind="struct">lib::enable_if</class>
+    <class kind="struct">lib::enable_if&lt; true, T &gt;</class>
+    <class kind="struct">lib::is_integral</class>
+    <class kind="struct">lib::is_integral&lt; int &gt;</class>
+    <class kind="struct">lib::formatter</class>
+    <class kind="struct">lib::formatter&lt; T, Char, enable_if_t&lt; is_integral&lt; T &gt;::value &gt; &gt;</class>
+    <class kind="struct">lib::formatter&lt; Char const *, Char &gt;</class>
+    <class kind="struct">lib::k5</class>
+    <class kind="struct">lib::k5&lt; T * &gt;</class>
+    <class kind="struct">lib::opt</class>
+    <class kind="struct">lib::hasher</class>
+    <class kind="struct">lib::hasher&lt; opt&lt; T &gt; &gt;</class>
+    <class kind="struct">lib::k6</class>
+    <concept>lib::integral_like</concept>
+    <member kind="typedef">
+      <type>typename enable_if&lt; B, T &gt;::type</type>
+      <name>enable_if_t</name>
+      <anchorfile>namespacelib.html</anchorfile>
+      <anchor>accd3add00ea969d29f51aecfc447f171</anchor>
+      <arglist></arglist>
+    </member>
+  </compound>
+</tagfile>

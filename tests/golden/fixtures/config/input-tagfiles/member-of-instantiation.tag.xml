@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<tagfile>
+  <compound kind="struct">
+    <name>lib::box</name>
+    <filename>box.html</filename>
+    <templarg>class T</templarg>
+  </compound>
+  <compound kind="struct">
+    <name>lib::box::inner</name>
+    <filename>box_inner.html</filename>
+  </compound>
+  <compound kind="struct">
+    <name>lib::box&lt; T * &gt;</name>
+    <filename>box_ptr.html</filename>
+    <templarg>class T</templarg>
+  </compound>
+  <compound kind="struct">
+    <name>lib::box&lt; T * &gt;::inner</name>
+    <filename>box_ptr_inner.html</filename>
+  </compound>
+</tagfile>

@@ -1,0 +1,37 @@
+= Reference
+:mrdocs:
+
+[#index]
+== Global namespace
+
+=== Functions
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#make[`make`] 
+| Use a library that a tagfile lists with its inline namespace&period;
+|===
+
+
+[#make]
+== make
+
+Use a library that a tagfile lists with its inline namespace&period;
+
+=== Synopsis
+
+Declared in `&lt;inline&hyphen;namespace&hyphen;listed&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+https://lib.example/lib_v1_widget.html[lib::widget]
+make();
+----
+
+=== Description
+
+The tagfile lists https://lib.example/lib_v1_widget.html[`lib&colon;&colon;v1&colon;&colon;widget`] and its member https://lib.example/lib_v1_widget.html#run[`lib&colon;&colon;v1&colon;&colon;widget&colon;&colon;run`] in the inline namespace, and two functions with one name, https://lib.example/lib_f.html[`lib&colon;&colon;f`] and https://lib.example/lib_v1_f.html[`lib&colon;&colon;v1&colon;&colon;f`], each on its own page&period;
+
+
+[.small]#Created with https://www.mrdocs.com[MrDocs]#

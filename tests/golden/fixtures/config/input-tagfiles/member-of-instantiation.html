@@ -1,0 +1,67 @@
+<html lang="en">
+<head>
+<title>Reference</title>
+<meta charset="utf-8">
+</head>
+<body>
+<div>
+<h1>Reference</h1>
+<div class="symbol">
+<div class="header">
+<h2 id="index">Global namespace</h2>
+</div><!-- /header -->
+<h3>Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#refs"><code>refs</code></a> </td><td>References to class template instantiations.</td></tr>
+<tr><td><a href="#sig"><code>sig</code></a> </td><td>A signature that names members of class template instantiations.</td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="refs">refs</h2>
+<div class="brief">
+<p>References to class template instantiations.</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;member-of-instantiation.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+refs();</code></pre>
+</div><!-- /synopsis -->
+<div class="description">
+<h3>Description</h3>
+<p>A reference takes the specialization its arguments select, as a signature does: <a href="https://lib.example/box_ptr.html"><code>lib::box&lt;int*&gt;</code></a> is the partial specialization and <a href="https://lib.example/box.html"><code>lib::box&lt;long&gt;</code></a> is the primary template. The same holds for their members: <a href="https://lib.example/box_ptr_inner.html"><code>lib::box&lt;int*&gt;::inner</code></a> is the member of the partial specialization and <a href="https://lib.example/box_inner.html"><code>lib::box&lt;long&gt;::inner</code></a> is the member of the primary template.</p>
+</div><!-- /description -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="sig">sig</h2>
+<div class="brief">
+<p>A signature that names members of class template instantiations.</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;member-of-instantiation.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+sig(
+    <a href="https://lib.example/box_inner.html">lib::box&lt;long&gt;::inner</a> l,
+    <a href="https://lib.example/box_ptr_inner.html">lib::box&lt;int*&gt;::inner</a> p);</code></pre>
+</div><!-- /synopsis -->
+<div class="description">
+<h3>Description</h3>
+<p>The tagfile lists the primary template and the partial specialization <code>lib::box&lt;T*&gt;</code>, each with its own <code>inner</code>. In a signature, a member of an instantiation links to the member of the specialization the arguments select: <code>lib::box&lt;int*&gt;::inner</code> links to the member of the partial specialization, and <code>lib::box&lt;long&gt;::inner</code> links to the member of the primary template.</p>
+</div><!-- /description -->
+</div><!-- /symbol -->
+
+</div>
+<footer class="mrdocs-footer">
+<span>Created with <a href="https://www.mrdocs.com">MrDocs</a></span>
+</footer>
+</body>
+</html>

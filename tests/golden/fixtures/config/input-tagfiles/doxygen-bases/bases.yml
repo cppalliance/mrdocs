@@ -7,7 +7,8 @@ generator: [xml, html]
 # member in the tagfile. Doxygen does not list a namespace alias or a
 # using-declaration of another namespace, so the references that go through
 # those declarations of lib.hpp stay plain text: lib::na, lib::nb, lib::nc,
-# lib::o, lib::SE and lib::net.
+# lib::o, lib::SE and lib::net. A base links through any of them, since Clang
+# picks its specialization.
 exclude:
   - lib.hpp
 input-tagfiles:

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<tagfile>
+  <compound kind="struct">
+    <name>lib::v2::widget</name>
+    <filename>widget.html</filename>
+  </compound>
+  <compound kind="namespace">
+    <name>lib::v2</name>
+    <filename>v2.html</filename>
+    <class kind="struct">lib::v2::widget</class>
+  </compound>
+  <compound kind="namespace">
+    <name>lib</name>
+    <filename>lib.html</filename>
+    <namespace>lib::v2</namespace>
+    <member kind="enumeration">
+      <type></type>
+      <name>color</name>
+      <anchorfile>lib.html</anchorfile>
+      <anchor>color</anchor>
+      <arglist></arglist>
+      <enumvalue file="lib.html" anchor="color-red">red</enumvalue>
+    </member>
+  </compound>
+</tagfile>
