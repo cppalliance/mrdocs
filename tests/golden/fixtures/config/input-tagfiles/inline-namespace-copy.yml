@@ -1,0 +1,11 @@
+generator: [xml, adoc, html]
+# The inline namespace keeps its members and a page of its own, and
+# inlinelib lists them as well, the way Doxygen writes the hoisted names of
+# a tagfile.
+inline-namespace-members: copy
+input-tagfiles:
+  # Written by Doxygen 1.18.0 from doxygen/inlinelib.hpp, whose classes live
+  # in the inline namespace inlinelib::v2: the tagfile lists them there and
+  # the hoisted names inlinelib::gadget and inlinelib::detail without a page.
+  inlinelib.tag.xml: https://inline.example/docs/
+warn-broken-ref: false

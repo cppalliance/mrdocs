@@ -12,18 +12,63 @@
 #ifndef MRDOCS_LIB_GENERATORS_HBS_BUILDER_HPP
 #define MRDOCS_LIB_GENERATORS_HBS_BUILDER_HPP
 
-#include "HandlebarsCorpus.hpp"
+#include "HandlebarsURLGenerator.hpp"
 #include <mrdocs/Engines/JavaScript.hpp>
 #include <mrdocs/Engines/Lua.hpp>
 #include <mrdocs/Handlebars.hpp>
 #include <mrdocs/Support/Error/Error.hpp>
 #include <map>
 #include <ostream>
+#include <string>
 #include <vector>
 
 
 namespace mrdocs {
 namespace hbs {
+
+/** What a Builder needs to render pages, besides the corpus and the URLs.
+*/
+struct BuilderOptions
+{
+    /** The extension of the pages, which also names the layouts.
+
+        With "html", the layouts are `index.html.hbs` and `wrapper.html.hbs`.
+    */
+    std::string fileExtension;
+
+    /** The formats that the partials and helpers come from.
+
+        They are the ids of the formats the generator inherits from, most
+        general first, and then its own id: `{"adoc", "md"}` for an `md`
+        generator that extends `adoc`.
+    */
+    std::vector<std::string> formatChain;
+
+    /** The `generator-options.<id>` block of the generator.
+
+        Templates read it as `generatorConfig`.
+    */
+    dom::Object params;
+
+    /** The stylesheets the page links to.
+
+        Each is an object with `path`, a URL or a path in the output, and
+        `external`, which is true for a URL.
+    */
+    dom::Array stylesheets;
+
+    /** The text of each stylesheet that goes inside the page.
+    */
+    dom::Array inlineStyles;
+
+    /** The text of each script that goes in the head of the page.
+    */
+    dom::Array inlineScripts;
+
+    /** Whether the page has the default styles of MrDocs.
+    */
+    bool hasDefaultStyles = false;
+};
 
 /** Per-thread renderer for Handlebars output.
 
@@ -32,7 +77,7 @@ namespace hbs {
     visitors walk symbols in parallel. The generator itself orchestrates
     traversal and output paths, while `Builder` focuses solely on taking a
     single symbol (or a custom contents callback) and rendering the
-    appropriate Handlebars templates using the prepared `HandlebarsCorpus`.
+    appropriate Handlebars templates.
 
     Separating the renderer from the generator avoids cross-thread
     contention on Handlebars state and keeps rendering concerns out of the
@@ -51,13 +96,43 @@ class Builder
     // corpus with the `getUrl` function of the generator.
     dom::Value mrdocs_;
 
-public:
-    HandlebarsCorpus const& domCorpus;
+    // The corpus the pages document
+    Corpus const& corpus_;
 
-    explicit
+    // The configuration of the generator, which templates read as `config`
+    Config const& config_;
+
+    // The URLs of the pages
+    HandlebarsURLGenerator const& urlGenerator_;
+
+    // The other inputs of the templates, shared by the builders of all threads
+    BuilderOptions const& options_;
+
+public:
+    /** Constructor.
+
+        Every reference must outlive the builder.
+
+        @param corpus The corpus the pages document.
+        @param config The configuration of the generator.
+        @param urlGenerator The URLs of the pages.
+        @param options The other inputs of the templates.
+        @param escapeFn The function that escapes text for the output format.
+    */
     Builder(
-        HandlebarsCorpus const& corpus,
+        Corpus const& corpus,
+        Config const& config,
+        HandlebarsURLGenerator const& urlGenerator,
+        BuilderOptions const& options,
         std::function<void(handlebars::OutputRef&, std::string_view)> escapeFn);
+
+    /** Return the URLs of the pages.
+    */
+    HandlebarsURLGenerator const&
+    urlGenerator() const noexcept
+    {
+        return urlGenerator_;
+    }
 
     /** Render the contents for a symbol.
 
@@ -75,7 +150,7 @@ public:
 
         @par Example
         @code
-        Builder b(corpus, handlebars::escapeHTML);
+        Builder b(corpus, config, urls, options, handlebars::escapeHTML);
         std::ostringstream out;
         b(out, *corpus.root()); // writes HTML/Adoc for the root symbol
         @endcode

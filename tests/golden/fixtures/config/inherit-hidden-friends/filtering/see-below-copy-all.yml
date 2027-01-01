@@ -1,0 +1,7 @@
+generator: xml
+# See-below friends, derived classes and operands are treated as regular ones:
+# a see-below class gets the friends of its base, a copy of a see-below friend
+# stays see-below, a see-below friend that already names the derived class is
+# referenced, and a see-below template stays in the operand of a friend.
+inherit-hidden-friends: copy-all
+warn-no-paramdoc: false

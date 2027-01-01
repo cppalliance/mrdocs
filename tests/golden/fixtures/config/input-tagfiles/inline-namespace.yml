@@ -1,0 +1,10 @@
+generator: [xml, adoc, html]
+inline-namespace-members: move
+input-tagfiles:
+  # Written by Doxygen 1.18.0 from doxygen/inlinelib.hpp, whose classes live
+  # in the inline namespace inlinelib::v2: the tagfile lists them there and
+  # the hoisted names inlinelib::gadget and inlinelib::detail without a page.
+  # The corpus has no inlinelib::v2 with this setting, so only the classes of
+  # the tagfile are found by a name with it.
+  inlinelib.tag.xml: https://inline.example/docs/
+warn-broken-ref: false

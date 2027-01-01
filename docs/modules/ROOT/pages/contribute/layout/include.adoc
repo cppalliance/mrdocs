@@ -45,7 +45,7 @@ Nothing under `src/` is public: private headers live beside their sources in `sr
 |The extracted-symbol model, the core domain types.
 
 |`include/mrdocs/Support/`
-|Small utilities, grouped by theme: `Concurrency/`, `Container/`, `Describe/`, `Error/`, `Filesystem/`, `String/` and `TypeTraits/`.
+|Small utilities, grouped by theme.
 
 |`include/mrdocs/detail/`
 |Implementation details of the public headers, in the `mrdocs::detail` namespace.
@@ -56,8 +56,28 @@ Nothing under `src/` is public: private headers live beside their sources in `sr
 
 The top-level headers (`Config.hpp`, `Corpus.hpp`, `Generator.hpp`, `Metadata.hpp`, `Plugin.hpp`, `Session.hpp`, `Transform.hpp` and others) are the entry points of those modules.
 
+== Reasons a header gets a subdirectory
+
+A subdirectory appears for one of three reasons:
+
+* *A header grows too large.* It keeps its name, and its parts move into a directory of that name.
+For instance, `detail/Corpus/NameIndex.hpp` keeps `NameIndex`, and its parts are in `detail/Corpus/NameIndex/`.
+* *The headers declare a subnamespace.* The directory takes its name.
+For instance, `Metadata/DocComment/` holds `namespace mrdocs::doc`.
+* *The headers serve a different audience*, one that uses the group without the others.
+For instance, `Engines/JavaScript/` holds `mrdocs::js` and `Engines/Lua/` holds `mrdocs::lua`, so code that uses one engine includes no header of the other.
+
 *An `impl/` directory beside a header holds the code of its templates*, in a file of the same name that the header includes last.
 For instance, `Corpus.hpp` includes `impl/Corpus.hpp`.
+
+[#detail-layout]
+== Detail headers
+
+* *A detail header goes in the `detail/` next to the headers it is part of*, whoever includes it.
+For instance, `Support/Describe/detail/Descriptors.hpp` holds a detail of `Support/Describe/Describe.hpp`.
+* *When the headers next to a `detail/` cover several subjects, it has a folder for each subject.*
+For instance, `include/mrdocs/` covers many subjects, so the details of `Corpus.hpp` are in `include/mrdocs/detail/Corpus/`.
+`Support/Describe/` covers only one, so its `detail/` holds the files directly.
 
 == Build integration
 

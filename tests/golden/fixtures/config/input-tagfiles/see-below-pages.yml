@@ -1,0 +1,6 @@
+generator: [xml, html]
+# The pages of the project go before those of a tagfile for see-below symbols,
+# an enumerator with no page of its own included.
+show-enum-constants: false
+input-tagfiles:
+  see-below-pages.tag.xml: https://ext.example/

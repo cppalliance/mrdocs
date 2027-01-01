@@ -1,11 +1,12 @@
 multipage: true
 generator: [html, adoc]
-# The three forms a location takes in Doxygen's TAGFILES: a path
-# relative to the output directory, which pages further down have to
-# climb out of, a path from the server root, and a URL.
+# The forms a location takes, which are those of Doxygen's TAGFILES: a path
+# relative to the output directory, a path from the server root and a URL. A
+# relative location is used as written on every page: HTML keeps it in the
+# href, and AsciiDoc writes an xref to it.
 input-tagfiles:
   other.tag.xml: ../other/html
-  geomlib.tag: /libs/geom/
+  geomlib.tag.xml: /libs/geom/
   ns.tag.xml: https://ns.example/docs/
   # Hand-written, with an anchor holding colons and a page name holding
   # characters that would end a link, under a location with a space and

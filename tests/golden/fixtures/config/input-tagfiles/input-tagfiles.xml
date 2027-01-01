@@ -57,20 +57,40 @@
             <kind>text</kind>
             <literal>From in here the names need no qualifying, exactly as they would not for a symbol of this corpus: </literal>
           </text>
-          <reference>
-            <kind>reference</kind>
-            <literal>socket</literal>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>socket</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
             <href>https://example.org/docs/other/socket.html</href>
-          </reference>
+          </link>
           <text>
             <kind>text</kind>
             <literal>, and its </literal>
           </text>
-          <reference>
-            <kind>reference</kind>
-            <literal>socket::close</literal>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>socket::close</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
             <href>https://example.org/docs/other/socket/close.html</href>
-          </reference>
+          </link>
           <text>
             <kind>text</kind>
             <literal>. Written with a leading </literal>
@@ -118,7 +138,7 @@
     <defLoc>
       <shortPath>input-tagfiles.cpp</shortPath>
       <sourcePath>input-tagfiles.cpp</sourcePath>
-      <lineNumber>66</lineNumber>
+      <lineNumber>74</lineNumber>
       <columnNumber>1</columnNumber>
       <documented/>
     </defLoc>
@@ -136,29 +156,59 @@
             <kind>text</kind>
             <literal>It adapts an </literal>
           </text>
-          <reference>
-            <kind>reference</kind>
-            <literal>ns::response_factory</literal>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>ns::response_factory</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
             <href>https://ns.example/docs/ns/response_factory.html</href>
-          </reference>
+          </link>
           <text>
             <kind>text</kind>
             <literal>, from a set MrDocs documented, and calls its </literal>
           </text>
-          <reference>
-            <kind>reference</kind>
-            <literal>ns::response_factory::make()</literal>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>ns::response_factory::make()</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
             <href>https://ns.example/docs/ns/response_factory/make.html</href>
-          </reference>
+          </link>
           <text>
             <kind>text</kind>
             <literal>; that set also documents </literal>
           </text>
-          <reference>
-            <kind>reference</kind>
-            <literal>ns::outer::config::apply</literal>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>ns::outer::config::apply</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
             <href>https://ns.example/docs/ns/outer/config/apply.html</href>
-          </reference>
+          </link>
           <text>
             <kind>text</kind>
             <literal>.</literal>
@@ -185,7 +235,7 @@
     <defLoc>
       <shortPath>input-tagfiles.cpp</shortPath>
       <sourcePath>input-tagfiles.cpp</sourcePath>
-      <lineNumber>76</lineNumber>
+      <lineNumber>84</lineNumber>
       <columnNumber>1</columnNumber>
       <documented/>
     </defLoc>
@@ -203,29 +253,59 @@
             <kind>text</kind>
             <literal>It opens a </literal>
           </text>
-          <reference>
-            <kind>reference</kind>
-            <literal>clib_handle</literal>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>clib_handle</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
             <href>https://clib.example/docs/clib_8h.html#a6bc4e9227ebb014ae5e60a552774af4c</href>
-          </reference>
+          </link>
           <text>
             <kind>text</kind>
             <literal> with </literal>
           </text>
-          <reference>
-            <kind>reference</kind>
-            <literal>clib_open</literal>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>clib_open</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
             <href>https://clib.example/docs/clib_8h.html#ad0fa8bcde9da4ee71c4f72c808493a25</href>
-          </reference>
+          </link>
           <text>
             <kind>text</kind>
             <literal> and reports </literal>
           </text>
-          <reference>
-            <kind>reference</kind>
-            <literal>clib_errno</literal>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>clib_errno</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
             <href>https://clib.example/docs/clib_8h.html#aa0599f25e97a49c0cafb589f3d80403f</href>
-          </reference>
+          </link>
           <text>
             <kind>text</kind>
             <literal>, all three in the global namespace of a set Doxygen documented.</literal>
@@ -252,7 +332,7 @@
     <defLoc>
       <shortPath>input-tagfiles.cpp</shortPath>
       <sourcePath>input-tagfiles.cpp</sourcePath>
-      <lineNumber>56</lineNumber>
+      <lineNumber>64</lineNumber>
       <columnNumber>1</columnNumber>
       <documented/>
     </defLoc>
@@ -270,59 +350,138 @@
             <kind>text</kind>
             <literal>Its outline is a </literal>
           </text>
-          <reference>
-            <kind>reference</kind>
-            <literal>geom::circle</literal>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>geom::circle</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
             <href>https://geom.example/docs/classgeom_1_1circle.html</href>
-          </reference>
+          </link>
           <text>
             <kind>text</kind>
             <literal>, from a set Doxygen documented, and it reports that circle&apos;s </literal>
           </text>
-          <reference>
-            <kind>reference</kind>
-            <literal>geom::circle::area</literal>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>geom::circle::area</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
             <href>https://geom.example/docs/classgeom_1_1circle.html#aaf7d048e35f1058e63a3c50086b5b35c</href>
-          </reference>
+          </link>
           <text>
             <kind>text</kind>
             <literal>; </literal>
           </text>
-          <reference>
-            <kind>reference</kind>
-            <literal>geom::box</literal>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>geom::box</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
             <href>https://geom.example/docs/structgeom_1_1box.html</href>
-          </reference>
+          </link>
           <text>
             <kind>text</kind>
             <literal>, </literal>
           </text>
-          <reference>
-            <kind>reference</kind>
-            <literal>geom::pi</literal>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>geom::pi</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
             <href>https://geom.example/docs/namespacegeom.html#aaaf1b9ae47d530152a0380e337c5e2ff</href>
-          </reference>
+          </link>
           <text>
             <kind>text</kind>
-            <literal>, </literal>
+            <literal> and </literal>
           </text>
-          <reference>
-            <kind>reference</kind>
-            <literal>geom::fill</literal>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>geom::fill</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
             <href>https://geom.example/docs/namespacegeom.html#ab1bb1819938e7e7575623165481eb85a</href>
-          </reference>
+          </link>
           <text>
             <kind>text</kind>
-            <literal> and its value </literal>
+            <literal> live in the same set, and so do its enumerators, named through the enumeration, as in </literal>
           </text>
-          <reference>
-            <kind>reference</kind>
-            <literal>geom::fill::solid</literal>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>geom::fill::solid</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
             <href>https://geom.example/docs/namespacegeom.html#ab1bb1819938e7e7575623165481eb85aaec03f91ae56e478455e3786e91559194</href>
-          </reference>
+          </link>
           <text>
             <kind>text</kind>
-            <literal> live in the same set. Written with a leading </literal>
+            <literal> and </literal>
+          </text>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>geom::fill::hollow</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
+            <href>https://geom.example/docs/namespacegeom.html#ab1bb1819938e7e7575623165481eb85aaff362afb00fa83da92fd95b38424a556</href>
+          </link>
+          <text>
+            <kind>text</kind>
+            <literal>. Written with a leading </literal>
           </text>
           <code>
             <kind>code</kind>
@@ -337,11 +496,21 @@
             <kind>text</kind>
             <literal>, </literal>
           </text>
-          <reference>
-            <kind>reference</kind>
-            <literal>::other::socket</literal>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>::other::socket</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
             <href>https://example.org/docs/other/socket.html</href>
-          </reference>
+          </link>
           <text>
             <kind>text</kind>
             <literal> names the class it always did.</literal>
@@ -353,31 +522,159 @@
         <children>
           <text>
             <kind>text</kind>
-            <literal>With a parameter list or template arguments, a name links just the same: </literal>
+            <literal>An enumeration declared without </literal>
           </text>
-          <reference>
-            <kind>reference</kind>
-            <literal>geom::circle::area()</literal>
-            <href>https://geom.example/docs/classgeom_1_1circle.html#aaf7d048e35f1058e63a3c50086b5b35c</href>
-          </reference>
+          <code>
+            <kind>code</kind>
+            <children>
+              <text>
+                <kind>text</kind>
+                <literal>class</literal>
+              </text>
+            </children>
+          </code>
+          <text>
+            <kind>text</kind>
+            <literal> puts its enumerators in the enclosing namespace, where Doxygen lists them beside it: </literal>
+          </text>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>geom::color</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
+            <href>https://geom.example/docs/namespacegeom.html#a359ccb62da44367b283523ee95e1ab08</href>
+          </link>
           <text>
             <kind>text</kind>
             <literal>, </literal>
           </text>
-          <reference>
-            <kind>reference</kind>
-            <literal>geom::box&lt;3&gt;</literal>
-            <href>https://geom.example/docs/structgeom_1_1box.html</href>
-          </reference>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>geom::red</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
+            <href>https://geom.example/docs/namespacegeom.html#a359ccb62da44367b283523ee95e1ab08a9a1316bad0fb3f959a05266f3ccc8e43</href>
+          </link>
           <text>
             <kind>text</kind>
             <literal> and </literal>
           </text>
-          <reference>
-            <kind>reference</kind>
-            <literal>geom::box&lt;3&gt;::volume()</literal>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>geom::green</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
+            <href>https://geom.example/docs/namespacegeom.html#a359ccb62da44367b283523ee95e1ab08ae90922572a6178b8c4bfec9f756af4ac</href>
+          </link>
+          <text>
+            <kind>text</kind>
+            <literal>. Named through the enumeration, </literal>
+          </text>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>geom::color::red</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
+            <href>https://geom.example/docs/namespacegeom.html#a359ccb62da44367b283523ee95e1ab08a9a1316bad0fb3f959a05266f3ccc8e43</href>
+          </link>
+          <text>
+            <kind>text</kind>
+            <literal> links to the same enumerator, as it would in the corpus, although Doxygen lists an unscoped enumerator only under the namespace.</literal>
+          </text>
+        </children>
+      </paragraph>
+      <paragraph>
+        <kind>paragraph</kind>
+        <children>
+          <text>
+            <kind>text</kind>
+            <literal>With a parameter list or template arguments, a name links just the same: </literal>
+          </text>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>geom::circle::area()</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
+            <href>https://geom.example/docs/classgeom_1_1circle.html#aaf7d048e35f1058e63a3c50086b5b35c</href>
+          </link>
+          <text>
+            <kind>text</kind>
+            <literal>, </literal>
+          </text>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>geom::box&lt;3&gt;</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
+            <href>https://geom.example/docs/structgeom_1_1box.html</href>
+          </link>
+          <text>
+            <kind>text</kind>
+            <literal> and </literal>
+          </text>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>geom::box&lt;3&gt;::volume()</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
             <href>https://geom.example/docs/structgeom_1_1box.html#a6e4ee73e4f34c52b03baedf302df2a4b</href>
-          </reference>
+          </link>
           <text>
             <kind>text</kind>
             <literal>.</literal>
@@ -422,38 +719,78 @@
             <kind>text</kind>
             <literal>Wraps an </literal>
           </text>
-          <reference>
-            <kind>reference</kind>
-            <literal>other::socket</literal>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>other::socket</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
             <href>https://example.org/docs/other/socket.html</href>
-          </reference>
+          </link>
           <text>
             <kind>text</kind>
             <literal>, which another documentation set covers, and is closed with </literal>
           </text>
-          <reference>
-            <kind>reference</kind>
-            <literal>other::socket::close</literal>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>other::socket::close</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
             <href>https://example.org/docs/other/socket/close.html</href>
-          </reference>
+          </link>
           <text>
             <kind>text</kind>
             <literal>. One is opened by </literal>
           </text>
-          <reference>
-            <kind>reference</kind>
-            <literal>other::connect</literal>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>other::connect</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
             <href>https://example.org/docs/other.html#a1b2c3</href>
-          </reference>
+          </link>
           <text>
             <kind>text</kind>
             <literal>, which that set documents on the page of the namespace holding it, while </literal>
           </text>
-          <reference>
-            <kind>reference</kind>
-            <literal>elsewhere</literal>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>elsewhere</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
             <href>https://example.org/docs/elsewhere.html</href>
-          </reference>
+          </link>
           <text>
             <kind>text</kind>
             <literal> is a namespace of it with a page of its own.</literal>
@@ -467,11 +804,21 @@
             <kind>text</kind>
             <literal>Written as a call, </literal>
           </text>
-          <reference>
-            <kind>reference</kind>
-            <literal>other::connect()</literal>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>other::connect()</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
             <href>https://example.org/docs/other.html#a1b2c3</href>
-          </reference>
+          </link>
           <text>
             <kind>text</kind>
             <literal> links just the same, while </literal>
@@ -494,11 +841,21 @@
             <kind>text</kind>
             <literal>Its bytes are read with the subscript operator, which that set lists with its parameter list: </literal>
           </text>
-          <reference>
-            <kind>reference</kind>
-            <literal>other::socket::operator[]</literal>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>other::socket::operator[]</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
             <href>https://example.org/docs/other/socket/operator_subs.html</href>
-          </reference>
+          </link>
         </children>
       </paragraph>
       <paragraph>
@@ -594,7 +951,6 @@
         <exception>
           <kind>reference</kind>
           <literal>other::socket_error</literal>
-          <href>https://example.org/docs/other/socket_error.html</href>
         </exception>
       </throws>
     </exceptions>

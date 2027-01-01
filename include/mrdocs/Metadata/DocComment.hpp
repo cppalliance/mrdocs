@@ -194,7 +194,7 @@ MRDOCS_DESCRIBE_STRUCT(
     appending would accumulate near-duplicate sections, so the first
     declaration's is kept.
 
-    The members are visited through the struct's description so new list fields
+    The members are visited through the description of the struct, so new list fields
     stay covered automatically (defaulting to keep-first).
 */
 MRDOCS_DECL

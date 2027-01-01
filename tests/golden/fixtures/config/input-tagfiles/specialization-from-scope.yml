@@ -1,0 +1,6 @@
+generator: [xml, html]
+# No tagfile: the corpus alone looks up the arguments of a name from the scope
+# it is written in, and picks the primary template when a constraint may select
+# a specialization.
+warn-broken-ref: true
+warn-as-error: true

@@ -1,0 +1,6 @@
+generator: xml
+# The target of an alias of a see-below namespace is the symbol the alias
+# records, and its name is not looked up again.
+see-below:
+  - 'lib'
+  - 'lib::**'

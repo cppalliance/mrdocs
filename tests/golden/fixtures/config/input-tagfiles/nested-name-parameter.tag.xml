@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<tagfile>
+  <compound kind="namespace">
+    <name>ext</name>
+    <filename>ns.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>h</name>
+      <anchorfile>ns.html</anchorfile>
+      <anchor>hint</anchor>
+      <arglist>(int)</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>h</name>
+      <anchorfile>ns.html</anchorfile>
+      <anchor>hi</anchor>
+      <arglist>(vec&lt; int &gt;::iterator it)</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>h</name>
+      <anchorfile>ns.html</anchorfile>
+      <anchor>hc</anchor>
+      <arglist>(typename vec&lt; char &gt;::iterator it)</arglist>
+    </member>
+  </compound>
+</tagfile>

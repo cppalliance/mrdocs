@@ -539,7 +539,7 @@ copyBrief(Symbol const& ctx, DocComment& doc)
     for (std::string const& ref: doc.brief->copiedFrom)
     {
         // Look for source
-        auto resRef = corpus_.lookup(ctx.id, ref);
+        auto resRef = lookupSymbol(ctx.id, ref);
 
         // Check if the source exists
         if (!resRef)
@@ -703,6 +703,14 @@ DocCommentFinalizer::generateOverloadDocs(OverloadsSymbol const& overloads)
     });
 }
 
+Expected<Symbol const&>
+DocCommentFinalizer::lookupSymbol(
+    SymbolID const& context,
+    std::string_view const text) const
+{
+    return corpus_.lookup(context, text);
+}
+
 void
 DocCommentFinalizer::resolveReferences(Symbol const& I)
 {
@@ -719,7 +727,19 @@ DocCommentFinalizer::resolveReferences(Symbol const& I)
         auto& doc = *resolved;
         bottomUpTraverse(doc, makeOverload(
           [this, &I](doc::ReferenceInline& node) { this->resolveReference(I, node, true); },
-          [this, &I](doc::ThrowsBlock& node) { this->resolveReference(I, node.exception, false); }));
+          [this, &I](doc::ThrowsBlock& node)
+          {
+              // ThrowsBlock::exception is a field, not an inline in a
+              // container, so it cannot be replaced by a link here. Only
+              // its id is resolved. When the output renders the exception
+              // it looks the name up again from the documented symbol,
+              // which also finds a name that only a tagfile lists.
+              linked_.erase(&node.exception);
+              this->resolveReference(I, node.exception, false, false);
+              this->linkExternalReferences(node);
+          },
+          [this](doc::InlineContainer& node) { this->linkExternalReferences(node); }));
+        linked_.clear();
     });
 }
 
@@ -727,21 +747,39 @@ void
 DocCommentFinalizer::resolveReference(
     Symbol const& ctx,
     doc::ReferenceInline& ref,
-    bool const emitWarning)
+    bool const emitWarning,
+    bool const allowLink)
 {
     if (ref.id != SymbolID::invalid)
     {
         // Already resolved
         return;
     }
-    if (auto resRef = corpus_.lookup(ctx.id, ref.literal))
+    // A name with no regular or see-below symbol becomes a link to the page
+    // of the tagfile that lists it. No generator writes a page for such a
+    // name. A regular or see-below symbol is the reference itself, even when
+    // a tagfile lists it: only the generator knows whether it writes a page
+    // for the symbol, so the generator picks the link. A specialization that
+    // only a tagfile documents links to its page too, and falls back to the
+    // primary template when the entry has no page.
+    Expected<Corpus::Resolved> const res = corpus_.resolve(ctx.id, ref.literal);
+    if (res && allowLink && res->fromTagfile())
     {
-        ref.id = resRef->id;
+        if (Optional<std::string> url = res->tagfileURL())
+        {
+            linked_.insert_or_assign(&ref, *std::move(url));
+            return;
+        }
     }
-    else if (Expected<std::string> url =
-                 corpus_.externalUrl(ctx.id, ref.literal))
+    // A name that only a tagfile lists has no symbol to resolve here
+    Optional<Symbol const&> symbol;
+    if (res)
     {
-        ref.href = *std::move(url);
+        symbol = res->symbol();
+    }
+    if (symbol)
+    {
+        ref.id = symbol->id;
     }
     else if (
         emitWarning &&
@@ -757,14 +795,46 @@ DocCommentFinalizer::resolveReference(
              .substr(ref.literal.starts_with("::") ? 2 : 0)
              .starts_with("std::"))
     {
+        std::string reason;
+        if (res)
+        {
+            reason = formatError(
+                "'{}' is documented only by a tagfile and has no symbol in the corpus",
+                ref.literal).reason();
+        }
+        else
+        {
+            reason = res.error().reason();
+        }
         this->warn(
             ctx,
             "{}: Failed to resolve reference to '{}'\n"
             "    {}",
             corpus_.Corpus::qualifiedName(ctx),
             ref.literal,
-            resRef.error().reason());
+            reason);
         refWarned_.insert({ref.literal, ctx.Name});
+    }
+}
+
+void
+DocCommentFinalizer::
+linkExternalReferences(doc::InlineContainer& container)
+{
+    MRDOCS_CHECK_OR(!linked_.empty());
+    for (Polymorphic<doc::Inline>& child: container.children)
+    {
+        auto const it = linked_.find(
+            dynamic_cast<doc::ReferenceInline const*>(&*child));
+        MRDOCS_CHECK_OR_CONTINUE(it != linked_.end());
+        auto const& reference = static_cast<doc::ReferenceInline const&>(*child);
+        Polymorphic<doc::Inline> link(std::in_place_type<doc::LinkInline>);
+        auto& node = static_cast<doc::LinkInline&>(*link);
+        node.href = it->second;
+        node.children.emplace_back(
+            std::in_place_type<doc::CodeInline>, reference.literal);
+        linked_.erase(it);
+        child = std::move(link);
     }
 }
 
@@ -897,7 +967,9 @@ processRelates(Symbol const& ctx, DocComment& doc)
 
     for (doc::ReferenceInline& ref: doc.relates)
     {
-        resolveReference(ctx, ref, true);
+        // A related symbol is one of this corpus, so a name only a
+        // tagfile lists does not resolve.
+        resolveReference(ctx, ref, true, false);
         Optional<Symbol const&> relatedPtr = corpus_.get(ref.id);
         MRDOCS_CHECK_OR_CONTINUE(relatedPtr);
         std::string currentName =

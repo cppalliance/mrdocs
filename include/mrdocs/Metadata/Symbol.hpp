@@ -65,6 +65,91 @@ concept SymbolParent = requires(SymbolTy const& I)
     { allMembers(I) } -> range_of<SymbolID>;
 };
 
+/** Return true when the members of a symbol are also members of the scope around it.
+
+    This holds for inline namespaces and unscoped enums. With
+    `inline namespace v2 { struct widget; }` in `lib`, `lib::widget`
+    finds `widget`.
+
+    @param info The symbol to test.
+*/
+template <class SymbolTy>
+requires std::derived_from<SymbolTy, Symbol>
+inline
+bool
+isTransparent(SymbolTy const& info)
+{
+    return visit(info, []<typename InfoTy>(
+        InfoTy const& I) -> bool
+    {
+        if constexpr (InfoTy::isNamespace())
+        {
+            return I.IsInline;
+        }
+        if constexpr (InfoTy::isEnum())
+        {
+            return !I.Scoped;
+        }
+        return false;
+    });
+}
+
+/** Return true when a generator can write a page for symbols extracted this way.
+
+    It holds for regular and see-below symbols, whatever the configuration
+    says. Dependencies and implementation-defined symbols never have a page.
+
+    @param mode The way the symbol was extracted.
+*/
+constexpr
+bool
+mightGenerate(ExtractionMode const mode) noexcept
+{
+    return mode == ExtractionMode::Regular || mode == ExtractionMode::SeeBelow;
+}
+
+/** Return true when some configuration gives the symbol a page.
+
+    It reads the extraction mode only. @ref shouldGenerate also asks the
+    configuration.
+
+    # Example
+    @code{.cpp}
+    enum class color { red };
+    @endcode
+
+    With `show-enum-constants: false`, the page of `color` lists `red`,
+    which has no page of its own:
+
+    @code{.cpp}
+    Symbol const& red = corpus.lookup("color::red").value();
+    assert(mightGenerate(red));
+    assert(!shouldGenerate(red, config));
+    @endcode
+
+    @param symbol The symbol.
+*/
+inline
+bool
+mightGenerate(Symbol const& symbol) noexcept
+{
+    return mightGenerate(symbol.Extraction);
+}
+
+/** Return true when the configuration gives the symbol a page.
+
+    Of the symbols @ref mightGenerate accepts, these have none:
+
+    @li Enumerators, with `show-enum-constants: false`.
+    @li Namespaces, with `show-namespaces: false`.
+
+    @param symbol The symbol.
+    @param config The configuration of the generator.
+*/
+MRDOCS_DECL
+bool
+shouldGenerate(Symbol const& symbol, Config const& config);
+
 /** Return the name of a symbol with its template arguments.
 
     # Example

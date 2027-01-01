@@ -211,6 +211,34 @@ TEST_SUITE(
 } // mrdocs
 ----
 
+[#test-access]
+=== Reading private state
+
+A class gets no public member that only a test calls.
+Its header declares a friend struct instead, named `<Class>TestAccess`, and the test file of the class defines it:
+
+[source,cpp]
+----
+// StringPool.hpp
+struct StringHashTableTestAccess;
+
+class StringHashTable
+{
+    friend struct StringHashTableTestAccess;
+    // ...
+};
+
+// tests/unit/detail/Corpus/StringPool.cpp
+struct StringHashTableTestAccess
+{
+    static std::size_t
+    byteSize(StringHashTable const& table) noexcept
+    {
+        return table.slots_.capacity() * sizeof(Optional<StringIndex>);
+    }
+};
+----
+
 [#integration-tests]
 == Integration tests
 

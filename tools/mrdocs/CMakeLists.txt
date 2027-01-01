@@ -10,7 +10,7 @@
 #
 
 # The mrdocs command-line tool. Depends on the mrdocs-core library. The
-# command line is parsed straight from argv against the reflected config
+# command line is parsed straight from argv against the described config
 # schema, so the tool has no generated sources of its own.
 file(GLOB_RECURSE TOOL_SOURCES CONFIGURE_DEPENDS
         ${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp

@@ -59,7 +59,7 @@ public:
             ? std::addressof(*found) : nullptr;
     }
 
-    // Change the symbol with `Corpus::modify`, so the next lookup sees the change.
+    // Change the symbol with `Corpus::modify`, which updates the name index.
     // When the change gives the symbol an ID that is invalid or belongs to
     // another symbol, the symbol keeps the one it had and the function throws
     void

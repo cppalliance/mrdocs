@@ -2,15 +2,26 @@
     Do not relativize links as asciidoc does not support it.
 
     https://gitlab.com/antora/antora/-/issues/428
+
+    Links are written as they are given, except the links to pages of the
+    output, which are xrefs.
+
+    A path from the server root whose part before any `#` ends with the
+    `.adoc` extension of the pages is a page of the output, so it becomes
+    an xref. Any other path from the server root is a link as written. A
+    path that starts with a dot is an xref, and any other href, as a URL
+    with a scheme, is passed along.
 }}
-{{#if external~}}
-    link:{{{external_href href}}}[{{> @partial-block }}]
-{{~else if (eq href (@root.mrdocs.corpus.getUrl @root.symbol))~}}
+{{#if (eq href (@root.mrdocs.corpus.getUrl @root.symbol))~}}
     {{{> @partial-block }}}
 {{~else if (starts_with href "#")~}}
     link:{{{ href }}}[{{> @partial-block }}]
 {{~else if (starts_with href "/")~}}
-    xref:{{{remove_prefix href "/"}}}[{{> @partial-block }}]
+    {{~#if (ends_with (first (partition href "#")) ".adoc")~}}
+        xref:{{{remove_prefix href "/"}}}[{{> @partial-block }}]
+    {{~else~}}
+        link:{{{href}}}[{{> @partial-block }}{{#if blank}}^{{/if}}]
+    {{~/if~}}
 {{~else if (starts_with href ".")~}}
     xref:{{{href}}}[{{> @partial-block }}]
 {{~else~}}

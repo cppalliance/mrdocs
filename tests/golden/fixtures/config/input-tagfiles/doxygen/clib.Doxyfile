@@ -1,0 +1,6 @@
+INPUT                  = clib.h
+OPTIMIZE_OUTPUT_FOR_C  = YES
+EXTRACT_ALL            = YES
+GENERATE_HTML          = NO
+GENERATE_LATEX         = NO
+GENERATE_TAGFILE       = ../clib.tag.xml

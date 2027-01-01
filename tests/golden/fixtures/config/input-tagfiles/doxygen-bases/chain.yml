@@ -1,0 +1,14 @@
+generator: [xml, html]
+# derived.hpp derives from a class of lib.hpp, and lib.hpp is documented by
+# another tagfile. A member of the base is found through derived.tag.xml, which
+# names the base, and lib.tag.xml, which lists the base's members. Both are
+# written by Doxygen 1.18.0, see derived.Doxyfile, which reads lib.tag.xml as
+# Doxygen's TAGFILES.
+exclude:
+  - lib.hpp
+  - derived.hpp
+input-tagfiles:
+  derived.tag.xml: https://derived.example/
+  lib.tag.xml: https://lib.example/
+warn-broken-ref: true
+warn-as-error: true

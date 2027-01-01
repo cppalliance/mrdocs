@@ -43,6 +43,19 @@ public:
     create() override;
 };
 
+/** Check whether a file path passes the location filters of `config`.
+
+    A path passes when it is inside an `input` directory, is under no
+    `exclude` entry, matches no `exclude-patterns`, and matches one of
+    `file-patterns` when there are any. With `exclude = {"src/detail"}`,
+    `src/a.hpp` passes and `src/detail/b.hpp` does not. Inclusion also
+    resolves symbolic links, while exclusion matches the path as written.
+
+    A pattern with several `*` groups can take exponential time.
+*/
+bool
+passesFileFilters(Config const& config, std::string_view symbolPath);
+
 } // mrdocs
 
 

@@ -19,6 +19,7 @@
 #include "ASTVisitor.hpp"
 #include "ClangHelpers.hpp"
 #include "ExtractDocComment.hpp"
+#include "FrontendActionFactory.hpp"
 #include "NameBuilder.hpp"
 #include "TypeBuilder.hpp"
 #include <mrdocs/Metadata.hpp>
@@ -1573,10 +1574,8 @@ populate(
     {
         ScopeExitRestore s(mode_, Dependency);
         clang::Decl* S = UDS->getTargetDecl();
-        using enum ExtractionMode;
         if (Symbol* SI = findOrTraverse(S);
-            SI &&
-            !isOneOf(SI->Extraction, {Dependency, ImplementationDefined}))
+            SI && mightGenerate(*SI))
         {
             I.ShadowDeclarations.emplace_back(SI->id);
         }
@@ -3581,16 +3580,22 @@ bool
 ASTVisitor::
 checkFileFilters(std::string_view const symbolPath) const
 {
+    return passesFileFilters(config_, symbolPath);
+}
+
+bool
+passesFileFilters(Config const& config, std::string_view const symbolPath)
+{
     // Inclusion is generous: a file counts as being inside an input
     // directory when its path matches as written or by its real
     // (symlink-resolved) location. This recognizes files reached through a
     // symlinked directory without dropping anything that
     // already matched as written.
-    if (config_.recursive)
+    if (config.recursive)
     {
         MRDOCS_CHECK_OR(
-            config_.input.empty() ||
-            std::ranges::any_of(config_.input,
+            config.input.empty() ||
+            std::ranges::any_of(config.input,
                 [&](std::string const& inputDir)
                 {
                     return files::isResolvedSubpathOf(symbolPath, inputDir);
@@ -3613,8 +3618,8 @@ checkFileFilters(std::string_view const symbolPath) const
             return *symbolParentDirReal;
         };
         MRDOCS_CHECK_OR(
-            config_.input.empty() ||
-            std::ranges::any_of(config_.input,
+            config.input.empty() ||
+            std::ranges::any_of(config.input,
                 [&](std::string const& inputDir)
                 {
                     return inputDir == symbolParentDir
@@ -3626,8 +3631,8 @@ checkFileFilters(std::string_view const symbolPath) const
     // Exclusion is strict: match the written path only, so a symlinked alias
     // of an excluded file is not excluded.
     MRDOCS_CHECK_OR(
-        config_.exclude.empty() ||
-        std::ranges::none_of(config_.exclude,
+        config.exclude.empty() ||
+        std::ranges::none_of(config.exclude,
             [&](std::string const& excludeDir)
             {
                 return files::isSubpathOf(symbolPath, excludeDir);
@@ -3636,8 +3641,8 @@ checkFileFilters(std::string_view const symbolPath) const
 
     // Don't extract declarations that fail the exclude pattern filter
     MRDOCS_CHECK_OR(
-        config_.excludePatterns.empty() ||
-        std::ranges::none_of(config_.excludePatterns,
+        config.excludePatterns.empty() ||
+        std::ranges::none_of(config.excludePatterns,
             [&](PathGlobPattern const& pattern)
             {
                 return pattern.match(symbolPath);
@@ -3646,8 +3651,8 @@ checkFileFilters(std::string_view const symbolPath) const
 
     // Don't extract declarations that fail the file pattern filter
     MRDOCS_CHECK_OR(
-        config_.filePatterns.empty() ||
-        std::ranges::any_of(config_.filePatterns,
+        config.filePatterns.empty() ||
+        std::ranges::any_of(config.filePatterns,
         [symbolFilename = files::getFileName(symbolPath)]
         (PathGlobPattern const& pattern)
             {
@@ -4396,9 +4401,7 @@ checkUndocumented(
     // so only they are warned about when undocumented. ImplementationDefined and
     // Dependency symbols are still extracted (so other symbols can point to
     // them), but they are intentionally not required to be documented.
-    MRDOCS_CHECK_OR(
-        extractionMode == ExtractionMode::Regular ||
-        extractionMode == ExtractionMode::SeeBelow, {});
+    MRDOCS_CHECK_OR(mightGenerate(extractionMode), {});
 
     // Check if the symbol is documented, ensure this symbol is not in the set
     // of undocumented symbols in this translation unit and return

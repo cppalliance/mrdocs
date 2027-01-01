@@ -21,6 +21,8 @@
 #include <format>
 #include <functional>
 #include <set>
+#include <string>
+#include <unordered_map>
 #include <utility>
 
 namespace mrdocs {
@@ -62,6 +64,20 @@ class DocCommentFinalizer {
     Config const& config_;
     report::Reporter& reporter_;
 
+    /*  The URL of the page that documents each reference being resolved.
+
+        Each entry is keyed by the address of a `doc::ReferenceInline`
+        node. An entry is written for a reference with a lookup that ended on an
+        entry of a tagfile: a name only a tagfile lists, or a dependency or
+        implementation-defined symbol that a tagfile lists.
+
+        Only the container that holds a reference node can replace it with a
+        link, so the URL waits here until the traversal reaches that
+        container. The keys are node addresses, so the map is cleared after
+        the doc of each symbol.
+    */
+    std::unordered_map<doc::ReferenceInline const*, std::string> linked_;
+
     /* Broken references for which we have already emitted
        a warning.
      */
@@ -97,6 +113,8 @@ class DocCommentFinalizer {
     std::size_t warningCount_ = 0;
     bool warningLimitReached_ = false;
 
+    // The functions declared at each location, which `siblingParamNames`
+    // groups on its first call.
     mutable std::optional<
         std::unordered_map<std::string, std::vector<FunctionSymbol const*>>>
         functionsByLocation_;
@@ -162,6 +180,15 @@ private:
         }
     }
 
+    /*  Return the Symbol that the name `text` refers to in the comment of `context`.
+
+        It is the source of a `@copybrief` or `@copydoc`, found with
+        `Corpus::lookup`. A name that only a tagfile lists is an error,
+        because it has no Symbol.
+    */
+    Expected<Symbol const&>
+    lookupSymbol(SymbolID const& context, std::string_view text) const;
+
     /*  Finalize the brief of a symbol
 
         This might mean copying the brief from another
@@ -211,11 +238,34 @@ private:
     void
     resolveReferences(Symbol const& I);
 
+    /*  Resolve one reference to a symbol or a tagfile page.
+
+        The corpus and its tagfiles are looked up at once. `geom::point`,
+        listed only by a tagfile, stores its URL in `linked_` and keeps an
+        invalid id, while a symbol of the project sets `ref.id`. A name found
+        in neither warns once if `warn-broken-ref` is on, except in `std::`.
+
+        @param allowLink Whether a tagfile location may be stored in
+        `linked_`; false when the reference is not a child of a container
+        that `linkExternalReferences` can edit, as for `@throws` and
+        `@relates`.
+     */
     void
     resolveReference(
         Symbol const& I,
         doc::ReferenceInline& ref,
-        bool emitWarning);
+        bool emitWarning,
+        bool allowLink = true);
+
+    /*  Replace the references of a container that a tagfile documents.
+
+        Each reference found in `linked_` becomes a `doc::LinkInline` with
+        the tagfile URL. A `doc::ReferenceInline` cannot hold a URL, and the
+        templates would resolve the written text in the scope of the page
+        rather than the one it was written in.
+     */
+    void
+    linkExternalReferences(doc::InlineContainer& container);
 
     /*  Populate function doc from with missing fields
 
@@ -247,7 +297,6 @@ private:
 
     void
     processRelates(Symbol const& I, DocComment& doc);
-
 
     void
     setAutoRelates(Symbol const& I, DocComment& doc);

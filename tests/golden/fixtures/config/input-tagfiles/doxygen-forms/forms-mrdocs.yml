@@ -1,0 +1,15 @@
+generator: xml
+inline-namespace-members: move
+# The symbols the tagfile documents are excluded from the corpus, as when a
+# project is split, so the references can find them only in the tagfile.
+exclude-symbols:
+  - 'lib::{base,box,box<*>,box_alias,widget,widget_alias,widget_td,f,g,var,detail,v2,fm,tag_a,tag_b}'
+input-tagfiles:
+  # Written by MrDocs from the same header, see
+  # config/output-tagfile/output-tagfile-forms.cpp.
+  ../../output-tagfile/output-tagfile-forms.multipage/html/reference.tag.xml: https://forms.example/docs/
+warn-broken-ref: true
+# The inline namespace spelled out is no name in a tagfile of MrDocs, which
+# lists what the namespace held in the namespace around it, so the references
+# that write `v2` stay plain text and warn.
+warn-as-error: false

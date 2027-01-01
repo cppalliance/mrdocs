@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mrdocs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://mrdocs.com/docs/mrdocs/master/_attachments/schemas/generators/mrdocs.rng">
+<namespace>
+  <anchor>index</anchor>
+  <kind>namespace</kind>
+  <id>4ZrjxJnU1LA5xSyrWMNuXTvSYKwt</id>
+  <extraction>regular</extraction>
+  <members>
+    <namespaces>2buXaq5YEtJhY4cNxSRtzAbdAXba</namespaces>
+  </members>
+</namespace>
+<namespace>
+  <name>app</name>
+  <anchor>app</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>template-template-argument.cpp</shortPath>
+        <sourcePath>template-template-argument.cpp</sourcePath>
+        <lineNumber>1</lineNumber>
+        <columnNumber>1</columnNumber>
+      </location>
+    </loc>
+  </loc>
+  <kind>namespace</kind>
+  <id>2buXaq5YEtJhY4cNxSRtzAbdAXba</id>
+  <extraction>regular</extraction>
+  <parent>4ZrjxJnU1LA5xSyrWMNuXTvSYKwt</parent>
+  <members>
+    <records>LRxk6uFDdaSz46NY2KsAa39yNnc</records>
+    <functions>3Tt6fGcmnCraqBCoHBo3w2Lu6k4A 4sp1y4pXSt2EtDdKi3XoMJ2khHr</functions>
+  </members>
+</namespace>
+<record>
+  <name>alloc</name>
+  <anchor>alloc</anchor>
+  <loc>
+    <defLoc>
+      <shortPath>template-template-argument.cpp</shortPath>
+      <sourcePath>template-template-argument.cpp</sourcePath>
+      <lineNumber>3</lineNumber>
+      <columnNumber>1</columnNumber>
+      <documented/>
+    </defLoc>
+  </loc>
+  <kind>record</kind>
+  <id>LRxk6uFDdaSz46NY2KsAa39yNnc</id>
+  <extraction>regular</extraction>
+  <parent>2buXaq5YEtJhY4cNxSRtzAbdAXba</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>App alloc</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <keyKind>struct</keyKind>
+  <template>
+    <params>
+      <type>
+        <kind>type</kind>
+        <name>T</name>
+        <keyKind>class</keyKind>
+      </type>
+    </params>
+  </template>
+</record>
+<function>
+  <name>app_alloc</name>
+  <anchor>app_alloc</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>template-template-argument.cpp</shortPath>
+        <sourcePath>template-template-argument.cpp</sourcePath>
+        <lineNumber>5</lineNumber>
+        <columnNumber>1</columnNumber>
+        <documented/>
+      </location>
+    </loc>
+  </loc>
+  <kind>function</kind>
+  <id>3Tt6fGcmnCraqBCoHBo3w2Lu6k4A</id>
+  <extraction>regular</extraction>
+  <parent>2buXaq5YEtJhY4cNxSRtzAbdAXba</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>App alloc picks the primary: </literal>
+        </text>
+        <link>
+          <kind>link</kind>
+          <children>
+            <code>
+              <kind>code</kind>
+              <children>
+                <text>
+                  <kind>text</kind>
+                  <literal>lib::is_spec&lt;lib::alloc&lt;int&gt;, alloc&gt;::yes</literal>
+                </text>
+              </children>
+            </code>
+          </children>
+          <href>https://lib.example/is_spec-yes.html</href>
+        </link>
+      </children>
+    </brief>
+  </doc>
+  <returnType>
+    <named>
+      <kind>named</kind>
+      <name>
+        <identifier>
+          <kind>identifier</kind>
+          <identifier>void</identifier>
+        </identifier>
+      </name>
+      <fundamentalType>void</fundamentalType>
+    </named>
+  </returnType>
+  <funcClass>normal</funcClass>
+</function>
+<function>
+  <name>lib_alloc</name>
+  <anchor>lib_alloc</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>template-template-argument.cpp</shortPath>
+        <sourcePath>template-template-argument.cpp</sourcePath>
+        <lineNumber>7</lineNumber>
+        <columnNumber>1</columnNumber>
+        <documented/>
+      </location>
+    </loc>
+  </loc>
+  <kind>function</kind>
+  <id>4sp1y4pXSt2EtDdKi3XoMJ2khHr</id>
+  <extraction>regular</extraction>
+  <parent>2buXaq5YEtJhY4cNxSRtzAbdAXba</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>Library alloc picks the partial: </literal>
+        </text>
+        <link>
+          <kind>link</kind>
+          <children>
+            <code>
+              <kind>code</kind>
+              <children>
+                <text>
+                  <kind>text</kind>
+                  <literal>lib::is_spec&lt;lib::alloc&lt;int&gt;, lib::alloc&gt;::yes</literal>
+                </text>
+              </children>
+            </code>
+          </children>
+          <href>https://lib.example/is_spec-partial-yes.html</href>
+        </link>
+      </children>
+    </brief>
+  </doc>
+  <returnType>
+    <named>
+      <kind>named</kind>
+      <name>
+        <identifier>
+          <kind>identifier</kind>
+          <identifier>void</identifier>
+        </identifier>
+      </name>
+      <fundamentalType>void</fundamentalType>
+    </named>
+  </returnType>
+  <funcClass>normal</funcClass>
+</function>
+</mrdocs>

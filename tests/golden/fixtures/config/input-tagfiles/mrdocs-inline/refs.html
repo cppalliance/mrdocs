@@ -1,0 +1,51 @@
+<html lang="en">
+<head>
+<title>Reference</title>
+<meta charset="utf-8">
+</head>
+<body>
+<div>
+<h1>Reference</h1>
+<div class="symbol">
+<div class="header">
+<h2 id="index">Global index</h2>
+</div><!-- /header -->
+<h3>Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#refs"><code>refs</code></a> </td><td>References into the tagfile MrDocs writes for a library with an inline namespace, read back from the file the output-tagfile fixture generates.</td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="refs">refs</h2>
+<div class="brief">
+<p>References into the tagfile MrDocs writes for a library with an inline namespace, read back from the file the output-tagfile fixture generates.</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;refs.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+refs();</code></pre>
+</div><!-- /synopsis -->
+<div class="description">
+<h3>Description</h3>
+<p>The library is not in the corpus, so every name is answered by the tagfile alone. A tagfile does not record the setting of inline-namespace-members it was written with, so which names it answers depends on that setting.</p>
+<p>A namespace that is not inline, and its members, answer in every setting: <a href="https://inline.example/docs/lib/v1.html"><code>lib::v1</code></a>, <a href="https://inline.example/docs/lib/v1/widget.html"><code>lib::v1::widget</code></a>, <a href="https://inline.example/docs/lib/v2.html"><code>lib::v2</code></a> and <a href="https://inline.example/docs/lib/v2/widget.html"><code>lib::v2::widget</code></a>.</p>
+<p>The names spelled with the inline namespace answer in <code>keep</code> and <code>copy,</code> which have a compound for it: <code>lib::v3</code>, <code>lib::v3::widget</code>, <code>lib::v3::nested</code> and <code>lib::v3::nested::x</code>.</p>
+<p>The hoisted names, without the inline namespace, answer in every setting: <a href="https://inline.example/docs/lib/widget.html"><code>lib::widget</code></a> and <a href="https://inline.example/docs/lib/x.html"><code>lib::x</code></a>. Under <code>move</code> the tagfile lists them under the namespace around the inline namespace, and under <code>keep</code> and <code>copy</code> it lists them under both.</p>
+<p>The names of the nested inline namespace as the enclosing scopes see them answer in <code>keep</code> and <code>copy</code> <code>lib::nested</code> and <code>lib::v3::x</code>.</p>
+</div><!-- /description -->
+</div><!-- /symbol -->
+
+</div>
+<footer class="mrdocs-footer">
+<span>Created with <a href="https://www.mrdocs.com">MrDocs</a></span>
+</footer>
+</body>
+</html>

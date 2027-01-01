@@ -1,0 +1,6 @@
+INPUT                  = derived.hpp
+TAGFILES               = lib.tag.xml=https://lib.example/
+EXTRACT_ALL            = YES
+GENERATE_HTML          = NO
+GENERATE_LATEX         = NO
+GENERATE_TAGFILE       = derived.tag.xml

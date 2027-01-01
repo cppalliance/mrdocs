@@ -1,0 +1,1202 @@
+<html lang="en">
+<head>
+<title>Reference</title>
+<meta charset="utf-8">
+</head>
+<body>
+<div>
+<h1>Reference</h1>
+<div class="symbol">
+<div class="header">
+<h2 id="index">Global namespace</h2>
+</div><!-- /header -->
+<h3>Namespaces</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#app"><code>app</code></a> </td></tr>
+<tr><td><a href="#lib"><code>lib</code></a> </td></tr>
+</tbody>
+</table>
+
+<h3>Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#refs"><code>refs</code></a> </td><td>The members of the same partial specializations: <a href="#lib-arr-09-ptr"><code>lib::arr&lt;int*, 3&gt;::ptr</code></a>, <a href="#lib-tsize-08-ofarr"><code>lib::tsize&lt;lib::arr&lt;int, 3&gt;&gt;::ofarr</code></a>, <a href="#lib-tt-0b-tmpl"><code>lib::tt&lt;lib::alloc&lt;int&gt;&gt;::tmpl</code></a>, <a href="#lib-buf-009-intbuf"><code>lib::buf&lt;int, lib::order::big&gt;::intbuf</code></a> <a href="#lib-ty-04-ptr"><code>lib::ty&lt;lib::hasty*, 1&gt;::ptr</code></a> and <a href="#lib-hsh-0f-ofbits"><code>lib::hsh&lt;lib::bits&lt;8&gt;&gt;::ofbits</code></a>.</td></tr>
+<tr><td><a href="#sig"><code>sig</code></a> </td><td>Names of the partial specializations, and the member type of one.</td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="app">app</h2>
+</div><!-- /header -->
+<h3>Types</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#app-alloc"><code>alloc</code></a> </td></tr>
+<tr><td><a href="#app-mine"><code>mine</code></a> </td></tr>
+</tbody>
+</table>
+
+<h3>Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#app-g1"><code>g1</code></a> </td><td>Template template arguments in a signature link the primary template, which is right whichever template the bare name stands for.</td></tr>
+<tr><td><a href="#app-g2"><code>g2</code></a> </td><td>A reference picks the specialization from its scope: <a href="#lib-is_spec-0f-yes"><code>lib::is_spec&lt;mine&lt;int&gt;, mine&gt;::yes</code></a>.</td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="app-alloc"><a href="#app">app</a>::alloc</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;class T&gt;
+struct alloc;</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="app-mine"><a href="#app">app</a>::mine</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;class T&gt;
+struct mine;</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="app-g1"><a href="#app">app</a>::g1</h2>
+<div class="brief">
+<p>Template template arguments in a signature link the primary template, which is right whichever template the bare name stands for.</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+g1(
+    <a href="#lib-is_spec-0f">lib::is_spec&lt;mine&lt;int&gt;, mine&gt;</a> a,
+    <a href="#lib-is_spec-0f">lib::is_spec&lt;app::mine&lt;int&gt;, app::mine&gt;</a> b,
+    <a href="#lib-is_spec-09">lib::is_spec&lt;lib::alloc&lt;int&gt;, alloc&gt;</a> c,
+    <a href="#lib-is_spec-0f">lib::is_spec&lt;alloc&lt;int&gt;, alloc&gt;</a> d);</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="app-g2"><a href="#app">app</a>::g2</h2>
+<div class="brief">
+<p>A reference picks the specialization from its scope: <a href="#lib-is_spec-0f-yes"><code>lib::is_spec&lt;mine&lt;int&gt;, mine&gt;::yes</code></a>.</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+g2();</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib">lib</h2>
+</div><!-- /header -->
+<h3>Types</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-alloc"><code>alloc</code></a> </td></tr>
+<tr><td><a href="#lib-arr-01"><code>arr</code></a> </td></tr>
+<tr><td><a href="#lib-bits"><code>bits</code></a> </td></tr>
+<tr><td><a href="#lib-box-04"><code>box</code></a> </td></tr>
+<tr><td><a href="#lib-buf-00c"><code>buf</code></a> </td></tr>
+<tr><td><a href="#lib-hasty"><code>hasty</code></a> </td></tr>
+<tr><td><a href="#lib-hsh-05"><code>hsh</code></a> </td></tr>
+<tr><td><a href="#lib-is_spec-09"><code>is_spec</code></a> </td></tr>
+<tr><td><a href="#lib-other"><code>other</code></a> </td></tr>
+<tr><td><a href="#lib-pr-0e"><code>pr</code></a> </td></tr>
+<tr><td><a href="#lib-same-03"><code>same</code></a> </td></tr>
+<tr><td><a href="#lib-tsize-05"><code>tsize</code></a> </td></tr>
+<tr><td><a href="#lib-tt-02"><code>tt</code></a> </td></tr>
+<tr><td><a href="#lib-ty-00"><code>ty</code></a> </td></tr>
+</tbody>
+</table>
+
+<h3>Enums</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-order"><code>order</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-alloc"><a href="#lib">lib</a>::alloc</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;class T&gt;
+struct alloc;</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-arr-01"><a href="#lib">lib</a>::arr</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;
+    class T,
+    unsigned long N&gt;
+struct arr;</code></pre>
+</div><!-- /synopsis -->
+<h3>Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-arr-01-prim"><code>prim</code></a> </td></tr>
+</tbody>
+</table>
+
+<h3>Specializations</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-arr-09"><code>arr&lt;T*, N&gt;</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-arr-01-prim"><a href="#lib">lib</a>::<a href="#lib-arr-01">arr</a>::prim</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+prim();</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-arr-09"><a href="#lib">lib</a>::<a href="#lib-arr-01">arr</a>&lt;T*, N&gt;</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;
+    class T,
+    unsigned long N&gt;
+struct <a href="#lib-arr-01">arr</a>&lt;T*, N&gt;;</code></pre>
+</div><!-- /synopsis -->
+<h3>Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-arr-09-ptr"><code>ptr</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-arr-09-ptr"><a href="#lib">lib</a>::<a href="#lib-arr-09">arr&lt;T*, N&gt;</a>::ptr</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+ptr();</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-bits"><a href="#lib">lib</a>::bits</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;unsigned long N&gt;
+struct bits;</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-box-04"><a href="#lib">lib</a>::box</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;class T&gt;
+struct box;</code></pre>
+</div><!-- /synopsis -->
+<h3>Types</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-box-04-inner"><code>inner</code></a> </td></tr>
+</tbody>
+</table>
+
+<h3>Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-box-04-prim"><code>prim</code></a> </td></tr>
+</tbody>
+</table>
+
+<h3>Specializations</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-box-09"><code>box&lt;long&gt;</code></a> </td></tr>
+<tr><td><a href="#lib-box-02"><code>box&lt;T*&gt;</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-box-04-inner"><a href="#lib">lib</a>::<a href="#lib-box-04">box</a>::inner</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">struct inner;</code></pre>
+</div><!-- /synopsis -->
+<h3>Data Members</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-box-04-inner-a"><code>a</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-box-04-inner-a"><a href="#lib">lib</a>::<a href="#lib-box-04">box</a>::<a href="#lib-box-04-inner">inner</a>::a</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">int a;</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-box-04-prim"><a href="#lib">lib</a>::<a href="#lib-box-04">box</a>::prim</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+prim();</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-box-09"><a href="#lib">lib</a>::<a href="#lib-box-04">box</a>&lt;long&gt;</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;&gt;
+struct <a href="#lib-box-04">box</a>&lt;long&gt;;</code></pre>
+</div><!-- /synopsis -->
+<h3>Types</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-box-09-inner"><code>inner</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-box-09-inner"><a href="#lib">lib</a>::<a href="#lib-box-09">box&lt;long&gt;</a>::inner</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">struct inner;</code></pre>
+</div><!-- /synopsis -->
+<h3>Data Members</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-box-09-inner-c"><code>c</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-box-09-inner-c"><a href="#lib">lib</a>::<a href="#lib-box-09">box&lt;long&gt;</a>::<a href="#lib-box-09-inner">inner</a>::c</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">int c;</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-box-02"><a href="#lib">lib</a>::<a href="#lib-box-04">box</a>&lt;T*&gt;</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;class T&gt;
+struct <a href="#lib-box-04">box</a>&lt;T*&gt;;</code></pre>
+</div><!-- /synopsis -->
+<h3>Types</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-box-02-inner"><code>inner</code></a> </td></tr>
+</tbody>
+</table>
+
+<h3>Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-box-02-ptr"><code>ptr</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-box-02-inner"><a href="#lib">lib</a>::<a href="#lib-box-02">box&lt;T*&gt;</a>::inner</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">struct inner;</code></pre>
+</div><!-- /synopsis -->
+<h3>Data Members</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-box-02-inner-b"><code>b</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-box-02-inner-b"><a href="#lib">lib</a>::<a href="#lib-box-02">box&lt;T*&gt;</a>::<a href="#lib-box-02-inner">inner</a>::b</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">int b;</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-box-02-ptr"><a href="#lib">lib</a>::<a href="#lib-box-02">box&lt;T*&gt;</a>::ptr</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+ptr();</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-buf-00c"><a href="#lib">lib</a>::buf</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;
+    class T,
+    <a href="#lib-order">order</a> O&gt;
+struct buf;</code></pre>
+</div><!-- /synopsis -->
+<h3>Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-buf-00c-prim"><code>prim</code></a> </td></tr>
+</tbody>
+</table>
+
+<h3>Specializations</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-buf-009"><code>buf&lt;int, O&gt;</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-buf-00c-prim"><a href="#lib">lib</a>::<a href="#lib-buf-00c">buf</a>::prim</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+prim();</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-buf-009"><a href="#lib">lib</a>::<a href="#lib-buf-00c">buf</a>&lt;int, O&gt;</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;<a href="#lib-order">order</a> O&gt;
+struct <a href="#lib-buf-00c">buf</a>&lt;int, O&gt;;</code></pre>
+</div><!-- /synopsis -->
+<h3>Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-buf-009-intbuf"><code>intbuf</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-buf-009-intbuf"><a href="#lib">lib</a>::<a href="#lib-buf-009">buf&lt;int, O&gt;</a>::intbuf</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+intbuf();</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-hasty"><a href="#lib">lib</a>::hasty</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">struct hasty;</code></pre>
+</div><!-- /synopsis -->
+<h3>Type Aliases</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-hasty-type"><code>type</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-hasty-type"><a href="#lib">lib</a>::<a href="#lib-hasty">hasty</a>::type</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">using type = int;</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-hsh-05"><a href="#lib">lib</a>::hsh</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;class T&gt;
+struct hsh;</code></pre>
+</div><!-- /synopsis -->
+<h3>Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-hsh-05-prim"><code>prim</code></a> </td></tr>
+</tbody>
+</table>
+
+<h3>Specializations</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-hsh-0f"><code>hsh&lt;bits&lt;N&gt;&gt;</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-hsh-05-prim"><a href="#lib">lib</a>::<a href="#lib-hsh-05">hsh</a>::prim</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+prim();</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-hsh-0f"><a href="#lib">lib</a>::<a href="#lib-hsh-05">hsh</a>&lt;<a href="#lib-bits">bits&lt;N&gt;</a>&gt;</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;unsigned long N&gt;
+struct <a href="#lib-hsh-05">hsh</a>&lt;<a href="#lib-bits">bits&lt;N&gt;</a>&gt;;</code></pre>
+</div><!-- /synopsis -->
+<h3>Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-hsh-0f-ofbits"><code>ofbits</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-hsh-0f-ofbits"><a href="#lib">lib</a>::<a href="#lib-hsh-0f">hsh&lt;bits&lt;N&gt;&gt;</a>::ofbits</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+ofbits();</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-is_spec-09"><a href="#lib">lib</a>::is_spec</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;
+    class T,
+    template&lt;class&gt; typename C&gt;
+struct is_spec;</code></pre>
+</div><!-- /synopsis -->
+<h3>Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-is_spec-09-prim"><code>prim</code></a> </td></tr>
+</tbody>
+</table>
+
+<h3>Specializations</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-is_spec-0f"><code>is_spec&lt;C&lt;T&gt;, C&gt;</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-is_spec-09-prim"><a href="#lib">lib</a>::<a href="#lib-is_spec-09">is_spec</a>::prim</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+prim();</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-is_spec-0f"><a href="#lib">lib</a>::<a href="#lib-is_spec-09">is_spec</a>&lt;C&lt;T&gt;, C&gt;</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;
+    template&lt;class&gt; typename C,
+    class T&gt;
+struct <a href="#lib-is_spec-09">is_spec</a>&lt;C&lt;T&gt;, C&gt;;</code></pre>
+</div><!-- /synopsis -->
+<h3>Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-is_spec-0f-yes"><code>yes</code></a> </td></tr>
+</tbody>
+</table>
+
+<div class="non-member-functions">
+<h3>Non-Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#app-g1"><code>::app::g1</code></a></td><td>Template template arguments in a signature link the primary template, which is right whichever template the bare name stands for.</td></tr>
+</tbody>
+</table>
+</div><!-- /non-member-functions -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-is_spec-0f-yes"><a href="#lib">lib</a>::<a href="#lib-is_spec-0f">is_spec&lt;C&lt;T&gt;, C&gt;</a>::yes</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+yes();</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-other"><a href="#lib">lib</a>::other</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;class T&gt;
+struct other;</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-pr-0e"><a href="#lib">lib</a>::pr</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;
+    class T,
+    class U&gt;
+struct pr;</code></pre>
+</div><!-- /synopsis -->
+<h3>Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-pr-0e-prim"><code>prim</code></a> </td></tr>
+</tbody>
+</table>
+
+<h3>Specializations</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-pr-08"><code>pr&lt;TT&lt;T&gt;, TT&lt;T&gt;&gt;</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-pr-0e-prim"><a href="#lib">lib</a>::<a href="#lib-pr-0e">pr</a>::prim</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+prim();</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-pr-08"><a href="#lib">lib</a>::<a href="#lib-pr-0e">pr</a>&lt;TT&lt;T&gt;, TT&lt;T&gt;&gt;</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;
+    template&lt;class&gt; typename TT,
+    class T&gt;
+struct <a href="#lib-pr-0e">pr</a>&lt;TT&lt;T&gt;, TT&lt;T&gt;&gt;;</code></pre>
+</div><!-- /synopsis -->
+<h3>Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-pr-08-both"><code>both</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-pr-08-both"><a href="#lib">lib</a>::<a href="#lib-pr-08">pr&lt;TT&lt;T&gt;, TT&lt;T&gt;&gt;</a>::both</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+both();</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-same-03"><a href="#lib">lib</a>::same</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;
+    int A,
+    int B&gt;
+struct same;</code></pre>
+</div><!-- /synopsis -->
+<h3>Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-same-03-prim"><code>prim</code></a> </td></tr>
+</tbody>
+</table>
+
+<h3>Specializations</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-same-04"><code>same&lt;N, N&gt;</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-same-03-prim"><a href="#lib">lib</a>::<a href="#lib-same-03">same</a>::prim</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+prim();</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-same-04"><a href="#lib">lib</a>::<a href="#lib-same-03">same</a>&lt;N, N&gt;</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;int N&gt;
+struct <a href="#lib-same-03">same</a>&lt;N, N&gt;;</code></pre>
+</div><!-- /synopsis -->
+<h3>Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-same-04-equal"><code>equal</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-same-04-equal"><a href="#lib">lib</a>::<a href="#lib-same-04">same&lt;N, N&gt;</a>::equal</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+equal();</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-tsize-05"><a href="#lib">lib</a>::tsize</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;class T&gt;
+struct tsize;</code></pre>
+</div><!-- /synopsis -->
+<h3>Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-tsize-05-prim"><code>prim</code></a> </td></tr>
+</tbody>
+</table>
+
+<h3>Specializations</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-tsize-08"><code>tsize&lt;arr&lt;T, N&gt;&gt;</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-tsize-05-prim"><a href="#lib">lib</a>::<a href="#lib-tsize-05">tsize</a>::prim</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+prim();</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-tsize-08"><a href="#lib">lib</a>::<a href="#lib-tsize-05">tsize</a>&lt;<a href="#lib-arr-01">arr&lt;T, N&gt;</a>&gt;</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;
+    class T,
+    unsigned long N&gt;
+struct <a href="#lib-tsize-05">tsize</a>&lt;<a href="#lib-arr-01">arr&lt;T, N&gt;</a>&gt;;</code></pre>
+</div><!-- /synopsis -->
+<h3>Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-tsize-08-ofarr"><code>ofarr</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-tsize-08-ofarr"><a href="#lib">lib</a>::<a href="#lib-tsize-08">tsize&lt;arr&lt;T, N&gt;&gt;</a>::ofarr</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+ofarr();</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-tt-02"><a href="#lib">lib</a>::tt</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;class T&gt;
+struct tt;</code></pre>
+</div><!-- /synopsis -->
+<h3>Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-tt-02-prim"><code>prim</code></a> </td></tr>
+</tbody>
+</table>
+
+<h3>Specializations</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-tt-0b"><code>tt&lt;TT&lt;T&gt;&gt;</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-tt-02-prim"><a href="#lib">lib</a>::<a href="#lib-tt-02">tt</a>::prim</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+prim();</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-tt-0b"><a href="#lib">lib</a>::<a href="#lib-tt-02">tt</a>&lt;TT&lt;T&gt;&gt;</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;
+    template&lt;class&gt; typename TT,
+    class T&gt;
+struct <a href="#lib-tt-02">tt</a>&lt;TT&lt;T&gt;&gt;;</code></pre>
+</div><!-- /synopsis -->
+<h3>Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-tt-0b-tmpl"><code>tmpl</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-tt-0b-tmpl"><a href="#lib">lib</a>::<a href="#lib-tt-0b">tt&lt;TT&lt;T&gt;&gt;</a>::tmpl</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+tmpl();</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-ty-00"><a href="#lib">lib</a>::ty</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;
+    class T,
+    int V&gt;
+struct ty;</code></pre>
+</div><!-- /synopsis -->
+<h3>Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-ty-00-prim"><code>prim</code></a> </td></tr>
+</tbody>
+</table>
+
+<h3>Specializations</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-ty-04"><code>ty&lt;T*, V&gt;</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-ty-00-prim"><a href="#lib">lib</a>::<a href="#lib-ty-00">ty</a>::prim</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+prim();</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-ty-04"><a href="#lib">lib</a>::<a href="#lib-ty-00">ty</a>&lt;T*, V&gt;</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;
+    class T,
+    T::type V&gt;
+struct <a href="#lib-ty-00">ty</a>&lt;T*, V&gt;;</code></pre>
+</div><!-- /synopsis -->
+<h3>Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-ty-04-ptr"><code>ptr</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-ty-04-ptr"><a href="#lib">lib</a>::<a href="#lib-ty-04">ty&lt;T*, V&gt;</a>::ptr</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+ptr();</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-order"><a href="#lib">lib</a>::order</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">enum class order : int;</code></pre>
+</div><!-- /synopsis -->
+<h3>Members</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><code>big</code> </td></tr>
+<tr><td><code>little</code> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="refs">refs</h2>
+<div class="brief">
+<p>The members of the same partial specializations: <a href="#lib-arr-09-ptr"><code>lib::arr&lt;int*, 3&gt;::ptr</code></a>, <a href="#lib-tsize-08-ofarr"><code>lib::tsize&lt;lib::arr&lt;int, 3&gt;&gt;::ofarr</code></a>, <a href="#lib-tt-0b-tmpl"><code>lib::tt&lt;lib::alloc&lt;int&gt;&gt;::tmpl</code></a>, <a href="#lib-buf-009-intbuf"><code>lib::buf&lt;int, lib::order::big&gt;::intbuf</code></a> <a href="#lib-ty-04-ptr"><code>lib::ty&lt;lib::hasty*, 1&gt;::ptr</code></a> and <a href="#lib-hsh-0f-ofbits"><code>lib::hsh&lt;lib::bits&lt;8&gt;&gt;::ofbits</code></a>.</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+refs();</code></pre>
+</div><!-- /synopsis -->
+<div class="description">
+<h3>Description</h3>
+<p>The members of a name with a member written in a signature: <a href="#lib-box-02"><code>lib::box&lt;int*&gt;</code></a>, <a href="#lib-box-02-inner"><code>lib::box&lt;int*&gt;::inner</code></a>, <a href="#lib-box-02-ptr"><code>lib::box&lt;int*&gt;::ptr</code></a> and <a href="#lib-box-04-prim"><code>lib::box&lt;int&gt;::prim</code></a>.</p>
+<p>A template template parameter written bare in a pattern: <a href="#lib-is_spec-0f-yes"><code>lib::is_spec&lt;lib::alloc&lt;int&gt;, lib::alloc&gt;::yes</code></a>.</p>
+<p>Arguments that do not match keep the primary template: <a href="#lib-arr-01-prim"><code>lib::arr&lt;int, 3&gt;::prim</code></a>, <a href="#lib-tsize-05-prim"><code>lib::tsize&lt;int&gt;::prim</code></a>, <a href="#lib-tt-02-prim"><code>lib::tt&lt;int&gt;::prim</code></a>, <a href="#lib-same-03-prim"><code>lib::same&lt;3, 4&gt;::prim</code></a>, <a href="#lib-pr-0e-prim"><code>lib::pr&lt;lib::alloc&lt;int&gt;, lib::other&lt;int&gt;&gt;::prim</code></a> and <a href="#lib-is_spec-09-prim"><code>lib::is_spec&lt;lib::alloc&lt;int&gt;, lib::other&gt;::prim</code></a>.</p>
+<p>Arguments that match a pattern with a repeated parameter: <a href="#lib-same-04-equal"><code>lib::same&lt;3, 3&gt;::equal</code></a> and <a href="#lib-pr-08-both"><code>lib::pr&lt;lib::alloc&lt;int&gt;, lib::alloc&lt;int&gt;&gt;::both</code></a>.</p>
+</div><!-- /description -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="sig">sig</h2>
+<div class="brief">
+<p>Names of the partial specializations, and the member type of one.</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-patterns.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+sig(
+    <a href="#lib-box-02-inner">lib::box&lt;int*&gt;::inner</a> a,
+    <a href="#lib-box-04-inner">lib::box&lt;int&gt;::inner</a> b,
+    <a href="#lib-box-09-inner">lib::box&lt;long&gt;::inner</a> c,
+    <a href="#lib-arr-09">lib::arr&lt;int*, 3&gt;</a> d,
+    <a href="#lib-tsize-08">lib::tsize&lt;lib::arr&lt;int, 3&gt;&gt;</a> e,
+    <a href="#lib-tt-0b">lib::tt&lt;lib::alloc&lt;int&gt;&gt;</a> f,
+    <a href="#lib-buf-009">lib::buf&lt;int, lib::order::big&gt;</a> g,
+    <a href="#lib-ty-04">lib::ty&lt;lib::hasty*, 1&gt;</a> h,
+    <a href="#lib-hsh-0f">lib::hsh&lt;lib::bits&lt;8&gt;&gt;</a> i,
+    <a href="#lib-box-02">lib::box&lt;int*&gt;</a> j,
+    <a href="#lib-is_spec-0f">lib::is_spec&lt;lib::alloc&lt;int&gt;, lib::alloc&gt;</a> k,
+    <a href="#lib-arr-01">lib::arr&lt;int, 3&gt;</a> l,
+    <a href="#lib-tsize-05">lib::tsize&lt;int&gt;</a> m,
+    <a href="#lib-tt-02">lib::tt&lt;int&gt;</a> n,
+    <a href="#lib-same-03">lib::same&lt;3, 4&gt;</a> o,
+    <a href="#lib-same-04">lib::same&lt;3, 3&gt;</a> p,
+    <a href="#lib-pr-0e">lib::pr&lt;lib::alloc&lt;int&gt;, lib::other&lt;int&gt;&gt;</a> q,
+    <a href="#lib-pr-08">lib::pr&lt;lib::alloc&lt;int&gt;, lib::alloc&lt;int&gt;&gt;</a> r,
+    <a href="#lib-is_spec-09">lib::is_spec&lt;lib::alloc&lt;int&gt;, lib::other&gt;</a> t);</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+
+</div>
+<footer class="mrdocs-footer">
+<span>Created with <a href="https://www.mrdocs.com">MrDocs</a></span>
+</footer>
+</body>
+</html>

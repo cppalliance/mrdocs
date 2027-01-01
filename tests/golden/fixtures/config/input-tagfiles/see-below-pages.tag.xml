@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<tagfile>
+  <compound kind="namespace">
+    <name>sb</name>
+    <filename>sb.html</filename>
+    <member kind="enumeration">
+      <name>color</name>
+      <anchorfile>sb.html</anchorfile>
+      <anchor>color</anchor>
+      <enumvalue file="sb.html" anchor="red">red</enumvalue>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>sb::thing</name>
+    <filename>thing.html</filename>
+  </compound>
+</tagfile>

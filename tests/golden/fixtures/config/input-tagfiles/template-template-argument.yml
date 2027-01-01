@@ -1,0 +1,6 @@
+# A library template whose partial specialization takes the template of its
+# first argument as its second. A reference written in `app`, which has its
+# own `alloc`, names `app::alloc` with a bare `alloc`, so it picks the
+# primary template, as C++ does.
+input-tagfiles:
+  template-template-argument.tag.xml: https://lib.example/

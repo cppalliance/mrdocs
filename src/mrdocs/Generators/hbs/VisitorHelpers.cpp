@@ -13,33 +13,9 @@
 #include <mrdocs/Metadata/Name.hpp>
 #include <mrdocs/Metadata/Symbol.hpp>
 #include <mrdocs/Metadata/Type.hpp>
+#include <mrdocs/Support/Container/Algorithm.hpp>
 
 namespace mrdocs::hbs {
-
-bool
-shouldGenerate(Symbol const& I, Config const& config)
-{
-    if (I.isEnumConstant() && !config.showEnumConstants)
-    {
-        return false;
-    }
-    if (I.Extraction == ExtractionMode::Dependency)
-    {
-        return false;
-    }
-    if (I.Extraction == ExtractionMode::ImplementationDefined)
-    {
-        // We don't generate pages for implementation-defined symbols.
-        // We do generate pages for see-below symbols.
-        // See the requirements in ConfigOptions.json.
-        return false;
-    }
-    if (!config.showNamespaces && I.isNamespace())
-    {
-        return false;
-    }
-    return true;
-}
 
 namespace {
 
@@ -223,21 +199,88 @@ findPrimarySiblingWithUrl(Corpus const& c, Config const& config, Symbol const& I
     return findResolvedPrimarySiblingWithUrl(c, config, I);
 }
 
-/* Find a parent symbol whose URL we can use for I
+/* Find the member of a scope that documents a symbol, per `isPageOfMember`.
 
-    Unlike findPrimarySiblingWithUrl, which attempts
-    to find an equivalent symbol. This function will
-    look for a parent symbol whose URL we can use
-    for the specified Info and just use the parent.
+    Only a member for which we generate a page counts, and the result is
+    nullptr when the scope holds none.
 
-    However, namespaces are not considered valid parents
-    for generating URLs because it would be misleading
-    to generate a URL for a namespace when the user
-    is looking for a URL for a symbol.
-
+    A symbol is matched by its name and its kind, not by its type, because a
+    scope can hold a class and a function of one name. A function is also
+    matched by the overload set of its name.
  */
 Symbol const*
-findParentWithUrl(Corpus const& c, Config const& config, Symbol const& I)
+findMemberWithUrl(
+    Corpus const& c, Config const& config, Symbol const& I, Symbol const& scope)
+{
+    return visit(scope, [&]<typename InfoTy>(InfoTy const& U)
+        -> Symbol const*
+    {
+        if constexpr (SymbolParent<InfoTy>)
+        {
+            for (SymbolID const& id: allMembers(U))
+            {
+                Optional<Symbol const&> member = c.get(id);
+                if (member && isPageOfMember(*member, I) &&
+                    shouldGenerate(*member, config))
+                {
+                    return &*member;
+                }
+            }
+        }
+        return nullptr;
+    });
+}
+
+/*  Return true for a class with template arguments that is in no other one.
+
+    `Corpus::getTemplate` picks the template of such a class only: it looks up
+    `box<int>`, and neither `box` nor the `inner` of `box<int>::inner<char>`.
+*/
+bool
+isOutermostSpecialization(Corpus const& c, Symbol const& I)
+{
+    auto const hasArguments = [](Symbol const& symbol)
+    {
+        return symbol.isRecord() && symbol.asRecord().Template &&
+            !symbol.asRecord().Template->Args.empty();
+    };
+    Optional<Symbol const&> scope = c.get(I.Parent);
+    MRDOCS_CHECK_OR(hasArguments(I) && scope, false);
+    while (scope && !hasArguments(*scope))
+    {
+        scope = c.get(scope->Parent);
+    }
+    return !scope;
+}
+
+} // (anon)
+
+bool
+isPageOfMember(Symbol const& page, Symbol const& I)
+{
+    return page.Name == I.Name &&
+        (page.Kind == I.Kind || (page.isOverloads() && I.isFunction()));
+}
+
+/* Return the symbol with the page that documents a specialization.
+
+    For `box<int*>`, a dependency with no page of its own, it is the
+    primary template `box`. The result is null when there is no such page,
+    as when the config excludes `lib::**`.
+*/
+Symbol const*
+findPrimaryURLInfo(Corpus const& c, Config const& config, Symbol const& I)
+{
+    return findPrimarySiblingWithUrl(c, config, I);
+}
+
+Symbol const*
+findEnclosingURLInfo(
+    Corpus const& c,
+    Config const& config,
+    Symbol const& I,
+    std::function<Optional<Symbol const&>(Symbol const&)> const&
+        instantiationSource)
 {
     Optional<Symbol const&> const parentSymbol = c.get(I.Parent);
     MRDOCS_CHECK_OR(parentSymbol, nullptr);
@@ -247,21 +290,34 @@ findParentWithUrl(Corpus const& c, Config const& config, Symbol const& I)
     {
         return parent;
     }
+    // The symbol is a member of an implicit instantiation: the same member
+    // of the specialization the instantiation comes from has a page of its
+    // own
+    bool const hasSource =
+        instantiationSource && isOutermostSpecialization(c, *parent);
+    Optional<Symbol const&> source;
+    if (hasSource)
+    {
+        source = instantiationSource(*parent);
+    }
+    if (source && shouldGenerate(*source, config))
+    {
+        Symbol const* const member = findMemberWithUrl(c, config, I, *source);
+        return member ? member : &*source;
+    }
     parent = findPrimarySiblingWithUrl(c, config, *parent);
     MRDOCS_CHECK_OR(parent, nullptr);
     MRDOCS_CHECK_OR(!parent->isNamespace(), nullptr);
-    return parent;
-}
-}
-
-Symbol const*
-findAlternativeURLInfo(Corpus const& c, Config const& config, Symbol const& I)
-{
-    if (Symbol const* primary = findPrimarySiblingWithUrl(c, config, I))
+    // The arguments select a template with no page, or none that can be told,
+    // so the primary template may have another member of that name
+    if (!hasSource)
     {
-        return primary;
+        if (Symbol const* member = findMemberWithUrl(c, config, I, *parent))
+        {
+            return member;
+        }
     }
-    return findParentWithUrl(c, config, I);
+    return parent;
 }
 
 } // mrdocs::hbs

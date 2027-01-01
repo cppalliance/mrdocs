@@ -203,22 +203,19 @@ inheritBaseMembers(
             {
                 otherCopy->InheritedFrom = baseId;
             }
-            // A base that is not itself a regular (documented) symbol - an
-            // excluded or external base - has no page of its own, so its
-            // members' locations point outside the documented project. For
-            // those, `baseLoc` carries a replacement location (the
-            // `: public Base` clause in the derived class, or the derived class
-            // itself); a base that is a regular symbol - including a
-            // specialization whose primary template is documented - leaves
-            // `baseLoc` empty, so the member keeps its own real location.
+            // The members of a base extracted as a dependency or as
+            // implementation-defined, such as an excluded or external base,
+            // have locations outside the documented project. For those, `baseLoc` is a location in the
+            // derived class: its `: public Base` clause, or the class
+            // itself. It is empty for a base extracted as a regular symbol,
+            // so the member keeps its own location.
             if (baseLoc.DefLoc || !baseLoc.Loc.empty())
             {
                 otherCopy->Loc = baseLoc;
             }
             derived.push_back(otherCopy->id);
             // Get the extraction mode from the derived class
-            if (otherCopy->Extraction == ExtractionMode::Dependency ||
-                otherCopy->Extraction == ExtractionMode::ImplementationDefined)
+            if (!mightGenerate(*otherCopy))
             {
                 Optional<Symbol const&> derivedInfoPtr = getDerivedInfo();
                 MRDOCS_CHECK_OR_CONTINUE(derivedInfoPtr);

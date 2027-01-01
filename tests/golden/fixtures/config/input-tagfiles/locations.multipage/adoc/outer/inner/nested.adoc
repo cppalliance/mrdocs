@@ -16,9 +16,9 @@ struct nested;
 
 == Description
 
-It refers to link:../../../other/html/other/socket.html[`other&colon;&colon;socket`], link:/libs/geom/classgeom_1_1circle.html[`geom&colon;&colon;circle`] and link:https://ns.example/docs/ns/response_factory.html[`ns&colon;&colon;response&lowbar;factory`]&period;
+It refers to xref:../other/html/other/socket.html[`other&colon;&colon;socket`], link:/libs/geom/classgeom_1_1circle.html[`geom&colon;&colon;circle`] and https://ns.example/docs/ns/response_factory.html[`ns&colon;&colon;response&lowbar;factory`]&period;
 
-It also uses link:../../../%7Bodd%7D%20docs/odd/thing.html#odd::thing::get[`odd&colon;&colon;thing&colon;&colon;get`] and link:../../../%7Bodd%7D%20docs/odd/q%22uote%3Cb%3E.html[`odd&colon;&colon;thing&colon;&colon;quote`], whose locations need escaping&period;
+It also uses xref:../%7Bodd%7D%20docs/odd/thing.html#odd::thing::get[`odd&colon;&colon;thing&colon;&colon;get`] and xref:../%7Bodd%7D%20docs/odd/q%22uote%3Cb%3E.html[`odd&colon;&colon;thing&colon;&colon;quote`], whose locations need escaping&period;
 
 
 [.small]#Created with https://www.mrdocs.com[MrDocs]#

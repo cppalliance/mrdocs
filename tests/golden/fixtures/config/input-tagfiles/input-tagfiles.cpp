@@ -45,9 +45,17 @@ struct local
 
     Its outline is a @ref geom::circle, from a set Doxygen documented, and
     it reports that circle's @ref geom::circle::area; @ref geom::box,
-    @ref geom::pi, @ref geom::fill and its value @ref geom::fill::solid
-    live in the same set. Written with a leading `::`, @ref ::other::socket
-    names the class it always did.
+    @ref geom::pi and @ref geom::fill live in the same set, and so do
+    its enumerators, named through the enumeration, as in
+    @ref geom::fill::solid and @ref geom::fill::hollow. Written with a
+    leading `::`, @ref ::other::socket names the class it always did.
+
+    An enumeration declared without `class` puts its enumerators in the
+    enclosing namespace, where Doxygen lists them beside it: @ref geom::color,
+    @ref geom::red and @ref geom::green. Named through the enumeration,
+    @ref geom::color::red links to the same enumerator, as it would in
+    the corpus, although Doxygen lists an unscoped enumerator only under
+    the namespace.
 
     With a parameter list or template arguments, a name links just the
     same: @ref geom::circle::area(), @ref geom::box<3> and

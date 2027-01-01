@@ -1,0 +1,7 @@
+# MrDocs documents the consumer, with the tagfile Doxygen wrote for the library.
+source-root: "@CONSUMER_DIR@"
+generator: html
+multipage: true
+warn-if-undocumented: false
+input-tagfiles:
+  "@TAGFILE@": https://lib.example/

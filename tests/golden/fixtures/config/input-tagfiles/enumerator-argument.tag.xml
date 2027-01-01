@@ -1,0 +1,115 @@
+<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
+<tagfile doxygen_version="1.18.0">
+  <compound kind="struct">
+    <name>tl::st</name>
+    <filename>structtl_1_1st.html</filename>
+    <templarg>shade S</templarg>
+  </compound>
+  <compound kind="struct">
+    <name>tl::st&lt; shade::dark &gt;</name>
+    <filename>structtl_1_1st_3_01shade_1_1dark_01_4.html</filename>
+  </compound>
+  <compound kind="struct">
+    <name>tl::vt</name>
+    <filename>structtl_1_1vt.html</filename>
+    <templarg>color C</templarg>
+    <templarg>int N</templarg>
+  </compound>
+  <compound kind="struct">
+    <name>tl::vt&lt; color::green, 1 &gt;</name>
+    <filename>structtl_1_1vt_3_01color_1_1green_00_011_01_4.html</filename>
+  </compound>
+  <compound kind="struct">
+    <name>tl::vt&lt; red, 1 &gt;</name>
+    <filename>structtl_1_1vt_3_01red_00_011_01_4.html</filename>
+  </compound>
+  <compound kind="struct">
+    <name>tl::vw</name>
+    <filename>structtl_1_1vw.html</filename>
+    <templarg>w::e E</templarg>
+  </compound>
+  <compound kind="struct">
+    <name>tl::vw&lt; w::a &gt;</name>
+    <filename>structtl_1_1vw_3_01w_1_1a_01_4.html</filename>
+  </compound>
+  <compound kind="struct">
+    <name>tl::vw&lt; w::e::b &gt;</name>
+    <filename>structtl_1_1vw_3_01w_1_1e_1_1b_01_4.html</filename>
+  </compound>
+  <compound kind="struct">
+    <name>tl::w</name>
+    <filename>structtl_1_1w.html</filename>
+    <member kind="enumeration">
+      <type></type>
+      <name>e</name>
+      <anchorfile>structtl_1_1w.html</anchorfile>
+      <anchor>af036b23c61a7389c40dbbafd50bac19d</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="enumvalue">
+      <name>a</name>
+      <anchorfile>structtl_1_1w.html</anchorfile>
+      <anchor>af036b23c61a7389c40dbbafd50bac19daff3cf19156b0d8d5c7351f14630caa5b</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="enumvalue">
+      <name>b</name>
+      <anchorfile>structtl_1_1w.html</anchorfile>
+      <anchor>af036b23c61a7389c40dbbafd50bac19dac92690ad45923365db5a532972e4aa3b</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="enumvalue">
+      <name>a</name>
+      <anchorfile>structtl_1_1w.html</anchorfile>
+      <anchor>af036b23c61a7389c40dbbafd50bac19daff3cf19156b0d8d5c7351f14630caa5b</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="enumvalue">
+      <name>b</name>
+      <anchorfile>structtl_1_1w.html</anchorfile>
+      <anchor>af036b23c61a7389c40dbbafd50bac19dac92690ad45923365db5a532972e4aa3b</anchor>
+      <arglist></arglist>
+    </member>
+  </compound>
+  <compound kind="namespace">
+    <name>tl</name>
+    <filename>namespacetl.html</filename>
+    <class kind="struct">tl::w</class>
+    <class kind="struct">tl::vt</class>
+    <class kind="struct">tl::vt&lt; red, 1 &gt;</class>
+    <class kind="struct">tl::vt&lt; color::green, 1 &gt;</class>
+    <class kind="struct">tl::st</class>
+    <class kind="struct">tl::st&lt; shade::dark &gt;</class>
+    <class kind="struct">tl::vw</class>
+    <class kind="struct">tl::vw&lt; w::a &gt;</class>
+    <class kind="struct">tl::vw&lt; w::e::b &gt;</class>
+    <member kind="enumeration">
+      <type></type>
+      <name>color</name>
+      <anchorfile>namespacetl.html</anchorfile>
+      <anchor>ae531d5592360c0ae79de51f73a7b466d</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="enumvalue">
+      <name>red</name>
+      <anchorfile>namespacetl.html</anchorfile>
+      <anchor>ae531d5592360c0ae79de51f73a7b466dae908e424f2384c5c6bd66c2516132275</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="enumvalue">
+      <name>green</name>
+      <anchorfile>namespacetl.html</anchorfile>
+      <anchor>ae531d5592360c0ae79de51f73a7b466dad524e03d7d1b340d29aa9ee5d1726694</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="enumeration">
+      <type></type>
+      <name>shade</name>
+      <anchorfile>namespacetl.html</anchorfile>
+      <anchor>a2c6332ab35d7abc87a8e1dfeadc18696</anchor>
+      <arglist></arglist>
+      <enumvalue file="namespacetl.html" anchor="a2c6332ab35d7abc87a8e1dfeadc18696a2ac43aa43bf473f9a9c09b4b608619d3">light</enumvalue>
+      <enumvalue file="namespacetl.html" anchor="a2c6332ab35d7abc87a8e1dfeadc18696aa82fd95db10ff25dfad39f07372ebe37">dark</enumvalue>
+    </member>
+  </compound>
+</tagfile>

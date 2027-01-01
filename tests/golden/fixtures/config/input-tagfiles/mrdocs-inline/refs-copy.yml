@@ -1,0 +1,13 @@
+generator: [xml, adoc, html]
+# inline-namespace-members: copy, so the tagfile has a compound for the
+# inline namespace, holding its members, and the namespace around it lists
+# both the inline namespace and the members, as Doxygen writes them.
+inline-namespace-members: copy
+input-tagfiles:
+  # Written by MrDocs from config/output-tagfile/output-tagfile-inline.cpp,
+  # see config/output-tagfile/output-tagfile-inline-copy.yml.
+  ../../output-tagfile/output-tagfile-inline-copy.multipage/html/reference.tag.xml: https://inline.example/docs/
+# The tagfile lists the members both ways, so every reference resolves and
+# the run fails on any that does not.
+warn-broken-ref: true
+warn-as-error: true

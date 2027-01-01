@@ -99,8 +99,8 @@ toString(
 
 /** Compare two types for equality for the purposes of overload resolution.
 
-    Top-level const and volatile are ignored, and arrays and functions decay
-    to pointers, as they do for function parameters; the comparison recurses through
+    Top-level const and volatile are ignored, arrays and functions decay to pointers,
+    as they do for function parameters; the comparison recurses through
     references, pointers, member pointers, function types, and the
     template arguments of specializations. How two names are judged equal
     is up to the caller: by symbol id for extracted declarations, or by

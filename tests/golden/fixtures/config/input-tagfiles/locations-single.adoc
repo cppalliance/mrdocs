@@ -1,0 +1,90 @@
+= Reference
+:mrdocs:
+
+[#index]
+== Global namespace
+
+=== Namespaces
+
+[cols="1"]
+|===
+| Name
+| link:#outer[`outer`] 
+|===
+
+
+=== Types
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#top[`top`] 
+| A page at the top of the output&period;
+|===
+
+
+[#outer]
+== outer
+
+=== Namespaces
+
+[cols="1"]
+|===
+| Name
+| link:#outer-inner[`inner`] 
+|===
+
+
+[#outer-inner]
+== link:#outer[outer]::inner
+
+=== Types
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#outer-inner-nested[`nested`] 
+| A page two directories down&period;
+|===
+
+
+[#outer-inner-nested]
+== link:#outer[outer]::link:#outer-inner[inner]::nested
+
+A page two directories down&period;
+
+=== Synopsis
+
+Declared in `&lt;locations&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+struct nested;
+----
+
+=== Description
+
+It refers to xref:../other/html/other/socket.html[`other&colon;&colon;socket`], link:/libs/geom/classgeom_1_1circle.html[`geom&colon;&colon;circle`] and https://ns.example/docs/ns/response_factory.html[`ns&colon;&colon;response&lowbar;factory`]&period;
+
+It also uses xref:../%7Bodd%7D%20docs/odd/thing.html#odd::thing::get[`odd&colon;&colon;thing&colon;&colon;get`] and xref:../%7Bodd%7D%20docs/odd/q%22uote%3Cb%3E.html[`odd&colon;&colon;thing&colon;&colon;quote`], whose locations need escaping&period;
+
+[#top]
+== top
+
+A page at the top of the output&period;
+
+=== Synopsis
+
+Declared in `&lt;locations&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+struct top;
+----
+
+=== Description
+
+It refers to xref:../other/html/other/socket.html[`other&colon;&colon;socket`], link:/libs/geom/classgeom_1_1circle.html[`geom&colon;&colon;circle`] and https://ns.example/docs/ns/response_factory.html[`ns&colon;&colon;response&lowbar;factory`]&period;
+
+
+[.small]#Created with https://www.mrdocs.com[MrDocs]#

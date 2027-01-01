@@ -18,7 +18,7 @@ area(double r);
 
 === Description
 
-The result is what link:https://geom.example/docs/geom/circle/area.html[`geom&colon;&colon;circle&colon;&colon;area`] reports for a link:https://geom.example/docs/geom/circle.html[`geom&colon;&colon;circle`] of that radius&period;
+The result is what https://geom.example/docs/geom/circle/area.html[`geom&colon;&colon;circle&colon;&colon;area`] reports for a https://geom.example/docs/geom/circle.html[`geom&colon;&colon;circle`] of that radius&period;
 
 
 [.small]#Created with https://www.mrdocs.com[MrDocs]#

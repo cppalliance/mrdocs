@@ -1,0 +1,7 @@
+generator: [html, adoc]
+# A specialization that a tagfile documents goes before the primary template
+# of the project.
+exclude-symbols:
+  - 'ext::**'
+input-tagfiles:
+  specialization-over-primary.tag.xml: https://ext.example/

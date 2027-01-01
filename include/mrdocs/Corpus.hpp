@@ -18,11 +18,11 @@
 #include <mrdocs/Platform.hpp>
 #include <mrdocs/ADT/Optional.hpp>
 #include <mrdocs/ADT/Polymorphic.hpp>
-#include <mrdocs/ADT/UnorderedStringMap.hpp>
 #include <mrdocs/Config.hpp>
 #include <mrdocs/detail/Corpus/SymbolSet.hpp>
 #include <mrdocs/detail/Corpus/UndocumentedSymbol.hpp>
-#include <mrdocs/detail/TagfileIndex.hpp>
+#include <mrdocs/detail/Corpus/NameIndex.hpp>
+#include <mrdocs/detail/Corpus/TagfileIndex.hpp>
 #include <mrdocs/Dom.hpp>
 #include <mrdocs/Metadata.hpp>
 #include <mrdocs/Support/Error/Error.hpp>
@@ -30,10 +30,13 @@
 #include <algorithm>
 #include <concepts>
 #include <functional>
-#include <map>
+#include <memory>
+#include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <type_traits>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -42,10 +45,6 @@ namespace mrdocs {
 struct CorpusTestAccess;
 
 namespace detail {
-/// A parsed symbol reference (see mrdocs/detail/ParseRef.hpp).
-struct ParsedRef;
-/// A component of a parsed symbol reference.
-struct ParsedRefComponent;
 /// The compilation database that drives the extraction.
 class MrDocsCompilationDatabase;
 } // detail
@@ -70,8 +69,16 @@ class MRDOCS_DECL
     // A symbol can be found in the set by the symbol itself or by its SymbolID.
     detail::SymbolSet symbols_;
 
-    // Lookup cache: context Symbol ID -> (name -> Symbol).
-    std::map<SymbolID, UnorderedStringMap<Symbol const*>> lookupCache_;
+    // An index of every symbol the tagfiles list, so that a lookup can step
+    // into them from a symbol of the corpus. With `struct d : lib::tb {}`,
+    // `resolve` finds `d::t` in the entry of `lib::tb`; `lookup` never does.
+    detail::tagfile::TagfileIndex tagfileIndex_;
+
+    // The index of names over the symbols of the corpus: the members of
+    // every scope by name. `insert` adds each symbol to it and `extract`
+    // removes it, from the first symbol on, so a lookup never walks the
+    // members of a scope and never reads a stale table.
+    detail::NameIndex nameIndex_;
 
     // Undocumented symbols.
     // We can potentially emit warnings for these symbols, but
@@ -79,13 +86,12 @@ class MRDOCS_DECL
     // justifies the lack of documentation.
     detail::UndocumentedSymbolSet undocumented_;
 
-    // Symbols documented elsewhere, read from the configured tagfiles.
-    detail::TagfileIndex externalSymbols_;
-
     friend class BaseMembersFinalizer;
     friend class HiddenFriendsFinalizer;
     friend class DocCommentFinalizer;
     friend class DerivedFinalizer;
+    /// Writes the corpus as a tagfile, reading its symbols directly.
+    friend class TagfileWriter;
     /// Builds a corpus from a compilation database the tests write.
     friend struct CorpusTestAccess;
 
@@ -98,6 +104,106 @@ public:
         @seebelow
     */
     class iterator;
+
+    /** The result of resolving a name: the symbol of the corpus, the page of a tagfile, or both.
+
+        `symbol()` and `tagfileURL()` do not say where a link goes: a
+        generator may write no page for a symbol, and only it knows. The
+        result must not outlive the corpus, nor be used after the corpus
+        moves.
+
+        # Example
+        For a corpus that holds `geom::point` as a dependency, and a tagfile
+        that lists it under `https://geom.example/`:
+
+        @code{.cpp}
+        Corpus::Resolved const point = corpus.resolve("geom::point").value();
+        Optional<Symbol const&> const symbol = point.symbol();
+        bool const listed = point.fromTagfile();
+        Optional<std::string> const url = point.tagfileURL();
+        assert(symbol);
+        assert(listed);
+        assert(url == "https://geom.example/point.html");
+        @endcode
+    */
+    class MRDOCS_DECL Resolved
+    {
+        friend class Corpus;
+
+        // The corpus the name was resolved in, which the URL is read from
+        Corpus const* corpus_ = nullptr;
+
+        // The symbol of the corpus the name names, or null, as for a name only a
+        // tagfile lists. For a specialization only a tagfile documents, it is the
+        // primary template.
+        Symbol const* symbol_ = nullptr;
+
+        // The entry of a tagfile the name names, set when the name is only in a
+        // tagfile, names a dependency a tagfile lists, or is a specialization
+        // only a tagfile documents. It stays empty for other symbols.
+        Optional<detail::tagfile::EntryIndex> entry_;
+
+        // Whether `entry_` is of a specialization that the corpus does not
+        // hold, so that `symbol_` is its primary template
+        bool namesTagfileSpecialization_ = false;
+
+    public:
+        /** Return the symbol of the corpus the name names, or nothing.
+
+            A name that only the tagfiles document, and that the corpus
+            does not hold even as a dependency, has no symbol.
+
+            @return The symbol of the corpus the name names, or nothing.
+        */
+        Optional<Symbol const&>
+        symbol() const noexcept
+        {
+            MRDOCS_CHECK_OR(symbol_, {});
+            return *symbol_;
+        }
+
+        /** Return true when the name is a specialization that only a tagfile documents.
+
+            `symbol()` is then the primary template, and `tagfileURL()` says more
+            about the name than the page of that template.
+
+            @return Whether only a tagfile documents the specialization.
+        */
+        bool
+        namesTagfileSpecialization() const noexcept
+        {
+            return namesTagfileSpecialization_;
+        }
+
+        /** Return true when a tagfile lists the name and the project does not declare it.
+
+            It is true as well for a specialization only a tagfile documents. No
+            generator writes a page for such a name, so the tagfile page is the
+            link. It is false for an implementation-defined symbol, which the
+            project hides.
+
+            @return Whether the link of the name is the page of a tagfile.
+        */
+        bool
+        fromTagfile() const noexcept
+        {
+            return entry_.has_value();
+        }
+
+        /** Return the URL of the page where a tagfile documents the name, or nothing.
+
+            A regular symbol has a URL too when a tagfile lists it. An
+            implementation-defined symbol has none, and neither has an entry with
+            an empty anchor file.
+
+            @return The URL of the page of the tagfile, or nothing.
+        */
+        Optional<std::string>
+        tagfileURL() const;
+
+    private:
+        Resolved() noexcept = default;
+    };
 
     /** Options to visit the members of a Symbol.
     */
@@ -115,10 +221,10 @@ public:
         bool templateArguments = false;
     };
 
-    // A corpus moves but is not copied: its lookup cache points at the
+    // A corpus moves but is not copied: its name index points at the
     // symbols the corpus owns, so a copy would point into the original. A
-    // move keeps the address of every symbol but the global namespace, which
-    // no cache entry names.
+    // move keeps the address of every symbol but the global namespace. No
+    // scope lists that one, so the index has no pointer to it.
     Corpus(Corpus const&) = delete;
     Corpus(Corpus&&) = default;
     Corpus& operator=(Corpus const&) = delete;
@@ -233,20 +339,55 @@ public:
         return Optional<T const&>(static_cast<T const&>(*I));
     }
 
+    /** Return the template a class with template arguments comes from.
+
+        The arguments pick the explicit specialization, the most specialized
+        partial specialization that matches, or the primary template.
+        Candidates the corpus holds only as dependencies are not considered.
+
+        # Example
+        @code{.cpp}
+        template<class T, class U> struct pair { void swap(); };
+        template<class T> struct pair<T, int> { void swap(); };
+        struct user { friend void pair<char, int>::swap(); };
+        @endcode
+        The instantiation `pair<char, int>` comes from `pair<T, int>`, and
+        `pair<char, long>` from the primary template.
+
+        @param instantiation The class with template arguments.
+        @return The template or specialization the arguments select. It is
+        empty when the symbol is not a class with template arguments, when it
+        sits inside a specialization, and when no template of the corpus can
+        be told to be the one.
+    */
+    Optional<Symbol const&>
+    getTemplate(Symbol const& instantiation) const;
+
     /** Return the Symbol for the matching string in a given context.
+
+        The name is looked up in `context`, then in each scope around it. Among
+        overloads, the parameters written in the name pick one; of equal
+        matches, the first in member order wins.
+
+        # Example
+        In a namespace `A`, `B::C` finds `A::B::C`.
+
+        @note A name only a tagfile documents has no Symbol, so this function
+        fails for it. @ref resolve(SymbolID const&, std::string_view) const
+        returns the tagfile entry.
 
         @param context The context to look up the symbol in.
         @param name The name of the symbol to look up.
-        @return The matching Symbol, or an error if not found. If multiple
-            symbols match, one is returned arbitrarily.
+        @return The matching Symbol, or an Error when nothing has the name,
+        the name cannot be parsed, the context is not in the corpus, or only
+        a tagfile documents the name.
     */
     Expected<Symbol const&>
     lookup(SymbolID const& context, std::string_view name) const;
 
     /** Return the Symbol for the matching string in the global context.
 
-        @param name The name of the symbol to look up.
-        @return The matching Symbol, or an error if not found.
+        @copydetails lookup(SymbolID const&, std::string_view) const
     */
     Expected<Symbol const&>
     lookup(std::string_view name) const
@@ -254,27 +395,55 @@ public:
         return lookup(SymbolID::global, name);
     }
 
-    /// @copydoc lookup(SymbolID const&, std::string_view) const
+    /** Resolve a name to a symbol of the corpus or a page of a tagfile.
 
-    Expected<Symbol const&>
-    lookup(SymbolID const& context, std::string_view name);
+        The name is read from the scope of `context`, then from each scope
+        around it. A name can go from the corpus into a tagfile, never back. A
+        regular or see-below symbol wins over a tagfile entry with its name; a
+        dependency or implementation-defined symbol does not hide it. Safe to
+        call from several threads.
 
-    /** Return where a name this corpus does not hold is documented.
+        # Example
+        With a corpus that holds `geom` as a dependency, and a tagfile of
+        `geom` that lists `geom::polygon` and its member `area`:
 
-        The name, without any template arguments or parameter list, is
-        looked up qualified by each scope enclosing the context, innermost
-        first, and finally on its own. A name written with a leading `::`
-        is looked up only as written.
+        @code{.cpp}
+        Symbol const& proj = corpus.lookup("proj").value();
+        Corpus::Resolved const area =
+            corpus.resolve(proj.id, "geom::polygon::area").value();
+        bool const listed = area.fromTagfile();
+        Optional<std::string> const url = area.tagfileURL();
+        assert(listed);
+        assert(url == "https://geom.example/polygon.html#area");
+        @endcode
 
-        @param context The context the name is written in.
-        @param name The name of the symbol to look up.
-        @return The tagfile's configured location joined with the page,
-            which is a URL or a path, as described for
-            `doc::ReferenceInline::href`, or an error if no tagfile
-            documents the name.
+        @param context The symbol the name is written in.
+        @param name The name to look up.
+        @return What the name resolves to, otherwise an Error.
     */
-    Expected<std::string>
-    externalUrl(SymbolID const& context, std::string_view name) const;
+    Expected<Resolved>
+    resolve(SymbolID const& context, std::string_view name) const;
+
+    /** Resolve a name from the global namespace.
+
+        A name that only holds inside a scope of the corpus is not found from
+        here.
+
+        # Example
+        @code{.cpp}
+        Corpus::Resolved const point = corpus.resolve("geom::point").value();
+        Optional<std::string> const url = point.tagfileURL();
+        assert(url == "https://geom.example/point.html");
+        @endcode
+
+        @param name The name to look up.
+        @return What the name resolves to, otherwise an Error.
+    */
+    Expected<Resolved>
+    resolve(std::string_view name) const
+    {
+        return resolve(SymbolID::global, name);
+    }
 
     /** Return true if a Symbol with the specified symbol ID exists.
     */
@@ -434,7 +603,30 @@ public:
     void
     finalize(Config const& config, report::Reporter& reporter);
 
-    /** Add a copy of a symbol to the corpus.
+    /** Return the URL for the specified symbol in a tagfile.
+
+        The tagfiles are the `input-tagfiles` of the configuration. It takes a
+        symbol rather than a written name because the source may spell the name
+        another way, as with a namespace alias. A regular symbol has a URL too when a tagfile lists it, so a
+        generator asks only for a symbol it writes no page for.
+
+        # Example
+        With `void f(other_lib::thing);`, `other_lib` excluded, and a tagfile
+        that lists `other_lib::thing`:
+
+        @code{.cpp}
+        Optional<std::string> const url = corpus.tagfileURL(thing);
+        assert(url == "https://other_lib.example/thing.html");
+        @endcode
+
+        @param symbol The symbol.
+        @return The URL of the tagfile page that documents the symbol, or
+        nothing when no tagfile lists it or its entry has no anchor file.
+    */
+    Optional<std::string>
+    tagfileURL(Symbol const& symbol) const;
+
+    /** Add a copy of a symbol to the corpus and to its name index.
 
         A lookup finds the symbol by name only when a scope lists it as a
         member: adding it to its parent is the caller's job. An insertion may
@@ -447,7 +639,7 @@ public:
     bool
     insert(Polymorphic<Symbol> const& symbol);
 
-    /** Move a symbol into the corpus.
+    /** Move a symbol into the corpus and its name index.
 
         The rules of the copying overload apply. A rejected @p symbol is left as
         it was.
@@ -524,7 +716,7 @@ public:
         return insert(Polymorphic<Symbol>(std::in_place_type<T>, *symbol));
     }
 
-    /** Take a symbol out of the corpus and return it.
+    /** Take a symbol out of the corpus and its name index, and return it.
 
         The ID stays in the members of the parent. An extraction invalidates
         iterators to the symbol, so a walk collects the IDs first.
@@ -558,7 +750,7 @@ public:
             std::in_place_type<T>, std::move(static_cast<T&>(*held)));
     }
 
-    /** Remove every symbol from the corpus.
+    /** Remove every symbol from the corpus and its name index.
 
         The global namespace stays, without its members, using directives and
         documentation, which can name symbols that are gone. @ref empty is
@@ -567,7 +759,7 @@ public:
     void
     clear();
 
-    /** Change one symbol of the corpus with a function.
+    /** Change one symbol of the corpus, and its entry in the name index, with a function.
 
         The symbols are const in the table, so this is the way to change one:
         it is taken out, changed and put back, at the same address. While @p f
@@ -598,9 +790,9 @@ public:
     modify(SymbolID const& id, F&& f);
 
 private:
-    // Make an empty corpus: a global namespace with no members. Only `build`
-    // starts from it.
-    Corpus() = default;
+    // Make an empty corpus: a global namespace with no members, which the
+    // name index holds from the start. Only `build` starts from it.
+    Corpus();
 
     /*  Build a corpus from a configuration and a compilation database.
 
@@ -612,58 +804,10 @@ private:
         detail::MrDocsCompilationDatabase const& compilations,
         report::Reporter& reporter);
 
-    // Forget the results of earlier name lookups. Every change of the
-    // symbols calls it.
-    void
-    invalidateLookupCache() noexcept;
-
-    // Change the global namespace. Return false, and keep its ID, when `f`
-    // gives it another one.
+    // Change the global namespace and its entry in the name index. Return
+    // false, and keep its ID, when `f` gives it another one.
     bool
     modifyGlobalNamespace(std::function<void(NamespaceSymbol&)> const& f);
-
-    template <class Self>
-    static
-    Expected<Symbol const&>
-    lookupImpl(
-        Self&& self,
-        SymbolID const& contextId,
-        std::string_view name);
-
-    template <class Self>
-    static Symbol const*
-    lookupImpl(
-        Self&& self,
-        SymbolID const& context,
-        detail::ParsedRef const& ref,
-        std::string_view name,
-        bool cache);
-
-    Symbol const*
-    lookupImpl(
-        SymbolID const& contextId,
-        detail::ParsedRefComponent const& component,
-        detail::ParsedRef const& ref,
-        bool checkParameters) const;
-
-    std::pair<Symbol const*, bool>
-    lookupCacheGet(
-        SymbolID const& context,
-        std::string_view name) const;
-
-    void
-    lookupCacheSet(
-        SymbolID const& context,
-        std::string_view name,
-        Symbol const* info);
-
-    void
-    lookupCacheSet(
-        SymbolID const&,
-        std::string_view, Symbol const*) const
-    {
-        // no-op when const
-    }
 };
 
 /** Convert a corpus to a DOM object with writable symbols, as transforms get it.
@@ -694,8 +838,8 @@ private:
     These keys are read-only, and a script can add others to the object.
 
     # Changes to the corpus
-    A write to a symbol object calls @ref Corpus::modify, so a lookup finds
-    a new `name` at once. A write of `id` moves the symbol to the new ID, and
+    A write to a symbol object calls @ref Corpus::modify, so a new `name` is in
+    the name index at once. A write of `id` moves the symbol to the new ID, and
     the object follows it. Every field of the object of a deleted symbol
     is `undefined`, also when a script adds a symbol with the same ID.
     Neither `add` nor `delete` changes the members of the parent.
@@ -732,8 +876,7 @@ private:
     After the last transform the object is no longer valid. Every use of it, of a
     function of it or of the object of a symbol is an error from then on, which
     says to use the `ctx` of the current callback. Each generator receives a
-    read-only `ctx.corpus` of its own, which is valid until the generator
-    returns.
+    `ctx.corpus` of its own, which is valid until the generator returns.
 
     @param corpusObject The value that receives the object. It is a new object
     each time.

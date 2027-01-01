@@ -60,7 +60,6 @@ struct MRDOCS_VISIBLE TypedefSymbol final
         : SymbolCommonBase(ID)
     {
     }
-
 };
 
 MRDOCS_DESCRIBE_STRUCT(

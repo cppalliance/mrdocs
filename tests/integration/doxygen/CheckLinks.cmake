@@ -7,10 +7,11 @@
 #
 # Official repository: https://github.com/cppalliance/mrdocs
 
-# Running a tool and checking the links of a page. Include it, then call the functions.
+# What the two round trips share: running a tool and checking the links of a
+# page. Include it, then call the functions.
 
-# The location of the library. Doxygen is told this location with the tagfile,
-# so each link it writes to the library starts with it.
+# The location both tools link under. The tool that reads the tagfile is
+# told this location, so each link it writes starts with it.
 set(LIBRARY_LOCATION "https://lib.example/")
 
 # Run a command and stop the script with its output when it does not exit with
@@ -32,7 +33,7 @@ endfunction()
 # The links of a page that go to the library, as `href|text` items. The text
 # is the one of the reference without its spaces, so `lib::box< int >` and
 # `lib::box<int>` are the same reference. Doxygen puts the reference in an
-# anchor of the class `elRef`.
+# anchor of the class `elRef`, and MrDocs wraps it in `code`.
 #
 #   page_links(<html file> <out variable>)
 function(page_links page out)
@@ -40,13 +41,13 @@ function(page_links page out)
     # A `;` would split the list
     string(REPLACE ";" "" html "${html}")
     string(REGEX MATCHALL
-        "<a [^>]*href=\"${LIBRARY_LOCATION}[^\"]*\"[^>]*>[^<]*</a>"
+        "<a [^>]*href=\"${LIBRARY_LOCATION}[^\"]*\"[^>]*>(<code>)?[^<]*(</code>)?</a>"
         anchors "${html}")
     set(links)
     foreach (anchor IN LISTS anchors)
         string(REGEX REPLACE
-            "^<a [^>]*href=\"([^\"]*)\"[^>]*>([^<]*)</a>$"
-            "\\1|\\2" link "${anchor}")
+            "^<a [^>]*href=\"([^\"]*)\"[^>]*>(<code>)?([^<]*)(</code>)?</a>$"
+            "\\1|\\3" link "${anchor}")
         string(REPLACE "&lt" "<" link "${link}")
         string(REPLACE "&gt" ">" link "${link}")
         string(REPLACE " " "" link "${link}")

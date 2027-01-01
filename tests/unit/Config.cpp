@@ -220,6 +220,10 @@ struct ConfigTest
         BOOST_TEST(dirs.mrdocsRoot == files::getParentDir(exe, 2));
     }
 
+    /*  The deprecated `tagfile` key of a configuration file still sets `output-tagfile`.
+
+        The path the user asked for is not dropped.
+    */
     void
     testDeprecatedTagfileFromFile()
     {
@@ -230,6 +234,9 @@ struct ConfigTest
         BOOST_TEST(c.outputTagfile == "custom.tag.xml");
     }
 
+    /*  The deprecated `--tagfile` command-line option still sets
+        `output-tagfile`.
+    */
     void
     testDeprecatedTagfileFromCommandLine()
     {
@@ -241,7 +248,9 @@ struct ConfigTest
         BOOST_TEST(c.outputTagfile == "custom.tag.xml");
     }
 
-    // Each entry is split at its first `=`, so a URL may hold more.
+    /*  Each `--input-tagfiles` argument gives one entry of `inputTagfiles`,
+        split at its first `=`, so the value keeps any later `=` of a URL.
+    */
     void
     testInputTagfilesFromCommandLine()
     {
@@ -254,10 +263,8 @@ struct ConfigTest
         Expected<void> const result = Config::load(c, "", argv);
         BOOST_TEST(result.has_value());
         BOOST_TEST(c.inputTagfiles.size() == 2);
-        BOOST_TEST(c.inputTagfiles.at("a.tag.xml") ==
-            "https://a.example/docs/");
-        BOOST_TEST(c.inputTagfiles.at("C:/b.tag") ==
-            "https://b.example/?v=1");
+        BOOST_TEST(c.inputTagfiles.at("a.tag.xml") == "https://a.example/docs/");
+        BOOST_TEST(c.inputTagfiles.at("C:/b.tag") == "https://b.example/?v=1");
     }
 
     void

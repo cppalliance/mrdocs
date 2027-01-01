@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<tagfile>
+  <compound kind="struct">
+    <name>lib::s</name>
+    <filename>s.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>f</name>
+      <anchorfile>s.html</anchorfile>
+      <anchor>fc</anchor>
+      <arglist>(int) const</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>ext::tr</name>
+    <filename>tr.html</filename>
+    <templarg>class T</templarg>
+  </compound>
+  <compound kind="struct">
+    <name>ext::tr&lt; widget &gt;</name>
+    <filename>tr-widget.html</filename>
+  </compound>
+</tagfile>

@@ -1,0 +1,32 @@
+[#other-use]
+= xref:other.adoc[other]::use
+:relfileprefix: ../
+:mrdocs:
+
+Takes the type of the project&period;
+
+== Synopsis
+
+Declared in `&lt;rooted&hyphen;location&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+void
+use(xref:other/mine.adoc[mine]);
+----
+
+== Description
+
+It refers to xref:other/mine.adoc[`other&colon;&colon;mine`] and to link:/other/other/socket.html[`other&colon;&colon;socket`]&period;
+
+== Exceptions
+
+[cols="1,4"]
+|===
+| Name| Thrown on
+| link:/other/other/socket_error.html[`other&colon;&colon;socket&lowbar;error`]
+| When link:/other/other/socket/close.html[`other&colon;&colon;socket&colon;&colon;close`] fails&period;
+|===
+
+
+[.small]#Created with https://www.mrdocs.com[MrDocs]#

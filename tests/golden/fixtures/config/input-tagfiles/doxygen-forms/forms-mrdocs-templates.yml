@@ -1,0 +1,13 @@
+generator: xml
+# The round trip of forms-mrdocs.yml for the templates whose parameters are
+# declared with a type-constraint or with typename: the tagfile MrDocs writes
+# is read back, from the file the output-tagfile fixture generates, with no
+# copy. The library is excluded from the corpus, so the references find it only
+# in the tagfile.
+exclude-symbols:
+  - 'lib::**'
+input-tagfiles:
+  ../../output-tagfile/output-tagfile-forms.multipage/html/reference.tag.xml: https://forms.example/docs/
+warn-broken-ref: true
+# The member only the partial specialization has stays plain text and warns.
+warn-as-error: false

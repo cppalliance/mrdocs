@@ -15,6 +15,7 @@
 #include <mrdocs/Metadata/Name/IdentifierName.hpp>
 #include <mrdocs/Metadata/Name/SpecializationName.hpp>
 #include <mrdocs/Metadata/Type.hpp>
+#include <mrdocs/Support/Container/Algorithm.hpp>
 #include <mrdocs/Support/Reporter.hpp>
 #include <algorithm>
 #include <format>
@@ -24,27 +25,18 @@ namespace mrdocs {
 
 namespace {
 
-// A symbol has a page of its own only when it is Regular or SeeBelow. A
-// Dependency or ImplementationDefined symbol is never rendered, so a
-// reference to it would dangle.
-bool
-hasPage(ExtractionMode const M)
-{
-    return M == ExtractionMode::Regular ||
-        M == ExtractionMode::SeeBelow;
-}
-
 bool
 shouldCopy(
     ConfigSchema::BaseMemberInheritance const inherit,
     Symbol const& M)
 {
-    // A hidden friend is copied only when it has no page to link to: a
-    // Dependency or ImplementationDefined symbol is never rendered. A SeeBelow
-    // friend has a page, so it is referenced rather than duplicated.
+    // A hidden friend is copied only when it is a dependency or
+    // implementation-defined, so that no page of the project shows it. A
+    // see-below friend has a page, so it is referenced rather than
+    // duplicated.
     if (inherit == ConfigSchema::BaseMemberInheritance::CopyDependencies)
     {
-        return !hasPage(M.Extraction);
+        return !mightGenerate(M);
     }
     return inherit == ConfigSchema::BaseMemberInheritance::CopyAll;
 }
@@ -124,24 +116,20 @@ namesRecord(Type const& type, SymbolID id)
     return found;
 }
 
-/** Rewrite a type tree in place, replacing every `NamedType` that names the
-    base `from` with one that names `to`.
+/** Rewrite a type tree, replacing every `NamedType` that names the base `from` with one that names `to`.
 
-    A bare identifier naming `from` is always substituted. A specialization of
-    `from` (e.g. `crtp_base<derived>`) is substituted only when the primary
-    template has no page of its own: a rendered specialization links to its
-    primary template's page, so a documented base keeps its clickable operand.
-    `hasPage` answers that question from the corpus and is provided by
-    `BaseMembersFinalizer`.
+    A specialization of `from`, as `crtp_base<derived>`, is replaced only
+    when the primary template is a dependency or implementation-defined: a
+    regular one keeps its link, which `keepsLink` answers for a symbol ID.
 */
-template <class HasPage>
+template <class KeepsLink>
 void
 replaceNamedType(
     Type& type,
     SymbolID from,
     SymbolID to,
     std::string_view toIdentifier,
-    HasPage const& hasPage)
+    KeepsLink const& keepsLink)
 {
     forEachNamedType(type, [&](NamedType& named)
     {
@@ -158,7 +146,7 @@ replaceNamedType(
             // extracted.
             if ((named.Name->id == from ||
                  spec.specializationID == from) &&
-                !hasPage(named.Name->id))
+                !keepsLink(named.Name->id))
             {
                 substitute = true;
             }
@@ -184,24 +172,22 @@ inheritHiddenFriends(
     AccessKind const A,
     SourceInfo const& baseLoc)
 {
-    // Whether a referenced id names a symbol with a page of its own. Used to
+    // Whether a referenced id names a regular or see-below symbol. Used to
     // decide if a copied friend's operand must be collapsed to the derived
     // type: an operand naming an implementation-defined (or dependency) base
-    // has no page to link to, so rendering it would produce a placeholder.
-    auto const hasPageId = [&](SymbolID const id) -> bool
+    // would be rendered as a placeholder.
+    auto const keepsLink = [&](SymbolID const id) -> bool
     {
         Optional<Symbol const&> s = corpus_.get(id);
-        return s && hasPage(s->Extraction);
+        return s &&
+            mightGenerate(*s);
     };
 
-    // Handle one hidden friend. `substId` is the base id a copied
-    // signature substitutes: the base as written in the base-specifier
-    // for a friend the base itself declares, or the id the base already
-    // substituted for a friend it inherited. `declaringId` is the class
-    // that declares the friend, as written: the primary template for an
-    // implicit specialization, which has no page and must not be named.
-    // Every surfaced friend is recorded in inheritedHiddenFriends_ so a
-    // class derived from this one surfaces it transitively.
+    // Handle one hidden friend. `substId` is the base id a copied signature
+    // substitutes: as written in the base-specifier, or as already substituted
+    // for an inherited friend. `declaringId` is the declaring class as written,
+    // the primary template for an implicit specialization. Each surfaced friend
+    // is recorded in inheritedHiddenFriends_, for classes derived from this one.
     auto const process = [&](
         FunctionSymbol const& friendFn,
         SymbolID const& substId,
@@ -228,15 +214,14 @@ inheritHiddenFriends(
             }
         }
 
-        // The record keeps an inherited entry even when it has no page of
-        // its own (an intermediate implementation-defined or dependency
-        // base), so a further derived class surfaces the friend
-        // transitively; but a record without a page emits no copy and adds
-        // no reference itself.
-        bool const emit = hasPage(I.Extraction);
+        // The record keeps an inherited entry even when it is extracted as
+        // implementation-defined or as a dependency (an intermediate base),
+        // so a further derived class surfaces the friend transitively; but
+        // such a record emits no copy and adds no reference itself.
+        bool const emit = mightGenerate(I);
         bool copy = shouldCopy(config_.inheritHiddenFriends, friendFn);
 
-        // When a copy is wanted and the derived class has a page, build it
+        // When a copy is wanted and the derived class is regular, build it
         // first: its substituted signature decides whether the copy is kept
         // or the original is referenced instead.
         Polymorphic<Symbol> copySym = nullOf<Polymorphic<Symbol>>();
@@ -272,8 +257,7 @@ inheritHiddenFriends(
             {
                 copySym->Loc = baseLoc;
             }
-            if (copySym->Extraction == ExtractionMode::Dependency ||
-                copySym->Extraction == ExtractionMode::ImplementationDefined)
+            if (!mightGenerate(*copySym))
             {
                 copySym->Extraction = I.Extraction;
             }
@@ -290,7 +274,7 @@ inheritHiddenFriends(
                 // the call never yields.
                 for (Param& param : copyFn->Params)
                 {
-                    replaceNamedType(*param.Type, from, I.id, I.Name, hasPageId);
+                    replaceNamedType(*param.Type, from, I.id, I.Name, keepsLink);
                 }
             };
             // Match the operand against the id the base substituted
@@ -305,11 +289,12 @@ inheritHiddenFriends(
                 substituteCopy(fromId);
             }
 
-            // A documented original whose signature the substitution left
+            // A regular or see-below original whose signature the substitution left
             // unchanged already names the derived class: a CRTP friend
             // instantiated for it. A copy would be a second page for the
             // same function, so the original is referenced instead.
-            if (hasPage(friendFn.Extraction) && sameSignature(friendFn, *copyFn))
+            if (mightGenerate(friendFn) &&
+                sameSignature(friendFn, *copyFn))
             {
                 copy = false;
             }
@@ -317,10 +302,10 @@ inheritHiddenFriends(
 
         if (!copy)
         {
-            // Reference the original from the derived class. A symbol
-            // without a page of its own cannot be linked, so it is
-            // skipped.
-            if (!hasPage(friendFn.Extraction))
+            // Reference the original from the derived class. A dependency
+            // or an implementation-defined symbol cannot be linked, so it
+            // is skipped.
+            if (!mightGenerate(friendFn))
             {
                 return;
             }
@@ -506,7 +491,7 @@ operator()(RecordSymbol const& I)
     // The base graph is walked for every record, not just regular ones: a
     // derived class can name a filtered-out (implementation-defined or
     // dependency) intermediate base, and hidden friends inherited through
-    // it still belong on the derived page. A record without a page emits
+    // it still belong on the derived page. A dependency or implementation-defined record emits
     // nothing itself but records what a further derived class surfaces.
     for (BaseInfo const& baseI: I.Bases)
     {

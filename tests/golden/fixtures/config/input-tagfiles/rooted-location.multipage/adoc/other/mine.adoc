@@ -1,0 +1,27 @@
+[#other-mine]
+= xref:other.adoc[other]::mine
+:relfileprefix: ../
+:mrdocs:
+
+A type of the project&period;
+
+== Synopsis
+
+Declared in `&lt;rooted&hyphen;location&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+struct mine;
+----
+
+== Non-Member Functions
+
+[cols="1,4"]
+|===
+| Name| Description
+| xref:other/use.adoc[`use`]
+| Takes the type of the project&period;
+|===
+
+
+[.small]#Created with https://www.mrdocs.com[MrDocs]#

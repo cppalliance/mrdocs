@@ -127,15 +127,16 @@ struct CorpusObjectTest
     /*  A write to a symbol object changes the symbol in the corpus through `Corpus::modify`.
 
         A write of the name, of a nested field (`doc.brief`) and of the ID
-        reaches the symbol the corpus holds, and a lookup follows a rename. A
-        copy of the symbol hashes and compares the same before and after a
-        change of its name, doc and members, since the set keys it by ID. A
-        write of the ID of another symbol fails with an error naming both IDs,
-        and a write of the all-zero ID, or of an ID too long for one, fails
-        with an error naming it; both leave the symbol under its ID. A write
-        of a free ID moves the symbol, the object follows it, `values` gives
-        the new ID, and an object of the symbol taken before the write reaches
-        nothing.
+        reaches the symbol the corpus holds, and the name index follows a
+        rename. A copy of the symbol hashes and compares the same before
+        and after a change of its name, doc and members, since the set
+        keys it by ID. A write of the ID of another symbol fails with an
+        error naming both IDs, and a write of the all-zero ID, or of an ID
+        too long for one, fails with an error naming it; both leave the
+        symbol under its ID. A write of
+        a free ID moves the symbol, the object follows it, `values` gives
+        the new ID, and an object of the symbol taken before the write
+        reaches nothing.
 
         A symbol object holds the corpus, the ID and the path of a field,
         never a pointer into the corpus.
@@ -168,7 +169,7 @@ struct CorpusObjectTest
         MRDOCS_CHECK_OR(widgetValue.isObject());
         dom::Object widget = widgetValue.getObject();
 
-        // A rename lands in the corpus, and a lookup sees it
+        // A rename lands in the corpus and in its name index
         widget.set("name", "renamed");
         BOOST_TEST(&*corpus.get(widgetId) == widgetAddress);
         BOOST_TEST(widgetAddress->Name == "renamed");
@@ -262,7 +263,7 @@ struct CorpusObjectTest
         leaves the global namespace, which is not one of the symbols.
 
         The operations go through `Corpus::insert` and `Corpus::extract`,
-        and a lookup has to follow them.
+        and the name index has to follow them.
     */
     void
     testSetOperations()

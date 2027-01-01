@@ -1,0 +1,37 @@
+[#index]
+= Global namespace
+:mrdocs:
+
+== Namespaces
+
+[cols="1"]
+|===
+| Name
+| xref:other.adoc[`other`] 
+|===
+
+
+== xref:other.adoc[other] namespace
+
+=== Types
+
+[cols="1,4"]
+|===
+| Name| Description
+| xref:other/mine.adoc[`mine`] 
+| A type of the project&period;
+|===
+
+
+=== Functions
+
+[cols="1,4"]
+|===
+| Name| Description
+| xref:other/use.adoc[`use`] 
+| Takes the type of the project&period;
+|===
+
+
+
+[.small]#Created with https://www.mrdocs.com[MrDocs]#

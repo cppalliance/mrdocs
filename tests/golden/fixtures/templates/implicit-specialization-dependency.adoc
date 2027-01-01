@@ -302,7 +302,7 @@ Declared in `&lt;implicit&hyphen;specialization&hyphen;dependency&period;cpp&gt;
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
 void
-use(link:#Manager-06[Manager&lt;Module&gt;::Invalidator]& Inv);
+use(link:#Manager-06-Invalidator[Manager&lt;Module&gt;::Invalidator]& Inv);
 ----
 
 === Parameters

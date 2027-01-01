@@ -1,0 +1,7 @@
+# A Doxygen tagfile of a library whose explicit specializations take
+# enumerators: `vt<red, 1>` of the unscoped `color` and `st<shade::dark>` of
+# the scoped `shade`. Doxygen lists the enumerators of an unscoped enum in
+# the namespace and those of a scoped enum in the enum, so the argument
+# picks the specialization whether or not it names the unscoped enum.
+input-tagfiles:
+  enumerator-argument.tag.xml: https://lib.example/

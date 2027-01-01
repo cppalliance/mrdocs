@@ -244,7 +244,6 @@ public:
             return; // let the engine count this; don't capture again
         }
 
-
         switch (Info.getID())
         {
         case clang::diag::err_unknown_typename:

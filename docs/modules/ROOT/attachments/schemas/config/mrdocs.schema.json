@@ -334,7 +334,7 @@
         "type": "object"
       },
       "default": {},
-      "description": "An object whose keys are generator ids (for example, `adoc`, `html`, `xml`) and whose values are objects of settings for that generator. These settings typically take precedence over the top-level options for the same generator. A block can set `output` and `multipage`. The generators with templates (`adoc`, `html` and those of addons) write a tagfile, so their blocks can also set `tagfile`, and an empty value turns the tagfile off for that generator alone.",
+      "description": "An object whose keys are generator ids (for example, `adoc`, `html`, `xml`) and whose values are objects of settings for that generator. These settings typically take precedence over the top-level options for the same generator. A block can set `output` and `multipage`. The generators with templates (`adoc`, `html` and those of addons) write a tagfile, so their blocks can also set `output-tagfile`, and an empty value turns the tagfile off for that generator alone.",
       "title": "Per-generator settings keyed by generator id",
       "type": "object"
     },
@@ -452,7 +452,7 @@
         "type": "string"
       },
       "default": {},
-      "description": "Each key is a tagfile path, and its value is the location, a URL or a path, where the documentation that tagfile describes is published. A reference in a doc comment that names no symbol in this corpus, such as `@ref std::vector`, becomes a link into that documentation when one of these tagfiles lists the name. The name is resolved from the scope it is written in outward, as any other reference is. As in Doxygen's `TAGFILES`, a location is a URL, a path from the server root, or a path relative to the output directory. Relative tagfile paths are resolved against the directory of the configuration file. On the command line, each entry is passed as `--input-tagfiles=<path>=<location>`, which may be repeated. Doxygen writes a tagfile for its own output with `GENERATE_TAGFILE`, MrDocs with the `output-tagfile` option.",
+      "description": "Each key is the path of a tagfile. Its value is the base URL of the documentation the tagfile describes: a URL with a scheme, a path that starts with `/` (from the root of the output in HTML, written as given in AsciiDoc), or a path relative to the page that holds the link. A relative key resolves against the directory of the configuration file, and a tagfile that does not exist is an error. A reference to a symbol a tagfile lists links there. When several tagfiles list a name, the one whose path sorts first wins. See External documentation on the inputs page.",
       "title": "Tagfiles of other documentation sets to link against",
       "type": "object"
     },

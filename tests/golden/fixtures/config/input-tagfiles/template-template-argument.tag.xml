@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<tagfile>
+  <compound kind="struct">
+    <name>lib::alloc</name>
+    <filename>alloc.html</filename>
+    <templarg>class T</templarg>
+  </compound>
+  <compound kind="struct">
+    <name>lib::is_spec</name>
+    <filename>is_spec.html</filename>
+    <templarg>class T</templarg>
+    <templarg>template&lt; class &gt; class U</templarg>
+    <class kind="struct">lib::is_spec::yes</class>
+  </compound>
+  <compound kind="struct">
+    <name>lib::is_spec::yes</name>
+    <filename>is_spec-yes.html</filename>
+  </compound>
+  <compound kind="struct">
+    <name>lib::is_spec&lt; U&lt; A &gt;, U &gt;</name>
+    <filename>is_spec-partial.html</filename>
+    <templarg>template&lt; class &gt; class U</templarg>
+    <templarg>class A</templarg>
+    <class kind="struct">lib::is_spec&lt; U&lt; A &gt;, U &gt;::yes</class>
+  </compound>
+  <compound kind="struct">
+    <name>lib::is_spec&lt; U&lt; A &gt;, U &gt;::yes</name>
+    <filename>is_spec-partial-yes.html</filename>
+  </compound>
+</tagfile>

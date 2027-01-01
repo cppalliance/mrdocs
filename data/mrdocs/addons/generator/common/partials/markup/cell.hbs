@@ -30,8 +30,8 @@
 {{~else if (or (eq $meta.type "ParamBlock") (eq $meta.type "TParamBlock"))~}}
 {{#>markup/b}}{{name}}{{/markup/b}}{{#if direction}} [{{direction}}]{{/if}}
 {{~else if (or (eq $meta.type "Name") (contains $meta.bases "Name"))~}}
-{{~#if (@root.mrdocs.corpus.getUrl (@root.mrdocs.corpus.get id))~}}
-{{#>markup/a href=(@root.mrdocs.corpus.getUrl (@root.mrdocs.corpus.get id))}}{{#>markup/code}}{{> type/name-info-text .}}{{/markup/code}}{{/markup/a}}
+{{~#if (@root.mrdocs.corpus.getUrl .)~}}
+{{#>markup/a href=(@root.mrdocs.corpus.getUrl .)}}{{#>markup/code}}{{> type/name-info-text .}}{{/markup/code}}{{/markup/a}}
 {{~else if (@root.mrdocs.corpus.getUrl this)~}}
 {{#>markup/a href=(@root.mrdocs.corpus.getUrl this)}}{{#>markup/code}}{{> type/name-info-text .}}{{/markup/code}}{{/markup/a}}
 {{~else~}}

@@ -1,0 +1,109 @@
+<html lang="en">
+<head>
+<title>Reference</title>
+<meta charset="utf-8">
+</head>
+<body>
+<div>
+<h1>Reference</h1>
+<div class="symbol">
+<div class="header">
+<h2 id="index">Global namespace</h2>
+</div><!-- /header -->
+<h3>Namespaces</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib"><code>lib</code></a> </td></tr>
+</tbody>
+</table>
+
+<h3>Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#fail"><code>fail</code></a> </td><td>A function outside the library.</td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib">lib</h2>
+</div><!-- /header -->
+<h3>Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-raise"><code>raise</code></a> </td><td>Raise an error of the library.</td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-raise"><a href="#lib">lib</a>::raise</h2>
+<div class="brief">
+<p>Raise an error of the library.</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;throws.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+raise(int index);</code></pre>
+</div><!-- /synopsis -->
+<div class="exceptions">
+<h3>Exceptions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Thrown on</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://lib.example/my_error.html"><code>my_error</code></a></td><td>always, written from the scope of the function.</td></tr>
+<tr><td><a href="https://lib.example/my_error.html"><code>lib::my_error</code></a></td><td>always, written in full.</td></tr>
+<tr><td><code>std::out_of_range</code></td><td>when the index is past the end.</td></tr>
+<tr><td><a href="https://lib.example/wrapped_int.html"><code>wrapped&lt;int&gt;</code></a></td><td>when a library call fails, with its template arguments.</td></tr>
+<tr><td><a href="https://lib.example/wrapped.html"><code>wrapped&lt;char&gt;</code></a></td><td>when another call fails, which names the template.</td></tr>
+</tbody>
+</table>
+</div><!-- /exceptions -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="fail">fail</h2>
+<div class="brief">
+<p>A function outside the library.</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;throws.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+fail();</code></pre>
+</div><!-- /synopsis -->
+<div class="exceptions">
+<h3>Exceptions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Thrown on</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="https://lib.example/my_error.html"><code>lib::my_error</code></a></td><td>when it fails.</td></tr>
+<tr><td><code>std::runtime_error</code></td><td>when it cannot continue.</td></tr>
+<tr><td><code>unknown_error</code></td><td>when nothing documents the name.</td></tr>
+</tbody>
+</table>
+</div><!-- /exceptions -->
+</div><!-- /symbol -->
+
+</div>
+<footer class="mrdocs-footer">
+<span>Created with <a href="https://www.mrdocs.com">MrDocs</a></span>
+</footer>
+</body>
+</html>

@@ -1,0 +1,732 @@
+<html lang="en">
+<head>
+<title>Reference</title>
+<meta charset="utf-8">
+</head>
+<body>
+<div>
+<h1>Reference</h1>
+<div class="symbol">
+<div class="header">
+<h2 id="index">Global namespace</h2>
+</div><!-- /header -->
+<h3>Namespaces</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#app"><code>app</code></a> </td></tr>
+<tr><td><a href="#constrained"><code>constrained</code></a> </td></tr>
+<tr><td><a href="#fmtlike"><code>fmtlike</code></a> </td></tr>
+<tr><td><a href="#lib"><code>lib</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="app">app</h2>
+</div><!-- /header -->
+<h3>Types</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#app-point"><code>point</code></a> </td></tr>
+</tbody>
+</table>
+
+<h3>Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#app-constrained_use"><code>constrained_use</code></a> </td><td>A type-constraint on a template parameter of a partial specialization may reject the arguments the pattern fits, so <a href="#constrained-k5-04"><code>constrained::k5&lt;double*&gt;</code></a> and <a href="#constrained-hasher-0b"><code>constrained::hasher&lt;constrained::opt&lt;double&gt;&gt;</code></a> name the primary template, in the reference and in the signature.</td></tr>
+<tr><td><a href="#app-qualified"><code>qualified</code></a> </td><td>The qualifiers of an argument are part of the type.</td></tr>
+<tr><td><a href="#app-use"><code>use</code></a> </td><td>The arguments of a name are looked up from the scope the name is written in.</td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="app-point"><a href="#app">app</a>::point</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-from-scope.cpp&gt;</code></p>
+<pre><code class="source-code cpp">struct point;</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="app-constrained_use"><a href="#app">app</a>::constrained_use</h2>
+<div class="brief">
+<p>A type-constraint on a template parameter of a partial specialization may reject the arguments the pattern fits, so <a href="#constrained-k5-04"><code>constrained::k5&lt;double*&gt;</code></a> and <a href="#constrained-hasher-0b"><code>constrained::hasher&lt;constrained::opt&lt;double&gt;&gt;</code></a> name the primary template, in the reference and in the signature.</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-from-scope.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+constrained_use(
+    <a href="#constrained-k5-04">constrained::k5&lt;double*&gt;</a> a,
+    <a href="#constrained-hasher-0b">constrained::hasher&lt;constrained::opt&lt;double&gt;&gt;</a> b);</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="app-qualified"><a href="#app">app</a>::qualified</h2>
+<div class="brief">
+<p>The qualifiers of an argument are part of the type.</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-from-scope.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+qualified(
+    <a href="#lib-box-04">lib::box&lt;point volatile&gt;</a> v,
+    <a href="#lib-box-04">lib::box&lt;int const*&gt;</a> p,
+    <a href="#lib-box-04">lib::box&lt;int volatile&gt;</a> i,
+    <a href="#lib-box-03">lib::box&lt;int*&gt;</a> q);</code></pre>
+</div><!-- /synopsis -->
+<div class="description">
+<h3>Description</h3>
+<p>A <code>volatile</code> or <code>const</code> pointer is not the type of the explicit specializations <code>lib::box&lt;app::point&gt;</code>, <code>lib::box&lt;int&gt;</code> and <code>lib::box&lt;int*&gt;</code>, so the signature links the primary template.</p>
+</div><!-- /description -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="app-use"><a href="#app">app</a>::use</h2>
+<div class="brief">
+<p>The arguments of a name are looked up from the scope the name is written in.</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-from-scope.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+use(
+    <a href="#lib-box-06">lib::box&lt;point&gt;</a> b,
+    <a href="#fmtlike-formatter-0c">fmtlike::formatter&lt;int&gt;</a> f);</code></pre>
+</div><!-- /synopsis -->
+<div class="description">
+<h3>Description</h3>
+<p><a href="#lib-box-06"><code>lib::box&lt;point&gt;</code></a> is the specialization for <code>app::point</code>, with <a href="#lib-box-06-point_only"><code>lib::box&lt;point&gt;::point_only</code></a>, and not the primary template. The signature links the same one. <a href="#app-point"><code>::app::point</code></a> is a name from the global scope.</p>
+<p><a href="#fmtlike-formatter-0c"><code>fmtlike::formatter&lt;int&gt;</code></a> cannot tell whether the specialization that <code>enable_if</code> selects applies, so it names the primary template, in the reference and in the signature, and does not warn. A member of it is looked up in the primary template, as in <a href="#fmtlike-formatter-0c-primary_only"><code>fmtlike::formatter&lt;int&gt;::primary_only</code></a> and <a href="#fmtlike-formatter-0c-primary_only"><code>fmtlike::formatter&lt;double&gt;::primary_only</code></a>.</p>
+</div><!-- /description -->
+<div class="parameters">
+<h3>Parameters</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>f</strong></td><td>The primary template.</td></tr>
+</tbody>
+</table>
+</div><!-- /parameters -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="constrained">constrained</h2>
+</div><!-- /header -->
+<h3>Types</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#constrained-hasher-0b"><code>hasher</code></a> </td></tr>
+<tr><td><a href="#constrained-k5-04"><code>k5</code></a> </td></tr>
+<tr><td><a href="#constrained-opt"><code>opt</code></a> </td></tr>
+</tbody>
+</table>
+
+<h3>Concepts</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#constrained-integral_like"><code>integral_like</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="constrained-hasher-0b"><a href="#constrained">constrained</a>::hasher</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-from-scope.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;class T&gt;
+struct hasher;</code></pre>
+</div><!-- /synopsis -->
+<h3>Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#constrained-hasher-0b-prim"><code>prim</code></a> </td></tr>
+</tbody>
+</table>
+
+<h3>Specializations</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#constrained-hasher-05"><code>hasher&lt;opt&lt;T&gt;&gt;</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="constrained-hasher-0b-prim"><a href="#constrained">constrained</a>::<a href="#constrained-hasher-0b">hasher</a>::prim</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-from-scope.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+prim();</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="constrained-hasher-05"><a href="#constrained">constrained</a>::<a href="#constrained-hasher-0b">hasher</a>&lt;<a href="#constrained-opt">opt&lt;T&gt;</a>&gt;</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-from-scope.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;<a href="#constrained-integral_like">integral_like</a> T&gt;
+struct <a href="#constrained-hasher-0b">hasher</a>&lt;<a href="#constrained-opt">opt&lt;T&gt;</a>&gt;;</code></pre>
+</div><!-- /synopsis -->
+<h3>Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#constrained-hasher-05-intopt"><code>intopt</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="constrained-hasher-05-intopt"><a href="#constrained">constrained</a>::<a href="#constrained-hasher-05">hasher&lt;opt&lt;T&gt;&gt;</a>::intopt</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-from-scope.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+intopt();</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="constrained-k5-04"><a href="#constrained">constrained</a>::k5</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-from-scope.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;class T&gt;
+struct k5;</code></pre>
+</div><!-- /synopsis -->
+<h3>Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#constrained-k5-04-prim"><code>prim</code></a> </td></tr>
+</tbody>
+</table>
+
+<h3>Specializations</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#constrained-k5-07"><code>k5&lt;T*&gt;</code></a> </td></tr>
+</tbody>
+</table>
+
+<div class="non-member-functions">
+<h3>Non-Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#app-constrained_use"><code>::app::constrained_use</code></a></td><td>A type-constraint on a template parameter of a partial specialization may reject the arguments the pattern fits, so <code>constrained::k5&lt;double*&gt;</code> and <a href="#constrained-hasher-0b"><code>constrained::hasher&lt;constrained::opt&lt;double&gt;&gt;</code></a> name the primary template, in the reference and in the signature.</td></tr>
+</tbody>
+</table>
+</div><!-- /non-member-functions -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="constrained-k5-04-prim"><a href="#constrained">constrained</a>::<a href="#constrained-k5-04">k5</a>::prim</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-from-scope.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+prim();</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="constrained-k5-07"><a href="#constrained">constrained</a>::<a href="#constrained-k5-04">k5</a>&lt;T*&gt;</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-from-scope.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;<a href="#constrained-integral_like">integral_like</a> T&gt;
+struct <a href="#constrained-k5-04">k5</a>&lt;T*&gt;;</code></pre>
+</div><!-- /synopsis -->
+<h3>Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#constrained-k5-07-intptr"><code>intptr</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="constrained-k5-07-intptr"><a href="#constrained">constrained</a>::<a href="#constrained-k5-07">k5&lt;T*&gt;</a>::intptr</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-from-scope.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+intptr();</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="constrained-opt"><a href="#constrained">constrained</a>::opt</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-from-scope.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;class T&gt;
+struct opt;</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="constrained-integral_like"><a href="#constrained">constrained</a>::integral_like</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-from-scope.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;class T&gt;
+concept integral_like = __is_integral(T);</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="fmtlike">fmtlike</h2>
+</div><!-- /header -->
+<h3>Types</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#fmtlike-enable_if-0f"><code>enable_if</code></a> </td><td></td></tr>
+<tr><td><a href="#fmtlike-formatter-0c"><code>formatter</code></a> </td><td>The primary template.</td></tr>
+<tr><td><a href="#fmtlike-is_integral"><code>is_integral</code></a> </td><td></td></tr>
+</tbody>
+</table>
+
+<h3>Type Aliases</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#fmtlike-enable_if_t"><code>enable_if_t</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="fmtlike-enable_if_t"><a href="#fmtlike">fmtlike</a>::enable_if_t</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-from-scope.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;
+    bool B,
+    class T = void&gt;
+using enable_if_t = T;</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="fmtlike-enable_if-0f"><a href="#fmtlike">fmtlike</a>::enable_if</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-from-scope.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;
+    bool B,
+    class T = void&gt;
+struct enable_if;</code></pre>
+</div><!-- /synopsis -->
+<h3>Specializations</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#fmtlike-enable_if-03"><code>enable_if&lt;true, T&gt;</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="fmtlike-enable_if-03"><a href="#fmtlike">fmtlike</a>::<a href="#fmtlike-enable_if-0f">enable_if</a>&lt;true, T&gt;</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-from-scope.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;class T&gt;
+struct <a href="#fmtlike-enable_if-0f">enable_if</a>&lt;true, T&gt;;</code></pre>
+</div><!-- /synopsis -->
+<h3>Type Aliases</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#fmtlike-enable_if-03-type"><code>type</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="fmtlike-enable_if-03-type"><a href="#fmtlike">fmtlike</a>::<a href="#fmtlike-enable_if-03">enable_if&lt;true, T&gt;</a>::type</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-from-scope.cpp&gt;</code></p>
+<pre><code class="source-code cpp">using type = T;</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="fmtlike-formatter-0c"><a href="#fmtlike">fmtlike</a>::formatter</h2>
+<div class="brief">
+<p>The primary template.</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-from-scope.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;
+    class T,
+    class Char = char,
+    class Enable = void&gt;
+struct formatter;</code></pre>
+</div><!-- /synopsis -->
+<h3>Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#fmtlike-formatter-0c-primary_only"><code>primary_only</code></a> </td></tr>
+</tbody>
+</table>
+
+<h3>Specializations</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#fmtlike-formatter-07"><code>formatter&lt;T, Char&gt;</code></a> </td><td>Selected by <code>enable_if</code>.</td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="fmtlike-formatter-0c-primary_only"><a href="#fmtlike">fmtlike</a>::<a href="#fmtlike-formatter-0c">formatter</a>::primary_only</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-from-scope.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+primary_only();</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="fmtlike-formatter-07"><a href="#fmtlike">fmtlike</a>::<a href="#fmtlike-formatter-0c">formatter</a>&lt;T, Char&gt;</h2>
+<div class="brief">
+<p>Selected by <code>enable_if</code>.</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-from-scope.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;
+    class T,
+    class Char&gt;
+requires is_integral&lt;T&gt;::value
+struct <a href="#fmtlike-formatter-0c">formatter</a>&lt;T, Char&gt;;</code></pre>
+</div><!-- /synopsis -->
+<h3>Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#fmtlike-formatter-07-integral_only"><code>integral_only</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="fmtlike-formatter-07-integral_only"><a href="#fmtlike">fmtlike</a>::<a href="#fmtlike-formatter-07">formatter&lt;T, Char&gt;</a>::integral_only</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-from-scope.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+integral_only();</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="fmtlike-is_integral"><a href="#fmtlike">fmtlike</a>::is_integral</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-from-scope.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;class T&gt;
+struct is_integral;</code></pre>
+</div><!-- /synopsis -->
+<h3>Static Data Members</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#fmtlike-is_integral-value"><code>value</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="fmtlike-is_integral-value"><a href="#fmtlike">fmtlike</a>::<a href="#fmtlike-is_integral">is_integral</a>::value</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-from-scope.cpp&gt;</code></p>
+<pre><code class="source-code cpp">inline constexpr static
+bool value = false;</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib">lib</h2>
+</div><!-- /header -->
+<h3>Types</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-box-04"><code>box</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-box-04"><a href="#lib">lib</a>::box</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-from-scope.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;class T&gt;
+struct box;</code></pre>
+</div><!-- /synopsis -->
+<h3>Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-box-04-primary_only"><code>primary_only</code></a> </td></tr>
+</tbody>
+</table>
+
+<h3>Specializations</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-box-08"><code>box&lt;int&gt;</code></a> </td></tr>
+<tr><td><a href="#lib-box-06"><code>box&lt;app::point&gt;</code></a> </td></tr>
+<tr><td><a href="#lib-box-03"><code>box&lt;int*&gt;</code></a> </td></tr>
+</tbody>
+</table>
+
+<div class="non-member-functions">
+<h3>Non-Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#app-qualified"><code>::app::qualified</code></a></td><td>The qualifiers of an argument are part of the type.</td></tr>
+</tbody>
+</table>
+</div><!-- /non-member-functions -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-box-04-primary_only"><a href="#lib">lib</a>::<a href="#lib-box-04">box</a>::primary_only</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-from-scope.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+primary_only();</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-box-08"><a href="#lib">lib</a>::<a href="#lib-box-04">box</a>&lt;int&gt;</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-from-scope.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;&gt;
+struct <a href="#lib-box-04">box</a>&lt;int&gt;;</code></pre>
+</div><!-- /synopsis -->
+<h3>Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-box-08-int_only"><code>int_only</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-box-08-int_only"><a href="#lib">lib</a>::<a href="#lib-box-08">box&lt;int&gt;</a>::int_only</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-from-scope.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+int_only();</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-box-06"><a href="#lib">lib</a>::<a href="#lib-box-04">box</a>&lt;<a href="#app-point">app::point</a>&gt;</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-from-scope.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;&gt;
+struct <a href="#lib-box-04">box</a>&lt;<a href="#app-point">app::point</a>&gt;;</code></pre>
+</div><!-- /synopsis -->
+<h3>Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-box-06-point_only"><code>point_only</code></a> </td></tr>
+</tbody>
+</table>
+
+<div class="non-member-functions">
+<h3>Non-Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#app-use"><code>::app::use</code></a></td><td>The arguments of a name are looked up from the scope the name is written in.</td></tr>
+</tbody>
+</table>
+</div><!-- /non-member-functions -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-box-06-point_only"><a href="#lib">lib</a>::<a href="#lib-box-06">box&lt;app::point&gt;</a>::point_only</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-from-scope.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+point_only();</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-box-03"><a href="#lib">lib</a>::<a href="#lib-box-04">box</a>&lt;int*&gt;</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-from-scope.cpp&gt;</code></p>
+<pre><code class="source-code cpp">template&lt;&gt;
+struct <a href="#lib-box-04">box</a>&lt;int*&gt;;</code></pre>
+</div><!-- /synopsis -->
+<h3>Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#lib-box-03-pointer_only"><code>pointer_only</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="lib-box-03-pointer_only"><a href="#lib">lib</a>::<a href="#lib-box-03">box&lt;int*&gt;</a>::pointer_only</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;specialization-from-scope.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+pointer_only();</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+
+</div>
+<footer class="mrdocs-footer">
+<span>Created with <a href="https://www.mrdocs.com">MrDocs</a></span>
+</footer>
+</body>
+</html>

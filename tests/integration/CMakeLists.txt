@@ -14,15 +14,15 @@
 #
 # cmake/ is a separate project that CI configures against an install
 # prefix, so no add_subdirectory reaches it.
-add_subdirectory(doxygen)
 add_subdirectory(plugin-api)
+add_subdirectory(doxygen)
 
 # `--help` marks the options that are deprecated.
 add_test(NAME help-marks-deprecated-options
          COMMAND $<TARGET_FILE:mrdocs> --help)
 set_tests_properties(help-marks-deprecated-options PROPERTIES
     LABELS integration
-    PASS_REGULAR_EXPRESSION "--report=<value>[ ]+The minimum reporting level \\(deprecated\\)")
+    PASS_REGULAR_EXPRESSION "--tagfile=<value>[ ]+Path for the tagfile \\(deprecated\\)")
 
 # With `inline-namespace-members: move`, the warning about a specialization
 # has its template arguments.

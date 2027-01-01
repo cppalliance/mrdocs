@@ -161,6 +161,7 @@ struct MetadataAsTextTest
                 corpus, top, corpus.globalNamespace()), "top");
     }
 
+
     void
     run()
     {

@@ -1,0 +1,10 @@
+generator: xml
+# The symbols the tagfile documents are excluded from the corpus, as when a
+# project is split, so the references can find them only in the tagfile.
+exclude-symbols:
+  - 'lib::{base,box,box<*>,box_alias,widget,widget_alias,widget_td,f,g,var,detail,v2,fm,tag_a,tag_b}'
+input-tagfiles:
+  # Written by Doxygen 1.18.0 from forms.hpp, see forms.Doxyfile.
+  forms.tag.xml: https://forms.example/docs/
+warn-broken-ref: true
+# These references stay plain text, and say so.

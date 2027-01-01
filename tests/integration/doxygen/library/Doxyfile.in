@@ -1,0 +1,11 @@
+# Doxygen documents the library and writes the tagfile MrDocs reads.
+INPUT = "@LIBRARY_DIR@/lib.hpp"
+OUTPUT_DIRECTORY = "@OUTPUT_DIR@"
+GENERATE_HTML = NO
+HAVE_DOT = NO
+GENERATE_LATEX = NO
+EXTRACT_ALL = YES
+QUIET = YES
+CASE_SENSE_NAMES = NO
+GENERATE_TAGFILE = "@OUTPUT_DIR@/lib.tag"
+WARN_LOGFILE = "@OUTPUT_DIR@/warnings.txt"

@@ -16,7 +16,7 @@
 #include <mrdocs/Support/RawOstream.hpp>
 #include "AddonPaths.hpp"
 #include "Builder.hpp"
-#include "HandlebarsCorpus.hpp"
+#include "HandlebarsURLGenerator.hpp"
 #include "MultiPageVisitor.hpp"
 #include "SinglePageVisitor.hpp"
 #include "TagfileWriter.hpp"
@@ -71,14 +71,21 @@ createEscapeFn(HandlebarsGenerator const& gen)
     and helpers, enabling lock-free parallel page generation.
 
     @param gen The generator providing escape function configuration.
-    @param hbsCorpus The corpus containing symbol data and configuration.
+    @param corpus The corpus the pages document.
+    @param config The configuration of the generator.
+    @param urlGenerator The URLs of the pages.
+    @param options The other inputs of the templates.
+    @param threadPool The threads that run the builders.
     @return An executor group ready for parallel rendering, or an error
             if Builder initialization fails.
 */
 Expected<ExecutorGroup<Builder>>
 createExecutors(
     HandlebarsGenerator const& gen,
-    HandlebarsCorpus const& hbsCorpus,
+    Corpus const& corpus,
+    Config const& config,
+    HandlebarsURLGenerator const& urlGenerator,
+    BuilderOptions const& options,
     ThreadPool& threadPool)
 {
     ExecutorGroup<Builder> group(threadPool);
@@ -86,7 +93,8 @@ createExecutors(
     {
         try
         {
-           group.emplace(hbsCorpus, createEscapeFn(gen));
+           group.emplace(
+               corpus, config, urlGenerator, options, createEscapeFn(gen));
         }
         catch(Exception const& ex)
         {
@@ -166,8 +174,8 @@ tagfilePath(
         multipage: false # links are `#lib-A`, not `/lib/A.html`
     @endcode
 
-    @param gen The generator, named in the error.
     @param config The configuration holding the global option.
+    @param gen The generator, named in the error.
     @param generatorOptions The generator's own options block.
     @return The configuration, or an error for a value that is no Boolean,
     such as the string `"false"`.
@@ -257,11 +265,13 @@ build(
     }
 
     // Multi-page: one file per symbol inside the output directory.
-    HandlebarsCorpus domCorpus{
-        corpus, config, params, fileExtension(), formatChain()};
-    prepareCorpus(domCorpus, reporter);
+    HandlebarsURLGenerator const urlGenerator(corpus, config, fileExtension());
+    BuilderOptions const options = builderOptions(config, params, reporter);
     ThreadPool threadPool(config.concurrency);
-    MRDOCS_TRY(ExecutorGroup<Builder> ex, createExecutors(*this, domCorpus, threadPool));
+    MRDOCS_TRY(
+        ExecutorGroup<Builder> ex,
+        createExecutors(
+            *this, corpus, config, urlGenerator, options, threadPool));
     MultiPageVisitor visitor(ex, outputPath, corpus, config);
     visitor(corpus.globalNamespace());
 
@@ -311,14 +321,14 @@ buildTagfile(
     report::Reporter& reporter,
     dom::Object const& generatorOptions) const
 {
-    HandlebarsCorpus domCorpus{
-        corpus, config, generatorOptions, fileExtension(), formatChain()};
-    prepareCorpus(domCorpus, reporter);
+    HandlebarsURLGenerator const urlGenerator(corpus, config, fileExtension());
     RawOstream raw_os(os);
     if (config.multipage)
     {
         MRDOCS_TRY(auto tagFileWriter, TagfileWriter::create(
-                        domCorpus,
+                        corpus,
+                        config,
+                        urlGenerator,
                         raw_os));
         tagFileWriter.build();
     }
@@ -330,7 +340,9 @@ buildTagfile(
         MRDOCS_CHECK_OR(singlePagePath, Unexpected(singlePagePath.error()));
         auto const singlePathFilename = files::getFileName(*singlePagePath);
         MRDOCS_TRY(auto tagFileWriter, TagfileWriter::create(
-                                domCorpus,
+                                corpus,
+                                config,
+                                urlGenerator,
                                 raw_os,
                                 singlePathFilename));
         tagFileWriter.build();
@@ -384,11 +396,13 @@ renderSinglePage(
     dom::Object const& params) const
 {
     // Create corpus and executors
-    HandlebarsCorpus domCorpus{
-        corpus, config, params, fileExtension(), formatChain()};
-    prepareCorpus(domCorpus, reporter);
+    HandlebarsURLGenerator const urlGenerator(corpus, config, fileExtension());
+    BuilderOptions const options = builderOptions(config, params, reporter);
     ThreadPool threadPool(config.concurrency);
-    MRDOCS_TRY(ExecutorGroup<Builder> ex, createExecutors(*this, domCorpus, threadPool));
+    MRDOCS_TRY(
+        ExecutorGroup<Builder> ex,
+        createExecutors(
+            *this, corpus, config, urlGenerator, options, threadPool));
 
     // Embedded mode
     if (config.embedded)
@@ -405,7 +419,8 @@ renderSinglePage(
     }
 
     // Wrapped mode
-    Builder inlineBuilder(domCorpus, createEscapeFn(*this));
+    Builder inlineBuilder(
+        corpus, config, urlGenerator, options, createEscapeFn(*this));
     return inlineBuilder.renderWrapped(os, [&]() -> Expected<void> {
         // This helper will write contents directly to ostream
         SinglePageVisitor visitor(ex, corpus, config, os);
@@ -717,16 +732,21 @@ copyStylesheets(
     return {};
 }
 
-void
+BuilderOptions
 HandlebarsGenerator::
-prepareCorpus(
-    HandlebarsCorpus& domCorpus,
+builderOptions(
+    Config const& config,
+    dom::Object params,
     report::Reporter& reporter) const
 {
-    if (auto res = prepareStylesheets(domCorpus.config(), reporter); res)
+    BuilderOptions options;
+    options.fileExtension = fileExtension();
+    options.formatChain = formatChain();
+    options.params = std::move(params);
+    if (auto res = prepareStylesheets(config, reporter); res)
     {
         auto const& data = *res;
-        domCorpus.stylesheets = [&]() {
+        options.stylesheets = [&]() {
             dom::Array arr;
             for (auto const& sheet : data.stylesheets)
             {
@@ -741,13 +761,13 @@ prepareCorpus(
         dom::Array inlineArr;
         for (auto const& css : data.inlineStyles)
             inlineArr.emplace_back(css);
-        domCorpus.inlineStyles = inlineArr;
+        options.inlineStyles = inlineArr;
 
         dom::Array inlineScriptArr;
         for (auto const& script : data.inlineScripts)
             inlineScriptArr.emplace_back(script);
-        domCorpus.inlineScripts = inlineScriptArr;
-        domCorpus.hasDefaultStyles = data.hasDefaultStyles;
+        options.inlineScripts = inlineScriptArr;
+        options.hasDefaultStyles = data.hasDefaultStyles;
     }
     else
     {
@@ -755,6 +775,7 @@ prepareCorpus(
             "Failed to prepare stylesheets for corpus: {}",
             res.error());
     }
+    return options;
 }
 
 } // mrdocs::hbs

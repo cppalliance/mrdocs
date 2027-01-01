@@ -1,0 +1,10 @@
+generator: [xml, html, adoc]
+# A name is looked up scope by scope over the corpus and the tagfiles
+# together. Inside app, `socket` is the app::socket the tagfile lists. A
+# reference the corpus resolves takes its link from the tagfile only when the
+# tagfile lists that symbol: the tagfile lists app::socket only, so the
+# reference to the excluded ::socket gets no link.
+exclude-symbols:
+  - 'socket'
+input-tagfiles:
+  mismatch.tag.xml: https://t.example/

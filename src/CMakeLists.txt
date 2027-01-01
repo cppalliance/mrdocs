@@ -91,7 +91,7 @@ target_compile_definitions(mrdocs-core-headers INTERFACE
 target_compile_definitions(mrdocs-core-headers INTERFACE
     $<$<CXX_COMPILER_ID:MSVC>:_SILENCE_CXX20_CISO646_REMOVED_WARNING>)
 # Silences clang's warning about private fields that are only read
-# through their descriptions.
+# through their description.
 target_compile_options(mrdocs-core-headers INTERFACE
     $<$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:AppleClang>>:-Wno-unused-private-field>)
 # Silences clang's warning about macro expansions that discard a value.

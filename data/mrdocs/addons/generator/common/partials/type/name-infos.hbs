@@ -20,9 +20,9 @@
         {{> type/name-info prefix link-components-impl=link-components-impl~}}::
     {{~/if~}}
     {{! Render the name of the symbol. ~}}
-    {{#if (and (@root.mrdocs.corpus.getUrl (@root.mrdocs.corpus.get id)) (or link-components-impl (is_undefined link-components-impl)))~}}
+    {{#if (and (@root.mrdocs.corpus.getUrl .) (or link-components-impl (is_undefined link-components-impl)))~}}
         {{! Link to the symbol's documentation. ~}}
-        {{#>markup/a href=(@root.mrdocs.corpus.getUrl (@root.mrdocs.corpus.get id))}}{{identifier}}{{/markup/a~}}
+        {{#>markup/a href=(@root.mrdocs.corpus.getUrl .)}}{{identifier}}{{/markup/a~}}
     {{else~}}
         {{! No link, just the name. ~}}
         {{identifier~}}

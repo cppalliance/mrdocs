@@ -1,0 +1,7 @@
+generator: [xml, html]
+# The project extracts a library and reads its tagfile too. The member of
+# an instantiation links to the page of this output, from the signature as
+# from the reference. The friend of an overloaded one links to the page of
+# the overload set.
+input-tagfiles:
+  member-of-documented-instantiation.tag.xml: https://lib.example/

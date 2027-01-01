@@ -93,7 +93,7 @@ public:
     */
     Value(Value&&) noexcept;
 
-    /** Destructor
+    /** Destructor.
 
         Releases the underlying engine handle; lifetime is tied to the shared
         @ref Context::Impl, not to a stack frame.

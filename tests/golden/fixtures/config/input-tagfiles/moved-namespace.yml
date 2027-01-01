@@ -1,0 +1,9 @@
+generator: [xml, html, adoc]
+# The project documents the inline namespaces v1 and v2, and this setting
+# moves their members to the namespace around them, so the corpus has neither.
+# The tagfile lists v1 and its class, so the references to both link to the
+# pages of the tagfile. The references to v2 and to a member of it by that
+# name have no link.
+inline-namespace-members: move
+input-tagfiles:
+  moved-namespace.tag.xml: https://ext.example/

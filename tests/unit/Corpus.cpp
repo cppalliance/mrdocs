@@ -12,6 +12,7 @@
 #include "TestProject.hpp"
 #include <mrdocs/detail/Corpus/SymbolSet.hpp>
 #include <mrdocs/Metadata.hpp>
+#include <mrdocs/Support/Filesystem/Glob.hpp>
 #include <mrdocs/Support/Filesystem/Path.hpp>
 #include <test_suite/test_suite.hpp>
 #include <algorithm>
@@ -41,6 +42,148 @@ struct CorpusTest
         Expected<Symbol const&> const found =
             corpus.lookup(context->id, reference);
         return found ? &*found : nullptr;
+    }
+
+    /*  A lookup steps into a using-declaration of an enumeration: `SE::s2` and `other::SE::s2` are one symbol. */
+    void
+    testUsingDeclarationOfEnum()
+    {
+        report::Reporter reporter;
+        reporter.setMinimumLevel(report::Level::fatal);
+        TestProject project =
+            makeTestProject("mrdocs-corpus-using-enum", {}, reporter);
+        std::string const root(project.src.path());
+        BOOST_TEST(files::writeFileText(
+            files::appendPath(root, "input.cpp"),
+            "namespace lib {\n"
+            "namespace other {\n"
+            "enum class SE { s1, s2 };\n"
+            "}\n"
+            "using other::SE;\n"
+            "}\n").has_value());
+        Config& config = project.config;
+        Expected<Corpus> corpus = Corpus::build(config, reporter);
+        BOOST_TEST(corpus.has_value());
+        MRDOCS_CHECK_OR(corpus);
+        BOOST_TEST(find(*corpus, "lib", "other::SE::s2") != nullptr);
+        BOOST_TEST(find(*corpus, "lib", "SE::s2") ==
+                   find(*corpus, "lib", "other::SE::s2"));
+    }
+
+    /*  A tagfile the corpus cannot read, truncated or missing, stops the build. */
+    void
+    testUnreadableTagfile()
+    {
+        report::Reporter reporter;
+        reporter.setMinimumLevel(report::Level::fatal);
+        TestProject project =
+            makeTestProject("mrdocs-corpus-bad-tagfile", {}, reporter);
+        std::string const root(project.src.path());
+        Config& config = project.config;
+        config.logLevel = ConfigSchema::LogLevel::Fatal;
+        std::string const truncated = files::appendPath(root, "bad.tag");
+        BOOST_TEST(files::writeFileText(
+            truncated, "<tagfile><compound").has_value());
+        config.inputTagfiles = {
+            {files::makePosixStyle(truncated), "https://lib.example/"}};
+        BOOST_TEST(!Corpus::build(config, reporter));
+        std::string const missing = files::appendPath(root, "missing.tag");
+        config.inputTagfiles = {
+            {files::makePosixStyle(missing), "https://lib.example/"}};
+        BOOST_TEST(!Corpus::build(config, reporter));
+    }
+
+    /*  A see-below symbol that a tagfile lists too is the reference itself, and `tagfileURL` still gives the tagfile page. */
+    void
+    testTagfileURLOfSeeBelowSymbol()
+    {
+        report::Reporter reporter;
+        reporter.setMinimumLevel(report::Level::fatal);
+        TestProject project =
+            makeTestProject("mrdocs-corpus-see-below-url", {}, reporter);
+        std::string const root(project.src.path());
+        BOOST_TEST(files::writeFileText(
+            files::appendPath(root, "input.cpp"),
+            "namespace sb {\n"
+            "/** A class. @seebelow */\n"
+            "struct thing {};\n"
+            "}\n").has_value());
+        std::string const tagfile = files::appendPath(root, "ext.tag");
+        BOOST_TEST(files::writeFileText(
+            tagfile,
+            "<tagfile><compound kind=\"struct\">"
+            "<name>sb::thing</name><filename>thing.html</filename>"
+            "</compound></tagfile>").has_value());
+        Config& config = project.config;
+        config.inputTagfiles = {{
+            files::makePosixStyle(tagfile), "https://ext.example/"}};
+        Expected<Corpus> corpus = Corpus::build(config, reporter);
+        BOOST_TEST(corpus.has_value());
+        MRDOCS_CHECK_OR(corpus);
+        Expected<Corpus::Resolved> const res = corpus->resolve("sb::thing");
+        BOOST_TEST(res.has_value());
+        MRDOCS_CHECK_OR(res);
+        BOOST_TEST(!res->fromTagfile());
+        BOOST_TEST(
+            res->tagfileURL().value_or("") ==
+            "https://ext.example/thing.html");
+    }
+
+    /*  A comment links to the tagfile page of a dependency, and not to the one of a hidden symbol.
+
+        The tagfile lists both, and `impl` is implementation-defined.
+    */
+    void
+    testLinksOfComments()
+    {
+        report::Reporter reporter;
+        reporter.setMinimumLevel(report::Level::fatal);
+        TestProject project =
+            makeTestProject("mrdocs-corpus-comment-links", {}, reporter);
+        std::string const root(project.src.path());
+        BOOST_TEST(files::writeFileText(
+            files::appendPath(root, "input.cpp"),
+            "namespace ext { struct thing {}; }\n"
+            "/// A namespace.\n"
+            "namespace impl {}\n"
+            "/** @ref ext::thing */\n"
+            "void linked(ext::thing);\n"
+            "/** @ref impl */\n"
+            "void unlinked();\n").has_value());
+        std::string const tagfile = files::appendPath(root, "ext.tag");
+        BOOST_TEST(files::writeFileText(
+            tagfile,
+            "<tagfile><compound kind=\"struct\">"
+            "<name>ext::thing</name><filename>thing.html</filename>"
+            "</compound><compound kind=\"namespace\">"
+            "<name>impl</name><filename>hidden.html</filename>"
+            "</compound></tagfile>").has_value());
+        Config& config = project.config;
+        config.excludeSymbols = {SymbolGlobPattern::create("ext::**").value()};
+        config.implementationDefined = {
+            SymbolGlobPattern::create("impl").value()};
+        config.inputTagfiles = {{
+            files::makePosixStyle(tagfile), "https://ext.example/"}};
+        Expected<Corpus> corpus = Corpus::build(config, reporter);
+        BOOST_TEST(corpus.has_value());
+        MRDOCS_CHECK_OR(corpus);
+        std::vector<std::string> links;
+        for (std::string_view const name : {"linked", "unlinked"})
+        {
+            Symbol const& symbol = corpus->lookup(name).value();
+            BOOST_TEST(symbol.doc.has_value());
+            MRDOCS_CHECK_OR_CONTINUE(symbol.doc);
+            DocComment doc = *symbol.doc;
+            bottomUpTraverse(doc, [&](auto& node)
+            {
+                if constexpr (requires { node.href; })
+                {
+                    links.push_back(node.href);
+                }
+            });
+        }
+        BOOST_TEST((links ==
+            std::vector<std::string>{"https://ext.example/thing.html"}));
     }
 
     /*  A corpus built from `namespace lib { class widget {}; }`, with the ID of `lib::widget`. */
@@ -214,7 +357,7 @@ struct CorpusTest
 
         `find`, `get` and `exists` give it. No loop visits it, `extract`
         gives nothing for its ID, and no symbol can take that ID. `modify`
-        changes it and its members, but not its ID.
+        changes it and its members in the name index, but not its ID.
     */
     void
     testGlobalNamespace()
@@ -378,7 +521,8 @@ struct CorpusTest
 
     /*  `modify` that gives a symbol the ID of another one puts it back under its old ID and returns `false`.
 
-        Dropping it instead would free it while references still point at it.
+        Dropping it instead would free it while references and the name index
+        still point at it.
     */
     void
     testModifyIdCollision()
@@ -638,6 +782,10 @@ struct CorpusTest
     void
     run()
     {
+        testUnreadableTagfile();
+        testTagfileURLOfSeeBelowSymbol();
+        testLinksOfComments();
+        testUsingDeclarationOfEnum();
         testFindAndGet();
         testInsertAndExtract();
         testGlobalNamespace();

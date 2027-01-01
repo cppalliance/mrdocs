@@ -1,0 +1,5 @@
+generator: [xml, html]
+# A name can follow template arguments in the type of a parameter, as in
+# `box<int>::iterator`, and the arguments pick the overload.
+input-tagfiles:
+  nested-name-parameter.tag.xml: https://lib.example/

@@ -1,0 +1,126 @@
+<html lang="en">
+<head>
+<title>Reference</title>
+<meta charset="utf-8">
+</head>
+<body>
+<div>
+<h1>Reference</h1>
+<div class="symbol">
+<div class="header">
+<h2 id="index">Global namespace</h2>
+</div><!-- /header -->
+<h3>Namespaces</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#inlinelib"><code>inlinelib</code></a> </td></tr>
+</tbody>
+</table>
+
+<h3>Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#outside"><code>outside</code></a> </td><td>A function of ours, in the global namespace.</td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="inlinelib">inlinelib</h2>
+</div><!-- /header -->
+<h3>Namespaces</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#inlinelib-v2"><code>v2</code></a>  <span class="small">[inline]</span></td></tr>
+</tbody>
+</table>
+
+<h3>Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#inlinelib-inside"><code>inside</code></a> </td><td>A function of ours, inside the namespace the other set documents.</td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="inlinelib-v2"><a href="#inlinelib">inlinelib</a>::v2</h2>
+</div><!-- /header -->
+<h3>Types</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#inlinelib-v2-mine"><code>mine</code></a> </td><td>A class of ours, in the inline namespace the other set also documents.</td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="inlinelib-v2-mine"><a href="#inlinelib">inlinelib</a>::<a href="#inlinelib-v2">v2</a>::mine</h2>
+<div class="brief">
+<p>A class of ours, in the inline namespace the other set also documents.</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;inline-namespace.cpp&gt;</code></p>
+<pre><code class="source-code cpp">struct mine;</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="inlinelib-inside"><a href="#inlinelib">inlinelib</a>::inside</h2>
+<div class="brief">
+<p>A function of ours, inside the namespace the other set documents.</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;inline-namespace.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+inside();</code></pre>
+</div><!-- /synopsis -->
+<div class="description">
+<h3>Description</h3>
+<p>Without the inline namespace, the other set&#x27;s classes need no qualifying: <a href="https://inline.example/docs/classinlinelib_1_1v2_1_1gadget.html"><code>gadget</code></a>, <a href="https://inline.example/docs/classinlinelib_1_1v2_1_1gadget.html#a6c8a7351f4a795cb1e6be2d8114e8834"><code>gadget::run</code></a> and <a href="https://inline.example/docs/classinlinelib_1_1v2_1_1gadget.html#a724b575669f5562b981d7e4cf35522fa"><code>gadget::size</code></a>, and its <a href="https://inline.example/docs/structinlinelib_1_1v2_1_1detail_1_1helper.html"><code>detail::helper</code></a>. Spelled with the inline namespace, the same class is <a href="https://inline.example/docs/classinlinelib_1_1v2_1_1gadget.html"><code>v2::gadget</code></a>, and from the global namespace <a href="https://inline.example/docs/classinlinelib_1_1v2_1_1gadget.html"><code>inlinelib::v2::gadget</code></a>. A class of ours is <a href="#inlinelib-v2-mine"><code>mine</code></a>, and <a href="#inlinelib-v2-mine"><code>v2::mine</code></a> too unless its members are moved.</p>
+</div><!-- /description -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="outside">outside</h2>
+<div class="brief">
+<p>A function of ours, in the global namespace.</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;inline-namespace.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+outside();</code></pre>
+</div><!-- /synopsis -->
+<div class="description">
+<h3>Description</h3>
+<p>A class of another documentation set, named without the inline namespace its Doxygen tagfile puts it under: <a href="https://inline.example/docs/classinlinelib_1_1v2_1_1gadget.html"><code>inlinelib::gadget</code></a> and its <a href="https://inline.example/docs/classinlinelib_1_1v2_1_1gadget.html#a6c8a7351f4a795cb1e6be2d8114e8834"><code>inlinelib::gadget::run</code></a>. Named with it, as in <a href="https://inline.example/docs/classinlinelib_1_1v2_1_1gadget.html"><code>inlinelib::v2::gadget</code></a>, it links the same, and so does <a href="https://inline.example/docs/structinlinelib_1_1v2_1_1detail_1_1helper.html"><code>inlinelib::detail::helper</code></a>. A class of ours is <a href="#inlinelib-v2-mine"><code>inlinelib::mine</code></a>, and <a href="#inlinelib-v2-mine"><code>inlinelib::v2::mine</code></a> unless moved. <code>inlinelib::missing</code> stays plain text.</p>
+</div><!-- /description -->
+</div><!-- /symbol -->
+
+</div>
+<footer class="mrdocs-footer">
+<span>Created with <a href="https://www.mrdocs.com">MrDocs</a></span>
+</footer>
+</body>
+</html>

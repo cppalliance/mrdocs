@@ -202,7 +202,7 @@ class ASTVisitor
         llvm::ArrayRef<clang::TemplateArgument> Arguments;
     };
 
-    /* The controlling parameters of a SFINAE template
+    /* The controlling parameters of a SFINAE template.
 
        This struct is used to store information about the controlling
        parameters of a template that is involved in a SFINAE context.
@@ -227,7 +227,7 @@ class ASTVisitor
         std::size_t ParamIdx = static_cast<std::size_t>(-1);
     };
 
-    /* The strategy for checking filters in `checkSymbolFilters`
+    /* The strategy for checking filters in `checkSymbolFilters`.
      */
     enum SymbolCheckType {
         // Check if the symbol matches one of the patterns as a whole
@@ -240,7 +240,7 @@ class ASTVisitor
         Literal
     };
 
-    /* Result of an upsert operation
+    /* Result of an upsert operation.
 
         This struct is used to return the result of an
         upsert operation. The struct contains a reference
@@ -306,7 +306,7 @@ class ASTVisitor
     // find, checkUndocumented and results.
     std::unordered_map<SymbolID, Polymorphic<Symbol>> info_;
 
-    /*  The symbols we would extract if they were documented
+    /*  The symbols we would extract if they were documented.
 
         When `extract-all` is false, we only extract symbols
         that are documented. If a symbol reappears in the
@@ -330,7 +330,7 @@ class ASTVisitor
     detail::UndocumentedSymbolSet undocumented_;
 
     /*
-        A set of records already traversed for base class extraction
+        A set of records already traversed for base class extraction.
 
         When traversing base classes in BaseClass traversal mode,
         we need to avoid traversing the same record multiple times.
@@ -340,7 +340,7 @@ class ASTVisitor
     std::unordered_set<clang::CXXRecordDecl const*>
         traversedRecordsForBaseClassExtraction_;
 
-    /*  A map of Clang FileEntry objects to Visitor FileInfo objects
+    /*  A map of Clang FileEntry objects to Visitor FileInfo objects.
 
         This map is used to store information about files
         that have been identified through the translation
@@ -356,7 +356,7 @@ class ASTVisitor
     */
     llvm::DenseMap<clang::FileID, FileInfo> files_;
 
-    /*  A map of Clang clang::Decl objects to ExtractionMode values
+    /*  A map of Clang clang::Decl objects to ExtractionMode values.
 
         This map is used to store the extraction mode for
         declarations that have been identified through the
@@ -1350,8 +1350,8 @@ private:
 
         It is the symbol of @ref selectedTemplate. For a specialization, the
         primary template is extracted too, since a link goes to it when the
-        specialization has no page, as when `box<T*>` comes from a header
-        outside the project.
+        specialization has no page. A tagfile can list `box` and not
+        `box<T*>`, for example.
 
         A specialization is not extracted when it has no documentation and
         `extract-all` is false. The name `box<char*>` then links to the
@@ -1406,7 +1406,6 @@ private:
      */
     FileInfo
     buildFileInfo(std::string_view path);
-
     /*  Get or construct an empty Info with a specified id.
 
         If an Info object for the declaration has already

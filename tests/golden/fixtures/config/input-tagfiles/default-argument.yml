@@ -1,0 +1,5 @@
+generator: xml
+# A reference written with the default argument of a parameter finds the
+# function, in the corpus and in a tagfile that writes another default.
+input-tagfiles:
+  default-argument.tag.xml: https://lib.example/

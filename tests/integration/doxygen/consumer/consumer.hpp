@@ -11,9 +11,11 @@
 #ifndef MRDOCS_TEST_INTEGRATION_DOXYGEN_CONSUMER_CONSUMER_HPP
 #define MRDOCS_TEST_INTEGRATION_DOXYGEN_CONSUMER_CONSUMER_HPP
 
-// The comment refers to the library in library/lib.hpp. Doxygen does not read
-// that header: it only reads the tagfile that MrDocs wrote for it.
-// CheckMrdocsToDoxygen.cmake lists the page expected for each reference.
+// The consumer half of the tagfile round trip. Its comment refers to the
+// library in library/lib.hpp, which neither tool reads here: it only reads the
+// tagfile the other tool wrote for it. Both tools take the references as
+// written, so the checks in CheckMrdocsToDoxygen.cmake and
+// CheckDoxygenToMrdocs.cmake list the same names.
 
 namespace app {
 

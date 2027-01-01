@@ -1,0 +1,13 @@
+multipage: false
+generator: [html, adoc]
+# The locations of locations.yml in single page output. A relative location
+# is used as written there too: HTML keeps it in the href and AsciiDoc
+# writes an xref to it.
+input-tagfiles:
+  other.tag.xml: ../other/html
+  geomlib.tag.xml: /libs/geom/
+  ns.tag.xml: https://ns.example/docs/
+  # Hand-written, with an anchor holding colons and a page name holding
+  # characters that would end a link, under a location with a space and
+  # braces, which AsciiDoc would read as an attribute reference.
+  odd.tag.xml: ../{odd} docs

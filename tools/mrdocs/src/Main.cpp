@@ -44,7 +44,7 @@ namespace mrdocs {
 //------------------------------------------------
 
 // The tool adds no options of its own: every option is a config option, so the
-// command line is parsed straight from argv against the reflected config schema
+// command line is parsed straight from argv against the described config schema
 // and the values are applied by Config::loadFile. There is no generated
 // options table and no llvm::cl registration.
 static char const* const usageText = "Generate C++ reference documentation";

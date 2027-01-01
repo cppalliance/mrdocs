@@ -19,7 +19,6 @@
 #include <mrdocs/Support/Reporter.hpp>
 #include <ranges>
 
-
 namespace mrdocs {
 
 // ----------------------------------------------------------------

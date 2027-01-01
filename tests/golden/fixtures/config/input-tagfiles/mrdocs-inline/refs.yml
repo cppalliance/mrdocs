@@ -1,0 +1,15 @@
+generator: [xml, adoc, html]
+# move: the tagfile lists the members of the inline
+# namespace under the namespace around it, and holds no compound for the
+# inline namespace itself. This is the one setting where the tagfile does
+# not answer every name, because the corpus does not record which inline
+# namespace a member came from.
+inline-namespace-members: move
+input-tagfiles:
+  # Written by MrDocs from config/output-tagfile/output-tagfile-inline.cpp,
+  # see config/output-tagfile/output-tagfile-inline.yml.
+  ../../output-tagfile/output-tagfile-inline.multipage/html/reference.tag.xml: https://inline.example/docs/
+warn-broken-ref: true
+# The names spelled with the inline namespace, which this tagfile does not
+# write, stay plain text and warn.
+warn-as-error: false
