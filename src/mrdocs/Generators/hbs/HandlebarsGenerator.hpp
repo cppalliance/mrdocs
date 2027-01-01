@@ -275,17 +275,16 @@ protected:
     virtual std::string defaultHighlightScript() const;
 
 private:
-    // The tagfile writers behind the public overloads. `params` and
-    // `multipage` are the generator's options block and page mode, read
-    // once by the caller.
+    // The tagfile writers behind the public overloads. `generatorOptions` is
+    // the options block of the generator, and `config` already has its
+    // `multipage`.
     Expected<void>
     buildTagfile(
         std::ostream& os,
         Corpus const& corpus,
         Config const& config,
         report::Reporter& reporter,
-        dom::Object const& params,
-        bool multipage) const;
+        dom::Object const& generatorOptions) const;
 
     Expected<void>
     buildTagfile(
@@ -293,8 +292,7 @@ private:
         Corpus const& corpus,
         Config const& config,
         report::Reporter& reporter,
-        dom::Object const& params,
-        bool multipage) const;
+        dom::Object const& generatorOptions) const;
 
     // Collect the stylesheets and scripts a page references, as data only
     // (no files are written). See the .cpp for details.
