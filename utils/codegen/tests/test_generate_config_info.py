@@ -12,6 +12,7 @@
 """Tests for utils/codegen/generate-config-info.py, run on the options of the repository."""
 
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -43,6 +44,35 @@ class ReproducibleOutputTests(unittest.TestCase):
         self.assertIn("include/mrdocs/ConfigSchema.hpp", first)
         for hash_seed in (2, 3, 4):
             self.assertEqual(generate(hash_seed), first)
+
+
+def option_comment(header, member):
+    """Return the doc comment before the declaration of `member` in `header`."""
+    # A declaration opens its line with the type, and may have an initializer
+    declaration = re.search(
+        rf"^ *[\w:<>, ]+ {member}(;| = )", header, re.MULTILINE)
+    end = declaration.start()
+    start = header.rindex("/**", 0, end)
+    return " ".join(header[start:end].split())
+
+
+class DocCommentTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.header = generate(1)["include/mrdocs/ConfigSchema.hpp"]
+
+    # MrDocs runs a command written with a plain `@`, even inside backticks
+    def test_commands_are_escaped_in_doc_comments(self):
+        comment = option_comment(self.header, "autoFunctionObjects")
+        self.assertIn("`\\@functionobject` or `\\@functor`", comment)
+        self.assertNotIn(" `@", comment)
+
+    def test_deprecation_comes_from_the_field(self):
+        self.assertIn(
+            "Deprecated: Use `log-level` instead.",
+            option_comment(self.header, "report"))
+        self.assertNotIn(
+            "Deprecated", option_comment(self.header, "logLevel"))
 
 
 if __name__ == "__main__":

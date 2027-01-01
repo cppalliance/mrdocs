@@ -101,7 +101,12 @@ printHelp(std::ostream& os)
         }
         os << "    ";
         printPadded(os, flag, 42);
-        os << info.brief << "\n";
+        os << info.brief;
+        if (ConfigSchema::isDeprecated(info.name))
+        {
+            os << " (deprecated)";
+        }
+        os << "\n";
     }
     os << "\n  General:\n";
     os << "    ";
