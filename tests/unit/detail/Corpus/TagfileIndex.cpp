@@ -5853,7 +5853,8 @@ struct TagfileIndexTest
     // `loadTagfiles` reads the tagfiles of a configuration in order: when two
     // of them list `a::b`, the page of the first one wins, and a name only
     // the second one lists has its page too. A tagfile that does not exist
-    // is an error that names it.
+    // is an error that names it. Addons without the cppreference tagfile
+    // give a warning, unless `use-cppreference-tagfile` is off.
     //
     // # Complexity
     //
@@ -5877,6 +5878,7 @@ struct TagfileIndexTest
         report::Reporter reporter;
         reporter.setMinimumLevel(report::Level::fatal);
         Config config;
+        config.useCppreferenceTagfile = false;
         config.inputTagfiles = {
             {std::string(first.path()), "https://first.example/"},
             {std::string(second.path()), "https://second.example/"}};
@@ -5888,6 +5890,11 @@ struct TagfileIndexTest
             BOOST_TEST(tagfileUrl(*index, "a::c") == "https://second.example/c.html");
         }
         BOOST_TEST(reporter.results().warnCount == 0);
+
+        config.addons = "no-such-addons";
+        config.useCppreferenceTagfile = true;
+        BOOST_TEST(detail::tagfile::loadTagfiles(config, reporter).has_value());
+        BOOST_TEST(reporter.results().warnCount == 1);
 
         config.inputTagfiles.push_back(
             {"no-such-tagfile.tag.xml", "https://third.example/"});

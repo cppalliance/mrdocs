@@ -14,3 +14,6 @@ warn-unnamed-param: false
 warn-if-undoc-enum-val: false
 output-tagfile: ""
 no-default-styles: true
+# Most fixtures write @ref std::... names. Keep them unlinked, so the
+# cppreference tagfile only affects the fixtures that opt into it.
+use-cppreference-tagfile: false

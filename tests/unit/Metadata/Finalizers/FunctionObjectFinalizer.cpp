@@ -37,6 +37,7 @@ struct FunctionObjectFinalizerTest
             files::appendPath(project.src.path(), "input.cpp"), source)
                 .has_value());
         Config& config = project.config;
+        config.useCppreferenceTagfile = false;
         config.warnIfUndocumented = false;
         config.warnNoParamdoc = false;
         if (!excluded.empty())

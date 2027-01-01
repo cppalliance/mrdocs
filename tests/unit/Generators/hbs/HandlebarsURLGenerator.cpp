@@ -40,6 +40,7 @@ writeURLTestProject(
         files::appendPath(root, "input.cpp"), source).has_value());
     BOOST_TEST(files::writeFileText(tagfilePath, tagfile).has_value());
     Config& config = project.config;
+    config.useCppreferenceTagfile = false;
     config.logLevel = ConfigSchema::LogLevel::Fatal;
     config.showEnumConstants = false;
     config.excludeSymbols = {SymbolGlobPattern::create("geom::**").value()};

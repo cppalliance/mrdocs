@@ -1,9 +1,11 @@
 generator: [xml, html]
-# The exception of a `@throws` links to where a tagfile documents it: a class
-# of the library that only a tagfile lists. It is looked up from the scope of
-# the documented function and shown as written, with its template arguments, so
+# The exception of a `@throws` links to where a tagfile documents it: the
+# standard library through the bundled cppreference tagfile, and a class of the
+# library that only a tagfile lists. It is looked up from the scope of the
+# documented function and shown as written, with its template arguments, so
 # `wrapped<int>` links to the page of that specialization. A name nothing
 # documents stays plain code.
+use-cppreference-tagfile: true
 exclude-symbols:
   - 'lib::my_error'
 input-tagfiles:

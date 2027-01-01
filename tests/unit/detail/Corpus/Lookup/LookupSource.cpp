@@ -246,6 +246,9 @@ struct LookupTest
         @param reporter The reporter the build reports through.
         @param inlineMembers Optional override for `inline-namespace-members`.
         @return The corpus, or the error `Corpus::build` reported.
+
+        The bundled cppreference tagfile is turned off, so the corpus holds
+        the symbols of `src` alone.
     */
     static
     Expected<Corpus>
@@ -261,6 +264,7 @@ struct LookupTest
             files::appendPath(project.src.path(), "input.cpp"), src)
                 .has_value());
         Config& config = project.config;
+        config.useCppreferenceTagfile = false;
         if (inlineMembers)
         {
             config.inlineNamespaceMembers = *inlineMembers;

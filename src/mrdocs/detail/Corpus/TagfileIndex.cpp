@@ -776,6 +776,23 @@ shrink_to_fit()
 
 namespace {
 
+/*  The name of the bundled cppreference tagfile in the `tagfiles`
+    directory of the addons.
+*/
+constexpr std::string_view kCppreferenceTagfileName =
+    "cppreference-doxygen-web.tag.xml";
+
+/*  The base URL of the documentation of the bundled cppreference
+    tagfile.
+
+    The anchor files of that tagfile are relative. Without this prefix,
+    `normalizeBaseUrl` would turn the empty base URL into `./`, and
+    `std::vector::push_back` would link to
+    `./cpp/container/vector/push_back`, a page the output does not ship.
+*/
+constexpr std::string_view kCppreferenceBaseUrl =
+    "https://en.cppreference.com/";
+
 /*  Read one tagfile into `index` and report the time the read took.
 
     The debug line tells which tagfile reads slowly when the list is
@@ -818,6 +835,29 @@ loadTagfiles(Config const& config, report::Reporter& reporter)
         std::string const& path = entry.path;
         std::string const& baseUrl = entry.value;
         MRDOCS_TRY(loadOneTagfile(index, path, baseUrl, reporter));
+    }
+
+    // The bundled cppreference tagfile goes last, so a tagfile of the
+    // user's that lists the same symbol wins. It lives in the `tagfiles`
+    // directory of the addons. Without it, MrDocs warns and links nothing to
+    // cppreference.com.
+    if (config.useCppreferenceTagfile)
+    {
+        std::string const cppreferenceTagfile = files::appendPath(
+            config.addons, "tagfiles", kCppreferenceTagfileName);
+        if (files::exists(cppreferenceTagfile))
+        {
+            MRDOCS_TRY(loadOneTagfile(
+                index, cppreferenceTagfile, kCppreferenceBaseUrl,
+                reporter));
+        }
+        else
+        {
+            reporter.warn(
+                "use-cppreference-tagfile: \"{}\" does not exist, so "
+                "nothing links to cppreference.com",
+                cppreferenceTagfile);
+        }
     }
     // No more tagfiles are read, so the index gives its spare capacity back
     index.shrink_to_fit();

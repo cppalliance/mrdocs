@@ -188,8 +188,8 @@ struct TagfileIndexTestAccess;
     public members its `LookupSource` concept requires, with the position of
     an entry as its node. A walk in it never reaches the corpus: a base class or an
     alias target the tagfiles do not list names nothing.
-    `Corpus::tagfileIndex_` holds the one that read the `input-tagfiles`.
-    Reading is thread safe.
+    `Corpus::tagfileIndex_` holds the one that read the `input-tagfiles`
+    and the bundled cppreference tagfile. Reading is thread safe.
 
     # Memory
     Most design decisions related to this index have in mind the necessity
@@ -1094,7 +1094,10 @@ private:
 
 /** Read the tagfiles a configuration names into one index.
 
-    The files of `input-tagfiles` are read in the order they are written.
+    The files of `input-tagfiles` go first, in the order they are written.
+    With `use-cppreference-tagfile`, the cppreference tagfile in the addons
+    goes last, so a tagfile of the user wins over it. When the addons have no
+    such file, a warning says that nothing links to cppreference.com.
 
     # Example
     When `a.tag` and `b.tag` both list `lib::widget`, the index gives the
@@ -1107,7 +1110,7 @@ private:
     @endcode
 
     @param config The configuration.
-    @param reporter Receives the time each file took.
+    @param reporter Receives the warning and the time each file took.
     @return The index, or the error of the first tagfile that could not be
     read, which names the file.
 */

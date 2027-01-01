@@ -342,6 +342,7 @@ struct SymbolTest
             "};\n")
                 .has_value());
         Config& config = project.config;
+        config.useCppreferenceTagfile = false;
         config.logLevel = ConfigSchema::LogLevel::Fatal;
         config.overloads = false;
         Expected<Corpus> corpus = Corpus::build(config, reporter);
@@ -467,6 +468,7 @@ struct SymbolTest
             "struct b : base {};\n")
                 .has_value());
         Config& config = project.config;
+        config.useCppreferenceTagfile = false;
         config.logLevel = ConfigSchema::LogLevel::Fatal;
         config.sortMembersBy = ConfigSchema::SortSymbolBy::Name;
         config.sortNamespaceMembersBy = ConfigSchema::SortSymbolBy::Location;

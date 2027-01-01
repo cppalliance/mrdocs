@@ -77,6 +77,7 @@ struct CorpusObjectTest
         std::string const root(built.project->src.path());
         BOOST_TEST(files::writeFileText(
             files::appendPath(root, "input.cpp"), source).has_value());
+        built.project->config.useCppreferenceTagfile = false;
         Expected<Corpus> corpus =
             Corpus::build(built.project->config, built.reporter);
         BOOST_TEST(corpus.has_value());

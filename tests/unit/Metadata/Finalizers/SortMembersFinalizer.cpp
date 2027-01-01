@@ -9,6 +9,7 @@
 //
 
 #include "../../TestProject.hpp"
+#include "../../../../src/mrdocs/Metadata/Finalizers/SortMembersFinalizer.hpp"
 #include <mrdocs/Corpus.hpp>
 #include <mrdocs/Support/Filesystem/Path.hpp>
 #include <mrdocs/Support/Reporter.hpp>
@@ -17,6 +18,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 namespace mrdocs {
 
@@ -41,6 +43,7 @@ struct SortMembersFinalizerTest
                     .has_value());
         }
         Config& config = project.config;
+        config.useCppreferenceTagfile = false;
         config.sortMembers = sortMembers;
         Expected<Corpus> corpus = Corpus::build(config, reporter);
         BOOST_TEST(corpus.has_value());
@@ -96,11 +99,88 @@ struct SortMembersFinalizerTest
             "c b a");
     }
 
+    // A constant named by one letter, at a position of `e.hpp`. Line 0 is a
+    // constant with no location.
+    struct Constant
+    {
+        char name;
+        unsigned line;
+        unsigned column;
+    };
+
+    // The names of the constants of an enum inserted by hand, in the order
+    // the finalizer leaves
+    static std::string
+    ordered(std::vector<Constant> const& constants, bool sortMembers)
+    {
+        report::Reporter reporter;
+        TestProject project = makeTestProject(
+            "mrdocs-sort-members-finalizer", {}, reporter);
+        Config& config = project.config;
+        config.useCppreferenceTagfile = false;
+        config.sortMembers = sortMembers;
+        Expected<Corpus> corpus = Corpus::build(config, reporter);
+        BOOST_TEST(corpus.has_value());
+        MRDOCS_CHECK_OR(corpus, {});
+
+        auto const idOf = [](char name)
+        {
+            return SymbolID(std::string(20, name).c_str());
+        };
+        EnumSymbol E(idOf('E'));
+        E.Name = "E";
+        E.Parent = SymbolID::global;
+        for (Constant const& constant : constants)
+        {
+            EnumConstantSymbol C(idOf(constant.name));
+            C.Name = std::string(1, constant.name);
+            C.Parent = E.id;
+            if (constant.line != 0)
+            {
+                C.Loc.DefLoc = Location(
+                    "e.hpp", "e.hpp", "e.hpp", constant.line, constant.column);
+            }
+            E.Constants.push_back(C.id);
+            BOOST_TEST(corpus->insert(std::move(C)));
+        }
+        SymbolID const enumId = E.id;
+        BOOST_TEST(corpus->insert(std::move(E)));
+        SortMembersFinalizer(*corpus, config).build();
+
+        std::string names;
+        for (SymbolID const& id : corpus->get<EnumSymbol>(enumId)->Constants)
+        {
+            names += corpus->get(id)->Name;
+        }
+        return names;
+    }
+
+    // Constants of one line are in the order of their columns
+    void
+    testConstantsOfOneLine()
+    {
+        for (bool const sortMembers : {true, false})
+        {
+            BOOST_TEST_EQ(
+                ordered({{'c', 4, 8}, {'a', 2, 5}, {'b', 4, 5}}, sortMembers),
+                "abc");
+        }
+    }
+
+    // With a constant that has no location, the order stays as it is
+    void
+    testConstantWithoutLocation()
+    {
+        BOOST_TEST_EQ(ordered({{'b', 3, 5}, {'a', 0, 0}}, true), "ba");
+    }
+
     void
     run()
     {
         testConstantsOfSeveralUnits();
         testConstantsWithoutAnOrder();
+        testConstantsOfOneLine();
+        testConstantWithoutLocation();
     }
 };
 

@@ -351,7 +351,8 @@ struct ConfigTest
         dirs.cwd = root;
         dirs.mrdocsRoot = root;
         std::string const base =
-            "source-root: .\naddons: .\ninput:\n  - .\noutput: docs\n";
+            "source-root: .\naddons: .\ninput:\n  - .\noutput: docs\n"
+            "use-cppreference-tagfile: false\n";
         {
             Config c;
             report::Reporter reporter;
@@ -412,6 +413,7 @@ struct ConfigTest
         dirs.mrdocsRoot = root;
         std::string const yaml =
             "source-root: .\naddons: .\ninput:\n  - .\noutput: docs\n"
+            "use-cppreference-tagfile: false\n"
             "input-tagfiles:\n"
             "  a.tag: https://old.example/\n";
         for (std::string const& spelling:
@@ -456,6 +458,7 @@ struct ConfigTest
         reporter.setMinimumLevel(report::Level::fatal);
         Expected<void> const result = Config::loadString(c,
             "source-root: .\naddons: .\ninput:\n  - .\noutput: docs\n"
+            "use-cppreference-tagfile: false\n"
             "input-tagfiles:\n"
             "  a.tag: https://first.example/\n"
             "  ./a.tag: https://second.example/\n",
@@ -463,6 +466,41 @@ struct ConfigTest
         BOOST_TEST(result.has_value());
         BOOST_TEST(c.inputTagfiles.size() == 1);
         BOOST_TEST(c.inputTagfiles[0].value == "https://first.example/");
+    }
+
+    /*  The bundled cppreference tagfile is read by default, and
+        `use-cppreference-tagfile: false` turns it off.
+
+        The addons of this test hold no `tagfiles` directory, so it reads the
+        option alone.
+    */
+    void
+    testCppreferenceTagfile()
+    {
+        ScopedTempDirectory dir("mrdocs-config-cppref-test");
+        BOOST_TEST(dir);
+        std::string const root(dir.path());
+        std::string const configPath = files::appendPath(root, "mrdocs.yml");
+        ReferenceDirectories dirs;
+        dirs.cwd = root;
+        dirs.mrdocsRoot = root;
+        std::string const base =
+            "source-root: .\naddons: .\ninput:\n  - .\noutput: docs\n";
+        {
+            Config c;
+            report::Reporter reporter;
+            BOOST_TEST(Config::loadString(
+                c, base, configPath, dirs, reporter).has_value());
+            BOOST_TEST(c.useCppreferenceTagfile);
+        }
+        {
+            Config c;
+            report::Reporter reporter;
+            BOOST_TEST(Config::loadString(c,
+                base + "use-cppreference-tagfile: false\n",
+                configPath, dirs, reporter).has_value());
+            BOOST_TEST(!c.useCppreferenceTagfile);
+        }
     }
 
     void
@@ -482,6 +520,7 @@ struct ConfigTest
         testInputTagfilesPaths();
         testInputTagfilesCommandLineSpellings();
         testInputTagfilesDuplicateKeepsFirst();
+        testCppreferenceTagfile();
     }
 };
 

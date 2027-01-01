@@ -84,7 +84,7 @@ if (LibXml2_FOUND)
         ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/*.xml)
     list(FILTER XML_SOURCES EXCLUDE REGEX "\\.bad\\.xml$")
     list(FILTER XML_SOURCES EXCLUDE REGEX
-         "^(config/input-tagfiles|snippets/options/input-tagfiles)/.*\\.tag\\.xml$")
+         "^(config/(input-tagfiles|use-cppreference-tagfile)|snippets/options/input-tagfiles)/.*\\.tag\\.xml$")
     add_test(NAME xml-lint
              COMMAND ${LIBXML2_XMLLINT_EXECUTABLE} --dropdtd --noout
              --relaxng ${PROJECT_SOURCE_DIR}/docs/modules/ROOT/attachments/schemas/generators/mrdocs.rng ${XML_SOURCES}

@@ -1,2 +1,3 @@
 warn-broken-ref: true
 warn-as-error: true
+use-cppreference-tagfile: false
