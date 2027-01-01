@@ -605,9 +605,10 @@ public:
 
     /** Return the URL for the specified symbol in a tagfile.
 
-        The tagfiles are the `input-tagfiles` of the configuration. It takes a
-        symbol rather than a written name because the source may spell the name
-        another way, as with a namespace alias. A regular symbol has a URL too when a tagfile lists it, so a
+        The tagfiles are the `input-tagfiles` of the configuration and the
+        bundled cppreference one. It takes a symbol rather than a written name
+        because the source may spell the name another way, as with a namespace
+        alias. A regular symbol has a URL too when a tagfile lists it, so a
         generator asks only for a symbol it writes no page for.
 
         # Example

@@ -101,7 +101,8 @@ makeTestProject(
 
 /** Build the corpus of a source text.
 
-    The inline namespaces stay in the corpus with their members.
+    The inline namespaces stay in the corpus with their members. The bundled
+    cppreference tagfile is off.
 
     @param source The text of the only source file.
 */
@@ -116,6 +117,7 @@ buildTestCorpus(std::string_view const source)
         files::appendPath(project.src.path(), "input.cpp"), source)
             .has_value());
     Config& config = project.config;
+    config.useCppreferenceTagfile = false;
     config.logLevel = ConfigSchema::LogLevel::Fatal;
     config.inlineNamespaceMembers = ConfigSchema::InlineNamespaceMembers::Keep;
     return Corpus::build(config, reporter).value();

@@ -75,3 +75,5 @@ Reasons to use a tagfile:
 * Link to a dependency without documenting its symbols again.
 * Link to a library when you don't have its sources, or when its license does not let you copy its documentation.
 * Split a large project into several MrDocs projects that link to each other.
+
+MrDocs also has a tagfile for the standard library, so `@ref std::vector` links to https://en.cppreference.com[cppreference.com^]. Set xref:configuration/reference.adoc#use-cppreference-tagfile_option[`use-cppreference-tagfile`] to `false` to turn it off.

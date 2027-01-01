@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mrdocs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://mrdocs.com/docs/mrdocs/master/_attachments/schemas/generators/mrdocs.rng">
+<namespace>
+  <anchor>index</anchor>
+  <kind>namespace</kind>
+  <id>4ZrjxJnU1LA5xSyrWMNuXTvSYKwt</id>
+  <extraction>regular</extraction>
+  <members>
+    <namespaces>2buXaq5YEtJhY4cNxSRtzAbdAXba 2gQYpYhLmwB2jja6qUZm6ZYuK3Xy</namespaces>
+  </members>
+</namespace>
+<namespace>
+  <name>app</name>
+  <anchor>app</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>inline-namespace.cpp</shortPath>
+        <sourcePath>inline-namespace.cpp</sourcePath>
+        <lineNumber>3</lineNumber>
+        <columnNumber>1</columnNumber>
+      </location>
+    </loc>
+  </loc>
+  <kind>namespace</kind>
+  <id>2buXaq5YEtJhY4cNxSRtzAbdAXba</id>
+  <extraction>regular</extraction>
+  <parent>4ZrjxJnU1LA5xSyrWMNuXTvSYKwt</parent>
+  <members>
+    <functions>2tzJoyLxdmxr2goJgbF1pbLBJyMF</functions>
+  </members>
+</namespace>
+<function>
+  <name>ids</name>
+  <anchor>ids</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>inline-namespace.cpp</shortPath>
+        <sourcePath>inline-namespace.cpp</sourcePath>
+        <lineNumber>10</lineNumber>
+        <columnNumber>1</columnNumber>
+        <documented/>
+      </location>
+    </loc>
+  </loc>
+  <kind>function</kind>
+  <id>2tzJoyLxdmxr2goJgbF1pbLBJyMF</id>
+  <extraction>regular</extraction>
+  <parent>2buXaq5YEtJhY4cNxSRtzAbdAXba</parent>
+  <doc>
+    <document>
+      <paragraph>
+        <kind>paragraph</kind>
+        <children>
+          <text>
+            <kind>text</kind>
+            <literal>A </literal>
+          </text>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>std::vector</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
+            <href>https://en.cppreference.com/cpp/container/vector</href>
+          </link>
+          <text>
+            <kind>text</kind>
+            <literal> and a member, </literal>
+          </text>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>std::vector::push_back</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
+            <href>https://en.cppreference.com/cpp/container/vector/push_back</href>
+          </link>
+          <text>
+            <kind>text</kind>
+            <literal>, link as if </literal>
+          </text>
+          <code>
+            <kind>code</kind>
+            <children>
+              <text>
+                <kind>text</kind>
+                <literal>vector</literal>
+              </text>
+            </children>
+          </code>
+          <text>
+            <kind>text</kind>
+            <literal> were declared directly in </literal>
+          </text>
+          <code>
+            <kind>code</kind>
+            <children>
+              <text>
+                <kind>text</kind>
+                <literal>std</literal>
+              </text>
+            </children>
+          </code>
+          <text>
+            <kind>text</kind>
+            <literal>, as is the return type.</literal>
+          </text>
+        </children>
+      </paragraph>
+    </document>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>Names in an inline namespace of the standard library link to cppreference.com.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <returnType>
+    <named>
+      <kind>named</kind>
+      <name>
+        <specialization>
+          <kind>specialization</kind>
+          <id>2uXbnwLfsyojiVCzS8mNJu4oEQnk</id>
+          <identifier>vector</identifier>
+          <prefix>
+            <identifier>
+              <kind>identifier</kind>
+              <id>2gQYpYhLmwB2jja6qUZm6ZYuK3Xy</id>
+              <identifier>std</identifier>
+            </identifier>
+          </prefix>
+          <templateArgs>
+            <type>
+              <kind>type</kind>
+              <type>
+                <named>
+                  <kind>named</kind>
+                  <name>
+                    <identifier>
+                      <kind>identifier</kind>
+                      <identifier>int</identifier>
+                    </identifier>
+                  </name>
+                  <fundamentalType>int</fundamentalType>
+                </named>
+              </type>
+            </type>
+          </templateArgs>
+        </specialization>
+      </name>
+    </named>
+  </returnType>
+  <funcClass>normal</funcClass>
+</function>
+</mrdocs>

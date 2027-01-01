@@ -1,0 +1,6 @@
+generator: [xml]
+# A tagfile of the user's that lists std::vector wins over the bundled one.
+# std::string and std::vector::push_back still come from cppreference.
+use-cppreference-tagfile: true
+input-tagfiles:
+  precedence.tag.xml: https://docs.example/

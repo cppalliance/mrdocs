@@ -62,6 +62,7 @@ struct CorpusTest
             "using other::SE;\n"
             "}\n").has_value());
         Config& config = project.config;
+        config.useCppreferenceTagfile = false;
         Expected<Corpus> corpus = Corpus::build(config, reporter);
         BOOST_TEST(corpus.has_value());
         MRDOCS_CHECK_OR(corpus);
@@ -80,6 +81,7 @@ struct CorpusTest
             makeTestProject("mrdocs-corpus-bad-tagfile", {}, reporter);
         std::string const root(project.src.path());
         Config& config = project.config;
+        config.useCppreferenceTagfile = false;
         config.logLevel = ConfigSchema::LogLevel::Fatal;
         std::string const truncated = files::appendPath(root, "bad.tag");
         BOOST_TEST(files::writeFileText(
@@ -115,6 +117,7 @@ struct CorpusTest
             "<name>sb::thing</name><filename>thing.html</filename>"
             "</compound></tagfile>").has_value());
         Config& config = project.config;
+        config.useCppreferenceTagfile = false;
         config.inputTagfiles = {PathMapEntry{
             files::makePosixStyle(tagfile), "https://ext.example/"}};
         Expected<Corpus> corpus = Corpus::build(config, reporter);
@@ -159,6 +162,7 @@ struct CorpusTest
             "<name>impl</name><filename>hidden.html</filename>"
             "</compound></tagfile>").has_value());
         Config& config = project.config;
+        config.useCppreferenceTagfile = false;
         config.excludeSymbols = {SymbolGlobPattern::create("ext::**").value()};
         config.implementationDefined = {
             SymbolGlobPattern::create("impl").value()};
@@ -209,6 +213,7 @@ struct CorpusTest
             "namespace lib {\n"
             "class widget {};\n"
             "}\n").has_value());
+        project.config.useCppreferenceTagfile = false;
         MRDOCS_TRY(Corpus corpus, Corpus::build(project.config, reporter));
         Symbol const* const widget = find(corpus, "lib", "widget");
         MRDOCS_CHECK(widget, "the corpus has no lib::widget");
@@ -516,6 +521,7 @@ struct CorpusTest
             "class widget {};\n"
             "class gadget {};\n"
             "}\n").has_value());
+        project.config.useCppreferenceTagfile = false;
         return Corpus::build(project.config, reporter);
     }
 
@@ -671,6 +677,7 @@ struct CorpusTest
             "/// @copybrief widget\n"
             "void f();\n"
             "}\n").has_value());
+        project.config.useCppreferenceTagfile = false;
         Expected<Corpus> built = Corpus::build(project.config, reporter);
         BOOST_TEST(built.has_value());
         MRDOCS_CHECK_OR(built);
@@ -705,6 +712,7 @@ struct CorpusTest
             "struct base { void f(); };\n"
             "struct derived : base { struct inner { int x; }; };\n")
                 .has_value());
+        project.config.useCppreferenceTagfile = false;
         Expected<Corpus> corpus = Corpus::build(project.config, reporter);
         BOOST_TEST(corpus.has_value());
         MRDOCS_CHECK_OR(corpus);

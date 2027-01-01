@@ -97,6 +97,7 @@ struct UnionLookupOperationsTest
             mrdocs::files::appendPath(project.src.path(), "input.cpp"),
             projectSource).has_value());
         Config& config = project.config;
+        config.useCppreferenceTagfile = false;
         config.logLevel = ConfigSchema::LogLevel::Fatal;
         Expected<Corpus> built = Corpus::build(config, reporter);
         BOOST_TEST(built.has_value());

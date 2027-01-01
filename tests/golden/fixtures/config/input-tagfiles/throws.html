@@ -67,7 +67,7 @@ raise(int index);</code></pre>
 <tbody>
 <tr><td><a href="https://lib.example/my_error.html"><code>my_error</code></a></td><td>always, written from the scope of the function.</td></tr>
 <tr><td><a href="https://lib.example/my_error.html"><code>lib::my_error</code></a></td><td>always, written in full.</td></tr>
-<tr><td><code>std::out_of_range</code></td><td>when the index is past the end.</td></tr>
+<tr><td><a href="https://en.cppreference.com/cpp/error/out_of_range"><code>std::out_of_range</code></a></td><td>when the index is past the end.</td></tr>
 <tr><td><a href="https://lib.example/wrapped_int.html"><code>wrapped&lt;int&gt;</code></a></td><td>when a library call fails, with its template arguments.</td></tr>
 <tr><td><a href="https://lib.example/wrapped.html"><code>wrapped&lt;char&gt;</code></a></td><td>when another call fails, which names the template.</td></tr>
 </tbody>
@@ -94,7 +94,7 @@ fail();</code></pre>
 </thead>
 <tbody>
 <tr><td><a href="https://lib.example/my_error.html"><code>lib::my_error</code></a></td><td>when it fails.</td></tr>
-<tr><td><code>std::runtime_error</code></td><td>when it cannot continue.</td></tr>
+<tr><td><a href="https://en.cppreference.com/cpp/error/runtime_error"><code>std::runtime_error</code></a></td><td>when it cannot continue.</td></tr>
 <tr><td><code>unknown_error</code></td><td>when nothing documents the name.</td></tr>
 </tbody>
 </table>

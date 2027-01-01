@@ -1,0 +1,3 @@
+generator: [xml]
+# With the option off, the same references stay unresolved.
+use-cppreference-tagfile: false

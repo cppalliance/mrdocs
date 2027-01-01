@@ -116,6 +116,13 @@
         "relative-to": "<config-dir>",
         "must-exist": true,
         "should-exist": true
+      },
+      {
+        "name": "use-cppreference-tagfile",
+        "brief": "Link standard library names to cppreference.com",
+        "details": "MrDocs ships a tagfile for cppreference.com, so a reference to a standard library name such as `std::vector` links to https://en.cppreference.com/ by default. A tagfile in `input-tagfiles` that lists the same name wins. The tagfile ships in the addons directory, in `tagfiles/` under `addons`. When it is missing, MrDocs warns and links nothing to cppreference.com. Set this option to false to turn the bundled tagfile off.",
+        "type": "bool",
+        "default": true
       }
     ]
   },

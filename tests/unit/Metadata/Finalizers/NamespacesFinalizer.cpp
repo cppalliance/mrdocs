@@ -25,6 +25,8 @@ struct NamespacesFinalizerTest
     /*  Return the corpus a build leaves for `source`, or the error that stopped it.
 
         The option `inline-namespace-members` is set to `mode`.
+
+        The bundled cppreference tagfile is off.
     */
     static Expected<Corpus>
     build(
@@ -38,6 +40,7 @@ struct NamespacesFinalizerTest
             files::appendPath(project.src.path(), "input.cpp"), source)
                 .has_value());
         Config& config = project.config;
+        config.useCppreferenceTagfile = false;
         config.logLevel = ConfigSchema::LogLevel::Fatal;
         config.inlineNamespaceMembers = mode;
         return Corpus::build(config, reporter);

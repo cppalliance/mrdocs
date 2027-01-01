@@ -77,6 +77,7 @@ struct HandlebarsGeneratorTest
             "source-root: " + srcDir + "\n"
             "addons: " + files::normalizePath(addons) + "\n"
             "input:\n  - " + srcDir + "\n"
+            "use-cppreference-tagfile: false\n"
             "generator: [" + list + "]\n" + yaml;
         ReferenceDirectories dirs;
         dirs.cwd = srcDir;

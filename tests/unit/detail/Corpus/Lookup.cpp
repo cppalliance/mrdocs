@@ -222,9 +222,10 @@ struct LookupTest
         `f`.
 
         Every test gets the same configuration, and states only what it
-        varies: the log level `fatal` and the base members of a class never
-        inherited. The symbols that match the glob text `exclude` (by default
-        `lib::**`, a `SymbolGlobPattern`) are not extracted,
+        varies: the bundled cppreference tagfile off, the log level `fatal`
+        and the base members of a class never inherited. The symbols that
+        match the glob text `exclude` (by default `lib::**`, a
+        `SymbolGlobPattern`) are not extracted,
         which is how the library `lib` becomes a dependency the corpus
         holds rather than a set of regular symbols. When
         `withTagfiles` is true, `lib.tag` is registered as an input tagfile
@@ -262,6 +263,7 @@ struct LookupTest
             BOOST_TEST(files::writeFileText(tagfile, tagfileText).has_value());
         }
         Config& config = project.config;
+        config.useCppreferenceTagfile = false;
         // A class holds no copy of what it inherits, as one derived from a
         // class that the corpus does not define
         config.inheritBaseMembers = ConfigSchema::BaseMemberInheritance::Never;

@@ -1,0 +1,4 @@
+generator: [xml]
+# The bundled cppreference tagfile is on by default. The golden test root
+# turns it off, so this fixture turns it back on.
+use-cppreference-tagfile: true

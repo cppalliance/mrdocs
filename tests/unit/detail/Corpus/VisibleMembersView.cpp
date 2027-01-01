@@ -110,6 +110,7 @@ struct VisibleMembersViewTest
             files::appendPath(p.project->src.path(), "input.cpp"), source)
                 .has_value());
         Config& config = p.project->config;
+        config.useCppreferenceTagfile = false;
         config.logLevel = ConfigSchema::LogLevel::Fatal;
         config.inlineNamespaceMembers = inlineMembers;
         config.sortNamespaceMembersBy = sortBy;
