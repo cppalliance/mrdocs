@@ -745,6 +745,21 @@ isDecayedEqualImpl(
     MRDOCS_ASSERT(!lhs.valueless_after_move());
     MRDOCS_ASSERT(!rhs.valueless_after_move());
     // Type
+    if constexpr (!isInner)
+    {
+        // In root types, a function decays to a pointer to it, so
+        // `f(int g(long))` and `f(int (*g)(long))` are the same function
+        if (lhs->isFunction() && rhs->isPointer())
+        {
+            return isDecayedEqualImpl<true>(
+                lhs, rhs->asPointer().PointeeType, sameName);
+        }
+        if (lhs->isPointer() && rhs->isFunction())
+        {
+            return isDecayedEqualImpl<true>(
+                lhs->asPointer().PointeeType, rhs, sameName);
+        }
+    }
     bool const decayToPointer = !isInner && (lhs->isArray() || rhs->isArray());
     if (!decayToPointer)
     {

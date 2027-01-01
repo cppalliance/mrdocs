@@ -355,7 +355,7 @@
       <children>
         <text>
           <kind>text</kind>
-          <literal>Specialization of C for D with true.</literal>
+          <literal>Specialization of C for int with true.</literal>
         </text>
       </children>
       <copiedFrom>

@@ -36,9 +36,11 @@ static_assert(tagged_hierarchy<TArg>);
 
 /** Compare two template arguments for equality.
 
-    A type argument is compared with @ref isEqual, so cv-qualifiers are
-    significant and arrays do not decay; a constant argument is compared
-    by its written value.
+    - Two types compare with @ref isEqual: cv-qualifiers count and arrays do
+      not decay.
+    - Two constants compare by their written value.
+    - A constant equals a type written as its value, since a reference
+      cannot tell them apart.
 
     @param lhs One template argument
     @param rhs The other template argument

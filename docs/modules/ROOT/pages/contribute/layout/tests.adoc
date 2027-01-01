@@ -30,7 +30,7 @@ The unit and golden suites link the `test_suite` framework from `libs/test_suite
 |Directory |Purpose
 
 |`tests/unit/`
-|Unit tests, mirroring the module layout of `src/mrdocs/`: `ADT/`, `AST/`, `Engines/`, `Extensions/`, `Generators/`, `Metadata/` and `Support/`.
+|Unit tests, mirroring the module layout of `src/mrdocs/`.
 
 A test for `<module>/Foo` lives at `tests/unit/<module>/Foo.cpp`. The entry point is `tests/unit/UnitMain.cpp`. The tests use the public API plus `test_suite`.
 

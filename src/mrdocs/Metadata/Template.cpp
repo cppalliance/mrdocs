@@ -11,12 +11,31 @@
 // Official repository: https://github.com/cppalliance/mrdocs
 //
 
+#include "../detail/Corpus/Lookup/TemplateArguments.hpp"
 #include <mrdocs/Metadata/Name.hpp>
 #include <mrdocs/Metadata/Template.hpp>
 #include <mrdocs/Metadata/TArg.hpp>
 #include <mrdocs/Support/String/String.hpp>
+#include <string>
+#include <string_view>
 
 namespace mrdocs {
+
+namespace {
+
+/*  Return whether a type, written back to text, is the text of a value.
+
+    `traits<widget>::value` read as a type is the value
+    `traits< widget >::value`, whatever the spacing.
+*/
+bool
+isTextOfValue(Type const& type, std::string_view const value)
+{
+    std::string const text = toString(type);
+    return detail::tokensOf(text) == detail::tokensOf(value);
+}
+
+} // (anon)
 
 std::string
 toString(
@@ -115,7 +134,12 @@ isEqual(
 {
     if (lhs->Kind != rhs->Kind)
     {
-        return false;
+        Polymorphic<TArg> const& constant = lhs->isConstant() ? lhs : rhs;
+        Polymorphic<TArg> const& type = lhs->isConstant() ? rhs : lhs;
+        return constant->isConstant() && type->isType() &&
+            isTextOfValue(
+                *static_cast<TypeTArg const&>(*type).Type,
+                static_cast<ConstantTArg const&>(*constant).Value.Written);
     }
     if (lhs->isType())
     {

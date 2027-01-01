@@ -14,7 +14,6 @@
 #include "AST/FrontendActionFactory.hpp"
 #include "AST/MissingSymbolSink.hpp"
 #include "AST/MrDocsFileSystem.hpp"
-#include "AST/ParseRef.hpp"
 #include "Metadata/Finalizers/AnchorFinalizer.hpp"
 #include "Metadata/Finalizers/BaseMembersFinalizer.hpp"
 #include "Metadata/Finalizers/DerivedFinalizer.hpp"
@@ -32,6 +31,7 @@
 #include "Support/ExecutionContext.hpp"
 #include "Support/ReporterImpl.hpp"
 #include <mrdocs/Corpus.hpp>
+#include <mrdocs/detail/ParseRef.hpp>
 #include <mrdocs/Metadata.hpp>
 #include <mrdocs/Support/Chrono.hpp>
 #include <mrdocs/Support/Concurrency/ThreadPool.hpp>
@@ -767,12 +767,12 @@ lookupImpl(Self&& self, SymbolID const& contextId0, std::string_view name)
         }
         return *info;
     }
-    auto const expRef = parse<ParsedRef>(name);
+    auto const expRef = parse<detail::ParsedRef>(name);
     if (!expRef)
     {
         return Unexpected(formatError("Failed to parse '{}'\n     {}", name, expRef.error().reason()));
     }
-    ParsedRef const& ref = *std::move(expRef);
+    detail::ParsedRef const& ref = *std::move(expRef);
     Symbol const* res = lookupImpl(self, contextId, ref, name, false);
     if (!res)
     {
@@ -795,7 +795,7 @@ Corpus::
 lookupImpl(
     Self&& self,
     SymbolID const& contextId,
-    ParsedRef const& ref,
+    detail::ParsedRef const& ref,
     std::string_view name,
     bool const cache)
 {
@@ -814,7 +814,7 @@ lookupImpl(
     Symbol const* curContext = contextPtr;
     for (std::size_t i = 0; i < ref.Components.size(); ++i)
     {
-        ParsedRefComponent const& component = ref.Components[i];
+        detail::ParsedRefComponent const& component = ref.Components[i];
         bool const isLast = i == ref.Components.size() - 1;
         curContext = self.lookupImpl(curContext->id, component, ref, isLast);
         if (!curContext)
@@ -839,8 +839,8 @@ Symbol const*
 Corpus::
 lookupImpl(
     SymbolID const& contextId,
-    ParsedRefComponent const& component,
-    ParsedRef const& ref,
+    detail::ParsedRefComponent const& component,
+    detail::ParsedRef const& ref,
     bool const checkParameters) const
 {
     // 1. Find context
