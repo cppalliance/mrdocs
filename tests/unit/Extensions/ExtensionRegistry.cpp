@@ -73,22 +73,17 @@ constexpr std::string_view reportJs = R"js(mrdocs.register_transform("report", f
 });
 )js";
 
-// Keeps every symbol in a global until the engine closes. The finalizer of
-// the kept value writes the names to `@READ@`, and the transform records the
-// count in `@COUNTED@`.
+// Keeps the corpus of a callback and one of its symbols until the engine
+// closes. The finalizer of the kept value writes to `@READ@` whether each of
+// them can still be read.
 constexpr std::string_view keeperLua = R"lua(local keeper
-mrdocs.register_transform("keeper", function(ctx)
-    local kept = {}
-    for _, symbol in pairs(ctx.corpus) do kept[#kept + 1] = symbol end
-    local file = io.open([==[@COUNTED@]==], "w")
-    file:write(#kept, "\n")
-    file:close()
-    keeper = setmetatable({ symbols = kept }, {
+mrdocs.@REGISTER@("keeper", function(ctx)
+    local kept = { corpus = ctx.corpus, symbol = ctx.corpus.lookup("Widget") }
+    keeper = setmetatable(kept, {
         __gc = function(self)
             local out = io.open([==[@READ@]==], "w")
-            for _, symbol in ipairs(self.symbols) do
-                out:write(tostring(symbol.name), "\n")
-            end
+            out:write(tostring(pcall(function() return self.corpus.size end)), " ")
+            out:write(tostring(pcall(function() return self.symbol.name end)))
             out:close()
         end
     })
@@ -421,7 +416,7 @@ struct ExtensionRegistryTest
     }
 
     // A lookup by name is remembered, and a rename makes what was
-    // remembered wrong. The pipeline forgets it after each transform, so
+    // remembered wrong. The corpus forgets it with each change, so
     // the next transform and the generators see the new name.
     void
     testLookupCacheSeesRename()
@@ -612,63 +607,59 @@ struct ExtensionRegistryTest
             builderBefore.warnCount);
     }
 
-    // A script may keep symbols until its engine closes, which is after the
-    // run: the finalizer of a kept value reads them then. The session is
-    // closed here while the corpus is alive, so the names the finalizer
-    // wrote are compared with the corpus's own. A corpus freed before the
-    // engine closed would make them differ.
+    // The corpus can be destroyed before the session. What a transform or a
+    // generator kept is an error by then, also in a finalizer that runs while
+    // the engine closes.
     void
-    testCorpusOutlivesEngine()
+    testCorpusDestroyedBeforeSession()
     {
-        ScopedTempDirectory records("mrdocs-ctx-records");
-        BOOST_TEST(records);
-        std::string const counted = files::appendPath(records.path(), "counted.txt");
-        std::string const read = files::appendPath(records.path(), "read.txt");
-        std::string const keeper = substitute(keeperLua,
-            {{"COUNTED", counted}, {"READ", read}});
-        setup({{"keeper.lua", keeper}});
-        Expected<Session> loaded = Session::create(*config_);
-        BOOST_TEST(loaded.has_value());
-        if (!loaded)
+        for (bool const isGenerator : {false, true})
         {
-            return;
+            ScopedTempDirectory records("mrdocs-ctx-kept");
+            BOOST_TEST(records);
+            std::string const read =
+                files::appendPath(records.path(), "read.txt");
+            setup({{"keeper.lua", substitute(keeperLua, {
+                {"REGISTER", isGenerator
+                    ? "register_generator" : "register_transform"},
+                {"READ", read}})}});
+            {
+                Expected<Session> session = Session::create(*config_);
+                BOOST_TEST(session.has_value());
+                if (!session)
+                {
+                    return;
+                }
+                session->log().setMinimumLevel(report::Level::fatal);
+                Expected<Corpus> corpus =
+                    Corpus::build(*config_, session->log());
+                BOOST_TEST(corpus.has_value());
+                if (!corpus)
+                {
+                    return;
+                }
+                if (isGenerator)
+                {
+                    Generator const* const generator =
+                        session->generators().find("keeper");
+                    BOOST_TEST(generator != nullptr);
+                    if (!generator)
+                    {
+                        return;
+                    }
+                    BOOST_TEST(session->build(*generator, *corpus).has_value());
+                }
+                else
+                {
+                    BOOST_TEST(session->applyTransforms(*corpus).has_value());
+                }
+                // The run is over, and the engine is still open
+                BOOST_TEST(!files::getFileText(read).has_value());
+            }
+            Expected<std::string> const text = files::getFileText(read);
+            BOOST_TEST(text.has_value());
+            BOOST_TEST((text && *text == "false false"));
         }
-        std::optional<Session> session(std::move(*loaded));
-        session->log().setMinimumLevel(report::Level::fatal);
-        Expected<Corpus> corpus = Corpus::build(*config_, session->log());
-        BOOST_TEST(corpus.has_value());
-        if (!corpus)
-        {
-            return;
-        }
-        BOOST_TEST(session->applyTransforms(*corpus).has_value());
-        // The run is over, and the engine is still open
-        BOOST_TEST(files::getFileText(counted).has_value());
-        BOOST_TEST(!files::getFileText(read).has_value());
-        session.reset();
-        // Closing the session ran the finalizer, which read every name
-        Expected<std::string> const readText = files::getFileText(read);
-        BOOST_TEST(readText.has_value());
-        if (!readText)
-        {
-            return;
-        }
-        std::vector<std::string> expected;
-        for (Symbol const& symbol : *corpus)
-        {
-            expected.push_back(symbol.Name + "\n");
-        }
-        std::vector<std::string> actual;
-        std::size_t start = 0;
-        for (std::size_t end; (end = readText->find('\n', start)) != std::string::npos;
-            start = end + 1)
-        {
-            actual.push_back(readText->substr(start, end + 1 - start));
-        }
-        std::sort(expected.begin(), expected.end());
-        std::sort(actual.begin(), actual.end());
-        BOOST_TEST(!actual.empty());
-        BOOST_TEST(actual == expected);
     }
 
     void
@@ -688,7 +679,7 @@ struct ExtensionRegistryTest
             testLookupCacheIsClearedOnFailure();
             testEmptyTableTakesKindOfField();
         }
-        testCorpusOutlivesEngine();
+        testCorpusDestroyedBeforeSession();
         testScriptReport();
         testTransformReportsToRunningSession();
     }

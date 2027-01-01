@@ -14,12 +14,14 @@
 #include "../DescribedToDom.hpp"
 #include "../Proxy.hpp"
 #include "../Proxy/ObjectProxy.hpp"
+#include "ContextPartProxyAdapter.hpp"
 #include "detail/normalizeMemberName.hpp"
 #include <mrdocs/Dom.hpp>
 #include <mrdocs/Metadata.hpp>
 #include <mrdocs/Support/Describe/Describe.hpp>
 #include <mrdocs/Support/Error/Error.hpp>
 #include <cstddef>
+#include <format>
 #include <functional>
 #include <memory>
 #include <string>
@@ -36,7 +38,8 @@ namespace mrdocs {
 // The adapter owns a copy of the context (a handful of pointers, a string and
 // a `dom::Object` handle) and projects the fields from that copy, so a script
 // can keep the `ctx` of one transform and read it in the next one. That copy is
-// also the object that two proxies are compared by.
+// also the object that two proxies are compared by. Once the state is not
+// valid, any use of a field is an error.
 //
 // A script reads `ctx.config` over and over, so the values of the fields are
 // built once, with the object. It has no `$meta` key: it is not a corpus object
@@ -44,27 +47,51 @@ namespace mrdocs {
 template <class Context>
 class CachedDescribedObjectProxyAdapter
 {
+    std::shared_ptr<ProxyState const> state_;
     std::shared_ptr<Context const> context_;
     std::vector<std::pair<std::string, dom::Value>> fields_;
 
 public:
     explicit
-    CachedDescribedObjectProxyAdapter(Context const& context)
-        : context_(std::make_shared<Context const>(context))
+    CachedDescribedObjectProxyAdapter(
+        Context const& context,
+        std::shared_ptr<ProxyState const> state)
+        : state_(std::move(state))
+        , context_(std::make_shared<Context const>(context))
     {
-        dom::Object const described = describedToDom(*context_).getObject();
+        dom::Object const described =
+            describedToDom(*context_, state_).getObject();
         describe::for_each_member<Context>([&](auto d)
             {
                 std::string key = dom::detail::normalizeMemberName(d.name);
                 dom::Value value = described.get(key);
+                if (value.isObject())
+                {
+                    value = dom::newObject<ObjectProxy<ContextPartProxyAdapter>>(
+                        ContextPartProxyAdapter(
+                            state_, std::format("ctx.{}", key),
+                            value.getObject()));
+                }
                 fields_.emplace_back(std::move(key), std::move(value));
             });
+    }
+
+    std::string_view
+    name() const
+    {
+        return "ctx";
     }
 
     Context const*
     object() const
     {
         return context_.get();
+    }
+
+    std::shared_ptr<ProxyState const> const&
+    state() const
+    {
+        return state_;
     }
 
     dom::Value

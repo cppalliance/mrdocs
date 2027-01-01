@@ -11,7 +11,9 @@
 
 #include "ScriptGenerator.hpp"
 #include "../../Support/DescribedToDom/CachedDescribedObjectProxyAdapter.hpp"
+#include "../../Support/DescribedToDom/ContextFunctions.hpp"
 #include "../../Support/Report/ReportDom.hpp"
+#include "../../detail/Corpus/CorpusObject.hpp"
 #include "OutputSink.hpp"
 #include <mrdocs/Config.hpp>
 #include <mrdocs/Corpus.hpp>
@@ -24,6 +26,8 @@
 #include <mrdocs/Support/Error/Assert.hpp>
 #include <mrdocs/Support/Error/Error.hpp>
 #include <mrdocs/Support/Filesystem/Path.hpp>
+#include <mrdocs/Support/ScopeExit.hpp>
+#include <memory>
 #include <string>
 #include <utility>
 
@@ -34,13 +38,14 @@ namespace {
 // Build the `ctx.output` object with its `write(path, contents[, append])`
 // and `append(path, contents)` methods. Each is a DOM invocable that routes
 // to the sink; the same value is callable from both Lua and JavaScript, so
-// one output API serves either language. The sink outlives the call (a local
-// in `ScriptGenerator::build`), so capturing it by pointer is safe.
+// one output API serves either language. The sink is a local of
+// `ScriptGenerator::build`, and `makeContextFunctions` makes these functions an
+// error once `build` returns.
 //
 // `append` lets a generator stream a large artifact in small chunks instead
 // of building the whole string in the interpreter heap and writing it once,
 // which matters for the small JerryScript heap on a large corpus.
-dom::Value
+dom::Object
 buildOutputApi(OutputSink& sink)
 {
     OutputSink* sinkPtr = &sink;
@@ -89,7 +94,7 @@ buildOutputApi(OutputSink& sink)
         {
             return writeImpl(args, true);
         })));
-    return dom::Value(std::move(api));
+    return api;
 }
 
 // The `ctx` passed to a registered generator script.
@@ -97,31 +102,42 @@ buildOutputApi(OutputSink& sink)
 // It is the described `GeneratorExtensionContext`, projected through `describedToDom` (see `CachedDescribedObjectProxyAdapter`)
 // (`corpus`, `config`, `outputPath`, `params`), plus the keys no field of the
 // type produces, which the binding adds by hand because a function cannot be a
-// field of a described type: `ctx.output`, which is `output`,
+// field of a described type: `ctx.output`, which is `outputFunctions`,
 // `ctx.stringify(value)`, which serializes any value to a compact JSON string
 // through the DOM encoder (JavaScript has `JSON.stringify` natively; this
 // gives Lua the same, and behaves identically in both), and `ctx.report`, the
 // reporter of the run (see `reportDom`). The `output` and `stringify` keys
 // move to importable modules under cppalliance/mrdocs#1284.
 //
-// The object copies `context`; the corpus, config and reporter it points to
-// have to outlive it.
+// `ctx.corpus` is `corpusObject`. Everything in `ctx` shares `state`, which
+// `build` invalidates when the script returns.
 dom::Value
-generatorExtensionContextDom(GeneratorExtensionContext const& context, dom::Value output)
+generatorExtensionContextDom(
+    GeneratorExtensionContext const& context,
+    dom::Object const& corpusObject,
+    dom::Object const& outputFunctions,
+    std::shared_ptr<ProxyState const> const& state)
 {
     MRDOCS_ASSERT(context.report);
     dom::Object extras;
-    extras.set("output", std::move(output));
-    extras.set("report", reportDom(*context.report));
-    extras.set("stringify", dom::Value(dom::makeVariadicInvocable([](dom::Array const& args) -> Expected<dom::Value, dom::Error>
-                                {
-            dom::Value const v =
-                args.empty() ? dom::Value(nullptr) : args.get(0);
-            return dom::Value(dom::JSON::stringify(v)); })));
+    extras.set("corpus", corpusObject);
+    extras.set("output",
+        makeContextFunctions(state, "ctx.output", outputFunctions));
+    extras.set("report", makeContextFunctions(
+        state, "ctx.report", reportDom(*context.report).getObject()));
+    extras.set("stringify", makeContextFunction(
+        state, "ctx.stringify", dom::makeVariadicInvocable(
+            [](dom::Array const& args) -> Expected<dom::Value, dom::Error>
+            {
+                dom::Value const v =
+                    args.empty() ? dom::Value(nullptr) : args.get(0);
+                return dom::Value(dom::JSON::stringify(v));
+            })));
     using Adapter = CachedDescribedObjectProxyAdapter<GeneratorExtensionContext>;
     return dom::Value(
         dom::overlayObject(
-            extras, dom::newObject<ObjectProxy<Adapter>>(Adapter(context))));
+            extras,
+            dom::newObject<ObjectProxy<Adapter>>(Adapter(context, state))));
 }
 
 } // (anon)
@@ -140,8 +156,15 @@ build(
         makeGeneratorExtensionContext(*this, corpus, config, reporter);
 
     OutputSink sink(context.outputPath);
-    dom::Value const ctx =
-        generatorExtensionContextDom(context, buildOutputApi(sink));
+    auto const state = makeContextState("its generator has ended");
+    dom::Object const corpusObject =
+        detail::makeCorpusObject(corpus, state);
+    ScopeExit const invalidate([&]
+        {
+            detail::invalidateCorpusObject(corpusObject);
+        });
+    dom::Value const ctx = generatorExtensionContextDom(
+        context, corpusObject, buildOutputApi(sink), state);
 
     Expected<dom::Value> invoked = fn_.tryInvoke(ctx);
     Expected<void> result;

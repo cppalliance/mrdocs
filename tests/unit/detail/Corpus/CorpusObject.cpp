@@ -1392,6 +1392,160 @@ end)
         }
     }
 
+    /*  A corpus object, and each part of it a script keeps, gives an error once its callbacks ended.
+
+        1. The transform `keep` keeps `ctx.corpus`, a function of it, the
+           object of a symbol, two fields of symbols and an iterator, and all
+           of them work in the transform `use`.
+        2. In the generator `late`, each read, write, call and loop is an
+           error with the reason, which a script can catch. An uncaught one is
+           the error of the generator.
+        3. The generator `last` gets the same errors for the corpus, the
+           function and the symbol that `late` kept.
+    */
+    void
+    testInvalidatedCorpus()
+    {
+        std::string_view const lua = R"lua(
+local kept, find, draw, doc, records, iterator
+local lateCorpus, lateFind, lateDraw
+local function fails(what, start, reason, f)
+    local ok, message = pcall(f)
+    message = tostring(message)
+    assert(not ok, what .. " is no error")
+    assert(message:find(start .. ": this ctx is no longer valid, because " .. reason, 1, true),
+        what .. ": " .. message)
+end
+mrdocs.register_transform("keep", function(ctx)
+    kept, find = ctx.corpus, ctx.corpus.lookup
+    kept.note = "kept"
+    draw = find("lib::widget")
+    draw.doc = { brief = "A widget." }
+    doc, records = draw.doc, find("lib").members.records
+end)
+mrdocs.register_transform("use", function(ctx)
+    iterator = kept.values()
+    iterator.next()
+    assert(kept.size == 3 and find("lib::widget") == draw, "corpus and function")
+    assert(draw.name == "widget" and doc.brief and #records == 2, "symbol and fields")
+end)
+mrdocs.register_generator("late", function(ctx)
+    local ended = "the transforms have ended"
+    fails("size", "corpus.size", ended, function() return kept.size end)
+    fails("function", "corpus.get", ended, function() return kept.get end)
+    fails("key", "corpus.note", ended, function() return kept.note end)
+    fails("write", "corpus.note", ended, function() kept.note = 1 end)
+    fails("loop", "corpus.values", ended, function() for _ in pairs(kept) do end end)
+    fails("call", "corpus.lookup", ended, function() return find("lib") end)
+    fails("next", "corpus.values", ended, function() return iterator.next() end)
+    fails("name", "object.name", ended, function() return draw.name end)
+    fails("write of a name", "object.name", ended, function() draw.name = "x" end)
+    fails("keys", "object.values", ended, function() for _ in pairs(draw) do end end)
+    fails("field", "object.brief", ended, function() return doc.brief end)
+    fails("length", "array", ended, function() return #records end)
+    fails("element", "array", ended, function() return records[1] end)
+    fails("elements", "array", ended, function() for _ in pairs(records) do end end)
+    fails("argument", "object.id", ended, function() return ctx.corpus.has(draw) end)
+    ctx.corpus.steps = { next = function() return kept end }
+    fails("step", "corpus.done", ended, function() for _ in pairs(ctx.corpus.steps) do end end)
+    assert(ctx.corpus.size == 3 and ctx.corpus.note == nil, "corpus of the generator")
+    lateCorpus, lateFind = ctx.corpus, ctx.corpus.lookup
+    lateDraw = lateFind("lib::widget")
+end)
+mrdocs.register_generator("last", function(ctx)
+    local ended = "its generator has ended"
+    fails("size", "corpus.size", ended, function() return lateCorpus.size end)
+    fails("call", "corpus.lookup", ended, function() return lateFind("lib") end)
+    fails("name", "object.name", ended, function() return lateDraw.name end)
+    assert(ctx.corpus.lookup("lib::widget").name == "widget", "corpus of the generator")
+    return kept.size
+end)
+)lua";
+        std::string_view const js = R"js(
+let kept, find, draw, doc, records, iterator;
+let lateCorpus, lateFind, lateDraw;
+const check = (ok, what) => { if (!ok) throw new Error(what); };
+const fails = (what, start, reason, f) => {
+    let message;
+    try { f(); } catch (e) { message = String(e); }
+    check(message !== undefined, what + " is no error");
+    check(message.includes(start + ": this ctx is no longer valid, because " + reason),
+        what + ": " + message);
+};
+mrdocs.register_transform("keep", function(ctx) {
+    kept = ctx.corpus;
+    find = ctx.corpus.lookup;
+    kept.note = "kept";
+    draw = find("lib::widget");
+    draw.doc = { brief: "A widget." };
+    doc = draw.doc;
+    records = find("lib").members.records;
+});
+mrdocs.register_transform("use", function(ctx) {
+    iterator = kept.values();
+    iterator.next();
+    check(kept.size === 3 && find("lib::widget") === draw, "corpus and function");
+    check(draw.name === "widget" && doc.brief && records.length === 2, "symbol and fields");
+});
+mrdocs.register_generator("late", function(ctx) {
+    const ended = "the transforms have ended";
+    fails("size", "corpus.size", ended, () => kept.size);
+    fails("function", "corpus.get", ended, () => kept.get);
+    fails("key", "corpus.note", ended, () => kept.note);
+    fails("write", "corpus.note", ended, () => { kept.note = 1; });
+    fails("in", "corpus.size", ended, () => "size" in kept);
+    fails("keys of the corpus", "corpus", ended, () => Object.keys(kept));
+    fails("loop", "corpus.values", ended, () => [...kept]);
+    fails("call", "corpus.lookup", ended, () => find("lib"));
+    fails("next", "corpus.values", ended, () => iterator.next());
+    fails("name", "object.name", ended, () => draw.name);
+    fails("write of a name", "object.name", ended, () => { draw.name = "x"; });
+    fails("keys", "object", ended, () => Object.keys(draw));
+    fails("JSON", "object.toJSON", ended, () => JSON.stringify(draw));
+    fails("field", "object.brief", ended, () => doc.brief);
+    fails("length", "array", ended, () => records.length);
+    fails("element", "array", ended, () => records[0]);
+    fails("elements", "array", ended, () => records.map((id) => id));
+    fails("argument", "object.id", ended, () => ctx.corpus.has(draw));
+    check(ctx.corpus.size === 3 && ctx.corpus.note === undefined, "corpus of the generator");
+    lateCorpus = ctx.corpus;
+    lateFind = ctx.corpus.lookup;
+    lateDraw = lateFind("lib::widget");
+});
+mrdocs.register_generator("last", function(ctx) {
+    const ended = "its generator has ended";
+    fails("size", "corpus.size", ended, () => lateCorpus.size);
+    fails("call", "corpus.lookup", ended, () => lateFind("lib"));
+    fails("name", "object.name", ended, () => lateDraw.name);
+    check(ctx.corpus.lookup("lib::widget").name === "widget", "corpus of the generator");
+    return kept.size;
+});
+)js";
+        for (auto const& [name, text] : {
+                 std::pair<std::string_view, std::string_view>{"invalidated.lua", lua},
+                 std::pair<std::string_view, std::string_view>{"invalidated.js", js}})
+        {
+            Built built;
+            build(built, "mrdocs-dom-corpus-invalidated", {{name, text}});
+            MRDOCS_CHECK_OR_CONTINUE(built.corpus);
+            Config const& config = built.project->config;
+            ExtensionRegistry registry;
+            BOOST_TEST(registry.loadExtensions(config, built.reporter).has_value());
+            BOOST_TEST(reasonOf(registry.applyTransforms(
+                *built.corpus, config, built.reporter)) == "");
+            Generator const* const late = registry.generators().find("late");
+            Generator const* const last = registry.generators().find("last");
+            BOOST_TEST((late && last));
+            MRDOCS_CHECK_OR_CONTINUE(late && last);
+            BOOST_TEST(reasonOf(late->build(
+                *built.corpus, config, built.reporter)) == "");
+            BOOST_TEST(reasonOf(last->build(
+                *built.corpus, config, built.reporter)).find(
+                    "corpus.size: this ctx is no longer valid") !=
+                std::string::npos);
+        }
+    }
+
     /*  A script reads and changes the global namespace, and can neither delete it nor change its ID.
 
         The script then clears the corpus. The run goes on, and the global
@@ -1744,6 +1898,7 @@ end)
         testReusedAddress();
         testThreads();
         testKeptCorpus();
+        testInvalidatedCorpus();
         testGlobalNamespaceOfScripts();
         testReadOnlyCorpus();
     }

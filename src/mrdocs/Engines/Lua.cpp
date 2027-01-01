@@ -482,10 +482,10 @@ destroyUserdata(Access& A, int index)
 
 // Return the callback for Lua that runs `F`, a lambda with no captures.
 //
-// A DOM value can throw: a write to a read-only object does. Lua is written in
-// C, so the exception becomes an error of the script here. The error is raised
-// after the `catch`, since `lua_error` does not return and would leak the
-// exception.
+// A DOM value can throw: a write to a read-only object does, and so does a
+// read of a `ctx.corpus` that is no longer valid. Lua is written in C, so the
+// exception becomes an error of the script here. The error is raised after the
+// `catch`, since `lua_error` does not return and would leak the exception.
 template <class F>
 static
 lua_CFunction

@@ -48,7 +48,8 @@ concept corpus_type = std::same_as<std::remove_const_t<C>, Corpus>;
 
 /*  The adapter of a corpus, whose object works like a `Set` of JavaScript.
 
-    `tag_invoke` of a corpus documents its keys.
+    `tag_invoke` of a corpus documents its keys. `ObjectProxy` checks the state
+    before each use.
 
     The target is fixed: it is always the same corpus. The object of a symbol
     has a dynamic target, which it finds in the corpus each time.
@@ -58,11 +59,14 @@ concept corpus_type = std::same_as<std::remove_const_t<C>, Corpus>;
 
         find = ctx.corpus.lookup;               // in a transform
         find("lib::draw");                      // in the next transform
+        find("lib::draw");                      // in a generator: an error
 
-    `find` holds a copy of this adapter, which is a pointer to the corpus and a
-    shared pointer to a `Shared`, with the data that is not in the corpus. All
-    the copies have the same one, so a key that a script adds to `ctx.corpus` is
-    also in the object that `ctx.corpus.add(symbol)` returns.
+    `find` holds a copy of this adapter, which is a pointer to the corpus and
+    two shared pointers. The first one is the state, and it is there to give the
+    error once the corpus of the callbacks is gone. The other one is a `Shared`,
+    with the data that is not in the corpus. All the copies have the same one,
+    so a key that a script adds to `ctx.corpus` is also in the object that
+    `ctx.corpus.add(symbol)` returns.
 
     # Order of the symbols
     A `Set` visits its values in the order they were added, and a loop goes on
@@ -101,6 +105,8 @@ class CorpusProxyAdapter
     // What the copies of an object have in common
     struct Shared
     {
+        std::shared_ptr<ProxyState> state;
+
         // The keys that a script or a generator added, such as `getUrl`
         dom::Object added;
 
@@ -118,6 +124,7 @@ class CorpusProxyAdapter
     static constexpr bool writable = !std::is_const_v<C>;
 
     C* corpus_;
+    std::shared_ptr<ProxyState const> state_;
     std::shared_ptr<Shared> shared_;
 
     // The values of the object: `size` and `globalNamespace`
@@ -131,10 +138,10 @@ public:
         ProxyMember<CorpusProxyAdapter, Corpus>, writable ? 3 : 0> const
         mutableMembers;
 
-    explicit
-    CorpusProxyAdapter(C& corpus)
+    CorpusProxyAdapter(C& corpus, std::shared_ptr<ProxyState> const& state)
         : corpus_(&corpus)
-        , shared_(makeShared(corpus))
+        , state_(state)
+        , shared_(makeShared(corpus, state))
     {
     }
 
@@ -147,10 +154,36 @@ public:
         shared_->changes.entries.update(*corpus_);
     }
 
+    // Make every later use an error, and drop all the copies hold. A key that
+    // a script added can hold this object, and the two would never go away
+    void
+    invalidate() const
+    {
+        shared_->state->invalidate();
+        std::exchange(shared_->added, dom::Object());
+        if constexpr (writable)
+        {
+            shared_->changes.order.clear();
+            shared_->changes.entries.clear();
+        }
+    }
+
+    std::string_view
+    name() const
+    {
+        return "corpus";
+    }
+
     C*
     object() const
     {
         return corpus_;
+    }
+
+    std::shared_ptr<ProxyState const> const&
+    state() const
+    {
+        return state_;
     }
 
     // Return the value of a key that is not a function. For a key such as `add`
@@ -219,16 +252,16 @@ private:
     }
 
     static std::shared_ptr<Shared>
-    makeShared(C& corpus)
+    makeShared(C& corpus, std::shared_ptr<ProxyState> const& state)
     {
         if constexpr (writable)
         {
             return std::make_shared<Shared>(
-                dom::Object(), Changes{SymbolOrder(corpus), {}});
+                state, dom::Object(), Changes{SymbolOrder(corpus), {}});
         }
         else
         {
-            return std::make_shared<Shared>(dom::Object());
+            return std::make_shared<Shared>(state, dom::Object());
         }
     }
 
@@ -312,7 +345,7 @@ private:
         }
         else
         {
-            return describedToDom(symbol);
+            return describedToDom(symbol, state_);
         }
     }
 
@@ -323,7 +356,8 @@ private:
     {
         return accessorToDom(
             DynamicAccessor<S>(SymbolAccessor<S>(
-                *corpus_, shared_->changes.entries.get(symbol))));
+                *corpus_, shared_->changes.entries.get(symbol))),
+            state_);
     }
 
     // ctx.corpus.size: the number of symbols

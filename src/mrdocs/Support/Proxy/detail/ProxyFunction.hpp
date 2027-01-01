@@ -51,7 +51,8 @@ struct ProxyEquals
 /** A function of a proxy, such as `ctx.corpus.lookup`.
 
     A script can keep the function and drop the proxy, so the function holds a
-    copy of the adapter. The copy represents the same C++ object.
+    copy of the adapter. The copy represents the same C++ object and shares the
+    state.
 
     @tparam Adapter The adapter of the proxy.
     @tparam Member @ref ProxyMember or @ref ProxyEquals.
@@ -76,10 +77,11 @@ public:
     {
     }
 
-    /// Call the function.
+    /// Call the function, or throw when the proxy is not valid.
     dom::Expected<dom::Value>
     call(dom::Array const& args) const override
     {
+        state().requireValid(adapter_.name(), member_->name);
         return (*member_)(adapter_, args);
     }
 
@@ -90,6 +92,13 @@ public:
         ProxyTarget result = targetOfProxyAdapter(adapter_);
         result.member = member_;
         return result;
+    }
+
+    /// @copydoc Proxy::state
+    ProxyState const&
+    state() const noexcept override
+    {
+        return *adapter_.state();
     }
 
     /// Return an undefined value, since a function has no functions.

@@ -70,18 +70,32 @@ class DescribedArrayProxyAdapter
         };
 
     Accessor accessor_;
+    std::shared_ptr<ProxyState const> state_;
 
 public:
     /** Construct the adapter of the range of an accessor.
 
-        The range must outlive the adapter.
+        The range must outlive the adapter, or the time the state is valid.
 
         @param accessor The accessor of the range.
+        @param state The state the proxy and the proxies of its elements share.
     */
     explicit
-    DescribedArrayProxyAdapter(Accessor accessor) noexcept
+    DescribedArrayProxyAdapter(
+        Accessor accessor,
+        std::shared_ptr<ProxyState const> state =
+            ProxyState::alwaysValid()) noexcept
         : accessor_(std::move(accessor))
+        , state_(std::move(state))
     {
+    }
+
+    /** Return what the errors call the proxy.
+    */
+    std::string_view
+    name() const noexcept
+    {
+        return "array";
     }
 
     /** Return the range of the accessor, or `nullptr` when it is gone.
@@ -90,6 +104,14 @@ public:
     object() const
     {
         return accessor_.read();
+    }
+
+    /** Return the state that the proxy shares.
+    */
+    std::shared_ptr<ProxyState const> const&
+    state() const noexcept
+    {
+        return state_;
     }
 
     /** Return the number of elements in the range.
@@ -108,7 +130,7 @@ public:
         return accessorToDom(makeChildAccessor(accessor_, [i](auto& range) {
             return i < std::ranges::size(range)
                 ? std::addressof(elementAt(range, i)) : nullptr;
-        }));
+        }), state_);
     }
 
     /** Replace element `i`, or append `newElement` when `i` is the size.

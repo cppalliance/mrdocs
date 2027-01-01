@@ -65,10 +65,7 @@ class Config;
 
     The registry also owns the scripting engines and the registered
     functions, so it must outlive both @ref applyTransforms and any
-    generator it hands out. Destroying the registry closes the engines,
-    and a script may have kept the corpus it was handed, so a corpus given
-    to @ref applyTransforms must outlive the registry: declare the corpus
-    before the registry.
+    generator it hands out.
 
     The native libraries a process loads are recorded in a
     @ref LibraryRegistry, which a registry holds through a `shared_ptr`.
@@ -287,10 +284,7 @@ public:
         calling this twice, or after @ref load, adds nothing the second
         time. A native library that the @ref LibraryRegistry loaded for
         another registry hands its transforms and generators over without
-        running its entry point again. The registry owns the engines and
-        functions the scripts registered, and a script may keep the corpus
-        it was handed, so any corpus given to @ref applyTransforms must
-        outlive the registry.
+        running its entry point again.
 
         A generator that an extension, native or script, installs is
         refused when its id is already taken, by a built-in generator or by
@@ -336,8 +330,7 @@ public:
         through the corpus, which forgets its remembered name lookups, so the
         next transform resolves names against what the previous ones wrote.
 
-        @param corpus The corpus to transform. It must outlive the
-        registry, because a script may keep it.
+        @param corpus The corpus to transform.
         @param config The configuration each transform receives.
         @param reporter The reporter the transforms report through: their
         contexts carry it as `report`.

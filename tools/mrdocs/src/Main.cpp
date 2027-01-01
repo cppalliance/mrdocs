@@ -26,7 +26,6 @@
 #include <cstdlib>
 #include <filesystem>
 #include <iostream>
-#include <optional>
 #include <ostream>
 #include <ranges>
 #include <span>
@@ -221,8 +220,7 @@ parseCommandLine(int argc, char const** argv)
 static Expected<void>
 DoGenerateAction(
     Config const& config,
-    Session& session,
-    std::optional<Corpus>& corpusStorage)
+    Session& session)
 {
     MRDOCS_CHECK(config.output, "The output path argument is missing");
     MRDOCS_CHECK(
@@ -239,8 +237,7 @@ DoGenerateAction(
     // corpus is just extracted symbols; extensions are a separate step.
     // The corpus reports through the session's reporter.
     report::Reporter& log = session.log();
-    MRDOCS_TRY(Corpus built, Corpus::build(config, log));
-    Corpus& corpus = corpusStorage.emplace(std::move(built));
+    MRDOCS_TRY(Corpus corpus, Corpus::build(config, log));
     if (corpus.empty())
     {
         if (config.errorOnEmptyCorpus)
@@ -436,9 +433,6 @@ mrdocs_main(int argc, char const** argv)
     // their names, and then registers the data-driven Handlebars generators
     // of the addons, so they resolve alongside the built-ins when a
     // generator is selected.
-    // The corpus is declared before the session, so it is destroyed after
-    // it: a script may keep the corpus it was handed.
-    std::optional<Corpus> corpusStorage;
     Expected<Session> loaded = Session::create(std::move(config));
     if (!loaded)
     {
@@ -446,9 +440,7 @@ mrdocs_main(int argc, char const** argv)
         return EXIT_FAILURE;
     }
     Session session = *std::move(loaded);
-    if (auto exp = DoGenerateAction(
-            session.config(), session, corpusStorage);
-        !exp)
+    if (auto exp = DoGenerateAction(session.config(), session); !exp)
     {
         session.log().error("Generating reference failed: {}", exp.error());
     }

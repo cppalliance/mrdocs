@@ -12,11 +12,32 @@
 #ifndef MRDOCS_LIB_DETAIL_CORPUS_CORPUSOBJECT_HPP
 #define MRDOCS_LIB_DETAIL_CORPUS_CORPUSOBJECT_HPP
 
+#include "../../Support/Proxy.hpp"
 #include <mrdocs/Corpus.hpp>
 #include <mrdocs/Dom.hpp>
+#include <memory>
 
 namespace mrdocs {
 namespace detail {
+
+/** Return the object that scripts read and change a corpus through.
+
+    Nothing invalidates this object, so the corpus must outlive it.
+
+    @param corpus The corpus.
+*/
+dom::Object
+makeCorpusObject(Corpus& corpus);
+
+/** Return the object that templates and generators read a corpus through.
+
+    Nothing invalidates this object, so the corpus must outlive it.
+
+    @param corpus The corpus, which must not change during a loop over the
+    object.
+*/
+dom::Object
+makeCorpusObject(Corpus const& corpus);
 
 /** Return the object that scripts read and change a corpus through.
 
@@ -27,25 +48,34 @@ namespace detail {
     keep `ctx.corpus` and use it in the next transform:
 
     @code{.cpp}
-    dom::Object const object = makeCorpusObject(corpus);
+    auto const state = std::make_shared<ProxyState>("the run has ended");
+    dom::Object const object = makeCorpusObject(corpus, state);
     runScript(object);
     changeInCpp(corpus);
     updateCorpusObjectIndices(object);
     runScript(object);
+    invalidateCorpusObject(object);
     @endcode
 
-    @param corpus The corpus, which must outlive the object.
+    @param corpus The corpus, which must be there while the state is valid.
+    @param state The state that the object shares with its functions and its
+    symbols. Two objects of a corpus are the same object for a script only when
+    they share it.
 */
 dom::Object
-makeCorpusObject(Corpus& corpus);
+makeCorpusObject(
+    Corpus& corpus, std::shared_ptr<ProxyState> const& state);
 
-/** Return the object that templates and generators read a corpus through.
+/** Return the object that generators read a corpus through.
 
-    @param corpus The corpus, which must outlive the object and must not change
-    during a loop over it.
+    @param corpus The corpus, which must be there while the state is valid, and
+    must not change during a loop over the object.
+    @param state The state that the object shares with its functions and its
+    symbols.
 */
 dom::Object
-makeCorpusObject(Corpus const& corpus);
+makeCorpusObject(
+    Corpus const& corpus, std::shared_ptr<ProxyState> const& state);
 
 /** Make the order of the loops of an object again, from its corpus.
 
@@ -60,6 +90,22 @@ makeCorpusObject(Corpus const& corpus);
 */
 void
 updateCorpusObjectIndices(dom::Object const& corpusObject);
+
+/** Invalidate the state of an object, and drop the keys that scripts added to it.
+
+    Call it once the callbacks that use the object ended. A script can still
+    hold the object, or anything else that shares the state:
+
+    @code{.js}
+    let kept;
+    mrdocs.register_transform("t", (ctx) => { kept = ctx.corpus; });
+    mrdocs.register_generator("g", (ctx) => { kept.size; });  // TypeError
+    @endcode
+
+    @param corpusObject An object that `makeCorpusObject` returned.
+*/
+void
+invalidateCorpusObject(dom::Object const& corpusObject);
 
 } // detail
 } // mrdocs

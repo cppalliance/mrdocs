@@ -676,7 +676,11 @@ private:
     also the ones a transform in C++ added. An iterator that `values` returned
     is valid until its transform ends.
 
-    Each generator receives a read-only `ctx.corpus`.
+    After the last transform the object is no longer valid. Every use of it, of a
+    function of it or of the object of a symbol is an error from then on, which
+    says to use the `ctx` of the current callback. Each generator receives a
+    read-only `ctx.corpus` of its own, which is valid until the generator
+    returns.
 
     @param corpusObject The value that receives the object. It is a new object
     each time.

@@ -51,7 +51,7 @@ concept has_valid_element_writes =
     is an error.
 
     The adapter also satisfies @ref detail::proxy_adapter, which asks for its
-    C++ object.
+    name, its C++ object and its state.
 
     @tparam Adapter The class to check, such as the adapter of a `std::vector`.
 */
@@ -96,6 +96,7 @@ public:
     std::size_t
     size() const override
     {
+        this->requireValid();
         auto const* const object = this->adapter_.object();
         return object ? this->adapter_.size(*object) : 0;
     }
@@ -107,6 +108,7 @@ public:
     dom::Value
     get(std::size_t i) const override
     {
+        this->requireValid();
         auto const* const object = this->adapter_.object();
         return object && i < this->adapter_.size(*object)
             ? this->adapter_.get(*object, i) : dom::Value();
@@ -122,6 +124,7 @@ public:
     void
     set(std::size_t i, dom::Value newElement) override
     {
+        this->requireValid();
         if constexpr (requires(Adapter& adapter)
             { adapter.set(i, std::move(newElement)); })
         {
@@ -143,6 +146,7 @@ public:
     void
     emplace_back(dom::Value newElement) override
     {
+        this->requireValid();
         if constexpr (requires(Adapter& adapter)
             { adapter.emplace_back(std::move(newElement)); })
         {

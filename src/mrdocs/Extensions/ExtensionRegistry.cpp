@@ -10,6 +10,7 @@
 //
 
 #include "../Support/DescribedToDom/CachedDescribedObjectProxyAdapter.hpp"
+#include "../Support/DescribedToDom/ContextFunctions.hpp"
 #include "../Support/PluginLoader.hpp"
 #include "../Support/Report/ReportDom.hpp"
 #include "../detail/Corpus/CorpusObject.hpp"
@@ -23,6 +24,7 @@
 #include <mrdocs/Extensions/TransformExtensionContext.hpp>
 #include <mrdocs/Support/Error/Assert.hpp>
 #include <mrdocs/Support/Error/Error.hpp>
+#include <mrdocs/Support/ScopeExit.hpp>
 #include <mrdocs/Transform.hpp>
 #include <algorithm>
 #include <memory>
@@ -119,23 +121,29 @@ namespace {
 // `ctx.corpus` is the corpus object of the run, which every script transform
 // receives. The binding adds `ctx.report` by hand (see `reportDom`). Any other field
 // added to `TransformExtensionContext` is a key of `ctx` in every scripting
-// language. The object copies `context`; the corpus, config and reporter it
-// points to have to outlive it.
+// language. Everything in `ctx` shares `state`, which the caller invalidates
+// after the last transform.
 dom::Value
 transformExtensionContextDom(
     TransformExtensionContext const& context,
-    dom::Object const& corpusObject)
+    dom::Object const& corpusObject,
+    std::shared_ptr<ProxyState const> const& state)
 {
     MRDOCS_ASSERT(context.report);
     dom::Object extras;
-    extras.set("report", reportDom(*context.report));
+    extras.set("report", makeContextFunctions(
+        state, "ctx.report", reportDom(*context.report).getObject()));
     extras.set("corpus", corpusObject);
     using Adapter = CachedDescribedObjectProxyAdapter<TransformExtensionContext>;
     return dom::Value(
         dom::overlayObject(
             extras,
-            dom::newObject<ObjectProxy<Adapter>>(Adapter(context))));
+            dom::newObject<ObjectProxy<Adapter>>(Adapter(context, state))));
 }
+
+// Why the `ctx` of a transform is no longer valid. The transforms of a run can
+// pass it to each other, so it is valid until the last one returns.
+constexpr std::string_view transformsEnded = "the transforms have ended";
 
 // A transform an extension script registered: the script's function, run
 // with the `ctx` object the scripting API documents.
@@ -163,11 +171,12 @@ public:
     // `ctx.config`, its own `ctx.params`, and `ctx.report`. Each write
     // (`ctx.corpus.get(id).name = "..."`) changes the symbol through
     // `Corpus::modify`, so the next read and the next lookup see it at
-    // once. The context is built for each call, and the corpus object is
-    // the one of the run.
+    // once. The context is built for each call, and the corpus object and
+    // `state` are the ones of the run.
     Expected<void>
     applyToObject(
         dom::Object const& corpusObject,
+        std::shared_ptr<ProxyState const> const& state,
         Corpus& corpus,
         Config const& config,
         report::Reporter& reporter) const
@@ -175,7 +184,7 @@ public:
         TransformExtensionContext const context =
             makeTransformExtensionContext(*this, corpus, config, reporter);
         dom::Value const ctx =
-            transformExtensionContextDom(context, corpusObject);
+            transformExtensionContextDom(context, corpusObject, state);
         Expected<dom::Value> const invoked = function_.tryInvoke(ctx);
         if (!invoked.has_value())
         {
@@ -190,8 +199,14 @@ public:
         Config const& config,
         report::Reporter& reporter) const override
     {
-        return applyToObject(
-            detail::makeCorpusObject(corpus), corpus, config, reporter);
+        auto const state = makeContextState(transformsEnded);
+        dom::Object const corpusObject =
+            detail::makeCorpusObject(corpus, state);
+        ScopeExit const invalidate([&]
+            {
+                detail::invalidateCorpusObject(corpusObject);
+            });
+        return applyToObject(corpusObject, state, corpus, config, reporter);
     }
 };
 
@@ -321,7 +336,13 @@ ExtensionRegistry::applyTransforms(
     // so that it works like a Set. A script transform needs the update too,
     // to free the symbols it deleted.
     MRDOCS_CHECK_OR(!transforms_.empty(), {});
-    dom::Object const corpusObject = detail::makeCorpusObject(corpus);
+    auto const state = makeContextState(transformsEnded);
+    dom::Object const corpusObject =
+        detail::makeCorpusObject(corpus, state);
+    ScopeExit const invalidate([&]
+        {
+            detail::invalidateCorpusObject(corpusObject);
+        });
     Expected<void> result;
     for (auto const& [transform, fromScript] : transforms_)
     {
@@ -329,7 +350,7 @@ ExtensionRegistry::applyTransforms(
         if (fromScript)
         {
             result = static_cast<ScriptTransform const&>(*transform)
-                .applyToObject(corpusObject, corpus, config, reporter);
+                .applyToObject(corpusObject, state, corpus, config, reporter);
         }
         else
         {
