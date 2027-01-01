@@ -105,6 +105,7 @@ def get_valid_option_values():
         'list<path-glob>',
         'list<symbol-glob>',
         'map<string,string>',
+        'map<file-path,string>',
         'map<string,object>'
     ]
     return valid_option_values
@@ -156,7 +157,7 @@ def validate_and_normalize_option(option, flat_options):
             option['default'] = []
         elif option['type'] == 'enum':
             option['default'] = option['values'][0]
-    if option['type'] in ['path', 'file-path', 'dir-path', 'list<path>']:
+    if option['type'] in ['path', 'file-path', 'dir-path', 'list<path>', 'map<file-path,string>']:
         if 'relative-to' not in option:
             option['relative-to'] = '<config-dir>'
             print(f'Warning: Option "{option["name"]}" has no "relative-to" key. Defaulting to "<config-dir>"')
@@ -178,6 +179,8 @@ def validate_and_normalize_option(option, flat_options):
         if option['relative-to'] not in reference_directories:
             raise ValueError(f'Option "{option["name"]}" has an invalid value for "relative-to"')
         default_paths = option['default']
+        if isinstance(default_paths, dict):
+            default_paths = list(default_paths.keys())
         if not isinstance(default_paths, list):
             default_paths = [default_paths]
         for default_path in default_paths:
@@ -210,14 +213,18 @@ def validate_relative_to_options(flat_options):
     hard_coded_reference_directories = ['config-dir', 'cwd', 'mrdocs-root']
     single_directory_option_types = ['path', 'dir-path', 'file-path', 'path-glob']
     list_directory_option_types = [f'list<{option_type}>' for option_type in single_directory_option_types]
-    directory_option_types = single_directory_option_types + list_directory_option_types
+    directory_option_types = single_directory_option_types + list_directory_option_types + ['map<file-path,string>']
     for i in range(len(flat_options)):
         option = flat_options[i]
         if option["type"] not in directory_option_types:
             continue
 
         option_default_directories = []
-        if option['default'] is not None:
+        if isinstance(option['default'], dict):
+            for default in option['default']:
+                if default.startswith('<'):
+                    option_default_directories.append(default)
+        elif option['default'] is not None:
             if not isinstance(option['default'], list):
                 if option['default'].startswith('<'):
                     option_default_directories.append(option['default'])
@@ -301,6 +308,7 @@ def generate_config_schema_hpp(config):
         '<mrdocs/Support/Filesystem/Glob.hpp>',
         '<mrdocs/Support/String/StringList.hpp>',
         '<mrdocs/Support/Error/Error.hpp>',
+        '<mrdocs/Config/PathMap.hpp>',
         '<mrdocs/Config/ReferenceDirectories.hpp>',
         '<mrdocs/Dom/Object.hpp>',
         '<mrdocs/Support/Describe/Describe.hpp>',
@@ -757,6 +765,8 @@ def to_cpp_type(option):
         return 'std::vector<SymbolGlobPattern>'
     if option_type in ['map<string,string>']:
         return 'std::map<std::string, std::string>'
+    if option_type in ['map<file-path,string>']:
+        return 'PathMap'
     if option_type in ['map<string,object>']:
         return 'std::map<std::string, dom::Object>'
     raise ValueError(f'to_cpp_type: Cannot convert option type {option_type} to C++ type')
@@ -778,7 +788,7 @@ def to_toolargs_type(option):
         return 'llvm::cl::opt<std::string>'
     if option_type in ['string-list', 'list<string>', 'list<path>', 'list<file-path>', 'list<dir-path>', 'list<path-glob>', 'list<symbol-glob>']:
         return 'llvm::cl::list<std::string>'
-    if option_type in ['map<string,string>']:
+    if option_type in ['map<string,string>', 'map<file-path,string>']:
         return 'llvm::cl::list<std::string>'
     raise ValueError(f'to_cpp_type: Cannot convert option type {option_type} to C++ type')
 
@@ -832,6 +842,10 @@ def to_cpp_default_value(option, replace_reference_dir=None):
             return None
         return '{' + ', '.join([f'PathGlobPattern::create("{str(s)}").value()' for s in option_default]) + '}'
     if option_type in ['map<string,string>']:
+        if not option_default:
+            return None
+        return '{' + ', '.join([f'{{"{str(k)}", "{str(v)}"}}' for [k, v] in option_default.items()]) + '}'
+    if option_type in ['map<file-path,string>']:
         if not option_default:
             return None
         return '{' + ', '.join([f'{{"{str(k)}", "{str(v)}"}}' for [k, v] in option_default.items()]) + '}'

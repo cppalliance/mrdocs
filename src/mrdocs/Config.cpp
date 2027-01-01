@@ -30,6 +30,7 @@
 #include <llvm/Support/SourceMgr.h>
 #include <llvm/Support/YAMLParser.h>
 #include <llvm/Support/YAMLTraits.h>
+#include <algorithm>
 #include <charconv>
 #include <map>
 #include <optional>
@@ -246,6 +247,37 @@ assignConfigValue(T& out, dom::Value const& v)
         if (v.isObject())
         {
             out = v.getObject();
+        }
+        return {};
+    }
+    else if constexpr (std::is_same_v<T, PathMap>)
+    {
+        // A mapping of file paths to strings, such as `input-tagfiles`:
+        // `{b.tag: https://b.example/, a.tag: https://a.example/}` gives
+        // the entries `b.tag` then `a.tag`, in the order the user wrote
+        // them, which the dom::Object visits in. A value that is not a
+        // string is an error.
+        out.clear();
+        if (v.isObject())
+        {
+            Expected<void> result;
+            v.getObject().visit(
+                [&](dom::String const& path,
+                    dom::Value const& mappedValue) -> bool
+                {
+                    if (!mappedValue.isString())
+                    {
+                        result = Unexpected(formatError(
+                            "expected a string for \"{}\"",
+                            std::string_view(path)));
+                        return false;
+                    }
+                    out.push_back(PathMapEntry{
+                        std::string(std::string_view(path)),
+                        std::string(mappedValue.getString())});
+                    return true;
+                });
+            return result;
         }
         return {};
     }
@@ -542,7 +574,44 @@ applyCommandLineOverrides(Config& c, char const** argv)
                     return;
                 }
                 std::vector<std::string> const& values = it->second;
-                if constexpr (
+                if constexpr (std::is_same_v<M, PathMap>)
+                {
+                    // Each value is a `path=value` pair, split at its first
+                    // `=`: `--input-tagfiles=a.tag=https://a.example/` is
+                    // the path `a.tag` with the value `https://a.example/`.
+                    // A path the configuration already lists takes the
+                    // new value in place, so it keeps its position, and a
+                    // new path goes after the entries written so far.
+                    for (std::string_view const entry : values)
+                    {
+                        auto const sep = entry.find('=');
+                        if (sep == std::string_view::npos)
+                        {
+                            result = Unexpected(formatError(
+                                "`--{}` override needs `path=value`, got \"{}\"",
+                                name, entry));
+                            return;
+                        }
+                        std::string_view const path = entry.substr(0, sep);
+                        std::string_view const value = entry.substr(sep + 1);
+                        auto const existing = std::ranges::find_if(
+                            member,
+                            [&](PathMapEntry const& e)
+                            {
+                                return e.path == path;
+                            });
+                        if (existing != member.end())
+                        {
+                            existing->value = std::string(value);
+                        }
+                        else
+                        {
+                            member.push_back(PathMapEntry{
+                                std::string(path), std::string(value), true});
+                        }
+                    }
+                }
+                else if constexpr (
                     std::is_same_v<M, std::map<std::string, std::string>>)
                 {
                     // Each value is a `key=value` pair, the command-line form
@@ -754,6 +823,10 @@ struct ConfigSchemaVisitor {
                 formatError("`{}` option is required", name));
             return {};
         }
+        else if constexpr (std::same_as<DT, PathMap>)
+        {
+            return normalizePathMap(self, name, value, dirs, opts);
+        }
         else if constexpr (std::ranges::range<DT>)
         {
             bool const useDefault = value.empty() && std::holds_alternative<DT>(opts.defaultValue);
@@ -872,13 +945,73 @@ struct ConfigSchemaVisitor {
                 name,
                 value));
         MRDOCS_CHECK(
-            opts.type != ConfigSchema::OptionType::FilePath
+            (opts.type != ConfigSchema::OptionType::FilePath
+                && opts.type != ConfigSchema::OptionType::MapFilePathString)
                 || !files::isDirectory(value),
             formatError(
                 "`{}` option: path should be a regular file: {}",
                 name,
                 value));
 
+        return {};
+    }
+
+    /*  Resolve the path of every entry of a path map.
+
+        The keys are file paths, resolved like the value of any path option.
+        Two entries that name the same file keep the first, since the order
+        of the entries is their priority, and warn. When the later one came
+        from the command line it sets the value of the first instead,
+        without a warning.
+
+        @return Nothing on success, otherwise an error from resolving a
+        path, or because a resolved path does not exist or is not a
+        directory or a regular file of the type the option requires.
+
+        # Complexity
+        O(n^2 * m) time, where n is the number of entries and m the length
+        of a path: each entry is compared with every entry kept before it.
+    */
+    Expected<void>
+    normalizePathMap(
+        ConfigSchema& self,
+        std::string_view const name,
+        PathMap& entries,
+        ReferenceDirectories const& dirs,
+        ConfigSchema::OptionProperties const& opts) const
+    {
+        PathMap kept;
+        kept.reserve(entries.size());
+        for (auto& entry : entries)
+        {
+            MRDOCS_TRY(normalizeStringPath(
+                self, name, entry.path, dirs, opts, false));
+            auto const listed = std::ranges::find_if(
+                kept,
+                [&](PathMapEntry const& e)
+                {
+                    return e.path == entry.path;
+                });
+            if (listed != kept.end() && entry.fromCommandLine)
+            {
+                // The command line spelled the path differently from a
+                // listed one, such as `./a.tag` for `a.tag`. Both now name
+                // the same file, so the command line value replaces the
+                // value of the listed entry.
+                listed->value = std::move(entry.value);
+                continue;
+            }
+            if (listed != kept.end())
+            {
+                reporter.warn(
+                    R"(`{}` option: "{}" is listed twice; the first entry is used)",
+                    name,
+                    entry.path);
+                continue;
+            }
+            kept.push_back(std::move(entry));
+        }
+        entries = std::move(kept);
         return {};
     }
 

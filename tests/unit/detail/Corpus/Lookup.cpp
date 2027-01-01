@@ -228,7 +228,7 @@ struct LookupTest
         which is how the library `lib` becomes a dependency the corpus
         holds rather than a set of regular symbols. When
         `withTagfiles` is true, `lib.tag` is registered as an input tagfile
-        under the base URL `https://lib.example/` in `input-tagfiles`;
+        under the base URL `https://lib.example/` through a `PathMapEntry`;
         when it is false, no
         tagfile is registered and `tagfileText` is not written at all.
 
@@ -273,7 +273,7 @@ struct LookupTest
         if (withTagfiles)
         {
             config.inputTagfiles = {
-                {
+                PathMapEntry{
                     files::makePosixStyle(tagfile), "https://lib.example/"}};
         }
         Expected<Corpus> corpus = Corpus::build(config, f.reporter);

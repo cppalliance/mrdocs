@@ -224,6 +224,9 @@ function toTypeStr(type) {
     if (type === 'map<string,string>') {
         return 'object of strings'
     }
+    if (type === 'map<file-path,string>') {
+        return 'object of file paths to strings'
+    }
     if (type === 'map<string,object>') {
         return 'object of objects'
     }

@@ -5889,8 +5889,8 @@ struct TagfileIndexTest
         }
         BOOST_TEST(reporter.results().warnCount == 0);
 
-        config.inputTagfiles.emplace(
-            "no-such-tagfile.tag.xml", "https://third.example/");
+        config.inputTagfiles.push_back(
+            {"no-such-tagfile.tag.xml", "https://third.example/"});
         Expected<detail::tagfile::TagfileIndex> const failed = detail::tagfile::loadTagfiles(config, reporter);
         BOOST_TEST(!failed.has_value());
         if (!failed)

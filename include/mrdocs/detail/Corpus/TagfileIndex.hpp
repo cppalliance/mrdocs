@@ -1094,7 +1094,7 @@ private:
 
 /** Read the tagfiles a configuration names into one index.
 
-    The files of `input-tagfiles` are read in the order of their paths.
+    The files of `input-tagfiles` are read in the order they are written.
 
     # Example
     When `a.tag` and `b.tag` both list `lib::widget`, the index gives the
