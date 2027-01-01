@@ -1048,7 +1048,7 @@
           <name>
             <specialization>
               <kind>specialization</kind>
-              <id>BpaveFmhuYYzFHitrFGmRu1hzXs</id>
+              <id>2ac6dQ8M4cpgwnaFFAY44jHiBqXg</id>
               <identifier>S4</identifier>
               <prefix>
                 <specialization>
@@ -1372,7 +1372,7 @@
           <name>
             <specialization>
               <kind>specialization</kind>
-              <id>2jfHHSVeKns1bZCPSNBVN4RWYLqu</id>
+              <id>3bcsVvKw8T6KumAomMKJzoUbBSru</id>
               <identifier>S5</identifier>
               <prefix>
                 <specialization>
@@ -1683,7 +1683,7 @@
           <name>
             <specialization>
               <kind>specialization</kind>
-              <id>3u2yGrotpdRHMFkFwnJQjwdhCK91</id>
+              <id>3k6QnLihHAyFuvCo1Fs62ADgfxhJ</id>
               <identifier>S0</identifier>
               <templateArgs>
                 <constant>
@@ -1726,764 +1726,7 @@
       </loc>
     </baseInfo>
   </bases>
-  <interface>
-    <public>
-      <records>41eimfG9ZxfyKecXgT1Pu8aYc7Fv 3ZesEUR7APzGbfMMxrEi83cGReeD</records>
-      <functions>3XcWXgPcUPjUuTBEkLpAGhRzeJar</functions>
-    </public>
-  </interface>
 </record>
-<record>
-  <name>S1</name>
-  <anchor>S1</anchor>
-  <loc>
-    <defLoc>
-      <shortPath>class-template-specializations-1.cpp</shortPath>
-      <sourcePath>class-template-specializations-1.cpp</sourcePath>
-      <lineNumber>6</lineNumber>
-      <columnNumber>5</columnNumber>
-    </defLoc>
-  </loc>
-  <kind>record</kind>
-  <id>41eimfG9ZxfyKecXgT1Pu8aYc7Fv</id>
-  <access>public</access>
-  <extraction>regular</extraction>
-  <parent>3u2yGrotpdRHMFkFwnJQjwdhCK91</parent>
-  <keyKind>struct</keyKind>
-  <interface>
-    <public>
-      <records>3Ey6Y5qVJ3dgKZJ7VvpS3D16b8Ab</records>
-      <functions>238Q34zEL7kD6L8R2gFhvyp9iVmf</functions>
-    </public>
-  </interface>
-</record>
-<record>
-  <name>S2</name>
-  <anchor>S2</anchor>
-  <loc>
-    <defLoc>
-      <shortPath>class-template-specializations-1.cpp</shortPath>
-      <sourcePath>class-template-specializations-1.cpp</sourcePath>
-      <lineNumber>10</lineNumber>
-      <columnNumber>9</columnNumber>
-    </defLoc>
-  </loc>
-  <kind>record</kind>
-  <id>3Ey6Y5qVJ3dgKZJ7VvpS3D16b8Ab</id>
-  <access>public</access>
-  <extraction>regular</extraction>
-  <parent>41eimfG9ZxfyKecXgT1Pu8aYc7Fv</parent>
-  <keyKind>struct</keyKind>
-  <template>
-    <params>
-      <constant>
-        <kind>constant</kind>
-        <name>J</name>
-        <type>
-          <named>
-            <kind>named</kind>
-            <name>
-              <identifier>
-                <kind>identifier</kind>
-                <identifier>int</identifier>
-              </identifier>
-            </name>
-            <fundamentalType>int</fundamentalType>
-          </named>
-        </type>
-      </constant>
-      <type>
-        <kind>type</kind>
-        <name>U</name>
-        <default>
-          <type>
-            <kind>type</kind>
-            <type>
-              <named>
-                <kind>named</kind>
-                <name>
-                  <identifier>
-                    <kind>identifier</kind>
-                    <identifier>void</identifier>
-                  </identifier>
-                </name>
-                <fundamentalType>void</fundamentalType>
-              </named>
-            </type>
-          </type>
-        </default>
-        <keyKind>typename</keyKind>
-      </type>
-    </params>
-  </template>
-  <interface>
-    <public>
-      <records>eL5LUUitZUt3cQdV5JZMihWgBFc 4MyZ9v8HNfff7zigJJyJdFsZMYJX</records>
-      <functions>4BpGqiBp7N8h4eZR69d8KVWqNHji</functions>
-    </public>
-  </interface>
-  <specializations>2qBcf73fGHfEp989vETzKCNSftya evMCtu12E8EhiohU2n9KHsQt64Z Y5CpsLLouHYfpd2zK3ufYUav4wk 4PBZEqTUnuomtTA4MV7AURK6XqMD 3suy6qnpBBnV9h3pgw7yzd84bvLe 2h6tNdbzB8kwRLDBy4qjhvj45V4E 2SLcqvMJ86kX2QFQerUGcepqHLoR</specializations>
-</record>
-<record>
-  <name>S3</name>
-  <anchor>S3</anchor>
-  <loc>
-    <defLoc>
-      <shortPath>class-template-specializations-1.cpp</shortPath>
-      <sourcePath>class-template-specializations-1.cpp</sourcePath>
-      <lineNumber>15</lineNumber>
-      <columnNumber>13</columnNumber>
-    </defLoc>
-  </loc>
-  <kind>record</kind>
-  <id>eL5LUUitZUt3cQdV5JZMihWgBFc</id>
-  <access>public</access>
-  <extraction>regular</extraction>
-  <parent>3Ey6Y5qVJ3dgKZJ7VvpS3D16b8Ab</parent>
-  <keyKind>struct</keyKind>
-  <interface>
-    <public>
-      <functions>32zwXKXYo4Fhek7Ggor4pToShEsh</functions>
-    </public>
-  </interface>
-</record>
-<function>
-  <name>f3</name>
-  <anchor>f3</anchor>
-  <loc>
-    <loc>
-      <location>
-        <shortPath>class-template-specializations-1.cpp</shortPath>
-        <sourcePath>class-template-specializations-1.cpp</sourcePath>
-        <lineNumber>17</lineNumber>
-        <columnNumber>17</columnNumber>
-      </location>
-    </loc>
-  </loc>
-  <kind>function</kind>
-  <id>32zwXKXYo4Fhek7Ggor4pToShEsh</id>
-  <access>public</access>
-  <extraction>regular</extraction>
-  <parent>eL5LUUitZUt3cQdV5JZMihWgBFc</parent>
-  <returnType>
-    <named>
-      <kind>named</kind>
-      <name>
-        <identifier>
-          <kind>identifier</kind>
-          <identifier>void</identifier>
-        </identifier>
-      </name>
-      <fundamentalType>void</fundamentalType>
-    </named>
-  </returnType>
-  <funcClass>normal</funcClass>
-  <isRecordMethod/>
-</function>
-<record>
-  <name>S4</name>
-  <anchor>S4</anchor>
-  <loc>
-    <defLoc>
-      <shortPath>class-template-specializations-1.cpp</shortPath>
-      <sourcePath>class-template-specializations-1.cpp</sourcePath>
-      <lineNumber>20</lineNumber>
-      <columnNumber>13</columnNumber>
-    </defLoc>
-  </loc>
-  <kind>record</kind>
-  <id>4MyZ9v8HNfff7zigJJyJdFsZMYJX</id>
-  <access>public</access>
-  <extraction>regular</extraction>
-  <parent>3Ey6Y5qVJ3dgKZJ7VvpS3D16b8Ab</parent>
-  <keyKind>struct</keyKind>
-  <template>
-    <params>
-      <constant>
-        <kind>constant</kind>
-        <name>K</name>
-        <type>
-          <named>
-            <kind>named</kind>
-            <name>
-              <identifier>
-                <kind>identifier</kind>
-                <identifier>int</identifier>
-              </identifier>
-            </name>
-            <fundamentalType>int</fundamentalType>
-          </named>
-        </type>
-      </constant>
-      <type>
-        <kind>type</kind>
-        <name>V</name>
-        <default>
-          <type>
-            <kind>type</kind>
-            <type>
-              <named>
-                <kind>named</kind>
-                <name>
-                  <identifier>
-                    <kind>identifier</kind>
-                    <identifier>void</identifier>
-                  </identifier>
-                </name>
-                <fundamentalType>void</fundamentalType>
-              </named>
-            </type>
-          </type>
-        </default>
-        <keyKind>typename</keyKind>
-      </type>
-    </params>
-  </template>
-  <interface>
-    <public>
-      <functions>2Ny6M1jxzj5TH8zUcmo15DLqG5Um</functions>
-    </public>
-  </interface>
-  <specializations>3oNH1kfHbb1raNDiotvoe1qv2xJH YtDeQSuWdDWhLwvhKaRMZuWvBSn 2ac6dQ8M4cpgwnaFFAY44jHiBqXg</specializations>
-</record>
-<function>
-  <name>f4</name>
-  <anchor>f4</anchor>
-  <loc>
-    <loc>
-      <location>
-        <shortPath>class-template-specializations-1.cpp</shortPath>
-        <sourcePath>class-template-specializations-1.cpp</sourcePath>
-        <lineNumber>23</lineNumber>
-        <columnNumber>17</columnNumber>
-      </location>
-    </loc>
-  </loc>
-  <kind>function</kind>
-  <id>2Ny6M1jxzj5TH8zUcmo15DLqG5Um</id>
-  <access>public</access>
-  <extraction>regular</extraction>
-  <parent>4MyZ9v8HNfff7zigJJyJdFsZMYJX</parent>
-  <returnType>
-    <named>
-      <kind>named</kind>
-      <name>
-        <identifier>
-          <kind>identifier</kind>
-          <identifier>void</identifier>
-        </identifier>
-      </name>
-      <fundamentalType>void</fundamentalType>
-    </named>
-  </returnType>
-  <funcClass>normal</funcClass>
-  <isRecordMethod/>
-</function>
-<function>
-  <name>f2</name>
-  <anchor>f2</anchor>
-  <loc>
-    <loc>
-      <location>
-        <shortPath>class-template-specializations-1.cpp</shortPath>
-        <sourcePath>class-template-specializations-1.cpp</sourcePath>
-        <lineNumber>13</lineNumber>
-        <columnNumber>13</columnNumber>
-      </location>
-    </loc>
-  </loc>
-  <kind>function</kind>
-  <id>4BpGqiBp7N8h4eZR69d8KVWqNHji</id>
-  <access>public</access>
-  <extraction>regular</extraction>
-  <parent>3Ey6Y5qVJ3dgKZJ7VvpS3D16b8Ab</parent>
-  <returnType>
-    <named>
-      <kind>named</kind>
-      <name>
-        <identifier>
-          <kind>identifier</kind>
-          <identifier>void</identifier>
-        </identifier>
-      </name>
-      <fundamentalType>void</fundamentalType>
-    </named>
-  </returnType>
-  <funcClass>normal</funcClass>
-  <isRecordMethod/>
-</function>
-<function>
-  <name>f1</name>
-  <anchor>f1</anchor>
-  <loc>
-    <defLoc>
-      <shortPath>class-template-specializations-1.cpp</shortPath>
-      <sourcePath>class-template-specializations-1.cpp</sourcePath>
-      <lineNumber>8</lineNumber>
-      <columnNumber>9</columnNumber>
-    </defLoc>
-  </loc>
-  <kind>function</kind>
-  <id>238Q34zEL7kD6L8R2gFhvyp9iVmf</id>
-  <access>public</access>
-  <extraction>regular</extraction>
-  <parent>41eimfG9ZxfyKecXgT1Pu8aYc7Fv</parent>
-  <returnType>
-    <named>
-      <kind>named</kind>
-      <name>
-        <identifier>
-          <kind>identifier</kind>
-          <identifier>void</identifier>
-        </identifier>
-      </name>
-      <fundamentalType>void</fundamentalType>
-    </named>
-  </returnType>
-  <funcClass>normal</funcClass>
-  <isRecordMethod/>
-</function>
-<record>
-  <name>S5</name>
-  <anchor>S5</anchor>
-  <loc>
-    <defLoc>
-      <shortPath>class-template-specializations-1.cpp</shortPath>
-      <sourcePath>class-template-specializations-1.cpp</sourcePath>
-      <lineNumber>28</lineNumber>
-      <columnNumber>5</columnNumber>
-    </defLoc>
-  </loc>
-  <kind>record</kind>
-  <id>3ZesEUR7APzGbfMMxrEi83cGReeD</id>
-  <access>public</access>
-  <extraction>regular</extraction>
-  <parent>3u2yGrotpdRHMFkFwnJQjwdhCK91</parent>
-  <keyKind>struct</keyKind>
-  <template>
-    <params>
-      <constant>
-        <kind>constant</kind>
-        <name>J</name>
-        <type>
-          <named>
-            <kind>named</kind>
-            <name>
-              <identifier>
-                <kind>identifier</kind>
-                <identifier>int</identifier>
-              </identifier>
-            </name>
-            <fundamentalType>int</fundamentalType>
-          </named>
-        </type>
-      </constant>
-      <type>
-        <kind>type</kind>
-        <name>U</name>
-        <default>
-          <type>
-            <kind>type</kind>
-            <type>
-              <named>
-                <kind>named</kind>
-                <name>
-                  <identifier>
-                    <kind>identifier</kind>
-                    <identifier>void</identifier>
-                  </identifier>
-                </name>
-                <fundamentalType>void</fundamentalType>
-              </named>
-            </type>
-          </type>
-        </default>
-        <keyKind>typename</keyKind>
-      </type>
-    </params>
-  </template>
-  <interface>
-    <public>
-      <records>2vKdAXKZK4ZuDykUYfjqdsxi5fTS</records>
-      <functions>2Wc1Bex8B91Nds9D4xRTYHDjc7vW</functions>
-    </public>
-  </interface>
-  <specializations>2dVKJ3499caZpLxDu4a6VJsxg8Zu 36WnG7usLgL1tMunV6tdkZUhHoxH m2eWg4DBnTyjb1YujYRwfxYxujo 3bcsVvKw8T6KumAomMKJzoUbBSru</specializations>
-</record>
-<record>
-  <name>S6</name>
-  <anchor>S6</anchor>
-  <loc>
-    <defLoc>
-      <shortPath>class-template-specializations-1.cpp</shortPath>
-      <sourcePath>class-template-specializations-1.cpp</sourcePath>
-      <lineNumber>33</lineNumber>
-      <columnNumber>9</columnNumber>
-    </defLoc>
-  </loc>
-  <kind>record</kind>
-  <id>2vKdAXKZK4ZuDykUYfjqdsxi5fTS</id>
-  <access>public</access>
-  <extraction>regular</extraction>
-  <parent>3ZesEUR7APzGbfMMxrEi83cGReeD</parent>
-  <keyKind>struct</keyKind>
-  <interface>
-    <public>
-      <records>464m2pTVAqkzyhyyCwWweVyZqxKF</records>
-      <functions>2iVyErZqohCy28MFb9Fy7CXL9gKT</functions>
-    </public>
-  </interface>
-</record>
-<record>
-  <name>S7</name>
-  <anchor>S7</anchor>
-  <loc>
-    <defLoc>
-      <shortPath>class-template-specializations-1.cpp</shortPath>
-      <sourcePath>class-template-specializations-1.cpp</sourcePath>
-      <lineNumber>37</lineNumber>
-      <columnNumber>13</columnNumber>
-    </defLoc>
-  </loc>
-  <kind>record</kind>
-  <id>464m2pTVAqkzyhyyCwWweVyZqxKF</id>
-  <access>public</access>
-  <extraction>regular</extraction>
-  <parent>2vKdAXKZK4ZuDykUYfjqdsxi5fTS</parent>
-  <keyKind>struct</keyKind>
-  <template>
-    <params>
-      <constant>
-        <kind>constant</kind>
-        <name>K</name>
-        <type>
-          <named>
-            <kind>named</kind>
-            <name>
-              <identifier>
-                <kind>identifier</kind>
-                <identifier>int</identifier>
-              </identifier>
-            </name>
-            <fundamentalType>int</fundamentalType>
-          </named>
-        </type>
-      </constant>
-      <type>
-        <kind>type</kind>
-        <name>V</name>
-        <default>
-          <type>
-            <kind>type</kind>
-            <type>
-              <named>
-                <kind>named</kind>
-                <name>
-                  <identifier>
-                    <kind>identifier</kind>
-                    <identifier>void</identifier>
-                  </identifier>
-                </name>
-                <fundamentalType>void</fundamentalType>
-              </named>
-            </type>
-          </type>
-        </default>
-        <keyKind>typename</keyKind>
-      </type>
-    </params>
-  </template>
-  <interface>
-    <public>
-      <records>42Sns3s2yAtaVoAFzxfAR3Nnes7s 27XxzADevyx8FXbyDfwG9ELAGhib</records>
-      <functions>VKVT97eoXhY7pCJ32P3TfNT7MCQ</functions>
-    </public>
-  </interface>
-  <specializations>2DPDEpqKynURCB1JzxfJ8qXZHUDg ksEc3XzkbS8S2V3gr1kSPUxbki4 46YA8Ar1KEQiUxVUkAYNLvzNEwhD 3Sz115RUCsUsSzxGVBkKtCcG9Rez Z75tJ7ndwXnKHF1XpWmj1AY2MZa 46JKf5UFDiNvLGRcjJNf7BmXyzVA 3Jutq1QnyRegqa6rRKr8QqBWuvHP</specializations>
-</record>
-<record>
-  <name>S8</name>
-  <anchor>S8</anchor>
-  <loc>
-    <defLoc>
-      <shortPath>class-template-specializations-1.cpp</shortPath>
-      <sourcePath>class-template-specializations-1.cpp</sourcePath>
-      <lineNumber>42</lineNumber>
-      <columnNumber>17</columnNumber>
-    </defLoc>
-  </loc>
-  <kind>record</kind>
-  <id>42Sns3s2yAtaVoAFzxfAR3Nnes7s</id>
-  <access>public</access>
-  <extraction>regular</extraction>
-  <parent>464m2pTVAqkzyhyyCwWweVyZqxKF</parent>
-  <keyKind>struct</keyKind>
-  <interface>
-    <public>
-      <functions>3zSBeBc47VimdA5zGFeLFXypydwi</functions>
-    </public>
-  </interface>
-</record>
-<function>
-  <name>f8</name>
-  <anchor>f8</anchor>
-  <loc>
-    <loc>
-      <location>
-        <shortPath>class-template-specializations-1.cpp</shortPath>
-        <sourcePath>class-template-specializations-1.cpp</sourcePath>
-        <lineNumber>44</lineNumber>
-        <columnNumber>21</columnNumber>
-      </location>
-    </loc>
-  </loc>
-  <kind>function</kind>
-  <id>3zSBeBc47VimdA5zGFeLFXypydwi</id>
-  <access>public</access>
-  <extraction>regular</extraction>
-  <parent>42Sns3s2yAtaVoAFzxfAR3Nnes7s</parent>
-  <returnType>
-    <named>
-      <kind>named</kind>
-      <name>
-        <identifier>
-          <kind>identifier</kind>
-          <identifier>void</identifier>
-        </identifier>
-      </name>
-      <fundamentalType>void</fundamentalType>
-    </named>
-  </returnType>
-  <funcClass>normal</funcClass>
-  <isRecordMethod/>
-</function>
-<record>
-  <name>S9</name>
-  <anchor>S9</anchor>
-  <loc>
-    <defLoc>
-      <shortPath>class-template-specializations-1.cpp</shortPath>
-      <sourcePath>class-template-specializations-1.cpp</sourcePath>
-      <lineNumber>47</lineNumber>
-      <columnNumber>17</columnNumber>
-    </defLoc>
-  </loc>
-  <kind>record</kind>
-  <id>27XxzADevyx8FXbyDfwG9ELAGhib</id>
-  <access>public</access>
-  <extraction>regular</extraction>
-  <parent>464m2pTVAqkzyhyyCwWweVyZqxKF</parent>
-  <keyKind>struct</keyKind>
-  <template>
-    <params>
-      <constant>
-        <kind>constant</kind>
-        <name>L</name>
-        <type>
-          <named>
-            <kind>named</kind>
-            <name>
-              <identifier>
-                <kind>identifier</kind>
-                <identifier>int</identifier>
-              </identifier>
-            </name>
-            <fundamentalType>int</fundamentalType>
-          </named>
-        </type>
-      </constant>
-      <type>
-        <kind>type</kind>
-        <name>W</name>
-        <default>
-          <type>
-            <kind>type</kind>
-            <type>
-              <named>
-                <kind>named</kind>
-                <name>
-                  <identifier>
-                    <kind>identifier</kind>
-                    <identifier>void</identifier>
-                  </identifier>
-                </name>
-                <fundamentalType>void</fundamentalType>
-              </named>
-            </type>
-          </type>
-        </default>
-        <keyKind>typename</keyKind>
-      </type>
-    </params>
-  </template>
-  <interface>
-    <public>
-      <functions>2uVy9oSR5Naq3D2wv7EnFp2JP7wv</functions>
-    </public>
-  </interface>
-  <specializations>4MharFHMFKMpRYVnJXDWaTSXgyuw 2t7NaELeFNEp95NJoQzQHLnV8i3u 9qqQERp9fNCwQRykxYoLoAb1Lyi</specializations>
-</record>
-<function>
-  <name>f9</name>
-  <anchor>f9</anchor>
-  <loc>
-    <loc>
-      <location>
-        <shortPath>class-template-specializations-1.cpp</shortPath>
-        <sourcePath>class-template-specializations-1.cpp</sourcePath>
-        <lineNumber>50</lineNumber>
-        <columnNumber>21</columnNumber>
-      </location>
-    </loc>
-  </loc>
-  <kind>function</kind>
-  <id>2uVy9oSR5Naq3D2wv7EnFp2JP7wv</id>
-  <access>public</access>
-  <extraction>regular</extraction>
-  <parent>27XxzADevyx8FXbyDfwG9ELAGhib</parent>
-  <returnType>
-    <named>
-      <kind>named</kind>
-      <name>
-        <identifier>
-          <kind>identifier</kind>
-          <identifier>void</identifier>
-        </identifier>
-      </name>
-      <fundamentalType>void</fundamentalType>
-    </named>
-  </returnType>
-  <funcClass>normal</funcClass>
-  <isRecordMethod/>
-</function>
-<function>
-  <name>f7</name>
-  <anchor>f7</anchor>
-  <loc>
-    <loc>
-      <location>
-        <shortPath>class-template-specializations-1.cpp</shortPath>
-        <sourcePath>class-template-specializations-1.cpp</sourcePath>
-        <lineNumber>40</lineNumber>
-        <columnNumber>17</columnNumber>
-      </location>
-    </loc>
-  </loc>
-  <kind>function</kind>
-  <id>VKVT97eoXhY7pCJ32P3TfNT7MCQ</id>
-  <access>public</access>
-  <extraction>regular</extraction>
-  <parent>464m2pTVAqkzyhyyCwWweVyZqxKF</parent>
-  <returnType>
-    <named>
-      <kind>named</kind>
-      <name>
-        <identifier>
-          <kind>identifier</kind>
-          <identifier>void</identifier>
-        </identifier>
-      </name>
-      <fundamentalType>void</fundamentalType>
-    </named>
-  </returnType>
-  <funcClass>normal</funcClass>
-  <isRecordMethod/>
-</function>
-<function>
-  <name>f6</name>
-  <anchor>f6</anchor>
-  <loc>
-    <defLoc>
-      <shortPath>class-template-specializations-1.cpp</shortPath>
-      <sourcePath>class-template-specializations-1.cpp</sourcePath>
-      <lineNumber>35</lineNumber>
-      <columnNumber>13</columnNumber>
-    </defLoc>
-  </loc>
-  <kind>function</kind>
-  <id>2iVyErZqohCy28MFb9Fy7CXL9gKT</id>
-  <access>public</access>
-  <extraction>regular</extraction>
-  <parent>2vKdAXKZK4ZuDykUYfjqdsxi5fTS</parent>
-  <returnType>
-    <named>
-      <kind>named</kind>
-      <name>
-        <identifier>
-          <kind>identifier</kind>
-          <identifier>void</identifier>
-        </identifier>
-      </name>
-      <fundamentalType>void</fundamentalType>
-    </named>
-  </returnType>
-  <funcClass>normal</funcClass>
-  <isRecordMethod/>
-</function>
-<function>
-  <name>f5</name>
-  <anchor>f5</anchor>
-  <loc>
-    <loc>
-      <location>
-        <shortPath>class-template-specializations-1.cpp</shortPath>
-        <sourcePath>class-template-specializations-1.cpp</sourcePath>
-        <lineNumber>31</lineNumber>
-        <columnNumber>9</columnNumber>
-      </location>
-    </loc>
-  </loc>
-  <kind>function</kind>
-  <id>2Wc1Bex8B91Nds9D4xRTYHDjc7vW</id>
-  <access>public</access>
-  <extraction>regular</extraction>
-  <parent>3ZesEUR7APzGbfMMxrEi83cGReeD</parent>
-  <returnType>
-    <named>
-      <kind>named</kind>
-      <name>
-        <identifier>
-          <kind>identifier</kind>
-          <identifier>void</identifier>
-        </identifier>
-      </name>
-      <fundamentalType>void</fundamentalType>
-    </named>
-  </returnType>
-  <funcClass>normal</funcClass>
-  <isRecordMethod/>
-</function>
-<function>
-  <name>f0</name>
-  <anchor>f0</anchor>
-  <loc>
-    <defLoc>
-      <shortPath>class-template-specializations-1.cpp</shortPath>
-      <sourcePath>class-template-specializations-1.cpp</sourcePath>
-      <lineNumber>4</lineNumber>
-      <columnNumber>5</columnNumber>
-    </defLoc>
-  </loc>
-  <kind>function</kind>
-  <id>3XcWXgPcUPjUuTBEkLpAGhRzeJar</id>
-  <access>public</access>
-  <extraction>regular</extraction>
-  <parent>3u2yGrotpdRHMFkFwnJQjwdhCK91</parent>
-  <returnType>
-    <named>
-      <kind>named</kind>
-      <name>
-        <identifier>
-          <kind>identifier</kind>
-          <identifier>void</identifier>
-        </identifier>
-      </name>
-      <fundamentalType>void</fundamentalType>
-    </named>
-  </returnType>
-  <funcClass>normal</funcClass>
-  <isRecordMethod/>
-</function>
 <record>
   <name>R20</name>
   <anchor>R20</anchor>
@@ -2508,7 +1751,7 @@
           <name>
             <specialization>
               <kind>specialization</kind>
-              <id>3eV96VnXV41s7NGQi9hwDbP1hWoV</id>
+              <id>3Jutq1QnyRegqa6rRKr8QqBWuvHP</id>
               <identifier>S7</identifier>
               <prefix>
                 <identifier>
@@ -2973,7 +2216,7 @@
           <name>
             <specialization>
               <kind>specialization</kind>
-              <id>2Jcg5YTDnHqutEvQzJqBzJwx7jjb</id>
+              <id>9qqQERp9fNCwQRykxYoLoAb1Lyi</id>
               <identifier>S9</identifier>
               <prefix>
                 <specialization>
@@ -7777,7 +7020,7 @@
           <name>
             <specialization>
               <kind>specialization</kind>
-              <id>24qdA3ir7B68Qf2opDMaXTGkJw5y</id>
+              <id>2SLcqvMJ86kX2QFQerUGcepqHLoR</id>
               <identifier>S2</identifier>
               <prefix>
                 <identifier>
@@ -8062,7 +7305,7 @@
       </type>
     </params>
   </template>
-  <derived>36pzk1oJ5L1AYQH2d3iEsVqSGBzD s5TcxbqGt8LoWM3AyS2cKFevtPg 27qT3mxxTb4mVoGHgToRWaxRzUoo UJ15rpFvCmxiUPNo8Nr1B7TyLZf</derived>
+  <derived>36pzk1oJ5L1AYQH2d3iEsVqSGBzD 27qT3mxxTb4mVoGHgToRWaxRzUoo UJ15rpFvCmxiUPNo8Nr1B7TyLZf</derived>
   <interface>
     <public>
       <records>41eimfG9ZxfyKecXgT1Pu8aYc7Fv 3ZesEUR7APzGbfMMxrEi83cGReeD</records>
@@ -9451,7 +8694,6 @@
       </type>
     </params>
   </template>
-  <derived>kp3g3RbD5tZ2CjXYw6w1bDqfm4n</derived>
 </record>
 <record>
   <name>S5</name>
@@ -9554,6 +8796,7 @@
     </args>
     <primary>3ZesEUR7APzGbfMMxrEi83cGReeD</primary>
   </template>
+  <derived>kp3g3RbD5tZ2CjXYw6w1bDqfm4n</derived>
   <isListedOnPrimary/>
 </record>
 <function>
@@ -9688,6 +8931,7 @@
     </args>
     <primary>3u2yGrotpdRHMFkFwnJQjwdhCK91</primary>
   </template>
+  <derived>s5TcxbqGt8LoWM3AyS2cKFevtPg</derived>
   <isListedOnPrimary/>
 </record>
 </mrdocs>

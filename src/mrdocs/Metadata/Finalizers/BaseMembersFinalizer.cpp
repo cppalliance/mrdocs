@@ -298,8 +298,8 @@ resolveBase(
     auto const& baseNameType = baseI.Type->asNamed();
     MRDOCS_ASSERT(!baseNameType.Name.valueless_after_move());
     auto const& baseName = baseNameType.Name->asName();
-    // `baseName.id` is the primary template's ID. When the base
-    // names a concrete specialization (e.g. `base<int>`) and
+    // `baseName.id` is the ID of the template the arguments select. When
+    // the base names a concrete specialization (e.g. `base<int>`) and
     // `extract-implicit-base-classes` is on, we prefer the
     // implicit specialization's ID so inherited members carry
     // the substituted types. For a dependent base such as
@@ -327,9 +327,9 @@ resolveBase(
 
     // Decide whether inherited symbols should be relocated. The base class
     // is documented on its own page only when the symbol it names is
-    // regular; for a specialization that is the primary template
-    // (`baseName.id`), so a specialization of a documented template counts
-    // as documented. When it is documented, copies keep their real
+    // regular; for an instantiation that is the template its arguments
+    // select (`baseName.id`), so an instantiation of a documented template
+    // counts as documented. When it is documented, copies keep their real
     // location; otherwise they are relocated to the base-specifier in the
     // derived class (falling back to the derived class's own location).
     Optional<Symbol const&> namedBase = corpus.get(baseName.id);

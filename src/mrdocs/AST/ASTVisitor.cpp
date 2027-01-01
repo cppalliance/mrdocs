@@ -38,6 +38,7 @@
 #include <clang/Sema/Lookup.h>
 #include <clang/Sema/Sema.h>
 #include <clang/Sema/Template.h>
+#include <clang/Sema/TemplateDeduction.h>
 #include <clang/UnifiedSymbolResolution/USRGeneration.h>
 #include <llvm/ADT/StringExtras.h>
 #include <llvm/Support/Error.h>
@@ -621,6 +622,107 @@ traverseParent(InfoTy& I, DeclTy const* D)
 
 
 #include "ASTVisitor/USR.ipp"
+
+clang::Decl const*
+ASTVisitor::
+selectedTemplate(clang::Decl const* D) const
+{
+    using PartialSpecialization = clang::ClassTemplatePartialSpecializationDecl;
+    clang::Decl const* const primary = decayToPrimaryTemplate(D);
+    auto const* const specialization =
+        dyn_cast<clang::ClassTemplateSpecializationDecl>(D);
+    if (specialization && specialization->isExplicitSpecialization())
+    {
+        return getInstantiatedFrom(D);
+    }
+    MRDOCS_CHECK_OR(
+        specialization &&
+        !isa<PartialSpecialization>(specialization), primary);
+    if (specialization->getSpecializationKind() != clang::TSK_Undeclared)
+    {
+        // Clang instantiated the class, so it has the answer
+        auto const* const partial =
+            dyn_cast<PartialSpecialization*>(
+                specialization->getSpecializedTemplateOrPartial());
+        return partial ? getInstantiatedFrom(partial) : primary;
+    }
+    llvm::SmallVector<PartialSpecialization*, 4> partials;
+    specialization->getSpecializedTemplate()->
+        getPartialSpecializations(partials);
+    MRDOCS_CHECK_OR(!partials.empty(), primary);
+
+    // A partial specialization that does not match is no error of the project
+    clang::DiagnosticsEngine& diagnostics = sema_.getDiagnostics();
+    bool const wereSuppressed = diagnostics.getSuppressAllDiagnostics();
+    diagnostics.setSuppressAllDiagnostics(true);
+    ScopeExit const restore([&]
+    {
+        diagnostics.setSuppressAllDiagnostics(wereSuppressed);
+    });
+
+    // A strict pack match gives a template with a parameter pack to a parameter
+    // without one, as `V` to `C` in `W<V<int>>`:
+    //
+    //     template <class...> struct V;
+    //     template <class T> struct W;
+    //     template <template <class> class C, class T> struct W<C<T>>;
+    //
+    // It counts only when there is no other match, and the arguments of the
+    // primary template are such a match too
+    clang::SourceLocation const location = specialization->getLocation();
+    llvm::SmallVector<PartialSpecialization*, 4> strictPackMatches;
+    llvm::erase_if(partials, [&](PartialSpecialization* const partial)
+    {
+        clang::sema::TemplateDeductionInfo info(location);
+        if (sema_.DeduceTemplateArguments(
+                partial, specialization->getTemplateArgs().asArray(), info) !=
+            clang::TemplateDeductionResult::Success)
+        {
+            return true;
+        }
+        if (info.hasStrictPackMatch())
+        {
+            strictPackMatches.push_back(partial);
+        }
+        return info.hasStrictPackMatch();
+    });
+    if (partials.empty() && specialization->hasStrictPackMatch())
+    {
+        partials = std::move(strictPackMatches);
+    }
+    // The one that is more specialized than every other match, if there is one
+    auto const it = std::ranges::find_if(
+        partials, [&](PartialSpecialization* const candidate)
+    {
+        return std::ranges::all_of(
+            partials, [&](PartialSpecialization* const other)
+        {
+            return other == candidate ||
+                sema_.getMoreSpecializedPartialSpecialization(
+                    candidate, other, location) == candidate;
+        });
+    });
+    return it != partials.end() ? getInstantiatedFrom(*it) : primary;
+}
+
+SymbolID
+ASTVisitor::
+extractNamed(clang::Decl const* D)
+{
+    clang::Decl const* const selected = selectedTemplate(D);
+    Symbol const* primary = nullptr;
+    if (auto const* const specialization =
+            dyn_cast<clang::ClassTemplateSpecializationDecl>(selected))
+    {
+        primary = findOrTraverse(specialization->getSpecializedTemplate());
+    }
+    if (Symbol const* const symbol = findOrTraverse(selected))
+    {
+        return symbol->id;
+    }
+    return primary && isa<clang::ClassTemplatePartialSpecializationDecl>(selected)
+        ? primary->id : SymbolID::invalid;
+}
 
 template <std::derived_from<clang::Decl> DeclTy>
 void
@@ -4209,15 +4311,6 @@ upsert(DeclType const* D)
         if (mode_ == Regular)
         {
             return Unexpected(Error("Symbol should not be extracted"));
-        }
-        if (isAnyExplicitSpecialization(D))
-        {
-            // We should not extract explicit specializations in dependency mode.
-            // As this is a dependency, the corpus only needs to store the main
-            // template.
-            // The calling code should handle this case instead of
-            // populating the symbol table with instantiations.
-            return Unexpected(Error("Specialization in dependency mode"));
         }
     }
 

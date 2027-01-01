@@ -27,7 +27,11 @@ struct MRDOCS_VISIBLE SpecializationName final
     */
     std::vector<Polymorphic<TArg>> TemplateArgs;
 
-    /** The SymbolID of the named symbol, if it exists.
+    /** The ID of the instantiation, when it is extracted.
+
+        For the base `box<char*>`, it is the ID of `box<char*>`, with the
+        members that a derived class inherits. The `id` of the name is that of
+        the template the arguments select, such as `box<T*>`.
     */
     SymbolID specializationID = SymbolID::invalid;
 
