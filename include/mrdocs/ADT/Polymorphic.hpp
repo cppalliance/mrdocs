@@ -14,7 +14,10 @@
 
 #include <mrdocs/ADT/Nullable.hpp>
 #include <mrdocs/Support/Error/Assert.hpp>
-#include <mrdocs/Support/TypeTraits/Visitor.hpp>
+#include <mrdocs/Support/Describe/Compare.hpp>
+#include <mrdocs/Support/Describe/Concepts.hpp>
+#include <cassert>
+#include <compare>
 #include <concepts>
 #include <utility>
 
@@ -63,7 +66,7 @@ class Polymorphic {
         U& getValue() override { return Value; }
     };
 
-    // Private null token and constructor: only the friend traits can call this.
+    // The token of the constructor of a null, which only the friend traits call
     struct _null_t { explicit constexpr _null_t(int) {} };
 
     // nullptr only when constructed/reset by nullable_traits
@@ -126,9 +129,18 @@ public:
     constexpr Polymorphic(Polymorphic&& V) noexcept
         : WB(std::exchange(V.WB, nullptr)) {}
 
+    // For two objects that hold a `TypeTArg` and a `ConstantTArg`, GCC 16 warns
+    // about the destructor of one on the memory of the other, which never runs.
+#if defined(__GNUC__) && !defined(__clang__)
+#  pragma GCC diagnostic push
+#  pragma GCC diagnostic ignored "-Warray-bounds"
+#endif
     /** Destructor.
     */
     constexpr ~Polymorphic() { delete WB; }
+#if defined(__GNUC__) && !defined(__clang__)
+#  pragma GCC diagnostic pop
+#endif
 
     /** Copy assignment.
         @param V Source object.
@@ -148,8 +160,8 @@ public:
     */
     constexpr Polymorphic& operator=(Polymorphic&& V) noexcept {
         if (this != &V) {
-            delete WB;
-            WB = std::exchange(V.WB, nullptr);
+            Polymorphic Temp(std::move(V));
+            swap(*this, Temp);
         }
         return *this;
     }
@@ -206,100 +218,44 @@ public:
     }
 
 private:
+    // Construct a null, for the friend traits
     explicit constexpr Polymorphic(_null_t) noexcept : WB(nullptr) {}
 };
 
 namespace detail {
-
-// A function to compare two polymorphic objects that
-// store the same derived type
-template <class Base>
-struct VisitCompareFn
-{
-    Base const& rhs;
-
-    template <class Derived>
-    auto
-    operator()(Derived const& lhsDerived)
-    {
-        auto const& rhsDerived = dynamic_cast<Derived const&>(rhs);
-        return lhsDerived <=> rhsDerived;
-    }
-};
-
-template <class Base>
-concept CanVisitCompare = requires(Base const& b)
-{
-    ::mrdocs::visit(b, VisitCompareFn<Base>{ b });
-};
 
 template <class T> inline constexpr bool IsPolymorphic = false;
 template <class T> inline constexpr bool IsPolymorphic<Polymorphic<T>> = true;
 
 } // namespace detail
 
-/// @copydoc compareDerived(Polymorphic<Base> const&, Polymorphic<Base> const&)
-template <class Base>
-requires(!detail::IsPolymorphic<Base>) && detail::CanVisitCompare<Base>
-auto
-compareDerived(Base const& lhs, Base const& rhs)
-{
-    if (lhs.Kind == rhs.Kind)
-    {
-        return ::mrdocs::visit(lhs, detail::VisitCompareFn<Base>(rhs));
-    }
-    return lhs.Kind <=> rhs.Kind;
-}
+/** Order two polymorphic objects by the objects they hold.
 
-/** @brief Compares two polymorphic objects that have visit functions
-
-    This function compares two Polymorphic objects that
-    have visit functions for the Base type.
-
-    The visit function is used to compare the two objects
-    if they are of the same derived type.
-
-    If the two objects are of different derived types, the
-    comparison is based on the type_info of the derived types.
-
-    If any of the objects is empty, the comparison is based
-    on the emptiness of the objects.
-
-    @tparam Base The type of the Polymorphic.
-    @param lhs The first Polymorphic to compare.
-    @param rhs The second Polymorphic to compare.
-    @return true if the two Polymorphic objects are equal, otherwise false.
+    It calls the `<=>` of `Base`, so a base that lists its derived
+    classes, such as `Symbol`, compares `Kind` and then every field of
+    the derived class. Neither object may be valueless.
 */
-template <class Base>
-requires detail::CanVisitCompare<Base>
-auto
-compareDerived(Polymorphic<Base> const& lhs, Polymorphic<Base> const& rhs)
+template <describe::has_members Base>
+std::strong_ordering
+operator<=>(Polymorphic<Base> const& lhs, Polymorphic<Base> const& rhs)
 {
     MRDOCS_ASSERT(!lhs.valueless_after_move());
     MRDOCS_ASSERT(!rhs.valueless_after_move());
-    return compareDerived(*lhs, *rhs);
+    return *lhs <=> *rhs;
 }
 
-/** Three-way comparison of two polymorphic objects.
-    @return strong_ordering comparing held objects.
-*/
-template <class Base>
-requires detail::CanVisitCompare<Base>
-auto
-operator<=>(Polymorphic<Base> const& lhs, Polymorphic<Base> const& rhs)
-{
-    return compareDerived(lhs, rhs);
-}
+/** Return `true` when two polymorphic objects hold equal objects.
 
-/** Equality comparison of two polymorphic objects.
-    @return true when objects compare equal.
+    It calls the `==` of `Base` on the held objects. Neither object may
+    be valueless.
 */
-template <class Base>
-requires detail::CanVisitCompare<Base>
+template <describe::has_members Base>
 bool
 operator==(Polymorphic<Base> const& lhs, Polymorphic<Base> const& rhs)
 {
-    return lhs <=> rhs == std::strong_ordering::equal;
+    MRDOCS_ASSERT(!lhs.valueless_after_move());
+    MRDOCS_ASSERT(!rhs.valueless_after_move());
+    return *lhs == *rhs;
 }
 
 // -------------------- nullable_traits specialization --------------------

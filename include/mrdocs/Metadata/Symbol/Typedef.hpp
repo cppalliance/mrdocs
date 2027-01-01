@@ -61,12 +61,6 @@ struct MRDOCS_VISIBLE TypedefSymbol final
     {
     }
 
-    /** Compare typedef symbols, including alias target and template.
-    */
-    MRDOCS_DECL
-    std::strong_ordering
-    operator<=>(TypedefSymbol const& other) const;
-
 };
 
 MRDOCS_DESCRIBE_STRUCT(

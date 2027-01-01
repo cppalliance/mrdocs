@@ -124,12 +124,6 @@ struct MRDOCS_VISIBLE RecordSymbol final
         : SymbolCommonBase(ID)
     {
     }
-
-    /** Compare records including bases, members, and flags.
-    */
-    MRDOCS_DECL
-    std::strong_ordering
-    operator<=>(RecordSymbol const& other) const;
 };
 
 MRDOCS_DESCRIBE_STRUCT(

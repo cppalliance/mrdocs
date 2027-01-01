@@ -119,12 +119,6 @@ struct MRDOCS_VISIBLE NamespaceSymbol final
         : SymbolCommonBase(ID)
     {
     }
-
-    /** Compare namespaces by attributes and member lists.
-    */
-    MRDOCS_DECL
-    std::strong_ordering
-    operator<=>(NamespaceSymbol const&) const;
 };
 
 MRDOCS_DESCRIBE_STRUCT(

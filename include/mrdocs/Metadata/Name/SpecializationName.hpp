@@ -37,16 +37,36 @@ struct MRDOCS_VISIBLE SpecializationName final
     SpecializationName() noexcept = default;
 
     /** Compare specialization names by base name and template arguments.
+
+        It reads neither `id` nor `specializationID`: `box<int>` in the
+        namespace `a` and `box<int>` in `b` are equal, even when each
+        namespace declares a `box` of its own.
+
+        # Complexity
+        Linear in the size of the two names.
     */
     auto
     operator<=>(SpecializationName const& other) const
     {
-        if (auto const r = asName() <=> other.asName();
+        // A call of the member: `a <=> b` also considers the operator of
+        // described types, which asks for the derived classes of `Name`
+        // before their list is declared, and GCC keeps that answer
+        if (auto const r = asName().operator<=>(other.asName());
             !std::is_eq(r))
         {
             return r;
         }
         return TemplateArgs <=> other.TemplateArgs;
+    }
+
+    /** Return `true` when two specialization names compare equal with `<=>`.
+    */
+    bool
+    operator==(SpecializationName const& other) const
+    {
+        // A call of the member, as in `<=>`: `*this <=> other` asks if this
+        // class describes its members before the macro below describes them
+        return std::is_eq(this->operator<=>(other));
     }
 };
 

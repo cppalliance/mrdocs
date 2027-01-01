@@ -19,31 +19,6 @@
 
 namespace mrdocs {
 
-std::strong_ordering
-operator<=>(Polymorphic<TParam> const& lhs, Polymorphic<TParam> const& rhs)
-{
-    MRDOCS_ASSERT(!lhs.valueless_after_move());
-    MRDOCS_ASSERT(!rhs.valueless_after_move());
-    if (lhs->Kind == rhs->Kind)
-    {
-        return visit(*lhs, detail::VisitCompareFn<TParam>(*rhs));
-    }
-    return lhs->Kind <=> rhs->Kind;
-}
-
-
-std::strong_ordering
-operator<=>(Polymorphic<TArg> const& lhs, Polymorphic<TArg> const& rhs)
-{
-    MRDOCS_ASSERT(!lhs.valueless_after_move());
-    MRDOCS_ASSERT(!rhs.valueless_after_move());
-    if (lhs->Kind == rhs->Kind)
-    {
-        return visit(*lhs, detail::VisitCompareFn<TArg>(*rhs));
-    }
-    return lhs->Kind <=> rhs->Kind;
-}
-
 std::string
 toString(
     TArg const& arg) noexcept

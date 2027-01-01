@@ -19,6 +19,7 @@
 #include <mrdocs/ADT/Polymorphic.hpp>
 #include <mrdocs/Metadata/DocComment/Block.hpp>
 #include <mrdocs/Support/Describe/Describe.hpp>
+#include <compare>
 
 namespace mrdocs {
 
@@ -155,32 +156,17 @@ struct MRDOCS_DECL DocComment {
             footnotes.empty();
     }
 
-    /** Three-way comparison on the rendered block sequence.
-    */
-    auto operator<=>(DocComment const& other) const noexcept {
-        if (auto const cmp = Document.size() <=> other.Document.size();
-            !std::is_eq(cmp))
-        {
-            return cmp;
-        }
-        for (std::size_t i = 0; i < Document.size(); ++i)
-        {
-            if (auto cmp = compareDerived(Document[i], other.Document[i]);
-                !std::is_eq(cmp))
-            {
-                return cmp;
-            }
-        }
-        return std::strong_ordering::equal;
-    }
+    /** Order two comments member by member, in the order of declaration.
 
-    /** Equality compares all stored blocks.
+        The blocks of `Document` go first, then the brief, the other lists
+        and the flags.
+    */
+    std::strong_ordering
+    operator<=>(DocComment const&) const noexcept = default;
+
+    /** Return `true` when every member of two comments is equal.
     */
     bool operator==(DocComment const&) const noexcept = default;
-
-    /** Inequality is the negation of equality.
-    */
-    bool operator!=(DocComment const&) const noexcept;
 
     /** Append blocks from another DocComment to this.
     */

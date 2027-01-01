@@ -69,7 +69,100 @@ isListedAsRelational(OperatorKind const kind)
     }
 }
 
+/*  Order two symbols of one kind that can be a template.
+
+    It applies the criteria of `compareForListing` that follow the kind.
+*/
+template <class T>
+std::strong_ordering
+compareTemplatable(T const& a, T const& b)
+{
+    if (auto const cmp = a.Name <=> b.Name; !std::is_eq(cmp))
+    {
+        return cmp;
+    }
+    if constexpr (T::isGuide())
+    {
+        // What a guide deduces decides before anything it takes, since
+        // that is what a list of guides shows of them.
+        if (auto const cmp = a.Deduced <=> b.Deduced; !std::is_eq(cmp))
+        {
+            return cmp;
+        }
+    }
+    if constexpr (requires { a.Params; })
+    {
+        if (auto const cmp = a.Params.size() <=> b.Params.size();
+            !std::is_eq(cmp))
+        {
+            return cmp;
+        }
+    }
+    if (auto const cmp = a.Template.has_value() <=> b.Template.has_value();
+        !std::is_eq(cmp))
+    {
+        return cmp;
+    }
+    if (a.Template)
+    {
+        if (auto const cmp =
+                a.Template->Args.size() <=> b.Template->Args.size();
+            !std::is_eq(cmp))
+        {
+            return cmp;
+        }
+        if (auto const cmp =
+                a.Template->Params.size() <=> b.Template->Params.size();
+            !std::is_eq(cmp))
+        {
+            return cmp;
+        }
+    }
+    if constexpr (requires { a.Params; })
+    {
+        if (auto const cmp = a.Params <=> b.Params; !std::is_eq(cmp))
+        {
+            return cmp;
+        }
+    }
+    if (a.Template)
+    {
+        if (auto const cmp = a.Template->Args <=> b.Template->Args;
+            !std::is_eq(cmp))
+        {
+            return cmp;
+        }
+        if (auto const cmp = a.Template->Params <=> b.Template->Params;
+            !std::is_eq(cmp))
+        {
+            return cmp;
+        }
+    }
+    return compareMembers<Symbol>(a, b);
+}
+
 } // (anon)
+
+std::strong_ordering
+compareForListing(Symbol const& a, Symbol const& b)
+{
+    if (a.Kind != b.Kind)
+    {
+        return a.Kind <=> b.Kind;
+    }
+    return visit(a, [&]<class T>(T const& concrete) -> std::strong_ordering
+    {
+        auto const& other = static_cast<T const&>(b);
+        if constexpr (requires { concrete.Template; })
+        {
+            return compareTemplatable(concrete, other);
+        }
+        else
+        {
+            return concrete <=> other;
+        }
+    });
+}
 
 std::strong_ordering
 compareForListing(
@@ -163,7 +256,7 @@ compareForListing(
             MRDOCS_CHECK_OR(std::is_eq(cmp), cmp);
         }
     }
-    return compareDerived(a, b);
+    return compareForListing(a, b);
 }
 
 } // mrdocs

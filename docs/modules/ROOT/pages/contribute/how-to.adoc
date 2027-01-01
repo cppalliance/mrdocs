@@ -105,7 +105,7 @@ The worked case for a field is `IsUsing` of `TypedefSymbol` in `Symbol/Typedef.h
 
 . Declare it in the struct, with a default and a doc comment.
 . Add its name to the describe list at the end of the header.
-. When it takes part in comparison, add it to `operator<=>` in the matching file under `src/mrdocs/Metadata/Symbol/`.
+. When it should decide the order of tied symbols in a list, add it to `compareForListing` in `src/mrdocs/Metadata/Symbol.cpp`. The `==` and `<=>` of the symbol read the describe list, so they need no change.
 . Set it where extraction builds the symbol. `ASTVisitor::populate` in `src/mrdocs/AST/ASTVisitor.cpp` sets `IsUsing` for a `TypedefSymbol`.
 . Show it in the templates when users should see it. The `typedef.hbs` partial under `data/mrdocs/addons/generator/common/partials/symbol/signature/` prints `typedef` or `using` from it.
 . Build, then run `MRDOCS=<build-dir>/mrdocs utils/codegen/generate-schema.sh`, with the `mrdocs` you just built (it looks for `mrdocs` on `PATH` otherwise). It rewrites `mrdocs.rng`, `mrdocs.schema.json` and the `dom-schema.adoc` reference, where `isUsing` has its row.
@@ -115,7 +115,7 @@ The worked case for a field is `IsUsing` of `TypedefSymbol` in `Symbol/Typedef.h
 Do the field steps for a new struct and add these:
 
 . Add `INFO(<Name>)` to `Symbol/SymbolNodes.inc`.
-. Create `Symbol/<Name>.hpp` and `src/mrdocs/Metadata/Symbol/<Name>.cpp` (the comparison), and include the header from `include/mrdocs/Metadata.hpp`.
+. Create `Symbol/<Name>.hpp` and include it from `include/mrdocs/Metadata.hpp`. Functions of the kind that do not fit in the header go in `src/mrdocs/Metadata/Symbol/<Name>.cpp`.
 . Handle the kind where the code expands `SymbolNodes.inc` under `src/mrdocs/Generators/`: `xml/XMLWriter.cpp`, and `hbs/TagfileWriter.cpp`, `hbs/Builder.cpp`, `hbs/MultiPageVisitor.cpp` and `hbs/SinglePageVisitor.cpp`.
 . Extract the kind in `ASTVisitor` (see <<extraction>>).
 . Add a template for it under `symbol/` in `data/mrdocs/addons/generator/common/partials/`.

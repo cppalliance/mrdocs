@@ -185,12 +185,6 @@ struct MRDOCS_VISIBLE FunctionSymbol final
         : SymbolCommonBase(ID)
     {
     }
-
-    /** Compare functions by signature, qualifiers, and metadata.
-    */
-    MRDOCS_DECL
-    std::strong_ordering
-    operator<=>(FunctionSymbol const& other) const;
 };
 
 MRDOCS_DESCRIBE_STRUCT(

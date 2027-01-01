@@ -217,26 +217,6 @@ protected:
     TypeCommonBase& operator=(TypeCommonBase&&) = default;
 };
 
-/** Compare two polymorphic types by visitor dispatch.
-*/
-MRDOCS_DECL
-std::strong_ordering
-operator<=>(Polymorphic<Type> const&, Polymorphic<Type> const&);
-
-/** Equality for two polymorphic types.
-
-    Declared here, next to `operator<=>`, and defined out of line in
-    Type.cpp. It must be visible wherever `Polymorphic<Type>` is compared,
-    so that `equality_comparable<Polymorphic<Type>>` holds (for example when
-    an `Optional<Polymorphic<Type>>` member is compared through the reflected
-    `operator<=>`). Keeping the body out of line also keeps it away from the
-    kind registration hazard that a header-inline body would hit (see
-    Type.cpp).
-*/
-MRDOCS_DECL
-bool
-operator==(Polymorphic<Type> const&, Polymorphic<Type> const&);
-
 } // mrdocs
 
 #endif

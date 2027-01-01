@@ -65,6 +65,34 @@ concept SymbolParent = requires(SymbolTy const& I)
 
 /** Order two symbols the way a list of members shows them.
 
+    `f(int)` goes before `f(int, int)` even when it is declared after it.
+    The `<=>` of a symbol can't give this order: it reads the anchor and the
+    source location before the parameters.
+
+    The `Kind` decides first. For symbols that can be templates, the first of
+    these that differs decides:
+
+    @li the name,
+    @li for guides, the deduced type,
+    @li for functions and guides, the number of parameters,
+    @li whether the symbol is a template or a specialization, then the
+        number of template arguments and of template parameters,
+    @li for functions and guides, the parameters,
+    @li the template arguments, then the template parameters,
+    @li the members of `Symbol`, with @ref compareMembers.
+
+    Two symbols of any other kind are ordered by their `<=>`.
+
+    @param a The first symbol.
+    @param b The second symbol.
+    @return `equal` only for symbols with one ID.
+*/
+MRDOCS_DECL
+std::strong_ordering
+compareForListing(Symbol const& a, Symbol const& b);
+
+/** Order two symbols the way a list of members shows them, with the sort options.
+
     With `sort-members-ctors-1st: true`, the constructor of `widget` goes
     before its member `alpha()`, although `alpha` is the first by name.
 
@@ -76,7 +104,7 @@ concept SymbolParent = requires(SymbolTy const& I)
     `sort-namespace-members-by` for any other: the name or the location.
     When the two options differ, a list with both kinds, such as the classes
     derived from a class, has the members of the records last.
-    @li The order of the derived class, as @ref compareDerived gives it.
+    @li The order of the overload without options.
 
     @param a The first symbol.
     @param b The second symbol.

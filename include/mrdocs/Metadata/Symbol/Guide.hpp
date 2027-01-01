@@ -55,13 +55,6 @@ struct MRDOCS_VISIBLE GuideSymbol final
     explicit GuideSymbol(SymbolID ID) noexcept
         : SymbolCommonBase(ID)
     {}
-
-    /** Compare guides by what they deduce, then by their parameters
-        and template head.
-    */
-    MRDOCS_DECL
-    std::strong_ordering
-    operator<=>(GuideSymbol const& other) const;
 };
 
 MRDOCS_DESCRIBE_STRUCT(

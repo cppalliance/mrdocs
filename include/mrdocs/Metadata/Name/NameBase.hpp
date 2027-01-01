@@ -72,17 +72,32 @@ struct MRDOCS_DECL Name
     */
     constexpr virtual ~Name() = default;
 
-    /** Order names by kind, identifier, id, and prefix.
+    /** Order names by kind, identifier and prefix, as they are written.
+
+        The comparison does not read `id`: `a::widget` and `b::widget`, each
+        named `widget`, are equal here. @ref isSameName tells whether two
+        names name the same symbol.
+
+        @return The order of the first part that differs, or `equal`.
     */
     std::strong_ordering
     operator<=>(Name const& other) const;
 
-    /** Equality compares all fields.
+    /** Return true when two names have the same kind, identifier and prefix.
+
+        As `<=>`, it does not read `id`: `widget` in `a` and `widget` in `b`
+        are equal, even when each one names a class of its own namespace.
+
+        # Complexity
+        Linear in the length of the two names.
     */
     bool
     operator==(Name const& other) const
     {
-        return std::is_eq(*this <=> other);
+        // A call of the member: `a <=> b` also considers the operator of
+        // described types, which asks for the derived classes of `Name`
+        // before their list is declared, and GCC keeps that answer
+        return std::is_eq(this->operator<=>(other));
     }
 
     /** View as a const Name reference.
@@ -223,8 +238,8 @@ operator<=>(Polymorphic<Name> const&, Polymorphic<Name> const&);
     Declared here, next to `operator<=>`, and defined out of line in
     Name.cpp. It must be visible wherever `Polymorphic<Name>` is compared,
     so that `equality_comparable<Polymorphic<Name>>` holds (for example when
-    an `Optional<Polymorphic<Name>>` member is compared through the reflected
-    `operator<=>`). Keeping the body out of line also keeps it away from the
+    an `Optional<Polymorphic<Name>>` member is compared through the
+    `operator<=>` of described types). Keeping the body out of line also keeps it away from the
     kind registration hazard that a header-inline body would hit (see
     Name.cpp).
 */

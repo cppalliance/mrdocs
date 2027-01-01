@@ -32,20 +32,6 @@ MRDOCS_DESCRIBE_DERIVED_BEGIN(TArg)
 #include <mrdocs/Metadata/TArg/TArgInfoNodes.inc>
 MRDOCS_DESCRIBE_DERIVED_END(TArg)
 
-/** Compare polymorphic template arguments.
-*/
-MRDOCS_DECL
-std::strong_ordering
-operator<=>(Polymorphic<TArg> const& lhs, Polymorphic<TArg> const& rhs);
-
-/** Equality for polymorphic template arguments.
-*/
-inline bool
-operator==(Polymorphic<TArg> const& a, Polymorphic<TArg> const& b)
-{
-    return std::is_eq(a <=> b);
-}
-
 static_assert(tagged_hierarchy<TArg>);
 
 /** Compare two template arguments for equality.

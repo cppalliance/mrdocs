@@ -44,12 +44,6 @@ struct MRDOCS_VISIBLE ConceptSymbol final
         : SymbolCommonBase(ID)
     {
     }
-
-    /** Compare concept symbols by base info, template, and constraint.
-    */
-    MRDOCS_DECL
-    std::strong_ordering
-    operator<=>(ConceptSymbol const& other) const;
 };
 
 MRDOCS_DESCRIBE_STRUCT(
