@@ -1470,7 +1470,7 @@ Represents a (possibly qualified) symbol name with template arguments.
 
 |`specializationID`
 |`string`
-|The SymbolID of the named symbol, if it exists.
+|The ID of the instantiation, when it is extracted.
 
 |===
 

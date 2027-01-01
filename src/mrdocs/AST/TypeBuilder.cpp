@@ -237,11 +237,6 @@ buildTerminal(
     MRDOCS_SYMBOL_TRACE(D, getASTVisitor());
     MRDOCS_SYMBOL_TRACE(TArgs, getASTVisitor());
 
-    // Look for the Info type. If this is a template specialization,
-    // we look for the Info of the specialized record.
-    clang::Decl const* ID = decayToPrimaryTemplate(D);
-    MRDOCS_SYMBOL_TRACE(ID, getASTVisitor());
-
     MRDOCS_ASSERT(Inner);
     *Inner = Polymorphic<Type>(std::in_place_type<NamedType>);
     (*Inner)->Constraints = this->Constraints;
@@ -256,10 +251,7 @@ buildTerminal(
         {
             Name.Identifier = II->getName();
         }
-        if (Symbol const* I = getASTVisitor().findOrTraverse(const_cast<clang::Decl*>(ID)))
-        {
-            Name.id = I->id;
-        }
+        Name.id = getASTVisitor().extractNamed(D);
         if(NNS)
         {
             Name.Prefix = getASTVisitor().toName(NNS);

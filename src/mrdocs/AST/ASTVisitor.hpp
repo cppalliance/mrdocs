@@ -1323,6 +1323,48 @@ private:
         return traverse(D);
     }
 
+    /*  Return the template that a class named with template arguments comes from.
+
+        For this code, `box<char*>` gives the partial specialization
+        `box<T*>`, and `box<char>` gives the primary template:
+
+        @code{.cpp}
+        template <class T> struct box;
+        template <class T> struct box<T*>;
+        void f(box<char*>, box<char>);
+        @endcode
+
+        Clang picks a partial specialization only when it instantiates the
+        class, which `f` does not do, so this function picks it as Clang does.
+
+        An explicit specialization is returned as it is, and so is any other
+        declaration, as @ref decayToPrimaryTemplate does.
+
+        @param D The declaration that a name refers to.
+        @return The declaration of the template.
+    */
+    clang::Decl const*
+    selectedTemplate(clang::Decl const* D) const;
+
+    /*  Return the ID of the symbol that a name links to, and extract the symbol.
+
+        It is the symbol of @ref selectedTemplate. For a specialization, the
+        primary template is extracted too, since a link goes to it when the
+        specialization has no page, as when `box<T*>` comes from a header
+        outside the project.
+
+        A specialization is not extracted when it has no documentation and
+        `extract-all` is false. The name `box<char*>` then links to the
+        primary template. A name of an explicit specialization, such as
+        `box<char>`, has no link, since its members can be unrelated to those
+        of the primary template.
+
+        @param D The declaration that the name refers to.
+        @return The ID, or an invalid ID when the symbol is not extracted.
+    */
+    SymbolID
+    extractNamed(clang::Decl const* D);
+
     /* Get FileInfo from ASTVisitor files
 
         This function will return a pointer to a FileInfo

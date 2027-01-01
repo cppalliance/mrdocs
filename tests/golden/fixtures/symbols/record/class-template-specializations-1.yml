@@ -1,1 +1,2 @@
 extract-implicit-base-classes: false
+generator: [xml, html]

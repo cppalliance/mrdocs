@@ -81,21 +81,13 @@ buildTerminal(
     unsigned,
     bool)
 {
-    // Look for the Info type. If this is a template specialization,
-    // we look for the Info of the specialized record.
-    clang::Decl const* ID = decayToPrimaryTemplate(D);
-
-
     auto populateName = [&](Name& Name, clang::NamedDecl const* DU)
     {
         if(clang::IdentifierInfo const* II = DU->getIdentifier())
         {
             Name.Identifier = II->getName();
         }
-        if (Symbol const* I = getASTVisitor().findOrTraverse(const_cast<clang::Decl*>(ID)))
-        {
-            Name.id = I->id;
-        }
+        Name.id = getASTVisitor().extractNamed(DU);
         if (NNS)
         {
             Name.Prefix = getASTVisitor().toName(NNS);

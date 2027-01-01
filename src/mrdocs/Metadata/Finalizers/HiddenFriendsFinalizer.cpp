@@ -153,8 +153,9 @@ replaceNamedType(
         else if (named.Name->isSpecialization())
         {
             auto const& spec = named.Name->asSpecialization();
-            // `spec.id` is the primary template; `spec.specializationID`
-            // names the concrete specialization when one exists.
+            // `spec.id` is the template the arguments select;
+            // `spec.specializationID` is the instantiation when it is
+            // extracted.
             if ((named.Name->id == from ||
                  spec.specializationID == from) &&
                 !hasPage(named.Name->id))
