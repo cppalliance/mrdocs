@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
+<tagfile>
+  <compound kind="class">
+    <name>named::widget</name>
+    <filename>named/widget.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>draw</name>
+      <anchorfile>named/widget.html</anchorfile>
+      <anchor>draw</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+</tagfile>

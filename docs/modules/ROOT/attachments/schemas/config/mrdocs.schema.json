@@ -452,7 +452,7 @@
         "type": "string"
       },
       "default": {},
-      "description": "Each key is the path of a tagfile. Its value is the base URL of the documentation the tagfile describes: a URL with a scheme, a path that starts with `/` (from the root of the output in HTML, written as given in AsciiDoc), or a path relative to the page that holds the link. A relative key resolves against the directory of the configuration file, and a tagfile that does not exist is an error. A reference to a symbol a tagfile lists links there. When several tagfiles list a name, the one whose path sorts first wins. See External documentation on the inputs page.",
+      "description": "Each key is the path of a tagfile. Its value is the base URL of the documentation the tagfile describes, or any other prefix. A URL has a scheme followed by `//`, starts with `//`, starts with `/` (from the root of the output in HTML, written as given in AsciiDoc), or is relative to the page that holds the link. A value that starts with a name and a colon, with no `//` after them, is a prefix, which is used as written. `docs:geom:` is one. A relative key resolves against the directory of the configuration file, and a tagfile that does not exist is an error. A reference to a symbol a tagfile lists links there. When several tagfiles list a name, the one whose path sorts first wins. See External documentation on the inputs page.",
       "title": "Tagfiles of other documentation sets to link against",
       "type": "object"
     },

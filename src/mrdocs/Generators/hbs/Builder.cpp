@@ -85,7 +85,8 @@ loadPartials(
 
     `/a/b.html` seen from `/a/c/d.html` is `../b.html`. The current page is
     the source when `from` is not given, and a fragment such as `#top`
-    counts as the file at the root.
+    counts as the file at the root. A URL that starts with `//` stays as it
+    is, and empty segments are dropped.
 
     @param to0 The target URL to make relative.
     @param from0 The source URL to relativize from (optional).
@@ -110,8 +111,9 @@ relativize_fn(
         return to0;
     }
 
+    // A URL that starts with `//` names another host
     std::string_view to = to0.getString().get();
-    if (!to.starts_with('/'))
+    if (!to.starts_with('/') || to.starts_with("//"))
     {
         return to0;
     }

@@ -690,7 +690,7 @@ insert(std::string_view const contents, std::string_view const baseUrl)
 
     std::uint8_t const baseUrlIndex =
         static_cast<std::uint8_t>(baseUrls_.size());
-    baseUrls_.emplace_back(baseUrl);
+    baseUrls_.emplace_back(normalizeBaseUrl(baseUrl));
 
     // The second reading adds the entries, one compound at a time
     MRDOCS_TRY(forEachCompound(contents, TagfileCompoundDetail::Full,

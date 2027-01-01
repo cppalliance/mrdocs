@@ -589,7 +589,8 @@ public:
         @param contents The whole content of the tagfile.
         @param baseUrl The base URL of the documentation set the tagfile
         describes: the URL or the path that set is published at, which
-        the relative reference of every entry is resolved against.
+        `normalizeBaseUrl` normalizes and the relative reference of every
+        entry is resolved against.
         @return Nothing, or an error when the contents are malformed
         (naming the line), or when 255 tagfiles were already added. A call
         that fails adds nothing, since both errors are found before the
@@ -927,7 +928,8 @@ private:
     /*  Store the anchor file and anchor of an entry, with the position of the base URL of its tagfile.
 
         Nothing changes when the entry already has an anchor file, so the
-        first tagfile wins, or when `anchorFile` is empty.
+        first tagfile wins, or when `isUsableAnchorFile` rejects the file,
+        such as "javascript:alert(1)".
     */
     void
     setRelativeReference(

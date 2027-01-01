@@ -3186,8 +3186,9 @@ struct TagfileIndexTest
     }
 
     // A symbol with no usable anchor file is left out: the namespace `nofile`
-    // writes no `<filename>`, so `nofile::nowhere` is no entry of the index;
-    // `lib::here` gets `lib.html#a`.
+    // writes no `<filename>`, so `nofile::nowhere` is no entry of the index,
+    // and the member `lib::away` writes a `javascript:` anchor file, so it
+    // is no entry either; `lib::here` gets `lib.html#a`.
     //
     // # Complexity
     //
@@ -3210,6 +3211,11 @@ struct TagfileIndexTest
   <name>lib</name>
   <filename>lib.html</filename>
   <member kind="function">
+    <type>void</type><name>away</name>
+    <anchorfile>javascript:alert(1)</anchorfile><anchor>a</anchor>
+    <arglist>()</arglist>
+  </member>
+  <member kind="function">
     <type>void</type><name>here</name>
     <anchorfile>lib.html</anchorfile><anchor>a</anchor>
     <arglist>()</arglist>
@@ -3218,6 +3224,7 @@ struct TagfileIndexTest
 </tagfile>
 )");
         BOOST_TEST(s.url("lib::here") == anchorUrl("a"));
+        BOOST_TEST(s.url("lib::away") == "(not found)");
         BOOST_TEST(!s.find("nofile::nowhere"));
     }
 
@@ -5595,6 +5602,73 @@ struct TagfileIndexTest
         BOOST_TEST(s.url("lib::R::which") == root + "q.html#which");
     }
 
+    // A base URL is cleaned up as text: no `.` segment, a `..` collapses
+    // unless it leads a relative base URL, a relative one that does not
+    // climb out starts with `./`, and it ends with one `/`: for example,
+    // `normalizeBaseUrl("sub/../x")` is `./x/` and `normalizeBaseUrl("")`
+    // is `./`. A base URL with a query or a fragment is left as it is, and
+    // the index encodes the braces and spaces of the path when it resolves
+    // a reference against one, so the base `../{odd} docs` gives
+    // `../%7Bodd%7D%20docs/b.html`.
+    //
+    // # Complexity
+    //
+    // O(L) to normalize each of the fixed number of base URLs
+    // of L characters, and the fixed number of lookups.
+    void
+    testBaseUrlsAreNormalized()
+    {
+        using detail::tagfile::normalizeBaseUrl;
+        BOOST_TEST(normalizeBaseUrl("") == "./");
+        BOOST_TEST(normalizeBaseUrl("../other/html") == "../other/html/");
+        BOOST_TEST(normalizeBaseUrl("sub") == "./sub/");
+        BOOST_TEST(normalizeBaseUrl("html/ext") == "./html/ext/");
+        BOOST_TEST(normalizeBaseUrl("../../a/../b/") == "../../b/");
+        BOOST_TEST(normalizeBaseUrl("sub/../x") == "./x/");
+        BOOST_TEST(normalizeBaseUrl("sub/./x//y") == "./sub/x//y/");
+        BOOST_TEST(normalizeBaseUrl("https://h/a//b") == "https://h/a//b/");
+        BOOST_TEST(normalizeBaseUrl("https://h/a//../b") == "https://h/a/b/");
+        BOOST_TEST(normalizeBaseUrl("https://h/a/") == "https://h/a/");
+        BOOST_TEST(normalizeBaseUrl("https://h/a") == "https://h/a/");
+        BOOST_TEST(normalizeBaseUrl(".//../y") == "./y/");
+        BOOST_TEST(normalizeBaseUrl("/a/..//b") == "/.//b/");
+        BOOST_TEST(normalizeBaseUrl("/.//b/") == "/.//b/");
+        BOOST_TEST(normalizeBaseUrl("a/..//b") == ".//b/");
+        BOOST_TEST(
+            normalizeBaseUrl("//cdn.example/geom") == "//cdn.example/geom/");
+        BOOST_TEST(
+            normalizeBaseUrl("//cdn.example/a/../b") == "//cdn.example/b/");
+        BOOST_TEST(normalizeBaseUrl("//cdn.example") == "//cdn.example/");
+        BOOST_TEST(normalizeBaseUrl("./sub") == "./sub/");
+        BOOST_TEST(normalizeBaseUrl("sub/..") == "./");
+        BOOST_TEST(normalizeBaseUrl("/libs/geom") == "/libs/geom/");
+        BOOST_TEST(normalizeBaseUrl("/libs/./geom/../x/") == "/libs/x/");
+        BOOST_TEST(normalizeBaseUrl("/../x/") == "/x/");
+        BOOST_TEST(normalizeBaseUrl("/") == "/");
+        BOOST_TEST(normalizeBaseUrl("https://h/a/../b") == "https://h/b/");
+        BOOST_TEST(normalizeBaseUrl("https://h/../b/") == "https://h/b/");
+        BOOST_TEST(normalizeBaseUrl("https://h") == "https://h/");
+        BOOST_TEST(normalizeBaseUrl("https://h/a/../b?x#y") ==
+                   "https://h/a/../b?x#y");
+
+        // The base URLs a relative reference is resolved against, as the
+        // index gives them
+        auto const url = [](std::string_view baseUrl)
+        {
+            Symbols symbols;
+            symbols.insert(
+                "<tagfile><compound kind=\"struct\"><name>a::b</name>"
+                "<filename>b.html</filename></compound></tagfile>",
+                baseUrl);
+            return tagfileUrl(symbols.index(), "a::b");
+        };
+        BOOST_TEST(url("../x/./y") == "../x/y/b.html");
+        BOOST_TEST(url("/libs/../geom") == "/geom/b.html");
+        BOOST_TEST(url("") == "./b.html");
+        BOOST_TEST(url("//cdn.example/geom") == "//cdn.example/geom/b.html");
+        BOOST_TEST(url("../{odd} docs") == "../%7Bodd%7D%20docs/b.html");
+    }
+
     // A tagfile of many classes: each of `count` classes is `big::C<i>` at
     // `big/C<i>.html`, with four members `m<j>()` that take
     // `(int, std::string const&)`.
@@ -6352,6 +6426,7 @@ struct TagfileIndexTest
     void
     run()
     {
+        testBaseUrlsAreNormalized();
         testAuthorityIsNotEncoded();
         testTrailingContent();
         testManyBasesResolveInLinearTime();
@@ -6696,6 +6771,40 @@ struct TagfileIndexAddTest
         }
     }
 
+    /*  A base URL that is not a URL, one that starts with a name and a colon
+        with no `//` after them, is used as written: the file follows it
+        with no separator, an anchor still follows a `#`, and nothing in the
+        prefix is percent-encoded. The file and the anchor are encoded as
+        under a URL.
+    */
+    void
+    testNonUrlPrefixIsUsedAsWritten()
+    {
+        std::string_view const contents =
+            "<tagfile><compound kind=\"class\"><name>a</name>"
+            "<filename>geom/circle.html</filename>"
+            "<member kind=\"function\"><type>void</type><name>f</name>"
+            "<anchorfile>geom/circle.html</anchorfile>"
+            "<anchor>g h</anchor><arglist>()</arglist></member>"
+            "</compound></tagfile>";
+        Loaded index;
+        BOOST_TEST(index.load(contents, "docs:geom:").has_value());
+        BOOST_TEST(index.find("a") == "docs:geom:geom/circle.html");
+        BOOST_TEST(index.find("a::f") == "docs:geom:geom/circle.html#g%20h");
+
+        Loaded odd;
+        BOOST_TEST(odd.load(contents, "docs:{a b}/../x").has_value());
+        BOOST_TEST(odd.find("a") == "docs:{a b}/../xgeom/circle.html");
+
+        using detail::tagfile::isNonUrlPrefix;
+        BOOST_TEST(isNonUrlPrefix("docs:geom:"));
+        BOOST_TEST(!isNonUrlPrefix("https://h/a"));
+        BOOST_TEST(!isNonUrlPrefix("//h/a"));
+        BOOST_TEST(!isNonUrlPrefix("/a:b"));
+        BOOST_TEST(!isNonUrlPrefix("../a:b"));
+        BOOST_TEST(!isNonUrlPrefix(":a"));
+    }
+
     /*  The elements a tagfile writes and a lookup has no use for are
         skipped, children and all: the class `ns::derived` and its
         enumeration `color` are entries, while the nested `<class>`
@@ -6742,8 +6851,10 @@ struct TagfileIndexAddTest
         hoisted, so the function named `none` in `geom` is still the one
         found as `geom::none`.
 
-        An enumerator with no file takes the file of its enumeration, as
-        `geom::fill::dotted` does.
+        An enumerator with a file that is not an anchor file is left out, as
+        `geom::fill::lost` is for `file="/elsewhere.html"`, and one with no
+        file takes the file of its enumeration, as `geom::fill::dotted`
+        does.
     */
     void
     testEnumerators()
@@ -6760,6 +6871,7 @@ struct TagfileIndexAddTest
     <enumvalue file="namespacegeom.html" anchor="e1v1">solid</enumvalue>
     <enumvalue file=" other.html " anchor=" e1v2 ">hollow</enumvalue>
     <enumvalue anchor="e1v3">dotted</enumvalue>
+    <enumvalue file="/elsewhere.html" anchor="e1v4">lost</enumvalue>
   </member>
   <member kind="enumeration">
     <name>mode</name>
@@ -6783,6 +6895,8 @@ struct TagfileIndexAddTest
         BOOST_TEST(!index.find("geom::hollow"));
         BOOST_TEST(index.find("geom::fill::dotted") ==
             "https://example.org/ref/namespacegeom.html#e1v3");
+        BOOST_TEST(!index.find("geom::fill::lost"));
+        BOOST_TEST(!index.find("geom::lost"));
         BOOST_TEST(index.find("geom::mode::none") ==
             "https://example.org/ref/namespacegeom.html#e2v1");
         BOOST_TEST(index.find("geom::none") ==
@@ -7129,6 +7243,67 @@ struct TagfileIndexAddTest
             "https://example.org/ref/ns/box-3.html");
         BOOST_TEST(index.find("ns::box<3>::volume") ==
             "https://example.org/ref/ns/box-3/volume.html");
+    }
+
+    /*  An anchor file is a path inside the documentation set, so one
+        written with a URL scheme, as a protocol-relative path or as an
+        absolute path, is not an anchor file and is skipped: the classes
+        `a`, `c` and `d` are not found, while `b`, with the anchor file
+        `b.html?x=1:2`, is.
+    */
+    void
+    testAnchorFileWithASchemeIsSkipped()
+    {
+        Loaded index;
+        BOOST_TEST(index.load(
+            "<tagfile><compound kind=\"class\"><name>a</name>"
+            "<filename>javascript:alert(1)</filename></compound>"
+            "<compound kind=\"class\"><name>b</name>"
+            "<filename>b.html?x=1:2</filename></compound>"
+            "<compound kind=\"class\"><name>c</name>"
+            "<filename>//evil.example/x</filename></compound>"
+            "<compound kind=\"class\"><name>d</name>"
+            "<filename>/abs/d.html</filename></compound></tagfile>",
+            "").has_value());
+        BOOST_TEST(!index.find("a"));
+        BOOST_TEST(index.find("b") == "./b.html?x=1:2");
+        BOOST_TEST(!index.find("c"));
+        BOOST_TEST(!index.find("d"));
+    }
+
+    /*  Under an empty base URL an anchor file stays a relative reference:
+        the link starts with `./`, so one that a browser or AsciiDoc would
+        read as something else (a backslash for a slash, a character
+        reference for a scheme) is still a path.
+
+        An anchor file that begins with a backslash or a control character
+        is skipped, as those of `b`, `c` and `f` are.
+    */
+    void
+    testEmptyBaseUrlKeepsAnchorFilesRelative()
+    {
+        Loaded index;
+        BOOST_TEST(index.load(
+            "<tagfile><compound kind=\"class\"><name>a</name>"
+            "<filename>a.html</filename></compound>"
+            "<compound kind=\"class\"><name>b</name>"
+            "<filename>\\\\evil.example/a</filename></compound>"
+            "<compound kind=\"class\"><name>c</name>"
+            "<filename>\x01//evil.example/c</filename></compound>"
+            "<compound kind=\"class\"><name>d</name>"
+            "<filename>javascript&amp;#58;alert(1)</filename></compound>"
+            "<compound kind=\"class\"><name>e</name>"
+            "<filename>javascript&#58;alert(1)</filename></compound>"
+            "<compound kind=\"class\"><name>f</name>"
+            "<filename>&#10;//evil.example/f</filename></compound>"
+            "</tagfile>",
+            "").has_value());
+        BOOST_TEST(index.find("a") == "./a.html");
+        BOOST_TEST(!index.find("b"));
+        BOOST_TEST(!index.find("c"));
+        BOOST_TEST(index.find("d") == "./javascript&#58;alert(1)");
+        BOOST_TEST(!index.find("e"));
+        BOOST_TEST(!index.find("f"));
     }
 
     /*  The text of an anchor file or an anchor is read without the
@@ -8479,6 +8654,7 @@ struct TagfileIndexAddTest
         testEntities();
         testCharacterReferences();
         testBaseUrlSlash();
+        testNonUrlPrefixIsUsedAsWritten();
         testUnknownElementsAreSkipped();
         testEnumerators();
         testFileCompound();
@@ -8491,6 +8667,8 @@ struct TagfileIndexAddTest
         testDeclarationForms();
         testFirstTargetWins();
         testSpecializationHasItsOwnSymbol();
+        testAnchorFileWithASchemeIsSkipped();
+        testEmptyBaseUrlKeepsAnchorFilesRelative();
         testWhitespaceAroundAnchorFileAndAnchor();
         testTextNamesItsLine();
         testGlobalNamespaceMembers();
