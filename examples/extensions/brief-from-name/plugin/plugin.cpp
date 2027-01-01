@@ -21,6 +21,7 @@
 #include <algorithm>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace {
 
@@ -53,21 +54,23 @@ fillParam(mrdocs::Symbol& symbol, mrdocs::FunctionSymbol const& function,
 
 // tag::describe[]
 void
-describePredicate(mrdocs::Corpus& corpus, mrdocs::Symbol const& symbol)
+describePredicate(mrdocs::Corpus& corpus, mrdocs::SymbolID const& id)
 {
-    auto const* function = symbol.asFunctionPtr();
-    if (!function || !symbol.Name.starts_with("is_"))
-    {
-        return;
-    }
-    std::string subject = symbol.Name.substr(3);
-    std::ranges::replace(subject, '_', ' ');
-    mrdocs::Symbol* const target = corpus.find(symbol.id);
-    fillBrief(*target, subject);
-    if (function->Params.size() == 1 && target->doc->params.empty())
-    {
-        fillParam(*target, *function, subject);
-    }
+    corpus.modify<mrdocs::FunctionSymbol>(id,
+        [](mrdocs::FunctionSymbol& function)
+        {
+            if (!function.Name.starts_with("is_"))
+            {
+                return;
+            }
+            std::string subject = function.Name.substr(3);
+            std::ranges::replace(subject, '_', ' ');
+            fillBrief(function, subject);
+            if (function.Params.size() == 1 && function.doc->params.empty())
+            {
+                fillParam(function, function, subject);
+            }
+        });
 }
 // end::describe[]
 
@@ -79,9 +82,16 @@ MRDOCS_PLUGIN_MAIN(plugin)
     return plugin.registerTransform("brief-from-name",
         [](mrdocs::TransformExtensionContext const& ctx) -> mrdocs::Expected<void>
         {
+            // A change takes the symbol out of the corpus and puts it
+            // back, so the walk collects the ids first
+            std::vector<mrdocs::SymbolID> ids;
             for (mrdocs::Symbol const& symbol : *ctx.corpus)
             {
-                describePredicate(*ctx.corpus, symbol);
+                ids.push_back(symbol.id);
+            }
+            for (mrdocs::SymbolID const& id : ids)
+            {
+                describePredicate(*ctx.corpus, id);
             }
             return {};
         });

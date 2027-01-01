@@ -56,13 +56,13 @@ resolveTypedef(Corpus const& c, Symbol const& I)
         MRDOCS_CHECK_OR(T.Kind == TypeKind::Named, &I);
         auto const& NT = T.asNamed();
         MRDOCS_CHECK_OR(NT.Name, &I);
-        Symbol const* resolved = c.find(NT.Name->id);
+        Optional<Symbol const&> resolved = c.get(NT.Name->id);
         MRDOCS_CHECK_OR(resolved, &I);
         if (resolved->Kind == SymbolKind::Typedef)
         {
             return resolveTypedef(c, *resolved);
         }
-        return resolved;
+        return &*resolved;
     }
     return &I;
 }
@@ -84,13 +84,13 @@ findPrimarySiblingWithUrl(Corpus const& c, Config const& config, Symbol const& I
                 allMembers(U) |
                 stdv::transform([&](SymbolID const& siblingID)
                 {
-                    return c.find(siblingID);
+                    return c.get(siblingID);
                 }) |
-                stdv::filter([&](Symbol const* sibling)
+                stdv::filter([&](Optional<Symbol const&> const& sibling)
                 {
                     return sibling && sibling->Name == I.Name;
                 });
-            for (Symbol const* sibling: sameNameSiblings)
+            for (Optional<Symbol const&> const sibling: sameNameSiblings)
             {
                 if (!sibling ||
                     !shouldGenerate(*sibling, config))
@@ -109,7 +109,7 @@ findPrimarySiblingWithUrl(Corpus const& c, Config const& config, Symbol const& I
                 });
                 if (isPrimarySibling)
                 {
-                    return sibling;
+                    return &*sibling;
                 }
             }
         }
@@ -135,8 +135,9 @@ findDirectPrimarySiblingWithUrl(Corpus const& c, Config const& config, Symbol co
 {
     // If the parent is a scope, look for a primary sibling
     // in the parent scope for which we want to generate the URL
-    Symbol const* parent = c.find(I.Parent);
-    MRDOCS_CHECK_OR(parent, nullptr);
+    Optional<Symbol const&> const parentSymbol = c.get(I.Parent);
+    MRDOCS_CHECK_OR(parentSymbol, nullptr);
+    Symbol const* parent = &*parentSymbol;
     if (!shouldGenerate(*parent, config))
     {
         parent = findPrimarySiblingWithUrl(c, config, *parent);
@@ -185,8 +186,9 @@ findResolvedPrimarySiblingWithUrl(Corpus const& c, Config const& config, Symbol 
 
     // Find the parent scope containing the primary sibling
     // for which we want to generate the URL
-    Symbol const* parent = c.find(I.Parent);
-    MRDOCS_CHECK_OR(parent, nullptr);
+    Optional<Symbol const&> const parentSymbol = c.get(I.Parent);
+    MRDOCS_CHECK_OR(parentSymbol, nullptr);
+    Symbol const* parent = &*parentSymbol;
 
     // If the parent is a typedef, resolve it
     // so we can iterate the members of this scope.
@@ -237,8 +239,9 @@ findPrimarySiblingWithUrl(Corpus const& c, Config const& config, Symbol const& I
 Symbol const*
 findParentWithUrl(Corpus const& c, Config const& config, Symbol const& I)
 {
-    Symbol const* parent = c.find(I.Parent);
-    MRDOCS_CHECK_OR(parent, nullptr);
+    Optional<Symbol const&> const parentSymbol = c.get(I.Parent);
+    MRDOCS_CHECK_OR(parentSymbol, nullptr);
+    Symbol const* parent = &*parentSymbol;
     MRDOCS_CHECK_OR(!parent->isNamespace(), nullptr);
     if (shouldGenerate(*parent, config))
     {

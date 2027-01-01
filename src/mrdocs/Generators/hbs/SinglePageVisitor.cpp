@@ -42,8 +42,14 @@ operator()(T const& I)
         });
     }
     MRDOCS_CHECK_OR(!I.isUsing());
-    Corpus::TraverseOptions opts = {.skipInherited = std::same_as<T, RecordSymbol>};
-    corpus_.traverse(opts, I, *this);
+    // A member a record inherits keeps the record that declares it as its
+    // parent, so it is written once, from there.
+    if constexpr (SymbolParent<T>)
+    {
+        constexpr Corpus::VisitMembersOptions opts = {
+            .skipInherited = std::same_as<T, RecordSymbol>};
+        corpus_.visitMembers<opts>(I, *this);
+    }
 }
 
 #define INFO(T) template void SinglePageVisitor::operator()<T##Symbol>(T##Symbol const&);

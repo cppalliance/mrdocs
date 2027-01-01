@@ -16,7 +16,7 @@
 
 #include <mrdocs/Diagnostics.hpp>
 #include <mrdocs/Config.hpp>
-#include <mrdocs/detail/Corpus.hpp>
+#include <mrdocs/Corpus.hpp>
 #include <mrdocs/Support/Error/Error.hpp>
 #include <llvm/ADT/SmallString.h>
 #include <atomic>

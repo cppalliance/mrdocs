@@ -15,7 +15,7 @@
 #include <llvm/Support/Program.h>
 
 
-namespace mrdocs {
+namespace mrdocs::detail {
 
 MrDocsSettingsDB::MrDocsSettingsDB(Config const& config)
 {
@@ -114,4 +114,4 @@ MrDocsSettingsDB::getAllCompileCommands() const
     return cc_;
 }
 
-} // namespace mrdocs
+} // namespace mrdocs::detail

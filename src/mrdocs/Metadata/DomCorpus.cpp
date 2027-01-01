@@ -18,6 +18,9 @@
 #include <mrdocs/Support/Error/Error.hpp>
 #include <mrdocs/Support/Error/Expected.hpp>
 #include <cstddef>
+#include <memory>
+#include <unordered_map>
+#include <utility>
 #include <vector>
 
 
@@ -45,22 +48,51 @@ makeSymbolProxyValue(SymbolT& sym)
     return result;
 }
 
+// Return the corpus of a read-only corpus object.
+Corpus const&
+corpusOf(Corpus const* corpus)
+{
+    return *corpus;
+}
+
+// Return the corpus of a corpus object that a script may change.
+Corpus const&
+corpusOf(std::shared_ptr<CorpusDrafts> const& drafts)
+{
+    return drafts->corpus();
+}
+
+// Return a symbol as const for a read-only corpus object, or null.
+Symbol const*
+symbolOf(Corpus const* corpus, SymbolID const& id)
+{
+    Optional<Symbol const&> const symbol = corpus->get(id);
+    return symbol ? &*symbol : nullptr;
+}
+
+// Return the copy of a symbol that a script may change, or null.
+Symbol*
+symbolOf(std::shared_ptr<CorpusDrafts> const& drafts, SymbolID const& id)
+{
+    return drafts->find(id);
+}
+
 // A lazy array view over every symbol in a corpus. It captures only the
 // ids up front and materializes a symbol proxy on demand when an element
 // is read, so exposing the whole corpus costs nothing until a symbol is
-// actually visited. `CorpusT` carries the corpus's constness (a const
-// corpus yields read-only proxies).
-template <class CorpusT>
+// actually visited. `Source` is a corpus for read-only symbols, or the
+// drafts of one for symbols a script may change.
+template <class Source>
 class CorpusSymbolsArray final : public dom::ArrayImpl
 {
-    CorpusT* corpus_;
+    Source source_;
     std::vector<SymbolID> ids_;
 
 public:
-    explicit CorpusSymbolsArray(CorpusT& corpus)
-        : corpus_(&corpus)
+    explicit CorpusSymbolsArray(Source source)
+        : source_(std::move(source))
     {
-        for (Symbol const& sym : corpus)
+        for (Symbol const& sym : corpusOf(source_))
         {
             ids_.push_back(sym.id);
         }
@@ -74,7 +106,7 @@ public:
         {
             return dom::Value(dom::Kind::Undefined);
         }
-        auto* sym = corpus_->find(ids_[i]);
+        auto* sym = symbolOf(source_, ids_[i]);
         if (!sym)
         {
             return dom::Value(nullptr);
@@ -83,20 +115,25 @@ public:
     }
 };
 
-template <class CorpusT>
+template <class Source>
 dom::Value
-buildCorpusDomImpl(CorpusT& corpus)
+buildCorpusDomImpl(Source const& source)
 {
     dom::Object corpusObj;
 
     // `corpus.symbols`: every symbol, materialized lazily on access.
     corpusObj.set("symbols",
-        dom::newArray<CorpusSymbolsArray<CorpusT>>(corpus));
+        dom::newArray<CorpusSymbolsArray<Source>>(source));
+
+    // `corpus.globalNamespace`: the root of the symbols, which is not one of
+    // them.
+    corpusObj.set("globalNamespace",
+        makeSymbolProxyValue(*symbolOf(source, SymbolID::global)));
 
     // `corpus.get id`: decode a base58 id string and return that
     // symbol's proxy, or null when the id is malformed or absent.
     corpusObj.set("get", dom::makeVariadicInvocable(
-        [corpusPtr = &corpus]
+        [source]
         (dom::Array const& args) -> dom::Expected<dom::Value>
         {
             // A missing or non-string argument is an absent id, so return
@@ -114,7 +151,7 @@ buildCorpusDomImpl(CorpusT& corpus)
             {
                 return dom::Value(nullptr);
             }
-            auto* sym = corpusPtr->find(*id);
+            auto* sym = symbolOf(source, *id);
             if (!sym)
             {
                 return dom::Value(nullptr);
@@ -131,7 +168,7 @@ buildCorpusDomImpl(CorpusT& corpus)
     // symbol being rendered would see it, e.g. an unqualified name that
     // names a sibling.
     corpusObj.set("lookup", dom::makeVariadicInvocable(
-        [corpusPtr = &corpus]
+        [source]
         (dom::Array const& args) -> dom::Expected<dom::Value>
         {
             if (args.size() < 1 || !args.get(0).isString())
@@ -157,12 +194,12 @@ buildCorpusDomImpl(CorpusT& corpus)
             }
 
             Expected<Symbol const&> const result =
-                corpusPtr->lookup(context, args.get(0).getString());
+                corpusOf(source).lookup(context, args.get(0).getString());
             if (!result)
             {
                 return dom::Value(nullptr);
             }
-            auto* sym = corpusPtr->find(result.value().id);
+            auto* sym = symbolOf(source, result.value().id);
             if (!sym)
             {
                 return dom::Value(nullptr);
@@ -175,16 +212,84 @@ buildCorpusDomImpl(CorpusT& corpus)
 
 } // (anon)
 
-dom::Value
-buildCorpusDom(Corpus& corpus)
+struct CorpusDrafts::Impl
 {
-    return buildCorpusDomImpl(corpus);
+    // The corpus that `commit` changes.
+    Corpus& corpus;
+
+    // The copy of each symbol, keyed by the ID the symbol has in the corpus.
+    std::unordered_map<SymbolID, Polymorphic<Symbol>> drafts;
+
+    // The keys of `drafts` in the order `find` made the copies, so `commit`
+    // stores them in the same order on every run.
+    std::vector<SymbolID> order;
+
+    // Whether `commit` ran.
+    bool committed = false;
+};
+
+CorpusDrafts::
+CorpusDrafts(Corpus& corpus)
+    : impl_(std::make_unique<Impl>(Impl{corpus, {}, {}, false}))
+{
+}
+
+CorpusDrafts::
+~CorpusDrafts() = default;
+
+Corpus const&
+CorpusDrafts::
+corpus() const noexcept
+{
+    return impl_->corpus;
+}
+
+Symbol*
+CorpusDrafts::
+find(SymbolID const& id)
+{
+    MRDOCS_CHECK_OR(!impl_->committed, nullptr);
+    if (auto const it = impl_->drafts.find(id); it != impl_->drafts.end())
+    {
+        return &*it->second;
+    }
+    Optional<Symbol const&> const held = impl_->corpus.get(id);
+    MRDOCS_CHECK_OR(held, nullptr);
+    Polymorphic<Symbol> draft = visit(*held, []<class T>(T const& symbol) {
+        return Polymorphic<Symbol>(std::in_place_type<T>, symbol);
+    });
+    Symbol& result = *draft;
+    impl_->drafts.try_emplace(id, std::move(draft));
+    impl_->order.push_back(id);
+    return &result;
+}
+
+void
+CorpusDrafts::
+commit()
+{
+    MRDOCS_CHECK_OR(!impl_->committed);
+    impl_->committed = true;
+    for (SymbolID const& id : impl_->order)
+    {
+        visit(*impl_->drafts.at(id), [&]<class T>(T const& draft) {
+            Optional<T const&> const held = impl_->corpus.get<T>(id);
+            MRDOCS_CHECK_OR(held && *held != draft);
+            impl_->corpus.modify<T>(id, [&](T& symbol) { symbol = draft; });
+        });
+    }
+}
+
+dom::Value
+buildCorpusDom(std::shared_ptr<CorpusDrafts> const& drafts)
+{
+    return buildCorpusDomImpl(drafts);
 }
 
 dom::Value
 buildCorpusDom(Corpus const& corpus)
 {
-    return buildCorpusDomImpl(corpus);
+    return buildCorpusDomImpl(&corpus);
 }
 
 dom::Value
@@ -232,7 +337,7 @@ get(SymbolID const& id) const
     }
     // VFALCO Hack to deal with symbol IDs
     // being emitted without the corresponding data.
-    Symbol const* I = corpus_.find(id);
+    Optional<Symbol const&> const I = corpus_.get(id);
     MRDOCS_CHECK_OR(I, {});
     return construct(*I);
 }

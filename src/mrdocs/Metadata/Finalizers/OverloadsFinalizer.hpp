@@ -12,7 +12,7 @@
 #define MRDOCS_LIB_METADATA_FINALIZERS_OVERLOADSFINALIZER_HPP
 
 #include <mrdocs/Corpus.hpp>
-#include <mrdocs/detail/Corpus.hpp>
+#include <set>
 
 namespace mrdocs {
 
@@ -39,7 +39,7 @@ public:
     void
     build()
     {
-        auto const globalPtr = corpus_.find(SymbolID::global);
+        auto const globalPtr = corpus_.get(SymbolID::global);
         MRDOCS_CHECK_OR(globalPtr);
         MRDOCS_ASSERT(globalPtr->isNamespace());
         operator()(globalPtr->asNamespace());
@@ -48,22 +48,22 @@ public:
     /* Visit the namespace members identifying overload sets
      */
     void
-    operator()(NamespaceSymbol& I);
+    operator()(NamespaceSymbol const& namespaceSymbol);
 
     /* Visit the record members identifying overload sets
      */
     void
-    operator()(RecordSymbol& I);
+    operator()(RecordSymbol const& recordSymbol);
 
     /* Visit the using directive shadows for overloads
      */
     void
-    operator()(UsingSymbol& I);
+    operator()(UsingSymbol const& usingSymbol);
 
     /* No-op for other Info types
      */
     void
-    operator()(Symbol&) {}
+    operator()(Symbol const&) {}
 
 private:
     void

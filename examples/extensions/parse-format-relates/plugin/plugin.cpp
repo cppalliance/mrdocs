@@ -21,6 +21,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 namespace {
 
@@ -60,8 +61,9 @@ addSee(mrdocs::Symbol& target, std::string const& name,
 
 // tag::relate[]
 void
-relatePartner(mrdocs::Corpus& corpus, mrdocs::Symbol const& symbol)
+relatePartner(mrdocs::Corpus& corpus, mrdocs::SymbolID const& id)
 {
+    mrdocs::Symbol const& symbol = *corpus.find(id);
     if (!symbol.isFunction())
     {
         return;
@@ -74,7 +76,10 @@ relatePartner(mrdocs::Corpus& corpus, mrdocs::Symbol const& symbol)
     auto const partner = corpus.lookup(name);
     if (partner)
     {
-        addSee(*corpus.find(symbol.id), name, partner->id);
+        mrdocs::SymbolID const partnerId = partner->id;
+        corpus.modify(id, [&](mrdocs::Symbol& target) {
+            addSee(target, name, partnerId);
+        });
     }
 }
 // end::relate[]
@@ -87,9 +92,16 @@ MRDOCS_PLUGIN_MAIN(plugin)
     return plugin.registerTransform("parse-format-relates",
         [](mrdocs::TransformExtensionContext const& ctx) -> mrdocs::Expected<void>
         {
+            // A change takes the symbol out of the corpus and puts it
+            // back, so the walk collects the ids first
+            std::vector<mrdocs::SymbolID> ids;
             for (mrdocs::Symbol const& symbol : *ctx.corpus)
             {
-                relatePartner(*ctx.corpus, symbol);
+                ids.push_back(symbol.id);
+            }
+            for (mrdocs::SymbolID const& id : ids)
+            {
+                relatePartner(*ctx.corpus, id);
             }
             return {};
         });

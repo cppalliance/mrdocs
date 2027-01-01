@@ -154,7 +154,7 @@ qualifiedNameWithTemplateArguments(
         return {};
     }
     std::string result;
-    if (Symbol const* parent = corpus.find(symbol.Parent))
+    if (Optional<Symbol const&> const parent = corpus.get(symbol.Parent))
     {
         result = qualifiedNameWithTemplateArguments(corpus, *parent);
         if (!result.empty())
@@ -171,12 +171,12 @@ baseClassAsText(Corpus const& corpus, BaseInfo const& base)
 {
     MRDOCS_ASSERT(!base.Type.valueless_after_move());
     Polymorphic<Type> type = base.Type;
-    Symbol const* found = corpus.find(type->namedSymbol());
+    Optional<Symbol const&> found = corpus.get(type->namedSymbol());
     while (found && found->isTypedef() && !found->asTypedef().Template)
     {
         Polymorphic<Type> const& aliased = found->asTypedef().Type;
         MRDOCS_ASSERT(!aliased.valueless_after_move());
-        Symbol const* const next = corpus.find(aliased->namedSymbol());
+        Optional<Symbol const&> const next = corpus.get(aliased->namedSymbol());
         if (!next)
         {
             break;
@@ -199,12 +199,12 @@ baseClassAsText(Corpus const& corpus, BaseInfo const& base)
     // the class it names is declared in.
     std::size_t end = text.find_first_of("<:");
     std::string_view const first = std::string_view(text).substr(0, end);
-    for (Symbol const* outer = found; outer;
-        outer = corpus.find(outer->Parent))
+    for (Optional<Symbol const&> outer = found; outer;
+        outer = corpus.get(outer->Parent))
     {
         if (outer->Name == first)
         {
-            Symbol const* const parent = corpus.find(outer->Parent);
+            Optional<Symbol const&> const parent = corpus.get(outer->Parent);
             std::string const scope = parent
                 ? qualifiedNameWithTemplateArguments(corpus, *parent)
                 : std::string();

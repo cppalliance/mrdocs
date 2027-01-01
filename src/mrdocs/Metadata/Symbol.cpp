@@ -219,7 +219,7 @@ compareForListing(
 
     auto const isRecordMember = [&](Symbol const& symbol)
     {
-        Symbol const* const parent = corpus.find(symbol.Parent);
+        Optional<Symbol const&> const parent = corpus.get(symbol.Parent);
         return parent && parent->isRecord();
     };
     bool const inRecord = isRecordMember(a);

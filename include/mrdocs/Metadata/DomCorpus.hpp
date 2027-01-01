@@ -15,6 +15,7 @@
 
 #include <mrdocs/Platform.hpp>
 #include <mrdocs/Dom.hpp>
+#include <memory>
 
 namespace mrdocs {
 
@@ -97,6 +98,81 @@ public:
     get(SymbolID const& id) const;
 };
 
+/** Copies of the symbols that a transform script changes.
+
+    The corpus gives its symbols as const, so a script writes to copies
+    of them. The first `find` of a symbol copies it, and later calls
+    return the same copy. `commit` stores the copies that differ from
+    their symbols.
+
+    A copy lives as long as this object. A script that keeps one after
+    `commit` changes the copy, and never the corpus.
+
+    @code{.cpp}
+    std::shared_ptr<CorpusDrafts> const drafts =
+        std::make_shared<CorpusDrafts>(corpus);
+    script(buildCorpusDom(drafts));
+    drafts->commit();
+    @endcode
+*/
+class MRDOCS_DECL
+    CorpusDrafts
+{
+    struct Impl;
+
+    // Kept apart because low-level headers of the metadata, where the
+    // symbols are incomplete types, include this one.
+    std::unique_ptr<Impl> impl_;
+
+public:
+    /** Construct the drafts of a corpus, with no copy yet.
+
+        @param corpus The corpus. It must outlive the drafts.
+    */
+    explicit
+    CorpusDrafts(Corpus& corpus);
+
+    CorpusDrafts(CorpusDrafts const&) = delete;
+
+    /// Destroy the copies. The ones not committed are lost.
+    ~CorpusDrafts();
+
+    CorpusDrafts& operator=(CorpusDrafts const&) = delete;
+
+    /// Return the corpus the copies come from.
+    Corpus const&
+    corpus() const noexcept;
+
+    /** Return the copy of a symbol.
+
+        @param id The ID of the symbol.
+        @return The copy, or null when the corpus holds no symbol with
+        the ID or the drafts were committed.
+    */
+    Symbol*
+    find(SymbolID const& id);
+
+    /** Store the copies that differ from their symbols in the corpus.
+
+        A copy to which the script gave the ID of another symbol isn't
+        stored. A second call does nothing.
+    */
+    void
+    commit();
+};
+
+/** Build a DOM object representing an entire corpus, which a script may change.
+
+    The object has the shape the read-only overload documents. Its symbols
+    are writable: a write changes the copy of the symbol in `drafts`, which
+    `CorpusDrafts::commit` stores in the corpus.
+
+    @param drafts The copies of the symbols. The object shares them.
+    @return A DOM object exposing the corpus.
+*/
+MRDOCS_DECL
+dom::Value buildCorpusDom(std::shared_ptr<CorpusDrafts> const& drafts);
+
 /** Build a DOM object representing an entire corpus.
 
     The returned object is the single, shared navigable view of the
@@ -105,27 +181,18 @@ public:
     `ctx.corpus`). It exposes:
 
     @li `corpus.symbols` -- a lazy array over every symbol; each element
-        materializes a reflection proxy for that symbol on access.
+        materializes a reflection proxy for that symbol on access. The
+        global namespace is not one of them.
+    @li `corpus.globalNamespace` -- the proxy of the global namespace.
     @li `corpus.get id` -- decode a base58 id string and return that
         symbol's proxy, or null.
     @li `corpus.lookup name` -- look up a symbol by qualified name from
         the global namespace, or null. A second argument (a symbol object
         or a base58 id) resolves `name` relative to that scope instead.
 
-    This overload yields mutable symbol proxies: writes go straight to
-    the reflected fields (the extension path).
-
-    @param corpus The corpus to view.
-    @return A DOM object exposing the corpus.
-*/
-MRDOCS_DECL
-dom::Value buildCorpusDom(Corpus& corpus);
-
-/** Build a DOM object representing an entire corpus.
-
-    Read-only overload: it yields read-only symbol proxies (the
-    generator render path). See @ref buildCorpusDom(Corpus&) for the
-    shape of the returned object.
+    This overload yields read-only symbol proxies (the generator render
+    path). The overload that takes @ref CorpusDrafts yields writable
+    ones for the transforms.
 
     @param corpus The corpus to view.
     @return A DOM object exposing the corpus.

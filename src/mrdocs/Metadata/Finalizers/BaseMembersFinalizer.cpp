@@ -20,18 +20,6 @@ namespace mrdocs {
 void
 BaseMembersFinalizer::
 inheritBaseMembers(
-    RecordSymbol& I,
-    RecordSymbol const& B,
-    SymbolID const& baseId,
-    AccessKind const A,
-    SourceInfo const& baseLoc)
-{
-    inheritBaseMembers(I.id, baseId, I.Interface, B.Interface, A, baseLoc);
-}
-
-void
-BaseMembersFinalizer::
-inheritBaseMembers(
     SymbolID const& derivedId,
     SymbolID const& baseId,
     RecordInterface& derived,
@@ -97,7 +85,7 @@ memberNames(RecordTranche const& T) const
     describe::for_each_member<RecordTranche>([&](auto const d) {
         for (SymbolID const& id: T.*d.pointer)
         {
-            if (Symbol const* infoPtr = corpus_.find(id))
+            if (Optional<Symbol const&> infoPtr = corpus_.get(id))
             {
                 result.insert(infoPtr->Name);
             }
@@ -128,12 +116,12 @@ inheritBaseMembers(
     std::unordered_set<std::string> const& derivedNames,
     SourceInfo const& baseLoc)
 {
-    Symbol const* derivedInfo = nullptr;
-    auto const getDerivedInfo = [&]() -> Symbol const*
+    Optional<Symbol const&> derivedInfo;
+    auto const getDerivedInfo = [&]() -> Optional<Symbol const&>
     {
         if (!derivedInfo)
         {
-            derivedInfo = corpus_.find(derivedId);
+            derivedInfo = corpus_.get(derivedId);
         }
         return derivedInfo;
     };
@@ -142,9 +130,9 @@ inheritBaseMembers(
     {
         // Find the info from the base class
         MRDOCS_CHECK_OR_CONTINUE(!contains(derived, otherID));
-        Symbol* otherInfoPtr = corpus_.find(otherID);
+        Optional<Symbol const&> otherInfoPtr = corpus_.get(otherID);
         MRDOCS_CHECK_OR_CONTINUE(otherInfoPtr);
-        Symbol& otherInfo = *otherInfoPtr;
+        Symbol const& otherInfo = *otherInfoPtr;
 
         // Check if we're not attempt to copy a special member function
         if (auto const *funcPtr = otherInfoPtr->asFunctionPtr()) {
@@ -164,9 +152,9 @@ inheritBaseMembers(
             derived,
             [&](SymbolID const& id)
             {
-            Symbol* infoPtr = corpus_.find(id);
+                Optional<Symbol const&> infoPtr = corpus_.get(id);
                 MRDOCS_CHECK_OR(infoPtr, false);
-                auto& info = *infoPtr;
+                auto const& info = *infoPtr;
                 MRDOCS_CHECK_OR(info.Kind == otherInfo.Kind, false);
                 if (info.isFunction())
                 {
@@ -198,11 +186,11 @@ inheritBaseMembers(
         }
         else
         {
-            std::unique_ptr<Symbol> otherCopy =
+            Polymorphic<Symbol> otherCopy =
                 visit(otherInfo, [&]<class T>(T const& other)
-                    -> std::unique_ptr<Symbol>
+                    -> Polymorphic<Symbol>
                 {
-                    return std::make_unique<T>(other);
+                    return Polymorphic<Symbol>(std::in_place_type<T>, other);
                 });
             otherCopy->Parent = derivedId;
             otherCopy->id = SymbolID::createFromString(
@@ -232,11 +220,11 @@ inheritBaseMembers(
             if (otherCopy->Extraction == ExtractionMode::Dependency ||
                 otherCopy->Extraction == ExtractionMode::ImplementationDefined)
             {
-                Symbol const* derivedInfoPtr = getDerivedInfo();
+                Optional<Symbol const&> derivedInfoPtr = getDerivedInfo();
                 MRDOCS_CHECK_OR_CONTINUE(derivedInfoPtr);
                 otherCopy->Extraction = derivedInfoPtr->Extraction;
             }
-            corpus_.info_.insert(std::move(otherCopy));
+            corpus_.insert(std::move(otherCopy));
         }
     }
 }
@@ -246,11 +234,11 @@ BaseMembersFinalizer::
 recordsInSourceOrder(Corpus const& corpus)
 {
     std::vector<Symbol const*> records;
-    for (auto const& symbol : corpus.info_)
+    for (auto const& symbol : corpus.symbols_)
     {
         if (symbol->isRecord())
         {
-            records.push_back(symbol.get());
+            records.push_back(&*symbol);
         }
     }
     // The definition when there is one, otherwise the first declaration.
@@ -300,16 +288,16 @@ recordsInSourceOrder(Corpus const& corpus)
 Optional<BaseMembersFinalizer::ResolvedBase>
 BaseMembersFinalizer::
 resolveBase(
-    Corpus& corpus,
+    Corpus const& corpus,
     Config const& config,
     RecordSymbol const& I,
     BaseInfo const& baseI)
 {
     MRDOCS_ASSERT(!baseI.Type.valueless_after_move());
     MRDOCS_CHECK_OR(baseI.Type->isNamed(), {});
-    auto& baseNameType = baseI.Type->asNamed();
+    auto const& baseNameType = baseI.Type->asNamed();
     MRDOCS_ASSERT(!baseNameType.Name.valueless_after_move());
-    auto& baseName = baseNameType.Name->asName();
+    auto const& baseName = baseNameType.Name->asName();
     // `baseName.id` is the primary template's ID. When the base
     // names a concrete specialization (e.g. `base<int>`) and
     // `extract-implicit-base-classes` is on, we prefer the
@@ -324,7 +312,7 @@ resolveBase(
     if (config.extractImplicitBaseClasses &&
         baseName.isSpecialization())
     {
-        auto& baseSpec = baseName.asSpecialization();
+        auto const& baseSpec = baseName.asSpecialization();
         if (baseSpec.specializationID)
         {
             baseID = baseSpec.specializationID;
@@ -334,9 +322,7 @@ resolveBase(
     // A record can name a dependent specialization of its own template.
     // Explicit and partial specializations keep their own IDs.
     MRDOCS_CHECK_OR(baseID != I.id, {});
-    auto basePtr = corpus.find(baseID);
-    MRDOCS_CHECK_OR(basePtr, {});
-    auto* baseRecord = basePtr->asRecordPtr();
+    Optional<RecordSymbol const&> baseRecord = corpus.get<RecordSymbol>(baseID);
     MRDOCS_CHECK_OR(baseRecord, {});
 
     // Decide whether inherited symbols should be relocated. The base class
@@ -346,7 +332,7 @@ resolveBase(
     // as documented. When it is documented, copies keep their real
     // location; otherwise they are relocated to the base-specifier in the
     // derived class (falling back to the derived class's own location).
-    Symbol const* namedBase = corpus.find(baseName.id);
+    Optional<Symbol const&> namedBase = corpus.get(baseName.id);
     SourceInfo relocateLoc;
     if (!namedBase || namedBase->Extraction != ExtractionMode::Regular)
     {
@@ -354,27 +340,42 @@ resolveBase(
             ? baseI.Loc
             : I.Loc;
     }
-    return ResolvedBase{baseRecord, baseName.id, std::move(relocateLoc)};
+    return ResolvedBase{&*baseRecord, baseName.id, std::move(relocateLoc)};
 }
 
 void
 BaseMembersFinalizer::
-operator()(RecordSymbol& I)
+operator()(RecordSymbol const& record)
 {
-    MRDOCS_CHECK_OR(I.Extraction == ExtractionMode::Regular);
+    MRDOCS_CHECK_OR(record.Extraction == ExtractionMode::Regular);
     reporter_.trace(
         "Extracting base members for record '{}'",
-        corpus_.Corpus::qualifiedName(I));
-    MRDOCS_CHECK_OR(!finalized_.contains(I.id));
-    for (BaseInfo const& baseI: I.Bases)
+        corpus_.Corpus::qualifiedName(record));
+    SymbolID const id = record.id;
+    MRDOCS_CHECK_OR(!finalized_.contains(id));
+    std::size_t const baseCount = record.Bases.size();
+    for (std::size_t i = 0; i < baseCount; ++i)
     {
+        RecordSymbol const& I = *corpus_.get<RecordSymbol>(id);
+        BaseInfo const& baseI = I.Bases[i];
+        AccessKind const access = baseI.Access;
         Optional<ResolvedBase> base = resolveBase(corpus_, config_, I, baseI);
         MRDOCS_CHECK_OR_CONTINUE(base);
+        SymbolID const baseRecordId = base->Record->id;
         operator()(*base->Record);
+        // The members are inherited into a copy, since inheriting reads
+        // the corpus for the derived record, and the copy then replaces
+        // the members of the record
+        RecordSymbol const& B = *corpus_.get<RecordSymbol>(baseRecordId);
+        RecordInterface interface = corpus_.get<RecordSymbol>(id)->Interface;
         inheritBaseMembers(
-            I, *base->Record, base->AsWritten, baseI.Access, base->RelocateLoc);
+            id, base->AsWritten, interface, B.Interface, access,
+            base->RelocateLoc);
+        corpus_.modify<RecordSymbol>(id, [&](RecordSymbol& derived) {
+            derived.Interface = std::move(interface);
+        });
     }
-    finalized_.emplace(I.id);
+    finalized_.emplace(id);
 }
 
 } // mrdocs

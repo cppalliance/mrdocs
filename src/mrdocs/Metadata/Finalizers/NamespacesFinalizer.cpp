@@ -16,32 +16,40 @@ namespace mrdocs {
 
 NamespacesFinalizer::FinalizerResult
 NamespacesFinalizer::
-operator()(NamespaceSymbol& I)
+operator()(NamespaceSymbol const& namespaceSymbol)
 {
     reporter_.trace(
         "Finalizing namespace '{}'",
-        corpus_.Corpus::qualifiedName(I));
+        corpus_.Corpus::qualifiedName(namespaceSymbol));
 
     // 1) Finalize sub-namespaces
+    SymbolID const id = namespaceSymbol.id;
+    std::vector<SymbolID> const subNamespaceIds =
+        namespaceSymbol.Members.Namespaces;
     llvm::SmallVector<SymbolID, 64> removedNamespaces;
-    for (auto subNamespaces = corpus_.find(I.Members.Namespaces);
-         Symbol& info: subNamespaces)
+    for (Symbol const& info: corpus_.find(subNamespaceIds))
     {
         MRDOCS_ASSERT(info.isNamespace());
         SymbolID memberID = info.id;
-        auto& member = info.asNamespace();
+        auto const& member = info.asNamespace();
         if (auto const res = (*this)(member);
             res == FinalizerResult::Removed)
         {
             removedNamespaces.push_back(memberID);
         }
     }
-    for (SymbolID const& memberID : removedNamespaces)
+    if (!removedNamespaces.empty())
     {
-        auto it = std::ranges::find(I.Members.Namespaces, memberID);
-        MRDOCS_ASSERT(it != I.Members.Namespaces.end());
-        I.Members.Namespaces.erase(it);
+        corpus_.modify<NamespaceSymbol>(id, [&](NamespaceSymbol& N) {
+            for (SymbolID const& memberID : removedNamespaces)
+            {
+                auto it = std::ranges::find(N.Members.Namespaces, memberID);
+                MRDOCS_ASSERT(it != N.Members.Namespaces.end());
+                N.Members.Namespaces.erase(it);
+            }
+        });
     }
+    NamespaceSymbol const& I = *corpus_.get<NamespaceSymbol>(id);
 
     // No more steps for the global namespace
     MRDOCS_CHECK_OR(I.id != SymbolID::global, FinalizerResult::None);
@@ -52,9 +60,7 @@ operator()(NamespaceSymbol& I)
     // carry documentation (e.g. an ABI-versioning namespace like `fmt::v12`).
     if (I.IsInline)
     {
-        auto const it = corpus_.info_.find(I.id);
-        MRDOCS_CHECK_OR(it != corpus_.info_.end(), FinalizerResult::None);
-        corpus_.info_.erase(it);
+        corpus_.extract(id);
         return FinalizerResult::Removed;
     }
 
@@ -67,9 +73,7 @@ operator()(NamespaceSymbol& I)
     {
         if (!config_.extractEmptyNamespaces)
         {
-            auto const it = corpus_.info_.find(I.id);
-            MRDOCS_CHECK_OR(it != corpus_.info_.end(), FinalizerResult::None);
-            corpus_.info_.erase(it);
+            corpus_.extract(id);
             return FinalizerResult::Removed;
         }
         return FinalizerResult::None;
@@ -105,18 +109,22 @@ operator()(NamespaceSymbol& I)
         }
     }
 
+    ExtractionMode extraction = I.Extraction;
     if (allDependencies)
     {
-        I.Extraction = ExtractionMode::Dependency;
+        extraction = ExtractionMode::Dependency;
     }
     else if (allImplementationDefined)
     {
-        I.Extraction = ExtractionMode::ImplementationDefined;
+        extraction = ExtractionMode::ImplementationDefined;
     }
     else if (anySeeBelow)
     {
-        I.Extraction = ExtractionMode::SeeBelow;
+        extraction = ExtractionMode::SeeBelow;
     }
+    corpus_.modify<NamespaceSymbol>(id, [&](NamespaceSymbol& N) {
+        N.Extraction = extraction;
+    });
     return FinalizerResult::Changed;
 }
 

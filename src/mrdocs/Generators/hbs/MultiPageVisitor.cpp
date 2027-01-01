@@ -66,11 +66,17 @@ operator()(T const& I)
         }
 
         // ===================================
-        // Traverse the symbol members
+        // Visit the symbol members
         // ===================================
         MRDOCS_CHECK_OR(!I.isUsing());
-        Corpus::TraverseOptions opts = {.skipInherited = std::same_as<T, RecordSymbol>};
-        corpus_.traverse(opts, I, *this);
+        // A member a record inherits keeps the record that declares it as its
+        // parent, so it is written once, from there.
+        if constexpr (SymbolParent<T>)
+        {
+            constexpr Corpus::VisitMembersOptions opts = {
+                .skipInherited = std::same_as<T, RecordSymbol>};
+            corpus_.visitMembers<opts>(I, *this);
+        }
     });
 }
 

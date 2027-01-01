@@ -7,6 +7,7 @@
 // Copyright (c) 2023 Vinnie Falco (vinnie.falco@gmail.com)
 // Copyright (c) 2023 Krystian Stasiowski (sdkrystian@gmail.com)
 // Copyright (c) 2023 Alan de Freitas (alandefreitas@gmail.com)
+// Copyright (c) 2026 Gennaro Prota (gennaro.prota@gmail.com)
 //
 // Official repository: https://github.com/cppalliance/mrdocs
 //
@@ -15,16 +16,20 @@
 #define MRDOCS_API_CORPUS_HPP
 
 #include <mrdocs/Platform.hpp>
+#include <mrdocs/ADT/Optional.hpp>
+#include <mrdocs/ADT/Polymorphic.hpp>
 #include <mrdocs/ADT/UnorderedStringMap.hpp>
 #include <mrdocs/Config.hpp>
-#include <mrdocs/detail/Corpus.hpp>
+#include <mrdocs/detail/Corpus/SymbolSet.hpp>
+#include <mrdocs/detail/Corpus/UndocumentedSymbol.hpp>
 #include <mrdocs/Dom.hpp>
 #include <mrdocs/Metadata.hpp>
+#include <mrdocs/Support/Error/Error.hpp>
 #include <mrdocs/Support/Reporter.hpp>
 #include <algorithm>
+#include <concepts>
+#include <functional>
 #include <map>
-#include <memory>
-#include <set>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -33,12 +38,17 @@
 
 namespace mrdocs {
 
+struct CorpusTestAccess;
+
 /// A parsed symbol reference (see lib/AST/ParseRef.hpp).
 struct ParsedRef;
 /// A component of a parsed symbol reference.
 struct ParsedRefComponent;
-/// The compilation database driving extraction.
+
+namespace detail {
+/// The compilation database that drives the extraction.
 class MrDocsCompilationDatabase;
+} // detail
 
 /** The collection of declarations in extracted form.
 
@@ -51,38 +61,53 @@ class MrDocsCompilationDatabase;
 class MRDOCS_DECL
     Corpus
 {
-    // Info keyed on Symbol ID.
-    detail::SymbolSet info_;
+    // The global namespace. A corpus always has it, so it is not one of the
+    // symbols that come and go in `symbols_`: loops, `size`, `insert`,
+    // `extract` and `clear` leave it out, and `get` returns it for its ID.
+    NamespaceSymbol global_{SymbolID::global};
 
-    // Undocumented symbols.
-    detail::UndocumentedSymbolSet undocumented_;
+    // Unordered set of the other `Symbol`s, hashed by their SymbolID
+    // A symbol can be found in the set by the symbol itself or by its SymbolID.
+    detail::SymbolSet symbols_;
 
-    // Lookup cache: context Symbol ID -> (name -> Info).
+    // Lookup cache: context Symbol ID -> (name -> Symbol).
     std::map<SymbolID, UnorderedStringMap<Symbol const*>> lookupCache_;
 
-public:
-    /** Options to traverse the members of a Symbol.
-    */
-    struct MRDOCS_VISIBLE TraverseOptions
-    {
-        /// Whether to traverse in a stable order
-        bool ordered = false;
-        /// Whether to skip inherited members whose parent is not the Symbol
-        bool skipInherited = false;
-        /// Whether to recurse into members
-        bool recursive = false;
-    };
+    // Undocumented symbols.
+    // We can potentially emit warnings for these symbols, but
+    // finalization can suppress them if there's something that
+    // justifies the lack of documentation.
+    detail::UndocumentedSymbolSet undocumented_;
 
+    friend class BaseMembersFinalizer;
+    friend class HiddenFriendsFinalizer;
+    friend class DocCommentFinalizer;
+    friend class DerivedFinalizer;
+    /// Builds a corpus from a compilation database the tests write.
+    friend struct CorpusTestAccess;
+
+public:
     /** The iterator type for the index of all symbols.
 
-        A forward iterator over all symbols in the index, dereferencing to a
-        reference to a const @ref Symbol.
+        A forward iterator over all symbols in the index but the global
+        namespace, dereferencing to a reference to a const @ref Symbol.
 
         @seebelow
     */
     class iterator;
 
-    // A corpus moves but is not copied: its symbols are unique pointers.
+    /** Options to visit the members of a Symbol.
+    */
+    struct MRDOCS_VISIBLE VisitMembersOptions
+    {
+        /// Whether to skip inherited members whose parent is not the Symbol
+        bool skipInherited = false;
+    };
+
+    // A corpus moves but is not copied: its lookup cache points at the
+    // symbols the corpus owns, so a copy would point into the original. A
+    // move keeps the address of every symbol but the global namespace, which
+    // no cache entry names.
     Corpus(Corpus const&) = delete;
     Corpus(Corpus&&) = default;
     Corpus& operator=(Corpus const&) = delete;
@@ -90,40 +115,25 @@ public:
 
     /** Build a Corpus from a configuration.
 
-        Drives extraction over the translation units described by the
-        configuration. The compilation database is resolved from the
-        configuration settings (a `compile_commands.json` path, a
-        `CMakeLists.txt` plus `cmake` options, or a database synthesized
-        from `source-root` and `input`).
+        The compilation database comes from the configuration: a
+        `compile_commands.json`, a `CMakeLists.txt`, or `source-root` and
+        `input`.
 
         @param config The Config used for extraction.
-        @param reporter The reporter of the run, usually @ref Session::log.
-        The extraction and the finalizers report through it. The corpus does
-        not keep it.
+        @param reporter The reporter of the run. The corpus does not keep it.
         @return The populated Corpus on success, otherwise an Error.
     */
     static Expected<Corpus>
     build(
         Config const& config,
-        report::Reporter& reporter);
-
-    /** Build a Corpus from a configuration and a compilation database.
-
-        @param config The Config used for extraction.
-        @param compilations The compilation database for the input files.
-        @param reporter The reporter of the run, used as for
-        @ref build(Config const&, report::Reporter&).
-        @return The populated Corpus on success, otherwise an Error.
-    */
-    static Expected<Corpus>
-    build(
-        Config const& config,
-        MrDocsCompilationDatabase const& compilations,
         report::Reporter& reporter);
 
     //--------------------------------------------
 
     /** Return the begin iterator for the index of all symbols.
+
+        The global namespace is not one of them: read it with
+        @ref globalNamespace.
     */
     iterator
     begin() const noexcept;
@@ -133,12 +143,9 @@ public:
     iterator
     end() const noexcept;
 
-    /** Whether the corpus contains any symbols.
+    /** Return true when the corpus contains no symbols.
 
-        The global namespace is a regular symbol in our model and is always
-        present after a successful build, so a corpus is empty only in
-        degenerate cases. To detect the common "nothing was extracted" case,
-        compare @ref size against 1.
+        The global namespace is always there and does not count.
 
         @return true if the corpus is empty, otherwise false.
     */
@@ -147,15 +154,72 @@ public:
 
     /** Return the number of symbols in the corpus.
 
-        The global namespace is always counted when present, so a size of 1
-        means no declaration other than the global namespace was extracted.
+        The global namespace is always there and does not count.
 
         @return The number of symbols in the corpus.
     */
     std::size_t
     size() const noexcept
     {
-        return info_.size();
+        return symbols_.size();
+    }
+
+    /** Return an iterator to the symbol with the matching ID, or `end()`.
+
+        Use @ref get for the symbol itself, and @ref exists to only test for
+        it.
+
+        The global namespace is not in the loops of a corpus, and its iterator
+        comes before `begin()`:
+
+        @code{.cpp}
+        Corpus::iterator it = corpus.find(SymbolID::global);
+        assert(&*it == &corpus.globalNamespace());
+        assert(++it == corpus.begin());
+        @endcode
+
+        @param id The ID of the symbol.
+        @return The iterator, or `end()` when the corpus has no symbol with that
+        ID.
+    */
+    iterator
+    find(SymbolID const& id) const noexcept;
+
+    /** Return a range of const Symbol objects for the specified Symbol IDs.
+
+        @param range A range of Symbol IDs.
+        @return A view of the matching const Symbols.
+    */
+    template <range_of<SymbolID> R>
+    auto
+    find(R&& range) const;
+
+    /** Return a reference to the symbol with the matching ID, or nothing.
+
+        @param id The ID of the symbol.
+        @return The symbol, or an empty `Optional` when the corpus has none
+        with that ID.
+    */
+    Optional<Symbol const&>
+    get(SymbolID const& id) const noexcept;
+
+    /** Return a reference to the symbol of kind `T` with the matching ID, or nothing.
+
+        @tparam T The kind of symbol to look for.
+        @param id The ID of the symbol.
+        @return The symbol, or an empty `Optional` when the ID is missing or the
+        symbol is not a `T`.
+    */
+    template <std::derived_from<Symbol> T>
+    Optional<T const&>
+    get(SymbolID const& id) const noexcept
+    {
+        Optional<Symbol const&> const I = get(id);
+        if (!I || I->Kind != T::kind_id)
+        {
+            return std::nullopt;
+        }
+        return Optional<T const&>(static_cast<T const&>(*I));
     }
 
     /** Return the Symbol for the matching string in a given context.
@@ -184,101 +248,27 @@ public:
     Expected<Symbol const&>
     lookup(SymbolID const& context, std::string_view name);
 
-    /** Return the Symbol with the matching ID, or nullptr.
-    */
-    Symbol const*
-    find(SymbolID const& id) const noexcept;
-
-    /** Return the Symbol with the specified symbol ID, or nullptr.
-    */
-    Symbol*
-    find(SymbolID const& id) noexcept;
-
-    /** Return a range of Info objects for the specified Symbol IDs.
-
-        @param range A range of Symbol IDs.
-        @return A view of the matching Symbols.
-    */
-    template <range_of<SymbolID> R>
-    auto
-    find(R&& range)
-    {
-        return
-            std::views::transform(
-                range,
-                [this](SymbolID const& id) -> Symbol*
-                {
-                    return this->find(id);
-                }) |
-            std::views::filter([](Symbol const* info)
-                {
-                    return info != nullptr;
-                }) |
-            std::views::transform([](Symbol* info) -> Symbol&
-                {
-                    return *info;
-                }) |
-            std::views::common;
-    }
-
-    /** Return a range of const Info objects for the specified Symbol IDs.
-
-        @param range A range of Symbol IDs.
-        @return A view of the matching const Symbols.
-    */
-    template <range_of<SymbolID> R>
-    auto
-    find(R&& range) const
-    {
-        return
-            std::views::transform(
-                range,
-                [this](SymbolID const& id) -> Symbol const*
-                {
-                    return this->find(id);
-                }) |
-            std::views::filter([](Symbol const* info)
-                {
-                    return info != nullptr;
-                }) |
-            std::views::transform([](Symbol const* info) -> Symbol const&
-                {
-                    return *info;
-                }) |
-            std::views::common;
-    }
-
     /** Return true if a Symbol with the specified symbol ID exists.
     */
     bool
-    exists(
-        SymbolID const& id) const noexcept
+    exists(SymbolID const& id) const noexcept
     {
-        return find(id) != nullptr;
+        return get(id).has_value();
     }
 
-    /** Return the Symbol with the specified symbol ID.
+    /** Return the global namespace.
 
-        Uses @ref find and converts the result to `T`. The behavior is
-        undefined if the id does not exist or the Symbol is not of type `T`.
-    */
-    template<class T = Symbol>
-    requires std::derived_from<T, Symbol>
-    T const&
-    get(SymbolID const& id) const noexcept;
-
-    /** Return the metadata for the global namespace.
+        Every corpus has it. It is not one of the symbols a loop visits, and
+        @ref get returns it for `SymbolID::global`. Change it with
+        @ref modify. The reference does not outlive a move of the corpus.
     */
     NamespaceSymbol const&
     globalNamespace() const noexcept;
 
     /** Visit the specified Symbol IDs.
 
-        Invokes `f` for each member of `range` with a type derived from
-        `Symbol` as the first argument, followed by `args...`.
-
         @param range A range of SymbolID objects.
-        @param f The function to invoke.
+        @param f The function called with each symbol, followed by `args...`.
         @param args The arguments to pass to the function.
     */
     template <range_of<SymbolID> R, class F, class... Args>
@@ -287,134 +277,63 @@ public:
     {
         for (SymbolID const& id : range)
         {
-            auto const* I = find(id);
+            Optional<Symbol const&> const I = get(id);
             MRDOCS_CHECK_OR_CONTINUE(I);
             visit(*I, std::forward<F>(f), std::forward<Args>(args)...);
         }
     }
 
-    /** Visit the members of the specified Symbol.
+    /** Visit the direct members of a symbol, with options.
 
-        @param opts The options to traverse.
-        @param I The Symbol to visit.
-        @param f The function to invoke.
-        @param args The arguments to pass to the function.
+        # Example
+        With `struct base { void f(); };` and
+        `struct derived : base { void g(); };`, `skipInherited` leaves out `f`:
+
+        @code{.cpp}
+        constexpr Corpus::VisitMembersOptions own{.skipInherited = true};
+        Symbol const& symbol = corpus.lookup("derived").value();
+        std::vector<std::string> names;
+        corpus.visitMembers<own>(symbol.asRecord(), [&](Symbol const& member) {
+            names.push_back(member.Name);
+        });
+        assert(names == std::vector<std::string>{"g"});
+        @endcode
+
+        @tparam Opts The options of the visit.
+        @param I The symbol that holds the members.
+        @param f The function called with each member.
+        @param args Extra arguments passed to `f`.
     */
-    template <std::derived_from<Symbol> T, class F, class... Args>
+    template <VisitMembersOptions Opts, SymbolParent T, class F, class... Args>
     void
-    traverse(TraverseOptions const& opts, T const& I, F&& f, Args&&... args) const
-    {
-        if constexpr (SymbolParent<T>)
-        {
-            if (!opts.ordered)
-            {
-                if (!opts.skipInherited)
-                {
-                    auto MS = allMembers(I);
-                    visitIDs(MS,
-                        std::forward<F>(f),
-                        std::forward<Args>(args)...);
-                    for (SymbolID const& id : MS)
-                    {
-                        auto const* MI = find(id);
-                        MRDOCS_CHECK_OR_CONTINUE(MI);
-                        traverse(opts, *MI, std::forward<F>(f), std::forward<Args>(args)...);
-                    }
-                }
-                else /* skipInherited */
-                {
-                    auto nonInherited =
-                        allMembers(I) |
-                        std::views::filter([this, &I](SymbolID const& id) {
-                            Symbol const* MI = find(id);
-                            MRDOCS_CHECK_OR(MI, false);
-                            return MI->Parent == I.id;
-                        });
-                    visitIDs(nonInherited,
-                        std::forward<F>(f),
-                        std::forward<Args>(args)...);
-                    if (opts.recursive)
-                    {
-                        for (SymbolID const& id : nonInherited)
-                        {
-                            auto const* MI = find(id);
-                            MRDOCS_CHECK_OR_CONTINUE(MI);
-                            traverse(opts, *MI, std::forward<F>(f), std::forward<Args>(args)...);
-                        }
-                    }
-                }
-            }
-            else /* ordered */
-            {
-                auto members0 = allMembers(I);
-                static_assert(range_of<decltype(members0), SymbolID>);
-                std::vector<SymbolID> members;
-                members.reserve(std::ranges::distance(members0));
-                std::ranges::copy(members0, std::back_inserter(members));
-                std::ranges::sort(members,
-                    [this](SymbolID const& lhs, SymbolID const& rhs)
-                    {
-                        auto const& lhsSymbol = get(lhs);
-                        auto const& rhsSymbol = get(rhs);
-                        if (auto const cmp = lhsSymbol.Name <=> rhsSymbol.Name;
-                            !std::is_eq(cmp))
-                        {
-                            return std::is_lt(cmp);
-                        }
-                        return std::is_lt(compareForListing(lhsSymbol, rhsSymbol));
-                    });
-                if (!opts.skipInherited)
-                {
-                    visitIDs(members,
-                        std::forward<F>(f),
-                        std::forward<Args>(args)...);
-                    if (opts.recursive)
-                    {
-                        for (SymbolID const& id : members)
-                        {
-                            auto const* MI = find(id);
-                            MRDOCS_CHECK_OR_CONTINUE(MI);
-                            traverse(opts, *MI, std::forward<F>(f), std::forward<Args>(args)...);
-                        }
-                    }
-                }
-                else /* skipInherited */
-                {
-                    auto nonInherited =
-                        members |
-                        std::views::filter([this, &I](SymbolID const& id) {
-                            Symbol const* MI = find(id);
-                            MRDOCS_CHECK_OR(MI, false);
-                            return MI->Parent == I.id;
-                        });
-                    visitIDs(nonInherited,
-                        std::forward<F>(f),
-                        std::forward<Args>(args)...);
-                    if (opts.recursive)
-                    {
-                        for (SymbolID const& id : nonInherited)
-                        {
-                            auto const* MI = find(id);
-                            MRDOCS_CHECK_OR_CONTINUE(MI);
-                            traverse(opts, *MI, std::forward<F>(f), std::forward<Args>(args)...);
-                        }
-                    }
-                }
-            }
-        }
-    }
+    visitMembers(T const& I, F&& f, Args&&... args) const;
 
-    /** Visit the members of the specified Symbol.
+    /** Visit all direct members of a symbol, the inherited ones included.
 
-        @param I The Symbol to visit.
-        @param f The function to invoke.
-        @param args The arguments to pass to the function.
+        The members of a member are not visited.
+
+        # Example
+        With `struct outer { struct inner { int x; }; };`:
+
+        @code{.cpp}
+        Symbol const& outer = corpus.lookup("outer").value();
+        std::vector<std::string> names;
+        corpus.visitMembers(outer.asRecord(), [&](Symbol const& member) {
+            names.push_back(member.Name);
+        });
+        assert(names == std::vector<std::string>{"inner"});
+        @endcode
+
+        @param I The symbol that holds the members.
+        @param f The function called with each member.
+        @param args Extra arguments passed to `f`.
     */
-    template <std::derived_from<Symbol> T, class F, class... Args>
+    template <SymbolParent T, class F, class... Args>
     void
-    traverse(T const& I, F&& f, Args&&... args) const
+    visitMembers(T const& I, F&& f, Args&&... args) const
     {
-        traverse({}, I, std::forward<F>(f), std::forward<Args>(args)...);
+        visitMembers<VisitMembersOptions{}>(
+            I, std::forward<F>(f), std::forward<Args>(args)...);
     }
 
     /** Populate `temp` with the fully qualified name of `I`.
@@ -462,30 +381,193 @@ public:
     void
     finalize(Config const& config, report::Reporter& reporter);
 
-    /** Forget the results of earlier name lookups.
+    /** Add a copy of a symbol to the corpus.
 
-        A lookup by name remembers what it found. Code that renames
-        symbols or changes their scope after the corpus is finalized, such
-        as a corpus transform, must call this afterwards so that later
-        lookups see the new names instead of the remembered results.
+        A lookup finds the symbol by name only when a scope lists it as a
+        member: adding it to its parent is the caller's job. An insertion may
+        invalidate iterators, never references to symbols. A null symbol or a
+        repeated ID is rejected.
+
+        @param symbol The symbol to copy into the corpus.
+        @return `true` when the corpus took a copy of the symbol.
     */
+    bool
+    insert(Polymorphic<Symbol> const& symbol);
+
+    /** Move a symbol into the corpus.
+
+        The rules of the copying overload apply. A rejected @p symbol is left as
+        it was.
+
+        @param symbol The symbol to move into the corpus.
+        @return `true` when the corpus took the symbol.
+    */
+    bool
+    insert(Polymorphic<Symbol>&& symbol);
+
+    /** Add a copy of a symbol of a derived type to the corpus.
+
+        @tparam T The type of the symbol, derived from @ref Symbol.
+        @param symbol The symbol to copy into the corpus.
+        @return `true` when the corpus took a copy of the symbol.
+    */
+    template <std::derived_from<Symbol> T>
+    requires (!std::same_as<T, Symbol>) &&
+        std::constructible_from<Polymorphic<Symbol>, T const&>
+    bool
+    insert(T const& symbol)
+    {
+        return insert(Polymorphic<Symbol>(symbol));
+    }
+
+    /** Move a symbol of a derived type into the corpus.
+
+        @tparam T The type of the symbol, derived from @ref Symbol.
+        @param symbol The symbol to move into the corpus.
+        @return `true` when the corpus took the symbol.
+    */
+    template <std::derived_from<Symbol> T>
+    requires (!std::same_as<T, Symbol>) &&
+        (!std::is_lvalue_reference_v<T>) &&
+        std::constructible_from<Polymorphic<Symbol>, T>
+    bool
+    insert(T&& symbol)
+    {
+        return insert(Polymorphic<Symbol>(std::forward<T>(symbol)));
+    }
+
+    /** Move a symbol held as a `Polymorphic` of its derived type into the corpus.
+
+        A rejected @p symbol is left as it was.
+
+        @tparam T The type of the symbol, derived from @ref Symbol.
+        @param symbol The symbol to move into the corpus.
+        @return `true` when the corpus took the symbol.
+    */
+    template <std::derived_from<Symbol> T>
+    requires (!std::same_as<T, Symbol>)
+    bool
+    insert(Polymorphic<T>&& symbol)
+    {
+        MRDOCS_CHECK_OR(
+            !symbol.valueless_after_move() && !exists(symbol->id), false);
+        return insert(Polymorphic<Symbol>(
+            std::in_place_type<T>, std::move(*symbol)));
+    }
+
+    /** Add a copy of a symbol held as a `Polymorphic` of its derived type to the corpus.
+
+        @tparam T The type of the symbol, derived from @ref Symbol.
+        @param symbol The symbol to copy into the corpus.
+        @return `true` when the corpus took a copy of the symbol.
+    */
+    template <std::derived_from<Symbol> T>
+    requires (!std::same_as<T, Symbol>)
+    bool
+    insert(Polymorphic<T> const& symbol)
+    {
+        MRDOCS_CHECK_OR(
+            !symbol.valueless_after_move() && !exists(symbol->id), false);
+        return insert(Polymorphic<Symbol>(std::in_place_type<T>, *symbol));
+    }
+
+    /** Take a symbol out of the corpus and return it.
+
+        The ID stays in the members of the parent. An extraction invalidates
+        iterators to the symbol, so a walk collects the IDs first.
+
+        @param id The ID of the symbol.
+        @return The symbol, or a null `Polymorphic<Symbol>` for an unknown ID
+        or the global namespace.
+    */
+    Polymorphic<Symbol>
+    extract(SymbolID const& id);
+
+    /** Take a symbol of kind `T` out of the corpus and return it as a `Polymorphic<T>`.
+
+        For an unknown ID, another kind or the global namespace, the corpus
+        is left as it was.
+
+        @tparam T The kind of the symbol.
+        @param id The ID of the symbol.
+        @return The symbol, or a null `Polymorphic<T>`.
+    */
+    template <std::derived_from<Symbol> T>
+    requires (!std::same_as<T, Symbol>)
+    Polymorphic<T>
+    extract(SymbolID const& id)
+    {
+        MRDOCS_CHECK_OR(
+            id != SymbolID::global && get<T>(id).has_value(),
+            nullOf<Polymorphic<T>>());
+        Polymorphic<Symbol> held = extract(id);
+        return Polymorphic<T>(
+            std::in_place_type<T>, std::move(static_cast<T&>(*held)));
+    }
+
+    /** Remove every symbol from the corpus.
+
+        The global namespace stays, without its members, using directives and
+        documentation, which can name symbols that are gone. @ref empty is
+        then `true`.
+    */
+    void
+    clear();
+
+    /** Change one symbol of the corpus with a function.
+
+        The symbols are const in the table, so this is the way to change one:
+        it is taken out, changed and put back, at the same address. While @p f
+        runs, the corpus does not hold it, so @p f must not look names up. When
+        @p f gives it the ID of another symbol, it keeps its old ID and the
+        call returns `false`. The global namespace stays in place and always
+        keeps its ID. A walk collects the IDs first, since a call may
+        invalidate iterators.
+
+        # Example
+        @code{.cpp}
+        void rename(RecordSymbol& widget) { widget.Name = "gadget"; }
+        bool const changed = corpus.modify<RecordSymbol>(widgetId, rename);
+        assert(changed);
+        Expected<Symbol const&> const gadget = corpus.lookup("proj::gadget");
+        bool const found = gadget.has_value();
+        assert(found);
+        @endcode
+
+        @tparam T The kind of the symbol, or @ref Symbol for any kind.
+        @param id The ID of the symbol.
+        @param f The change, called once.
+        @return `true` when a symbol of kind `T` was changed and put back under
+        the ID @p f gave it.
+    */
+    template <std::derived_from<Symbol> T = Symbol, class F>
+    bool
+    modify(SymbolID const& id, F&& f);
+
+private:
+    // Make an empty corpus: a global namespace with no members. Only `build`
+    // starts from it.
+    Corpus() = default;
+
+    /*  Build a corpus from a configuration and a compilation database.
+
+        The public `build` calls it with the database of the configuration.
+    */
+    static Expected<Corpus>
+    build(
+        Config const& config,
+        detail::MrDocsCompilationDatabase const& compilations,
+        report::Reporter& reporter);
+
+    // Forget the results of earlier name lookups. Every change of the
+    // symbols calls it.
     void
     invalidateLookupCache() noexcept;
 
-private:
-    friend class BaseMembersFinalizer;
-    friend class HiddenFriendsFinalizer;
-    friend class OverloadsFinalizer;
-    friend class SortMembersFinalizer;
-    friend class DocCommentFinalizer;
-    friend class NamespacesFinalizer;
-    friend class DerivedFinalizer;
-    friend class FunctionObjectFinalizer;
-    friend class SpecializationFinalizer;
-
-    template<class T>
-    T&
-    get(SymbolID const& id) noexcept;
+    // Change the global namespace. Return false, and keep its ID, when `f`
+    // gives it another one.
+    bool
+    modifyGlobalNamespace(std::function<void(NamespaceSymbol&)> const& f);
 
     template <class Self>
     static
@@ -529,169 +611,10 @@ private:
     {
         // no-op when const
     }
-
-    Corpus() noexcept = default;
 };
-
-//------------------------------------------------
-
-template<class T>
-requires std::derived_from<T, Symbol>
-T const&
-Corpus::
-get(
-    SymbolID const& id) const noexcept
-{
-    auto I = find(id);
-    MRDOCS_ASSERT(I != nullptr);
-    if constexpr(std::is_same_v<T, Symbol>)
-    {
-        return *I;
-    }
-    else
-    {
-        auto const& J = *static_cast<T const*>(I);
-        MRDOCS_ASSERT(J.Kind == T::kind_id);
-        return J;
-    }
-}
-
-template<class T>
-T&
-Corpus::
-get(
-    SymbolID const& id) noexcept
-{
-    auto I = find(id);
-    MRDOCS_ASSERT(I != nullptr);
-    auto const t = static_cast<T*>(I);
-    if constexpr(! std::is_same_v<T, Symbol>)
-        MRDOCS_ASSERT(t->Kind == T::kind_id);
-    return *t;
-}
-
-class Corpus::iterator
-{
-    Corpus const* corpus_;
-    Symbol const* val_;
-    Symbol const*(*next_)(Corpus const*, Symbol const*);
-
-public:
-    /** Value type yielded by the iterator.
-    */
-    using value_type = const Symbol;
-    /** Unsigned size type.
-    */
-    using size_type = std::size_t;
-    /** Signed difference type.
-    */
-    using difference_type = std::ptrdiff_t;
-    /** Pointer to value.
-    */
-    using pointer = value_type*;
-    /** Reference to value.
-    */
-    using reference = value_type&;
-    /** Pointer to const value.
-    */
-    using const_pointer = value_type const*;
-    /** Reference to const value.
-    */
-    using const_reference = value_type const&;
-
-    /** Default constructor.
-    */
-    iterator() = default;
-    /** Copy constructor.
-    */
-    iterator(iterator const&) = default;
-    /** Copy assignment.
-    */
-    iterator& operator=(iterator const&) = default;
-
-    /** Construct an iterator from corpus storage pointers.
-        @param corpus The parent corpus.
-        @param val The current symbol.
-        @param next Function that advances to the next symbol.
-    */
-    iterator(
-        Corpus const* corpus,
-        Symbol const* val,
-        Symbol const*(*next)(Corpus const*, Symbol const*))
-        : corpus_(corpus)
-        , val_(val)
-        , next_(next)
-    {
-    }
-
-    /** Pre-increment.
-        @return *this advanced to next element.
-    */
-    iterator& operator++() noexcept
-    {
-        MRDOCS_ASSERT(val_);
-        val_ = next_(corpus_, val_);
-        return *this;
-    }
-
-    /** Post-increment.
-        @param dummy Unused postfix increment discriminator.
-        @return Iterator prior to increment.
-    */
-    iterator operator++(int dummy) noexcept
-    {
-        (void)dummy;
-        MRDOCS_ASSERT(val_);
-        auto temp = *this;
-        val_ = next_(corpus_, val_);
-        return temp;
-    }
-
-    /** Pointer-like access to the current symbol.
-        @return Pointer to the current Symbol.
-    */
-    const_pointer operator->() const noexcept
-    {
-        MRDOCS_ASSERT(val_);
-        return val_;
-    }
-
-    /** Dereference to the current symbol.
-        @return Reference to the current Symbol.
-    */
-    const_reference operator*() const noexcept
-    {
-        MRDOCS_ASSERT(val_);
-        return *val_;
-    }
-
-    /** Equality comparison.
-    */
-    bool operator==(iterator const& other) const noexcept
-    {
-        return val_ == other.val_;
-    }
-
-    /** Inequality comparison.
-    */
-    bool operator!=(iterator const& other) const noexcept
-    {
-        return val_ != other.val_;
-    }
-};
-
-/** Return the parents of the specified symbol
-
-    The parents are returned in order from the root to the immediate parent.
-
-    @param C The corpus containing the symbol.
-    @param I The symbol to get the parents of.
-    @return A vector of SymbolIDs representing the parents of `I`.
-*/
-MRDOCS_DECL
-std::vector<SymbolID>
-getParents(Corpus const& C, Symbol const& I);
 
 } // mrdocs
+
+#include <mrdocs/impl/Corpus.hpp>
 
 #endif // MRDOCS_API_CORPUS_HPP

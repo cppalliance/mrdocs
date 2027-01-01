@@ -21,6 +21,7 @@
 #include <mrdocs/Support/Error/Error.hpp>
 #include <mrdocs/Transform.hpp>
 #include <string>
+#include <vector>
 
 namespace {
 
@@ -51,14 +52,20 @@ fillBriefs(mrdocs::TransformExtensionContext const& ctx)
     {
         text = std::string(ctx.params.get("text").getString());
     }
-    // A corpus is walked as const. Changing a symbol means asking for it
-    // by id, which is where the corpus hands out a mutable reference.
+    // A corpus is walked as const. Changing a symbol means handing a
+    // function to `modify`, which takes the symbol out of the corpus,
+    // calls the function with it, and puts it back, so the walk collects
+    // the ids first.
+    std::vector<mrdocs::SymbolID> ids;
     for (mrdocs::Symbol const& symbol : *ctx.corpus)
     {
-        if (mrdocs::Symbol* const target = ctx.corpus->find(symbol.id))
-        {
-            fillBrief(*target, text);
-        }
+        ids.push_back(symbol.id);
+    }
+    for (mrdocs::SymbolID const& id : ids)
+    {
+        ctx.corpus->modify(id, [&](mrdocs::Symbol& target) {
+            fillBrief(target, text);
+        });
     }
     return {};
 }

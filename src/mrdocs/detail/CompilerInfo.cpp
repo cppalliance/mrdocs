@@ -11,7 +11,7 @@
 //
 
 #include "CompilerInfo.hpp"
-#include "Support/ExecuteAndWaitWithLogging.hpp"
+#include "../Support/ExecuteAndWaitWithLogging.hpp"
 #include <mrdocs/Support/Error/Error.hpp>
 #include <mrdocs/Support/Filesystem/Path.hpp>
 #include <clang/Options/Options.h>
@@ -24,7 +24,7 @@
 #include <ranges>
 
 
-namespace mrdocs {
+namespace mrdocs::detail {
 
 Optional<std::string>
 getCompilerVerboseOutput(
@@ -448,4 +448,4 @@ getCompilersDefaultIncludeDir(
     return res;
 }
 
-} // mrdocs
+} // mrdocs::detail

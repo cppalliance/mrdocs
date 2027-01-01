@@ -113,7 +113,7 @@ writeNamespace(
 {
     // Check if this namespace contains only other namespaces
     bool onlyNamespaces = true;
-    corpus_->traverse(I, [&](Symbol const& U)
+    corpus_->visitMembers(I, [&](Symbol const& U)
     {
         if (!hbs::shouldGenerate(U, corpus_.config()))
         {
@@ -140,7 +140,7 @@ writeNamespace(
     }
 
     // Write compound elements for the members of this namespace.
-    corpus_->traverse(I, [this](auto const& J)
+    corpus_->visitMembers(I, [this](auto const& J)
         {
             this->operator()(J);
         });
@@ -200,7 +200,7 @@ writeScope(
         // Write compound elements for the nested records. Only those
         // genuinely nested in this record (Parent == I.id): the members
         // inherited from a base are described in the compound of the base.
-        corpus_->traverse({.skipInherited = true}, I, [this]<typename U>(U const& J)
+        corpus_->visitMembers<Corpus::VisitMembersOptions{.skipInherited = true}>(I, [this]<typename U>(U const& J)
         {
             if constexpr (U::isRecord() || U::isConcept() || U::isUsing())
             {
@@ -220,10 +220,10 @@ TagfileWriter::
 writeMembers(T const& I)
 {
     // The members a record inherits are described in the compound of the base
-    constexpr Corpus::TraverseOptions options{.skipInherited = true};
+    constexpr Corpus::VisitMembersOptions options{.skipInherited = true};
 
     // The records nested in the scope
-    corpus_->traverse(options, I, [&]<typename U>(U const& J)
+    corpus_->visitMembers<options>(I, [&]<typename U>(U const& J)
     {
         if constexpr (U::isRecord())
         {
@@ -255,7 +255,7 @@ writeMembers(T const& I)
     // The members that are not records. The members a record inherits are
     // described in the compound of the base class it inherits them from,
     // also when the record holds copies of them.
-    corpus_->traverse(options, I, [&]<typename U>(U const& J)
+    corpus_->visitMembers<options>(I, [&]<typename U>(U const& J)
     {
         if ((T::isRecord() && J.InheritedFrom) ||
             !hbs::shouldGenerate(J, corpus_.config()))
@@ -272,7 +272,7 @@ writeMembers(T const& I)
             // have functions of the base classes too.
             for (SymbolID const& id: J.Members)
             {
-                Symbol const* member = corpus_->find(id);
+                Optional<Symbol const&> const member = corpus_->get(id);
                 if (member && member->isFunction() &&
                     member->Parent == J.Parent &&
                     !(T::isRecord() && member->InheritedFrom) &&
@@ -344,7 +344,7 @@ writeEnumMember(EnumSymbol const& I)
         // unscoped one are members of its scope instead.
         for (SymbolID const& id: I.Constants)
         {
-            Symbol const* constant = corpus_->find(id);
+            Optional<Symbol const&> const constant = corpus_->get(id);
             MRDOCS_CHECK_OR_CONTINUE(constant);
             auto [file, constantAnchor] = generateFileAndAnchor(*constant);
             tags_.write(
@@ -362,7 +362,7 @@ writeUnscopedEnumerators(EnumSymbol const& I)
 {
     for (SymbolID const& id: I.Constants)
     {
-        Symbol const* constant = corpus_->find(id);
+        Optional<Symbol const&> const constant = corpus_->get(id);
         MRDOCS_CHECK_OR_CONTINUE(constant);
         tags_.open("member", {{"kind", "enumvalue"}});
         tags_.write("name", constant->Name);
@@ -432,13 +432,13 @@ writeUsedMembers(UsingSymbol const& I)
     };
     for (SymbolID const& id: I.ShadowDeclarations)
     {
-        Symbol const* const target = corpus_->find(id);
+        Optional<Symbol const&> const target = corpus_->get(id);
         MRDOCS_CHECK_OR_CONTINUE(target);
         if (OverloadsSymbol const* set = target->asOverloadsPtr())
         {
             for (SymbolID const& member: set->Members)
             {
-                if (Symbol const* function = corpus_->find(member))
+                if (Optional<Symbol const&> const function = corpus_->get(member))
                 {
                     copy(*function);
                 }
@@ -461,7 +461,7 @@ usedRecord(UsingSymbol const& I) const
     }
     for (SymbolID const& id: I.ShadowDeclarations)
     {
-        Symbol const* const target = corpus_->find(id);
+        Optional<Symbol const&> const target = corpus_->get(id);
         if (target && target->isRecord() &&
             hbs::shouldGenerate(*target, corpus_.config()))
         {

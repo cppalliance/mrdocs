@@ -66,7 +66,7 @@ isEnclosingScope(
         {
             return true;
         }
-        Symbol const* sym = corpus_.find(cur);
+        Optional<Symbol const&> sym = corpus_.get(cur);
         if (!sym)
         {
             break;
@@ -101,7 +101,7 @@ isFunctionObjectType(
     bool hasCallOperator = false;
     for (SymbolID const& mid : allMembers(R.Interface.Public))
     {
-        Symbol const* sym = corpus_.find(mid);
+        Optional<Symbol const&> sym = corpus_.get(mid);
         MRDOCS_CHECK_OR(sym, false);
 
         auto const* func = sym->asFunctionPtr();
@@ -130,7 +130,7 @@ findCallOperatorOverloads(RecordSymbol const& R) const
     std::vector<SymbolID> result;
     for (SymbolID const& fid : R.Interface.Public.Functions)
     {
-        Symbol const* sym = corpus_.find(fid);
+        Optional<Symbol const&> sym = corpus_.get(fid);
         MRDOCS_CHECK_OR_CONTINUE(sym);
         auto const* func = sym->asFunctionPtr();
         MRDOCS_CHECK_OR_CONTINUE(func);
@@ -160,19 +160,22 @@ warnNoEffect(
 
 void
 FunctionObjectFinalizer::
-markImplementationDefined(RecordSymbol& R)
+markImplementationDefined(RecordSymbol const& R)
 {
-    R.Extraction = ExtractionMode::ImplementationDefined;
-    for (SymbolID const& childId : allMembers(R.Interface))
+    SymbolID const id = R.id;
+    corpus_.modify(id, [](Symbol& record) {
+        record.Extraction = ExtractionMode::ImplementationDefined;
+    });
+    RecordSymbol const& record = *corpus_.get<RecordSymbol>(id);
+    for (SymbolID const& childId : allMembers(record.Interface))
     {
-        Symbol* child = corpus_.find(childId);
-        if (child)
+        bool const found = corpus_.modify(childId, [](Symbol& child) {
+            child.Extraction = ExtractionMode::ImplementationDefined;
+        });
+        MRDOCS_CHECK_OR_CONTINUE(found);
+        if (Optional<RecordSymbol const&> nested = corpus_.get<RecordSymbol>(childId))
         {
-            child->Extraction = ExtractionMode::ImplementationDefined;
-            if (auto* nested = child->asRecordPtr())
-            {
-                markImplementationDefined(*nested);
-            }
+            markImplementationDefined(*nested);
         }
     }
 }
@@ -180,7 +183,7 @@ markImplementationDefined(RecordSymbol& R)
 bool
 FunctionObjectFinalizer::
 processVariable(
-    VariableSymbol& V,
+    VariableSymbol const& V,
     std::vector<SymbolID>& sourceList,
     std::vector<SymbolID>& targetList)
 {
@@ -190,8 +193,8 @@ processVariable(
         !V.Type.valueless_after_move() && (*V.Type).isNamed()
             ? (*V.Type).namedSymbol()
             : SymbolID::invalid;
-    Symbol* recordSym = recordId ? corpus_.find(recordId) : nullptr;
-    auto* record = recordSym ? recordSym->asRecordPtr() : nullptr;
+    Optional<RecordSymbol const&> record =
+        recordId ? corpus_.get<RecordSymbol>(recordId) : std::nullopt;
     if (!record)
     {
         if (variableMarked)
@@ -250,48 +253,52 @@ processVariable(
     markImplementationDefined(*record);
     for (SymbolID const& oid : callOverloads)
     {
-        Symbol const* origSym = corpus_.find(oid);
+        Optional<Symbol const&> origSym = corpus_.get(oid);
         MRDOCS_CHECK_OR_CONTINUE(origSym);
         auto const* original = origSym->asFunctionPtr();
         MRDOCS_CHECK_OR_CONTINUE(original);
 
         // Copy the entire operator() signature, then override
         // identity and strip method-specific qualifiers.
-        auto synth = std::make_unique<FunctionSymbol>(*original);
-        synth->id = SymbolID::createFromString(
+        Polymorphic<Symbol> held(std::in_place_type<FunctionSymbol>, *original);
+        FunctionSymbol& synth = cast<FunctionSymbol>(held);
+        synth.id = SymbolID::createFromString(
             std::format("{}-funobj-{}",
                 toBase16Str(V.id), toBase16Str(oid)));
-        synth->Name       = V.Name;
-        synth->Parent     = V.Parent;
-        synth->Access     = V.Access;
-        synth->Extraction = ExtractionMode::Regular;
-        clearMethodQualifiers(*synth);
+        synth.Name       = V.Name;
+        synth.Parent     = V.Parent;
+        synth.Access     = V.Access;
+        synth.Extraction = ExtractionMode::Regular;
+        clearMethodQualifiers(synth);
 
         // Template: use the variable's template info when the
         // variable is a variable template.
         if (V.Template)
         {
-            synth->Template = V.Template;
+            synth.Template = V.Template;
         }
 
         // Back-reference to the implementation type.
-        synth->FunctionObjectImpl = recordId;
+        synth.FunctionObjectImpl = recordId;
 
         // Documentation: prefer the operator()'s doc (which has
         // param/return details); fall back to the variable's doc.
-        if (!synth->doc && V.doc)
+        if (!synth.doc && V.doc)
         {
-            synth->doc = V.doc;
+            synth.doc = V.doc;
         }
 
-        targetList.push_back(synth->id);
-        corpus_.info_.emplace(std::move(synth));
+        targetList.push_back(synth.id);
+        corpus_.insert(std::move(held));
     }
 
     // Remove the variable from its parent's member list and
     // mark it implementation-defined.
-    V.Extraction = ExtractionMode::ImplementationDefined;
-    auto it = std::ranges::find(sourceList, V.id);
+    SymbolID const variableId = V.id;
+    corpus_.modify<VariableSymbol>(variableId, [](VariableSymbol& variable) {
+        variable.Extraction = ExtractionMode::ImplementationDefined;
+    });
+    auto it = std::ranges::find(sourceList, variableId);
     if (it != sourceList.end())
     {
         sourceList.erase(it);
@@ -302,37 +309,44 @@ processVariable(
 
 void
 FunctionObjectFinalizer::
-processNamespace(NamespaceSymbol& NS)
+processNamespace(NamespaceSymbol const& NS)
 {
-    // Process variables in this namespace.
-    // We iterate over a copy of the variable IDs because processVariable()
-    // may erase from the original vector.
-    auto varIds = NS.Members.Variables;
+    // Process variables in this namespace. The member lists are changed in
+    // copies, since processVariable() reads the corpus, and the copies
+    // then replace the lists of the namespace.
+    SymbolID const id = NS.id;
+    std::vector<SymbolID> const varIds = NS.Members.Variables;
+    std::vector<SymbolID> variables = NS.Members.Variables;
+    std::vector<SymbolID> functions = NS.Members.Functions;
+    bool changed = false;
     for (SymbolID const& vid : varIds)
     {
-        Symbol* sym = corpus_.find(vid);
-        MRDOCS_CHECK_OR_CONTINUE(sym);
-        auto* var = sym->asVariablePtr();
+        Optional<VariableSymbol const&> var = corpus_.get<VariableSymbol>(vid);
         MRDOCS_CHECK_OR_CONTINUE(var);
-        processVariable(*var, NS.Members.Variables, NS.Members.Functions);
+        changed |= processVariable(*var, variables, functions);
+    }
+    if (changed)
+    {
+        corpus_.modify<NamespaceSymbol>(id, [&](NamespaceSymbol& N) {
+            N.Members.Variables = std::move(variables);
+            N.Members.Functions = std::move(functions);
+        });
     }
 
+    NamespaceSymbol const& N = *corpus_.get<NamespaceSymbol>(id);
+
     // Recurse into sub-namespaces.
-    for (SymbolID const& nsId : NS.Members.Namespaces)
+    for (SymbolID const& nsId : N.Members.Namespaces)
     {
-        Symbol* sym = corpus_.find(nsId);
-        MRDOCS_CHECK_OR_CONTINUE(sym);
-        auto* childNS = sym->asNamespacePtr();
+        Optional<NamespaceSymbol const&> childNS = corpus_.get<NamespaceSymbol>(nsId);
         MRDOCS_CHECK_OR_CONTINUE(childNS);
         processNamespace(*childNS);
     }
 
     // Recurse into records.
-    for (SymbolID const& recId : NS.Members.Records)
+    for (SymbolID const& recId : N.Members.Records)
     {
-        Symbol* sym = corpus_.find(recId);
-        MRDOCS_CHECK_OR_CONTINUE(sym);
-        auto* childRec = sym->asRecordPtr();
+        Optional<RecordSymbol const&> childRec = corpus_.get<RecordSymbol>(recId);
         MRDOCS_CHECK_OR_CONTINUE(childRec);
         processRecord(*childRec);
     }
@@ -340,23 +354,26 @@ processNamespace(NamespaceSymbol& NS)
 
 void
 FunctionObjectFinalizer::
-processRecord(RecordSymbol& R)
+processRecord(RecordSymbol const& R)
 {
-    // Process static variables in each access tranche.
+    // Process static variables in each access tranche. The tranches are
+    // changed in a copy, since processVariable() reads the corpus, and the
+    // copy then replaces the members of the record.
+    SymbolID const id = R.id;
+    RecordInterface interface = R.Interface;
     RecordTranche* tranches[] = {
-        &R.Interface.Public,
-        &R.Interface.Protected,
-        &R.Interface.Private,
+        &interface.Public,
+        &interface.Protected,
+        &interface.Private,
     };
 
+    bool changed = false;
     for (RecordTranche* tranche : tranches)
     {
         // A non-static data member is never a function object
         for (SymbolID const& vid : tranche->Variables)
         {
-            Symbol const* sym = corpus_.find(vid);
-            MRDOCS_CHECK_OR_CONTINUE(sym);
-            auto const* var = sym->asVariablePtr();
+            Optional<VariableSymbol const&> var = corpus_.get<VariableSymbol>(vid);
             MRDOCS_CHECK_OR_CONTINUE(var);
             if (var->doc && var->doc->IsFunctionObject)
             {
@@ -364,28 +381,34 @@ processRecord(RecordSymbol& R)
             }
         }
 
-        auto staticVarIds = tranche->StaticVariables;
+        auto const staticVarIds = tranche->StaticVariables;
         for (SymbolID const& vid : staticVarIds)
         {
-            Symbol* sym = corpus_.find(vid);
-            MRDOCS_CHECK_OR_CONTINUE(sym);
-            auto* var = sym->asVariablePtr();
+            Optional<VariableSymbol const&> var = corpus_.get<VariableSymbol>(vid);
             MRDOCS_CHECK_OR_CONTINUE(var);
-            processVariable(
+            changed |= processVariable(
                 *var,
                 tranche->StaticVariables,
                 tranche->StaticFunctions);
         }
     }
+    if (changed)
+    {
+        corpus_.modify<RecordSymbol>(id, [&](RecordSymbol& record) {
+            record.Interface = std::move(interface);
+        });
+    }
 
     // Recurse into nested records.
-    for (RecordTranche* tranche : tranches)
+    RecordSymbol const& record = *corpus_.get<RecordSymbol>(id);
+    for (RecordTranche const* tranche : {
+             &record.Interface.Public,
+             &record.Interface.Protected,
+             &record.Interface.Private })
     {
         for (SymbolID const& recId : tranche->Records)
         {
-            Symbol* sym = corpus_.find(recId);
-            MRDOCS_CHECK_OR_CONTINUE(sym);
-            auto* childRec = sym->asRecordPtr();
+            Optional<RecordSymbol const&> childRec = corpus_.get<RecordSymbol>(recId);
             MRDOCS_CHECK_OR_CONTINUE(childRec);
             processRecord(*childRec);
         }
@@ -396,7 +419,7 @@ void
 FunctionObjectFinalizer::
 build()
 {
-    auto* globalPtr = corpus_.find(SymbolID::global);
+    Optional<Symbol const&> globalPtr = corpus_.get(SymbolID::global);
     MRDOCS_CHECK_OR(globalPtr);
     MRDOCS_ASSERT(globalPtr->isNamespace());
     processNamespace(globalPtr->asNamespace());

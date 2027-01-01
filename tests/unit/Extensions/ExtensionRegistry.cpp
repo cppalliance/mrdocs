@@ -222,7 +222,9 @@ renamingTransform(std::string from, std::string to)
                 corpus.lookup(SymbolID::global, from);
             if (found)
             {
-                corpus.find(found->id)->Name = to;
+                corpus.modify(found->id, [&](Symbol& symbol) {
+                    symbol.Name = to;
+                });
             }
         });
 }
@@ -475,7 +477,9 @@ struct ExtensionRegistryTest
                                            c.lookup(SymbolID::global, "Widget");
                                        if (found)
                                        {
-                                           c.find(found->id)->Name = "Gadget";
+                                           c.modify(found->id, [](Symbol& symbol) {
+                                               symbol.Name = "Gadget";
+                                           });
                                        }
                                    },
                                    true))

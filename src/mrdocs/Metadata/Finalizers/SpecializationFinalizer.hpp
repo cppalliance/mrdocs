@@ -12,6 +12,7 @@
 #define MRDOCS_LIB_METADATA_FINALIZERS_SPECIALIZATIONFINALIZER_HPP
 
 #include <mrdocs/Corpus.hpp>
+#include <vector>
 
 namespace mrdocs {
 
@@ -65,7 +66,12 @@ private:
     void processFunction(FunctionSymbol const& I);
     void processGuide(GuideSymbol const& I);
 
-    void sortBackPointers();
+    /*  Sort the specialization and deduction-guide lists of the given symbols.
+
+        The lists then follow the order of every other list of symbols,
+        whatever the order of the corpus: `box<char>` goes before `box<int>`.
+    */
+    void sortBackPointers(std::vector<SymbolID> const& ids);
 };
 
 } // mrdocs

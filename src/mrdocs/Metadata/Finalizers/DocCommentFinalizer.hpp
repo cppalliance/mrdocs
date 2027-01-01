@@ -15,10 +15,11 @@
 #include <optional>
 #include <unordered_map>
 #include <mrdocs/Corpus.hpp>
-#include <mrdocs/detail/Corpus.hpp>
 #include <mrdocs/Support/Reporter.hpp>
 #include <mrdocs/Support/ScopeExit.hpp>
+#include <concepts>
 #include <format>
+#include <functional>
 #include <set>
 #include <utility>
 
@@ -66,20 +67,20 @@ class DocCommentFinalizer {
      */
     std::set<std::pair<std::string, std::string>> refWarned_;
 
-    /* Info objects whose briefs have been finalized
+    /* The IDs of the symbols whose briefs are finalized.
      */
-    std::set<Symbol const*> finalized_brief_;
+    std::set<SymbolID> finalized_brief_;
 
-    /* Info objects whose metadata has been finalized
+    /* The IDs of the symbols whose function metadata is finalized.
      */
-    std::set<Symbol const*> finalized_metadata_;
+    std::set<SymbolID> finalized_metadata_;
 
-    /* Info objects that have been finalized
+    /* The IDs of the symbols whose details are finalized.
 
         This is used to avoid recursion when finalizing
         references.
      */
-    std::set<Symbol const*> finalized_;
+    std::set<SymbolID> finalized_;
 
     /*  Warnings that should be emitted after finalization
 
@@ -117,6 +118,50 @@ public:
     build();
 
 private:
+    /*  Change the doc of a symbol of the corpus through a copy, then store the doc.
+
+        The corpus gives its symbols as const, and a step of the
+        finalizer reads the corpus, with lookups and the docs of other
+        symbols, while it changes a doc. So the step runs on a copy, and
+        `Corpus::modify` stores the result in the symbol. When @p f takes
+        an `Optional<DocComment>&`, the copy is the doc of the symbol.
+        Otherwise @p f takes a `T&` and the copy is the whole symbol, of
+        which `doc` is stored, and `Params` too for a `FunctionSymbol`:
+        the step that documents special functions names their parameters.
+        A step that writes any other field loses it. A copy equal to the
+        symbol is not stored.
+
+        @param I The symbol, held by the corpus.
+        @param f The change of the copy.
+    */
+    template <class T, class F>
+    void
+    updateDoc(T const& I, F&& f)
+    {
+        if constexpr (std::invocable<F&, Optional<DocComment>&>)
+        {
+            Optional<DocComment> doc = I.doc;
+            std::invoke(f, doc);
+            MRDOCS_CHECK_OR(doc != I.doc);
+            corpus_.modify(I.id, [&](Symbol& symbol) {
+                symbol.doc = std::move(doc);
+            });
+        }
+        else
+        {
+            T copy = I;
+            std::invoke(f, copy);
+            MRDOCS_CHECK_OR(copy != I);
+            corpus_.modify<T>(I.id, [&](T& symbol) {
+                symbol.doc = std::move(copy.doc);
+                if constexpr (std::same_as<T, FunctionSymbol>)
+                {
+                    symbol.Params = std::move(copy.Params);
+                }
+            });
+        }
+    }
+
     /*  Finalize the brief of a symbol
 
         This might mean copying the brief from another
@@ -124,7 +169,7 @@ private:
         populating it automatically (first sentence).
      */
     void
-    finalizeBrief(Symbol& I);
+    finalizeBrief(Symbol const& I);
 
     void
     copyBrief(Symbol const& ctx, DocComment& doc);
@@ -140,7 +185,7 @@ private:
         created with \@copydoc or \@copydetails.
      */
     void
-    copyDetails(Symbol& I);
+    copyDetails(Symbol const& I);
 
     void
     copyDetails(Symbol const& ctx, DocComment& doc);
@@ -151,7 +196,7 @@ private:
         with the metadata of the functions it overloads.
      */
     void
-    generateOverloadDocs(OverloadsSymbol&);
+    generateOverloadDocs(OverloadsSymbol const&);
 
     /*  Resolve references in the doc
 
@@ -164,7 +209,7 @@ private:
         the reference.
      */
     void
-    resolveReferences(Symbol& I);
+    resolveReferences(Symbol const& I);
 
     void
     resolveReference(
@@ -178,7 +223,7 @@ private:
         missing fields of special functions.
      */
     void
-    generateAutoFunctionMetadata(FunctionSymbol&) const;
+    generateAutoFunctionMetadata(FunctionSymbol const&);
 
     /*  Populate and resolve \@relates references
 
@@ -192,18 +237,20 @@ private:
         in the non-member functions section.
      */
     void
-    processRelates(Symbol& I)
+    processRelates(Symbol const& I)
     {
         MRDOCS_CHECK_OR(I.doc);
-        processRelates(I, *I.doc);
+        updateDoc(I, [&](Optional<DocComment>& doc) {
+            processRelates(I, *doc);
+        });
     }
 
     void
-    processRelates(Symbol& I, DocComment& doc);
+    processRelates(Symbol const& I, DocComment& doc);
 
 
     void
-    setAutoRelates(Symbol& I);
+    setAutoRelates(Symbol const& I, DocComment& doc);
 
     /* Normalize doc siblings
 
@@ -224,10 +271,12 @@ private:
     normalizeSiblings(DocComment& doc);
 
     void
-    normalizeSiblings(Symbol& I)
+    normalizeSiblings(Symbol const& I)
     {
         MRDOCS_CHECK_OR(I.doc);
-        normalizeSiblings(*I.doc);
+        updateDoc(I, [&](Optional<DocComment>& doc) {
+            normalizeSiblings(*doc);
+        });
     }
 
     /* Tidy up the doc:
@@ -246,14 +295,16 @@ private:
     tidyUp(DocComment& doc);
 
     void
-    tidyUp(Symbol& I)
+    tidyUp(Symbol const& I)
     {
         MRDOCS_CHECK_OR(I.doc);
-        tidyUp(*I.doc);
-        if (I.doc->empty())
-        {
-            I.doc.reset();
-        }
+        updateDoc(I, [&](Optional<DocComment>& doc) {
+            tidyUp(*doc);
+            if (doc->empty())
+            {
+                doc.reset();
+            }
+        });
     }
 
     /* Parse inlines in terminal text nodes.
@@ -262,10 +313,12 @@ private:
     parseInlines(DocComment& doc);
 
     void
-    parseInlines(Symbol& I)
+    parseInlines(Symbol const& I)
     {
         MRDOCS_CHECK_OR(I.doc);
-        parseInlines(*I.doc);
+        updateDoc(I, [&](Optional<DocComment>& doc) {
+            parseInlines(*doc);
+        });
     }
 
     /* Remove references to symbols that are not in the corpus
@@ -283,7 +336,7 @@ private:
     removeInvalidReferences(DocComment& doc);
 
     void
-    removeInvalidReferences(Symbol& I);
+    removeInvalidReferences(Symbol const& I);
 
     /*  Check the documentation for problems and creates warnings
 

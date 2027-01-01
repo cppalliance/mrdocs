@@ -15,7 +15,6 @@
 #include "AST/MissingSymbolSink.hpp"
 #include "AST/MrDocsFileSystem.hpp"
 #include "AST/ParseRef.hpp"
-#include "CompilationDatabaseBuilder.hpp"
 #include "Metadata/Finalizers/AnchorFinalizer.hpp"
 #include "Metadata/Finalizers/BaseMembersFinalizer.hpp"
 #include "Metadata/Finalizers/DerivedFinalizer.hpp"
@@ -26,14 +25,18 @@
 #include "Metadata/Finalizers/OverloadsFinalizer.hpp"
 #include "Metadata/Finalizers/SortMembersFinalizer.hpp"
 #include "Metadata/Finalizers/SpecializationFinalizer.hpp"
-#include <mrdocs/Support/Chrono.hpp>
+#include "detail/CompilationDatabaseBuilder.hpp"
+#include "detail/MrDocsCompilationDatabase.hpp"
 #include "Support/Debug.hpp"
+#include "Support/ExecutionContext.hpp"
 #include "Support/ReporterImpl.hpp"
 #include <mrdocs/Corpus.hpp>
 #include <mrdocs/Metadata.hpp>
+#include <mrdocs/Support/Chrono.hpp>
 #include <mrdocs/Support/Concurrency/ThreadPool.hpp>
 #include <mrdocs/Support/Container/Algorithm.hpp>
 #include <mrdocs/Support/Error/Error.hpp>
+#include <mrdocs/Support/ScopeExit.hpp>
 #include <algorithm>
 #include <chrono>
 #include <compare>
@@ -61,30 +64,33 @@ isTransparent(Symbol const& info)
 }
 
 SymbolID
-findFirstParentInfo(
-    detail::SymbolSet const& info,
-    SymbolID const& contextID)
+findFirstParentInfo(Corpus const& corpus, SymbolID const& contextID)
 {
     SymbolID currentID = contextID;
 
     while (true)
     {
-        auto const contextIt = info.find(currentID);
-        MRDOCS_CHECK_OR(contextIt != info.end(), SymbolID::invalid);
-        auto& contextUniquePtr = *contextIt;
-        MRDOCS_CHECK_OR(contextUniquePtr, SymbolID::invalid);
-        auto& context = *contextUniquePtr;
-        bool const isParent = visit(context, []<typename InfoTy>(
+        Optional<Symbol const&> const context = corpus.get(currentID);
+        MRDOCS_CHECK_OR(context, SymbolID::invalid);
+        bool const isParent = visit(*context, []<typename InfoTy>(
             InfoTy const&) -> bool
         {
             return SymbolParent<InfoTy>;
         });
         if (isParent)
         {
-            return context.id;
+            return context->id;
         }
-        currentID = context.Parent;
+        currentID = context->Parent;
     }
+}
+
+/*  Return the address of the symbol with an ID, or null. */
+Symbol const*
+symbolPtr(Corpus const& corpus, SymbolID const& id)
+{
+    Optional<Symbol const&> const symbol = corpus.get(id);
+    return symbol ? &*symbol : nullptr;
 }
 
 bool
@@ -127,7 +133,7 @@ qualifiedNameCompare(
             // Try again, starting from the parent
             // context.
             curName = curName0;
-            curContext0 = curContext0->Parent ? corpus.find(curContext->Parent) : nullptr;
+            curContext0 = curContext0->Parent ? symbolPtr(corpus, curContext->Parent) : nullptr;
             // No parent context to try: return false
             if (!curContext0)
             {
@@ -138,7 +144,7 @@ qualifiedNameCompare(
         }
         // Names matches, match next component
         curName = curName->Prefix ? &**curName->Prefix : nullptr;
-        curContext = curContext->Parent ? corpus.find(curContext->Parent) : nullptr;
+        curContext = curContext->Parent ? symbolPtr(corpus, curContext->Parent) : nullptr;
     }
     // We should have consumed all components of the name with the context
     return !curName;
@@ -187,8 +193,8 @@ Corpus::
 build(Config const& config, report::Reporter& reporter)
 {
     MRDOCS_TRY(
-        MrDocsCompilationDatabase compilations,
-        generateCompilationDatabase(config, reporter));
+        detail::MrDocsCompilationDatabase compilations,
+        detail::generateCompilationDatabase(config, reporter));
     return build(config, compilations, reporter);
 }
 
@@ -197,7 +203,7 @@ build(Config const& config, report::Reporter& reporter)
 mrdocs::Expected<Corpus>
 Corpus::build(
     Config const& config,
-    MrDocsCompilationDatabase const& compilations,
+    detail::MrDocsCompilationDatabase const& compilations,
     report::Reporter& reporter)
 {
     using clock_type = std::chrono::steady_clock;
@@ -381,7 +387,22 @@ Corpus::build(
 
     MRDOCS_TRY(auto results, context.results());
     auto undocumented = context.undocumented();
-    corpus.info_ = std::move(results);
+    // Every symbol enters through `Corpus::insert`, and the global
+    // namespace, which the set leaves out, replaces the empty one
+    corpus.symbols_.reserve(results.size());
+    while (!results.empty())
+    {
+        auto node = results.extract(results.begin());
+        Polymorphic<Symbol>& symbol = node.value();
+        if (symbol->id == SymbolID::global)
+        {
+            corpus.modify<NamespaceSymbol>(
+                SymbolID::global, [&](NamespaceSymbol& global)
+                { global = std::move(symbol->asNamespace()); });
+            continue;
+        }
+        corpus.insert(std::move(symbol));
+    }
     corpus.undocumented_ = std::move(undocumented);
 
     // ------------------------------------------
@@ -391,7 +412,7 @@ Corpus::build(
 
     reporter.info(
         "Extracted {} declarations in {}",
-        corpus.info_.size(),
+        corpus.symbols_.size(),
         formatDuration(clock_type::now() - start_time));
     if (reporter.getMinimumLevel() <= report::Level::info)
     {
@@ -402,8 +423,8 @@ Corpus::build(
                ExtractionMode::Dependency })
         {
             std::size_t const count = std::ranges::
-                count_if(corpus.info_, [m](auto const& info) {
-                return info && info->Extraction == m;
+                count_if(corpus.symbols_, [m](Polymorphic<Symbol> const& info) {
+                return info->Extraction == m;
             });
             MRDOCS_CHECK_OR_CONTINUE(count);
             reporter.info(
@@ -421,21 +442,11 @@ Corpus::
 begin() const noexcept ->
     iterator
 {
-    if(info_.empty())
+    if (symbols_.empty())
+    {
         return end();
-    // KRYSTIAN NOTE: this is far from ideal, but i'm not sure
-    // to what extent implementation detail should be hidden.
-    return iterator(this, info_.begin()->get(),
-        [](Corpus const* corpus, Symbol const* val) -> Symbol const*
-        {
-            MRDOCS_ASSERT(val);
-            Corpus const* impl =
-                static_cast<Corpus const*>(corpus);
-            auto it = impl->info_.find(val->id);
-            if(++it == impl->info_.end())
-                return nullptr;
-            return it->get();
-        });
+    }
+    return iterator(this, &**symbols_.begin());
 }
 
 auto
@@ -450,7 +461,7 @@ bool
 Corpus::
 empty() const noexcept
 {
-    return begin() == end();
+    return symbols_.empty();
 }
 
 Expected<Symbol const&>
@@ -461,22 +472,34 @@ lookup(SymbolID const& context, std::string_view const name) const
 }
 
 Symbol const*
-Corpus::
-find(SymbolID const& id) const noexcept
+Corpus::iterator::
+next() const noexcept
 {
-    auto const it = info_.find(id);
-    if (it != info_.end())
+    detail::SymbolSet const& symbols = corpus_->symbols_;
+    auto const it = val_ == &corpus_->global_
+        ? symbols.begin()
+        : std::next(symbols.find(val_->id));
+    return it != symbols.end() ? &**it : nullptr;
+}
+
+auto
+Corpus::
+find(SymbolID const& id) const noexcept ->
+    iterator
+{
+    if (id == SymbolID::global)
     {
-        return it->get();
+        return iterator(this, &global_);
     }
-    return nullptr;
+    auto const it = symbols_.find(id);
+    return it != symbols_.end() ? iterator(this, &**it) : end();
 }
 
 NamespaceSymbol const&
 Corpus::
 globalNamespace() const noexcept
 {
-    return get<NamespaceSymbol>(SymbolID::global);
+    return global_;
 }
 
 void
@@ -492,7 +515,7 @@ qualifiedName(Symbol const& I, std::string& result) const
     if (I.Parent &&
         I.Parent != SymbolID::global)
     {
-        if (Symbol const* PI = find(I.Parent))
+        if (Optional<Symbol const&> const PI = get(I.Parent))
         {
             qualifiedName(*PI, result);
             result += "::";
@@ -533,7 +556,7 @@ qualifiedName(
         !isOneOf(I.Parent, {SymbolID::global, context}) &&
         I.id != context)
     {
-        if (Symbol const* PI = find(I.Parent))
+        if (Optional<Symbol const&> const PI = get(I.Parent))
         {
             qualifiedName(*PI, context, result);
             result += "::";
@@ -637,17 +660,79 @@ Corpus::finalize(Config const& config, report::Reporter& reporter)
     }
 }
 
-Symbol*
+bool
 Corpus::
-find(
-    SymbolID const& id) noexcept
+insert(Polymorphic<Symbol> const& symbol)
 {
-    auto const it = info_.find(id);
-    if (it != info_.end())
+    MRDOCS_CHECK_OR(
+        !symbol.valueless_after_move() && !exists(symbol->id),
+        false);
+    return insert(Polymorphic<Symbol>(symbol));
+}
+
+bool
+Corpus::
+insert(Polymorphic<Symbol>&& symbol)
+{
+    MRDOCS_CHECK_OR(
+        !symbol.valueless_after_move() && !exists(symbol->id),
+        false);
+    symbols_.insert(std::move(symbol));
+    invalidateLookupCache();
+    return true;
+}
+
+Polymorphic<Symbol>
+Corpus::
+extract(SymbolID const& id)
+{
+    auto const it = symbols_.find(id);
+    if (it == symbols_.end())
     {
-        return it->get();
+        return nullOf<Polymorphic<Symbol>>();
     }
-    return nullptr;
+    auto node = symbols_.extract(it);
+    Polymorphic<Symbol> symbol = std::move(node.value());
+    invalidateLookupCache();
+    return symbol;
+}
+
+void
+Corpus::
+clear()
+{
+    symbols_.clear();
+    global_.Members = NamespaceTranche();
+    global_.UsingDirectives.clear();
+    global_.doc.reset();
+    invalidateLookupCache();
+}
+
+bool
+Corpus::
+modifyGlobalNamespace(std::function<void(NamespaceSymbol&)> const& f)
+{
+    bool kept = true;
+    {
+        ScopeExit const putBack([&]
+        {
+            kept = global_.id == SymbolID::global;
+            global_.id = SymbolID::global;
+            invalidateLookupCache();
+        });
+        f(global_);
+    }
+    return kept;
+}
+
+Optional<Symbol const&>
+Corpus::
+get(
+    SymbolID const& id) const noexcept
+{
+    iterator const it = find(id);
+    MRDOCS_CHECK_OR(it != end(), std::nullopt);
+    return *it;
 }
 
 Expected<Symbol const&>
@@ -667,7 +752,7 @@ lookupImpl(Self&& self, SymbolID const& contextId0, std::string_view name)
         return lookupImpl(self, SymbolID::global, name.substr(2));
     }
     // Skip contexts that can't have members
-    SymbolID const contextId = findFirstParentInfo(self.info_, contextId0);
+    SymbolID const contextId = findFirstParentInfo(self, contextId0);
     MRDOCS_CHECK(contextId != SymbolID::invalid, formatError("Failed to find '{}'", contextId0));
     if (auto [info, found] = self.lookupCacheGet(contextId, name);
         found)
@@ -677,7 +762,7 @@ lookupImpl(Self&& self, SymbolID const& contextId0, std::string_view name)
             return Unexpected(formatError(
                 "Failed to find '{}' from context '{}'",
                 name,
-                self.Corpus::qualifiedName(*self.find(contextId))));
+                self.Corpus::qualifiedName(*self.get(contextId))));
         }
         return *info;
     }
@@ -690,7 +775,7 @@ lookupImpl(Self&& self, SymbolID const& contextId0, std::string_view name)
     Symbol const* res = lookupImpl(self, contextId, ref, name, false);
     if (!res)
     {
-        auto const contextPtr = self.find(contextId);
+        Optional<Symbol const&> const contextPtr = self.get(contextId);
         if (!contextPtr)
         {
             return Unexpected(formatError("Failed to find '{}'", contextId));
@@ -721,7 +806,7 @@ lookupImpl(
         }
     }
 
-    Symbol const* contextPtr = self.find(contextId);
+    Symbol const* contextPtr = symbolPtr(self, contextId);
     MRDOCS_CHECK_OR(contextPtr, nullptr);
 
     // Check the current contextId
@@ -758,7 +843,7 @@ lookupImpl(
     bool const checkParameters) const
 {
     // 1. Find context
-    Symbol const* contextPtr = this->find(contextId);
+    Symbol const* contextPtr = symbolPtr(*this, contextId);
     MRDOCS_CHECK_OR(contextPtr, nullptr);
 
     // If context is a typedef, lookup in the resolved type
@@ -767,7 +852,7 @@ lookupImpl(
         MRDOCS_CHECK_OR(TI->Type, nullptr);
         MRDOCS_ASSERT(!TI->Type.valueless_after_move());
         SymbolID resolvedSymbolID = (*TI->Type).namedSymbol();
-        contextPtr = this->find(resolvedSymbolID);
+        contextPtr = symbolPtr(*this, resolvedSymbolID);
         MRDOCS_CHECK_OR(contextPtr, nullptr);
     }
     Symbol const& context = *contextPtr;
@@ -796,7 +881,7 @@ lookupImpl(
     for (std::size_t i = 0; i < rootMembersSize; ++i)
     {
         SymbolID const& id = memberIDs[i];
-        Symbol const* I = find(id);
+        Optional<Symbol const&> const I = get(id);
         MRDOCS_CHECK_OR_CONTINUE(I);
         MRDOCS_CHECK_OR_CONTINUE(I->isOverloads());
         pushAllMembersOf(*I);
@@ -824,7 +909,7 @@ lookupImpl(
     Symbol const* res = nullptr;
     for (SymbolID const& memberID : memberIDs)
     {
-        Symbol const* memberPtr = find(memberID);
+        Optional<Symbol const&> const memberPtr = get(memberID);
         MRDOCS_CHECK_OR_CONTINUE(memberPtr);
         Symbol const& member = *memberPtr;
         MatchLevel const memberMatchLevel =
@@ -958,7 +1043,7 @@ lookupImpl(
     // Else, fallback to transparent contexts
     for (SymbolID const& memberID : memberIDs)
     {
-        Symbol const* memberPtr = find(memberID);
+        Optional<Symbol const&> const memberPtr = get(memberID);
         MRDOCS_CHECK_OR_CONTINUE(memberPtr);
         Symbol const& member = *memberPtr;
         MRDOCS_CHECK_OR_CONTINUE(isTransparent(member));
@@ -1007,30 +1092,6 @@ Corpus::
 invalidateLookupCache() noexcept
 {
     lookupCache_.clear();
-}
-
-std::vector<SymbolID>
-getParents(Corpus const& C, Symbol const& I)
-{
-    std::vector<SymbolID> parents;
-    std::size_t n = 0;
-    auto curParent = I.Parent;
-    while (curParent)
-    {
-        ++n;
-        MRDOCS_ASSERT(C.find(curParent));
-        curParent = C.get(curParent).Parent;
-    }
-    parents.reserve(n);
-    parents.resize(n);
-    curParent = I.Parent;
-    while (curParent)
-    {
-        parents[--n] = curParent;
-        MRDOCS_ASSERT(C.find(curParent));
-        curParent = C.get(curParent).Parent;
-    }
-    return parents;
 }
 
 } // mrdocs

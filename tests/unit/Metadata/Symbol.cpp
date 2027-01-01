@@ -378,13 +378,13 @@ struct SymbolTest
         Expected<Corpus> corpus = Corpus::build(config, reporter);
         BOOST_TEST(corpus.has_value());
         MRDOCS_CHECK_OR(corpus);
-        Expected<Symbol const&> base = std::as_const(*corpus).lookup("base");
+        Expected<Symbol const&> base = corpus->lookup("base");
         BOOST_TEST(base.has_value());
         MRDOCS_CHECK_OR(base);
         std::string names;
         for (SymbolID const& derivedId : base->asRecord().Derived)
         {
-            names += corpus->get(derivedId).Name;
+            names += corpus->get(derivedId)->Name;
         }
         BOOST_TEST_EQ(names, "zbmn");
     }

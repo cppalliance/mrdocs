@@ -187,37 +187,38 @@ populateMacros()
         MRDOCS_CHECK_OR_CONTINUE(mode != ExtractionMode::Dependency);
         MRDOCS_CHECK_OR_CONTINUE(checkFileFilters(file->full_path));
 
-        auto sym = std::make_unique<MacroSymbol>(id);
-        sym->Name = name;
+        Polymorphic<Symbol> held(std::in_place_type<MacroSymbol>, id);
+        MacroSymbol& sym = cast<MacroSymbol>(held);
+        sym.Name = name;
         // Macros have no C++ scope, so they live in the global
         // namespace's tranche, like any other top-level symbol.
-        sym->Parent = SymbolID::global;
-        sym->Extraction = mode;
-        populate(*sym, MI);
+        sym.Parent = SymbolID::global;
+        sym.Extraction = mode;
+        populate(sym, MI);
 
         // When `extract-all-macros` is off (the default), require a doc
         // comment: an undocumented macro is treated as an implementation
         // detail and dropped, while a documented one is public API.
-        MRDOCS_CHECK_OR_CONTINUE(config_.extractAllMacros || sym->doc);
+        MRDOCS_CHECK_OR_CONTINUE(config_.extractAllMacros || sym.doc);
 
-        sym->Loc.DefLoc = Location(
+        sym.Loc.DefLoc = Location(
             file->full_path,
             file->short_path,
             file->source_path,
             presLoc.getLine(),
             presLoc.getColumn(),
-            sym->doc.has_value());
+            sym.doc.has_value());
 
         // Register kept-but-undocumented macros for the
         // `warn-if-undocumented` pass, like other symbols. (Undocumented
         // macros are already dropped above when `extract-all` is off.)
-        if (config_.warnIfUndocumented && !sym->doc)
+        if (config_.warnIfUndocumented && !sym.doc)
         {
             // A macro is never part of a template specialization, so its
             // warning cannot be folded away by finalization: certain to warn.
             detail::UndocumentedSymbol undoc(
                 id, name, SymbolKind::Macro, /*certainToWarn=*/true);
-            undoc.Loc = sym->Loc;
+            undoc.Loc = sym.Loc;
             undocumented_.insert(std::move(undoc));
         }
 
@@ -226,9 +227,9 @@ populateMacros()
         // other symbol.
         Symbol* global = find(SymbolID::global);
         MRDOCS_ASSERT(global);
-        addMember(global->asNamespace(), *sym);
+        addMember(global->asNamespace(), sym);
 
-        info_.emplace(std::move(sym));
+        info_.try_emplace(id, std::move(held));
     }
 }
 
@@ -3943,20 +3944,35 @@ checkSymbolFiltersImpl(
 }
 
 
+detail::SymbolSet
+ASTVisitor::
+results()
+{
+    detail::SymbolSet symbols;
+    symbols.reserve(info_.size());
+    for (auto& [id, symbol] : info_)
+    {
+        MRDOCS_ASSERT(symbol->id == id);
+        symbols.insert(std::move(symbol));
+    }
+    info_.clear();
+    return symbols;
+}
+
 Symbol*
 ASTVisitor::
-find(SymbolID const& id) const
+find(SymbolID const& id)
 {
     if (auto const it = info_.find(id); it != info_.end())
     {
-        return it->get();
+        return &*it->second;
     }
     return nullptr;
 }
 
 Symbol*
 ASTVisitor::
-find(clang::Decl const* D) const
+find(clang::Decl const* D)
 {
     auto ID = generateID(D);
     MRDOCS_CHECK_OR(ID, nullptr);
@@ -4152,7 +4168,8 @@ upsert(SymbolID const& id)
     bool const isNew = !info;
     if (!info)
     {
-        info = info_.emplace(std::make_unique<InfoTy>(id)).first->get();
+        info = &*info_.try_emplace(id, std::in_place_type<InfoTy>, id)
+            .first->second;
         auto const minExtract = mode_ == TraversalMode::Regular ?
             ExtractionMode::Regular : ExtractionMode::Dependency;
         info->Extraction = mostSpecific(info->Extraction, minExtract);
@@ -4302,7 +4319,7 @@ checkUndocumented(
     // documented version before.
     if (auto const infoIt = info_.find(id);
         infoIt != info_.end() &&
-        infoIt->get()->doc)
+        infoIt->second->doc)
     {
         return {};
     }

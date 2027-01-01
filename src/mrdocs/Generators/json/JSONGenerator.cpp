@@ -101,7 +101,7 @@ boolOption(dom::Object const& params, std::string_view const name, bool const fa
 // global namespace and its members are already in a stable, sorted order, so
 // this yields a deterministic, platform-independent sequence without sorting.
 // operator() is a template over the concrete symbol type so that
-// `corpus.traverse(I, *this)` sees that concrete type and visits its members
+// `corpus.visitMembers(I, *this)` sees that concrete type and visits its members
 // (the base `Symbol` is not a `SymbolParent`, so a non-templated visitor
 // would stop at the global namespace). Dependency symbols are skipped, as in
 // the XML generator.
@@ -126,7 +126,10 @@ struct SymbolCollector
             v = filterValue(v, includeMeta, emitEmpty);
         }
         symbols.push_back(std::move(v));
-        corpus.traverse(I, *this);
+        if constexpr (SymbolParent<T>)
+        {
+            corpus.visitMembers(I, *this);
+        }
     }
 };
 

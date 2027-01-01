@@ -31,9 +31,9 @@ struct SymbolIDCompareForListingFn
     bool
     operator()(SymbolID const& lhsId, SymbolID const& rhsId) const
     {
-        Symbol const* lhs = corpus_.find(lhsId);
+        Optional<Symbol const&> lhs = corpus_.get(lhsId);
         MRDOCS_CHECK_OR(lhs, false);
-        Symbol const* rhs = corpus_.find(rhsId);
+        Optional<Symbol const&> rhs = corpus_.get(rhsId);
         MRDOCS_CHECK_OR(rhs, true);
         return std::is_lt(compareForListing(*lhs, *rhs, config_, corpus_));
     }

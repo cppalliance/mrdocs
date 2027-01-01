@@ -11,11 +11,11 @@
 //
 
 #include "MrDocsCompilationDatabase.hpp"
-#include "AST/ClangHelpers.hpp"
+#include "../AST/ClangHelpers.hpp"
+#include "../Support/Debug.hpp"
+#include "../Support/ExecuteAndWaitWithLogging.hpp"
+#include "../Support/Filesystem/Temp.hpp"
 #include "CompilerInfo.hpp"
-#include "Support/Debug.hpp"
-#include "Support/ExecuteAndWaitWithLogging.hpp"
-#include "Support/Filesystem/Temp.hpp"
 #include <mrdocs/Config.hpp>
 #include <mrdocs/Support/Reporter.hpp>
 #include <clang/Basic/LangStandard.h>
@@ -31,7 +31,7 @@
 #include <ranges>
 
 
-namespace mrdocs {
+namespace mrdocs::detail {
 
 // Returns the extension without the leading dot,
 // or an empty string when the file has none.
@@ -627,5 +627,5 @@ getAllCompileCommands() const
     return AllCommands_;
 }
 
-} // mrdocs
+} // mrdocs::detail
 

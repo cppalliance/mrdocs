@@ -361,14 +361,29 @@ void
 DocCommentFinalizer::
 build()
 {
+    // The steps go over a snapshot of the IDs of the symbols, since
+    // changing a symbol takes it out of the table and puts it back, which
+    // changes the order of the iteration. Each step finds the symbol
+    // again, so it reads the doc the steps before it stored.
+    std::vector<SymbolID> ids;
+    ids.reserve(corpus_.size() + 1);
+    if (corpus_.globalNamespace().Extraction != ExtractionMode::Dependency)
+    {
+        ids.push_back(SymbolID::global);
+    }
+    for (Polymorphic<Symbol> const& held : corpus_.symbols_)
+    {
+        if (held->Extraction != ExtractionMode::Dependency)
+        {
+            ids.push_back(held->id);
+        }
+    }
     auto infos =
-        corpus_.info_ |
-        std::views::filter([](std::unique_ptr<Symbol> const& ptr) {
-            return ptr && ptr->Extraction != ExtractionMode::Dependency;
-        }) |
-        std::views::transform([](std::unique_ptr<Symbol> const& ptr) -> Symbol& {
-            MRDOCS_ASSERT(ptr);
-            return *ptr;
+        ids |
+        std::views::transform([this](SymbolID const& id) -> Symbol const& {
+            Optional<Symbol const&> const symbol = corpus_.get(id);
+            MRDOCS_ASSERT(symbol);
+            return *symbol;
         });
 
     // Finalize briefs:
@@ -376,7 +391,7 @@ build()
     // the brief of other functions, these often need to be resolved
     // with @copybrief or auto-brief, and we need to ensure that
     // there are no circular dependencies for other metadata.
-    for (auto& I : infos)
+    for (Symbol const& I : infos)
     {
         finalizeBrief(I);
     }
@@ -390,7 +405,7 @@ build()
     // for all objects to generate doc for overloads.
     // For instance, overloads cannot aggregate function
     // parameters as if the parameters are not resolved.
-    for (auto& I : infos)
+    for (Symbol const& I : infos)
     {
         copyDetails(I);
     }
@@ -402,7 +417,7 @@ build()
     // specify the function signature.
     if (config_.overloads)
     {
-        for (auto& I : infos)
+        for (Symbol const& I : infos)
         {
             MRDOCS_CHECK_OR_CONTINUE(I.isOverloads());
             generateOverloadDocs(I.asOverloads());
@@ -413,7 +428,7 @@ build()
     // We do this before resolving overloads because a reference
     // to a function without signature should resolve to the
     // overload set, not to a specific function.
-    for (auto& I : infos)
+    for (Symbol const& I : infos)
     {
         // Rename this to "finalizeReferences" and move other
         // functionality to other loops.
@@ -427,7 +442,7 @@ build()
     //   might be resolved from references with @copydetails
     if (config_.autoFunctionMetadata)
     {
-        for (auto& I : infos)
+        for (Symbol const& I : infos)
         {
             MRDOCS_CHECK_OR_CONTINUE(I.isFunction());
             generateAutoFunctionMetadata(I.asFunction());
@@ -435,31 +450,31 @@ build()
     }
 
     // Process relates
-    for (auto& I : infos)
+    for (Symbol const& I : infos)
     {
         processRelates(I);
     }
 
     // Parse inlines in terminal text nodes
-    for (auto& I : infos)
+    for (Symbol const& I : infos)
     {
         parseInlines(I);
     }
 
     // Normalize siblings
-    for (auto& I : infos)
+    for (Symbol const& I : infos)
     {
         normalizeSiblings(I);
     }
 
     // Tidy up doc
-    for (auto& I : infos)
+    for (Symbol const& I : infos)
     {
         tidyUp(I);
     }
 
     // Remove invalid references
-    for (auto& I : infos)
+    for (Symbol const& I : infos)
     {
         removeInvalidReferences(I);
     }
@@ -471,10 +486,10 @@ build()
 
 void
 DocCommentFinalizer::
-finalizeBrief(Symbol& I)
+finalizeBrief(Symbol const& I)
 {
-    MRDOCS_CHECK_OR(!finalized_brief_.contains(&I));
-    finalized_brief_.emplace(&I);
+    MRDOCS_CHECK_OR(!finalized_brief_.contains(I.id));
+    finalized_brief_.emplace(I.id);
 
     reporter_.trace(
         "Finalizing brief for '{}'",
@@ -482,32 +497,35 @@ finalizeBrief(Symbol& I)
 
     if (I.isOverloads())
     {
-        // Overloads are expected not to have doc.
-        // We'll create a doc for them if they don't have one.
-        if (!I.doc)
-        {
-            I.doc.emplace();
-        }
         // The brief of an overload is always empty
-        auto& OI = I.asOverloads();
+        auto const& OI = I.asOverloads();
         for (auto const& MemberIDs = OI.Members;
              auto& memberID : MemberIDs)
         {
-            Symbol* member = corpus_.find(memberID);
+            Optional<Symbol const&> member = corpus_.get(memberID);
             MRDOCS_CHECK_OR_CONTINUE(member);
             finalizeBrief(*member);
         }
-        auto functions = overloadFunctionsRange(OI, corpus_);
-        populateOverloadsBrief(OI, functions, config_);
+        updateDoc(OI, [&](OverloadsSymbol& O) {
+            // Overloads are expected not to have doc.
+            // We'll create a doc for them if they don't have one.
+            if (!O.doc)
+            {
+                O.doc.emplace();
+            }
+            auto functions = overloadFunctionsRange(O, corpus_);
+            populateOverloadsBrief(O, functions, config_);
+        });
         return;
     }
 
     MRDOCS_CHECK_OR(I.doc);
-    auto& doc = *I.doc;
-    // Copy brief from other symbols if there's a @copydoc
-    copyBrief(I, doc);
-    // Set auto brief if brief is still empty
-    setAutoBrief(doc);
+    updateDoc(I, [&](Optional<DocComment>& doc) {
+        // Copy brief from other symbols if there's a @copydoc
+        copyBrief(I, *doc);
+        // Set auto brief if brief is still empty
+        setAutoBrief(*doc);
+    });
 }
 
 void
@@ -541,9 +559,11 @@ copyBrief(Symbol const& ctx, DocComment& doc)
             continue;
         }
 
-        // Ensure the brief source is finalized
-        Symbol const& res = *resRef;
-        finalizeBrief(const_cast<Symbol&>(res));
+        // Ensure the brief source is finalized, then read the source as
+        // the corpus holds it after that
+        SymbolID const resId = resRef->id;
+        finalizeBrief(*resRef);
+        Symbol const& res = *corpus_.get(resId);
 
         // Check if the source has a brief
         if (!res.doc ||
@@ -638,66 +658,69 @@ setAutoBrief(DocComment& doc) const
 
 
 void
-DocCommentFinalizer::generateOverloadDocs(OverloadsSymbol& I)
+DocCommentFinalizer::generateOverloadDocs(OverloadsSymbol const& overloads)
 {
-    if (!I.doc)
-    {
-        I.doc.emplace();
-    }
+    updateDoc(overloads, [&](OverloadsSymbol& I) {
+        if (!I.doc)
+        {
+            I.doc.emplace();
+        }
 
-    // Create a view all Info members of I.
-    // The doc for these function should already be as
-    // complete as possible
-    auto functions =
-        I.Members |
-        std::views::transform([&](SymbolID const& id)
-            {
-                return corpus_.find(id);
-            }) |
-        std::views::filter([](Symbol const* infoPtr)
-            {
-                return infoPtr != nullptr && infoPtr->isFunction();
-            }) |
-        std::views::transform([](Symbol const* infoPtr) -> FunctionSymbol const&
-            {
-                return infoPtr->asFunction();
-            });
-    if (!I.doc)
-    {
-        I.doc.emplace();
-    }
+        // Create a view all Info members of I.
+        // The doc for these function should already be as
+        // complete as possible
+        auto functions =
+            I.Members |
+            std::views::transform([&](SymbolID const& id)
+                {
+                    return corpus_.get(id);
+                }) |
+            std::views::filter([](Optional<Symbol const&> const& infoPtr)
+                {
+                    return infoPtr && infoPtr->isFunction();
+                }) |
+            std::views::transform([](Optional<Symbol const&> const& infoPtr) -> FunctionSymbol const&
+                {
+                    return infoPtr->asFunction();
+                });
+        if (!I.doc)
+        {
+            I.doc.emplace();
+        }
 
-    // briefs: populated in a previous step
-    // blocks: we do not copy doc detail blocks because
-    // it's impossible to guarantee that the details for
-    // any of the functions make sense for all overloads.
-    // We can only merge metadata.
-    populateOverloadsReturns(I, functions);
-    populateOverloadsParams(I, functions);
-    populateOverloadsTParams(I, functions);
-    populateOverloadsExceptions(I, functions);
-    populateOverloadsSees(I, functions);
-    populateOverloadsPreconditions(I, functions);
-    populateOverloadsPostconditions(I, functions);
+        // briefs: populated in a previous step
+        // blocks: we do not copy doc detail blocks because
+        // it's impossible to guarantee that the details for
+        // any of the functions make sense for all overloads.
+        // We can only merge metadata.
+        populateOverloadsReturns(I, functions);
+        populateOverloadsParams(I, functions);
+        populateOverloadsTParams(I, functions);
+        populateOverloadsExceptions(I, functions);
+        populateOverloadsSees(I, functions);
+        populateOverloadsPreconditions(I, functions);
+        populateOverloadsPostconditions(I, functions);
+    });
 }
 
 void
-DocCommentFinalizer::resolveReferences(Symbol& I)
+DocCommentFinalizer::resolveReferences(Symbol const& I)
 {
-    MRDOCS_CHECK_OR(!finalized_.contains(&I));
-    finalized_.emplace(&I);
+    MRDOCS_CHECK_OR(!finalized_.contains(I.id));
+    finalized_.emplace(I.id);
 
     reporter_.trace(
         "Finalizing doc for '{}'",
         corpus_.Corpus::qualifiedName(I));
 
-    if (I.doc)
+    MRDOCS_CHECK_OR(I.doc);
+    updateDoc(I, [&](Optional<DocComment>& resolved)
     {
-        auto& doc = *I.doc;
+        auto& doc = *resolved;
         bottomUpTraverse(doc, makeOverload(
           [this, &I](doc::ReferenceInline& node) { this->resolveReference(I, node, true); },
           [this, &I](doc::ThrowsBlock& node) { this->resolveReference(I, node.exception, false); }));
-    }
+    });
 }
 
 void
@@ -713,10 +736,7 @@ DocCommentFinalizer::resolveReference(
     }
     if (auto resRef = corpus_.lookup(ctx.id, ref.literal))
     {
-        // KRYSTIAN NOTE: We should provide an overload that
-        // returns a non-const reference.
-        auto& res = const_cast<Symbol&>(*resRef);
-        ref.id = res.id;
+        ref.id = resRef->id;
     }
     else if (
         emitWarning &&
@@ -745,75 +765,77 @@ DocCommentFinalizer::resolveReference(
 
 void
 DocCommentFinalizer::
-generateAutoFunctionMetadata(FunctionSymbol& I) const
+generateAutoFunctionMetadata(FunctionSymbol const& function)
 {
     // For special functions (constructors, destructors, ...),
     // we create the doc if it does not exist because
     // we can populate all the fields from the function category.
     // For other types of functions, we'll only populate
     // the missing fields when the doc already exists.
-    bool const isSpecial = isSpecialFunction(I);
-    MRDOCS_CHECK_OR(isSpecial || I.doc);
-    bool forceEmplaced = false;
-    if (isSpecial &&
-        !I.doc)
-    {
-        I.doc.emplace();
-        forceEmplaced = true;
-    }
-
-    // Populate a missing doc brief
-    populateFunctionBrief(I, corpus_);
-
-    // Populate a missing doc returns
-    populateFunctionReturns(I, corpus_);
-
-    // Populate missing doc params
-    populateFunctionParams(I, corpus_);
-
-    // If we forcefully created the doc, we need to
-    // check if the function was able to populate all the
-    // fields. If not, we'll remove the doc.
-    if (forceEmplaced)
-    {
-        // Check brief and returns
-        if (!I.doc->brief)
+    bool const isSpecial = isSpecialFunction(function);
+    MRDOCS_CHECK_OR(isSpecial || function.doc);
+    updateDoc(function, [&](FunctionSymbol& I) {
+        bool forceEmplaced = false;
+        if (isSpecial &&
+            !I.doc)
         {
-            I.doc.reset();
-            return;
+            I.doc.emplace();
+            forceEmplaced = true;
         }
 
-        if (!isOneOf(I.FuncClass, {FunctionClass::Constructor, FunctionClass::Destructor}) &&
-            I.doc->returns.empty())
-        {
-            I.doc.reset();
-            return;
-        }
+        // Populate a missing doc brief
+        populateFunctionBrief(I, corpus_);
 
-        // Check params size
-        std::size_t const nNamedParams = std::ranges::
-            count_if(I.Params, [](Param const& p) -> bool {
-            return p.Name.has_value();
-        });
-        auto const documentedParams = getDocCommentParamNames(*I.doc);
-        if (nNamedParams != documentedParams.size())
-        {
-            I.doc.reset();
-            return;
-        }
+        // Populate a missing doc returns
+        populateFunctionReturns(I, corpus_);
 
-        // Check param names
-        if (!std::ranges::all_of(I.Params, [&](Param const& param) {
-            if (param.Name)
+        // Populate missing doc params
+        populateFunctionParams(I, corpus_);
+
+        // If we forcefully created the doc, we need to
+        // check if the function was able to populate all the
+        // fields. If not, we'll remove the doc.
+        if (forceEmplaced)
+        {
+            // Check brief and returns
+            if (!I.doc->brief)
             {
-                return contains(documentedParams, *param.Name);
+                I.doc.reset();
+                return;
             }
-            return true;
-        }))
-        {
-            I.doc.reset();
+
+            if (!isOneOf(I.FuncClass, {FunctionClass::Constructor, FunctionClass::Destructor}) &&
+                I.doc->returns.empty())
+            {
+                I.doc.reset();
+                return;
+            }
+
+            // Check params size
+            std::size_t const nNamedParams = std::ranges::
+                count_if(I.Params, [](Param const& p) -> bool {
+                return p.Name.has_value();
+            });
+            auto const documentedParams = getDocCommentParamNames(*I.doc);
+            if (nNamedParams != documentedParams.size())
+            {
+                I.doc.reset();
+                return;
+            }
+
+            // Check param names
+            if (!std::ranges::all_of(I.Params, [&](Param const& param) {
+                if (param.Name)
+                {
+                    return contains(documentedParams, *param.Name);
+                }
+                return true;
+            }))
+            {
+                I.doc.reset();
+            }
         }
-    }
+    });
 }
 
 namespace {
@@ -845,16 +867,16 @@ referenceCmp(
 
 void
 DocCommentFinalizer::
-processRelates(Symbol& ctx, DocComment& doc)
+processRelates(Symbol const& ctx, DocComment& doc)
 {
     if (config_.autoRelates)
     {
-        setAutoRelates(ctx);
+        setAutoRelates(ctx, doc);
     }
 
     MRDOCS_CHECK_OR(!doc.relates.empty());
 
-    Symbol const* currentPtr = corpus_.find(ctx.id);
+    Optional<Symbol const&> currentPtr = corpus_.get(ctx.id);
     MRDOCS_ASSERT(currentPtr);
     Symbol const& current = *currentPtr;
 
@@ -871,25 +893,37 @@ processRelates(Symbol& ctx, DocComment& doc)
     for (doc::ReferenceInline& ref: doc.relates)
     {
         resolveReference(ctx, ref, true);
-        Symbol* relatedPtr = corpus_.find(ref.id);
+        Optional<Symbol const&> relatedPtr = corpus_.get(ref.id);
         MRDOCS_CHECK_OR_CONTINUE(relatedPtr);
-        Symbol& related = *relatedPtr;
-        if (!related.doc)
+        std::string currentName =
+            corpus_.Corpus::qualifiedName(current, relatedPtr->Parent);
+        auto const addRelated = [&](DocComment& relatedDoc) {
+            if (std::ranges::none_of(
+                relatedDoc.related,
+                   [&ctx](doc::ReferenceInline const& otherRef) {
+                        return otherRef.id == ctx.id;
+                    }))
+            {
+                doc::ReferenceInline relatedRef(std::move(currentName));
+                relatedRef.id = ctx.id;
+                // Insert in order by name
+                insertSorted(relatedDoc.related, std::move(relatedRef), referenceCmp);
+            }
+        };
+        // The doc of a function related to itself is the one this step
+        // changes, which the caller stores
+        if (ref.id == ctx.id)
         {
-            related.doc.emplace();
+            addRelated(doc);
+            continue;
         }
-        if (std::ranges::none_of(
-            related.doc->related,
-               [&ctx](doc::ReferenceInline const& otherRef) {
-                    return otherRef.id == ctx.id;
-                }))
-        {
-            std::string currentName = corpus_.Corpus::qualifiedName(current, relatedPtr->Parent);
-            doc::ReferenceInline relatedRef(std::move(currentName));
-            relatedRef.id = ctx.id;
-            // Insert in order by name
-            insertSorted(related.doc->related, std::move(relatedRef), referenceCmp);
-        }
+        corpus_.modify(ref.id, [&](Symbol& related) {
+            if (!related.doc)
+            {
+                related.doc.emplace();
+            }
+            addRelated(*related.doc);
+        });
     }
 
     // Erase anything in the doc without a valid id
@@ -902,15 +936,15 @@ namespace {
 void
 pushAllDerivedClasses(
     RecordSymbol const* record,
-    llvm::SmallVector<Symbol*, 16>& relatedRecordsOrEnums,
-    Corpus& corpus)
+    llvm::SmallVector<Symbol const*, 16>& relatedRecordsOrEnums,
+    Corpus const& corpus)
 {
     for (auto& derivedId : record->Derived)
     {
-        Symbol* derivedPtr = corpus.find(derivedId);
+        Optional<Symbol const&> derivedPtr = corpus.get(derivedId);
         MRDOCS_CHECK_OR_CONTINUE(derivedPtr);
         MRDOCS_CHECK_OR_CONTINUE(derivedPtr->Extraction == ExtractionMode::Regular);
-        auto derived = dynamic_cast<RecordSymbol*>(derivedPtr);
+        RecordSymbol const* const derived = derivedPtr->asRecordPtr();
         MRDOCS_CHECK_OR_CONTINUE(derived);
         relatedRecordsOrEnums.push_back(derived);
         // Recursively get derived classes of the derived class
@@ -921,18 +955,18 @@ pushAllDerivedClasses(
 
 void
 DocCommentFinalizer::
-setAutoRelates(Symbol& ctx)
+setAutoRelates(Symbol const& ctx, DocComment& doc)
 {
     MRDOCS_CHECK_OR(ctx.Extraction == ExtractionMode::Regular);
     MRDOCS_CHECK_OR(ctx.isFunction());
     MRDOCS_CHECK_OR(ctx.doc);
-    auto& I = ctx.asFunction();
+    auto const& I = ctx.asFunction();
     MRDOCS_CHECK_OR(!I.IsRecordMethod);
-    auto* parentPtr = corpus_.find(I.Parent);
+    Optional<Symbol const&> parentPtr = corpus_.get(I.Parent);
     MRDOCS_CHECK_OR(parentPtr);
     MRDOCS_CHECK_OR(parentPtr->isNamespace());
 
-    auto toRecordOrEnum = [&](Polymorphic<Type> const& type) -> Symbol* {
+    auto toRecordOrEnum = [&](Polymorphic<Type> const& type) -> Symbol const* {
         MRDOCS_CHECK_OR(type, nullptr);
         MRDOCS_CHECK_OR(!type.valueless_after_move(), nullptr);
         auto& innermost = innermostType(type);
@@ -942,20 +976,20 @@ setAutoRelates(Symbol& ctx)
         MRDOCS_CHECK_OR(namedType.Name, nullptr);
         SymbolID const namedSymbolID = namedType.Name->id;
         MRDOCS_CHECK_OR(namedSymbolID != SymbolID::invalid, nullptr);
-        Symbol* infoPtr = corpus_.find(namedSymbolID);
+        Optional<Symbol const&> infoPtr = corpus_.get(namedSymbolID);
         MRDOCS_CHECK_OR(infoPtr, nullptr);
         MRDOCS_CHECK_OR(
             infoPtr->isRecord() ||
             infoPtr->isEnum(), nullptr);
-        return infoPtr;
+        return &*infoPtr;
     };
 
-    llvm::SmallVector<Symbol*, 16> relatedRecordsOrEnums;
+    llvm::SmallVector<Symbol const*, 16> relatedRecordsOrEnums;
 
     // 1) Inner type of the first parameter
     [&] {
         MRDOCS_CHECK_OR(!I.Params.empty());
-        auto* firstParamInfo = toRecordOrEnum(I.Params.front().Type);
+        auto const* firstParamInfo = toRecordOrEnum(I.Params.front().Type);
         MRDOCS_CHECK_OR(firstParamInfo);
         if (firstParamInfo->Extraction == ExtractionMode::Regular)
         {
@@ -964,7 +998,7 @@ setAutoRelates(Symbol& ctx)
         // 2) If the type is a reference or a pointer, derived classes
         // of this inner type are also valid related records
         MRDOCS_CHECK_OR(firstParamInfo->isRecord());
-        auto const* firstParamRecord = dynamic_cast<RecordSymbol*>(firstParamInfo);
+        auto const* firstParamRecord = dynamic_cast<RecordSymbol const*>(firstParamInfo);
         MRDOCS_CHECK_OR(
             I.Params.front().Type->isLValueReference() ||
             I.Params.front().Type->isRValueReference() ||
@@ -974,7 +1008,7 @@ setAutoRelates(Symbol& ctx)
     }();
 
     // 3) The return type of the function
-    if (auto* returnType = toRecordOrEnum(I.ReturnType))
+    if (auto const* returnType = toRecordOrEnum(I.ReturnType))
     {
         if (returnType->Extraction == ExtractionMode::Regular)
         {
@@ -986,15 +1020,15 @@ setAutoRelates(Symbol& ctx)
         [&] {
             MRDOCS_CHECK_OR(I.ReturnType);
             MRDOCS_CHECK_OR(I.ReturnType->isNamed());
-            auto& NTI = dynamic_cast<NamedType &>(*I.ReturnType);
+            auto const& NTI = dynamic_cast<NamedType const&>(*I.ReturnType);
             MRDOCS_CHECK_OR(NTI.Name);
             MRDOCS_CHECK_OR(NTI.Name->isSpecialization());
-            auto const& NTIS = dynamic_cast<SpecializationName &>(*NTI.Name);
+            auto const& NTIS = dynamic_cast<SpecializationName const&>(*NTI.Name);
             MRDOCS_CHECK_OR(!NTIS.TemplateArgs.empty());
             Polymorphic<TArg> const& firstArg = NTIS.TemplateArgs.front();
             MRDOCS_CHECK_OR(firstArg->isType());
             auto const& typeArg = dynamic_cast<TypeTArg const &>(*firstArg);
-            if (auto* argInfo = toRecordOrEnum(typeArg.Type))
+            if (auto const* argInfo = toRecordOrEnum(typeArg.Type))
             {
                 if (argInfo->Extraction == ExtractionMode::Regular)
                 {
@@ -1022,11 +1056,10 @@ setAutoRelates(Symbol& ctx)
         relatedRecordsOrEnums.end());
 
     // Insert the records with valid ids into the doc relates section
-    std::size_t const prevRelatesSize = I.doc->relates.size();
+    std::size_t const prevRelatesSize = doc.relates.size();
     for (Symbol const* relatedRecordOrEnumPtr : relatedRecordsOrEnums)
     {
         MRDOCS_CHECK_OR_CONTINUE(relatedRecordOrEnumPtr);
-        MRDOCS_ASSERT(I.doc);
         Symbol const& recordOrEnum = *relatedRecordOrEnumPtr;
         MRDOCS_CHECK_OR_CONTINUE(recordOrEnum.Extraction == ExtractionMode::Regular);
         doc::ReferenceInline ref(recordOrEnum.Name);
@@ -1045,16 +1078,16 @@ setAutoRelates(Symbol& ctx)
 
         // Ensure no duplicates
         if (std::ranges::none_of(
-                I.doc->relates,
+                doc.relates,
                 [&ref](doc::ReferenceInline const& otherRef) {
             return otherRef.literal == ref.literal || otherRef.id == ref.id;
         }))
         {
             // Insert in order by name
             insertSorted(
-                I.doc->relates,
-                I.doc->relates.begin() + prevRelatesSize,
-                I.doc->relates.end(),
+                doc.relates,
+                doc.relates.begin() + prevRelatesSize,
+                doc.relates.end(),
                 std::move(ref),
                 referenceCmp);
         }
@@ -1343,15 +1376,15 @@ parseInlines(DocComment& doc)
 namespace {
 // A function erases all references in a vector that don't exist
 // in the corpus with invalid references.
-inline void
-removeInvalidIds(Corpus& corpus, std::vector<SymbolID>& refs)
+inline bool
+removeInvalidIds(Corpus const& corpus, std::vector<SymbolID>& refs)
 {
-    std::erase_if(refs, [&corpus](SymbolID const& id) {
+    return 0 != std::erase_if(refs, [&corpus](SymbolID const& id) {
         if (id == SymbolID::invalid)
         {
             return true;
         }
-        if (!corpus.find(id))
+        if (!corpus.exists(id))
         {
             return true;
         }
@@ -1359,15 +1392,15 @@ removeInvalidIds(Corpus& corpus, std::vector<SymbolID>& refs)
     });
 }
 
-inline void
-removeInvalidIds(Corpus& corpus, std::vector<IdentifierName>& refs)
+inline bool
+removeInvalidIds(Corpus const& corpus, std::vector<IdentifierName>& refs)
 {
-    std::erase_if(refs, [&corpus](IdentifierName const& N) {
+    return 0 != std::erase_if(refs, [&corpus](IdentifierName const& N) {
         if (N.id == SymbolID::invalid)
         {
             return true;
         }
-        if (!corpus.find(N.id))
+        if (!corpus.exists(N.id))
         {
             return true;
         }
@@ -1375,15 +1408,15 @@ removeInvalidIds(Corpus& corpus, std::vector<IdentifierName>& refs)
     });
 }
 
-inline void
-removeInvalidIds(Corpus& corpus, std::vector<doc::ReferenceInline>& refs)
+inline bool
+removeInvalidIds(Corpus const& corpus, std::vector<doc::ReferenceInline>& refs)
 {
-    std::erase_if(refs, [&corpus](doc::ReferenceInline const& ref) {
+    return 0 != std::erase_if(refs, [&corpus](doc::ReferenceInline const& ref) {
         if (ref.id == SymbolID::invalid)
         {
             return true;
         }
-        if (!corpus.find(ref.id))
+        if (!corpus.exists(ref.id))
         {
             return true;
         }
@@ -1391,75 +1424,79 @@ removeInvalidIds(Corpus& corpus, std::vector<doc::ReferenceInline>& refs)
     });
 }
 
-inline void
-removeInvalidIds(Corpus& corpus, TemplateInfo& T)
+inline bool
+removeInvalidIds(Corpus const& corpus, TemplateInfo& T)
 {
     if (T.Primary != SymbolID::invalid &&
-        !corpus.find(T.Primary))
+        !corpus.exists(T.Primary))
     {
         T.Primary = SymbolID::invalid;
+        return true;
     }
+    return false;
 }
 }
 
 void
 DocCommentFinalizer::
-removeInvalidReferences(Symbol& I)
+removeInvalidReferences(Symbol const& I)
 {
-    if (auto* asUsing = dynamic_cast<UsingSymbol*>(&I))
+    // Each list is checked in a copy, which replaces the list only when
+    // an ID was removed, so a symbol without one is not changed
+    SymbolID const id = I.id;
+    if (auto const* asUsing = dynamic_cast<UsingSymbol const*>(&I))
     {
-        removeInvalidIds(corpus_, asUsing->ShadowDeclarations);
-    }
-    else if (auto* asNamespace = dynamic_cast<NamespaceSymbol*>(&I))
-    {
-        removeInvalidIds(corpus_, asNamespace->UsingDirectives);
-    }
-    else if (auto* asNamespaceAlias = dynamic_cast<NamespaceAliasSymbol*>(&I))
-    {
-        if (!corpus_.find(asNamespaceAlias->AliasedSymbol.id))
+        std::vector<SymbolID> shadows = asUsing->ShadowDeclarations;
+        if (removeInvalidIds(corpus_, shadows))
         {
-            asNamespaceAlias->AliasedSymbol.id = SymbolID::invalid;
+            corpus_.modify<UsingSymbol>(id, [&](UsingSymbol& U) {
+                U.ShadowDeclarations = std::move(shadows);
+            });
         }
     }
-    else if (auto* asFunction = dynamic_cast<FunctionSymbol*>(&I))
+    else if (auto const* asNamespace = dynamic_cast<NamespaceSymbol const*>(&I))
     {
-        if (asFunction->Template)
+        std::vector<IdentifierName> directives = asNamespace->UsingDirectives;
+        if (removeInvalidIds(corpus_, directives))
         {
-            removeInvalidIds(corpus_, *asFunction->Template);
+            corpus_.modify<NamespaceSymbol>(id, [&](NamespaceSymbol& N) {
+                N.UsingDirectives = std::move(directives);
+            });
         }
     }
-    else if (auto* asRecord = dynamic_cast<RecordSymbol*>(&I))
+    else if (auto const* asNamespaceAlias = dynamic_cast<NamespaceAliasSymbol const*>(&I))
     {
-        if (asRecord->Template)
+        if (!corpus_.exists(asNamespaceAlias->AliasedSymbol.id))
         {
-            removeInvalidIds(corpus_, *asRecord->Template);
+            corpus_.modify<NamespaceAliasSymbol>(id, [](NamespaceAliasSymbol& A) {
+                A.AliasedSymbol.id = SymbolID::invalid;
+            });
         }
     }
-    else if (auto* asTypedef = dynamic_cast<TypedefSymbol*>(&I))
+    else
     {
-        if (asTypedef->Template)
-        {
-            removeInvalidIds(corpus_, *asTypedef->Template);
-        }
-    }
-    else if (auto* asVariable = dynamic_cast<VariableSymbol*>(&I))
-    {
-        if (asVariable->Template)
-        {
-            removeInvalidIds(corpus_, *asVariable->Template);
-        }
-    }
-    else if (auto* asConcept = dynamic_cast<ConceptSymbol*>(&I))
-    {
-        if (asConcept->Template)
-        {
-            removeInvalidIds(corpus_, *asConcept->Template);
-        }
+        // The primary template of a function, record, typedef, variable
+        // or concept
+        auto const removeInvalidPrimary = [&]<class T>(T const* symbol) {
+            MRDOCS_CHECK_OR(symbol && symbol->Template);
+            TemplateInfo info = *symbol->Template;
+            MRDOCS_CHECK_OR(removeInvalidIds(corpus_, info));
+            corpus_.modify<T>(id, [&](T& held) {
+                held.Template->Primary = info.Primary;
+            });
+        };
+        removeInvalidPrimary(dynamic_cast<FunctionSymbol const*>(&I));
+        removeInvalidPrimary(dynamic_cast<RecordSymbol const*>(&I));
+        removeInvalidPrimary(dynamic_cast<TypedefSymbol const*>(&I));
+        removeInvalidPrimary(dynamic_cast<VariableSymbol const*>(&I));
+        removeInvalidPrimary(dynamic_cast<ConceptSymbol const*>(&I));
     }
 
-    MRDOCS_CHECK_OR(I.doc);
-    auto& J = *I.doc;
-    removeInvalidReferences(J);
+    Symbol const& symbol = *corpus_.get(id);
+    MRDOCS_CHECK_OR(symbol.doc);
+    updateDoc(symbol, [&](Optional<DocComment>& doc) {
+        removeInvalidReferences(*doc);
+    });
 }
 
 void
@@ -1478,7 +1515,7 @@ removeInvalidReferences(DocComment& doc)
         [this](doc::ReferenceInline& node) {
             if (node.id != SymbolID::invalid)
             {
-                if (!corpus_.find(node.id))
+                if (!corpus_.exists(node.id))
                 {
                     node.id = SymbolID::invalid;
                 }
@@ -1487,7 +1524,7 @@ removeInvalidReferences(DocComment& doc)
         [this](doc::ThrowsBlock& node) {
             if (node.exception.id != SymbolID::invalid)
             {
-                if (!corpus_.find(node.exception.id))
+                if (!corpus_.exists(node.exception.id))
                 {
                     node.exception.id = SymbolID::invalid;
                 }
@@ -1683,13 +1720,13 @@ DocCommentFinalizer::warnUndocumented()
     };
     auto inFoldedSpecialization = [&](Symbol const& S)
     {
-        for (Symbol const* cur = &S; cur;)
+        for (Optional<Symbol const&> cur = S; cur;)
         {
             if (isListedOnPrimary(*cur))
             {
                 return true;
             }
-            cur = cur->Parent ? corpus_.find(cur->Parent) : nullptr;
+            cur = cur->Parent ? corpus_.get(cur->Parent) : std::nullopt;
         }
         return false;
     };
@@ -1700,7 +1737,7 @@ DocCommentFinalizer::warnUndocumented()
             warningLimitReached_ = true;
             break;
         }
-        Symbol const* const I = corpus_.find(undocI.id);
+        Optional<Symbol const&> const I = corpus_.get(undocI.id);
         if (I)
         {
             // a symbol that gained documentation from a redeclaration
@@ -1737,7 +1774,7 @@ DocCommentFinalizer::
 warnNoBrief()
 {
     MRDOCS_CHECK_OR(config_.warnNoBrief);
-    for (auto const& I : corpus_.info_)
+    for (auto const& I : corpus_.symbols_)
     {
         if (!warningBudgetRemaining())
         {
@@ -1792,7 +1829,7 @@ DocCommentFinalizer::
 warnDocErrors()
 {
     MRDOCS_CHECK_OR(config_.warnIfDocError);
-    for (auto const& I : corpus_.info_)
+    for (auto const& I : corpus_.symbols_)
     {
         if (!warningBudgetRemaining())
         {
@@ -1831,7 +1868,7 @@ siblingParamNames(FunctionSymbol const& I) const
     if (!functionsByLocation_)
     {
         functionsByLocation_.emplace();
-        for (auto const& other : corpus_.info_)
+        for (auto const& other : corpus_.symbols_)
         {
             MRDOCS_CHECK_OR_CONTINUE(other->isFunction());
             auto const otherLoc = getPrimaryLocation(*other);
@@ -1963,7 +2000,7 @@ DocCommentFinalizer::
 warnNoParamDocs()
 {
     MRDOCS_CHECK_OR(config_.warnNoParamdoc);
-    for (auto const& I : corpus_.info_)
+    for (auto const& I : corpus_.symbols_)
     {
         if (!warningBudgetRemaining())
         {
@@ -2059,7 +2096,7 @@ DocCommentFinalizer::
 warnUnnamedParams()
 {
     MRDOCS_CHECK_OR(config_.warnUnnamedParam);
-    for (auto const& I : corpus_.info_)
+    for (auto const& I : corpus_.symbols_)
     {
         if (!warningBudgetRemaining())
         {

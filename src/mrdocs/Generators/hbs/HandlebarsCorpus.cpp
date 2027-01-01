@@ -63,7 +63,7 @@ appendQualifiedAnchor(
 {
     if (I.Parent != SymbolID::invalid && I.Parent != SymbolID::global)
     {
-        if (Symbol const* parent = corpus.find(I.Parent))
+        if (Optional<Symbol const&> const parent = corpus.get(I.Parent))
         {
             appendQualifiedAnchor(corpus, *parent, delim, out);
             out.push_back(delim);
@@ -81,7 +81,7 @@ qualifiedAnchorLength(Corpus const& corpus, Symbol const& I)
     std::size_t len = I.Anchor.size();
     if (I.Parent != SymbolID::invalid && I.Parent != SymbolID::global)
     {
-        if (Symbol const* parent = corpus.find(I.Parent))
+        if (Optional<Symbol const&> const parent = corpus.get(I.Parent))
         {
             len += 1 + qualifiedAnchorLength(corpus, *parent);
         }

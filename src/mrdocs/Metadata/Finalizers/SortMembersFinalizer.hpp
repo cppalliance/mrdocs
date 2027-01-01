@@ -12,7 +12,6 @@
 #define MRDOCS_LIB_METADATA_FINALIZERS_SORTMEMBERSFINALIZER_HPP
 
 #include <mrdocs/Corpus.hpp>
-#include <mrdocs/detail/Corpus.hpp>
 
 namespace mrdocs {
 
@@ -46,31 +45,37 @@ public:
     void
     build()
     {
-        for (auto const& symbol : corpus_.info_)
+        // The IDs first: a change to a symbol invalidates the iterators
+        std::vector<SymbolID> enums;
+        for (Symbol const& I : corpus_)
         {
-            if (symbol->isEnum())
+            if (I.isEnum())
             {
-                orderConstants(symbol->asEnum());
+                enums.push_back(I.id);
             }
         }
+        for (SymbolID const& id : enums)
+        {
+            orderConstants(*corpus_.get<EnumSymbol>(id));
+        }
 
-        Symbol* globalPtr = corpus_.find(SymbolID::global);
+        Optional<Symbol const&> globalPtr = corpus_.get(SymbolID::global);
         MRDOCS_CHECK_OR(globalPtr);
         MRDOCS_ASSERT(globalPtr->isNamespace());
         operator()(globalPtr->asNamespace());
     }
 
     void
-    operator()(NamespaceSymbol& I);
+    operator()(NamespaceSymbol const& I);
 
     void
-    operator()(RecordSymbol& I);
+    operator()(RecordSymbol const& I);
 
     void
-    operator()(OverloadsSymbol& I);
+    operator()(OverloadsSymbol const& I);
 
     void
-    operator()(Symbol&) {}
+    operator()(Symbol const&) {}
 
 private:
     void
@@ -110,7 +115,7 @@ private:
         @param E The enum of the corpus.
     */
     void
-    orderConstants(EnumSymbol& E);
+    orderConstants(EnumSymbol const& E);
 };
 
 } // mrdocs

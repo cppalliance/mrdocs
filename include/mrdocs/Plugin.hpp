@@ -270,8 +270,10 @@ public:
             {
                 for (mrdocs::Symbol const& symbol : *ctx.corpus)
                 {
-                    mrdocs::Symbol* target = ctx.corpus->find(symbol.id);
-                    // read or change the symbol through target
+                    if (!symbol.doc)
+                    {
+                        ctx.report->warn("{} has no documentation", symbol.Name);
+                    }
                 }
                 return {};
             });

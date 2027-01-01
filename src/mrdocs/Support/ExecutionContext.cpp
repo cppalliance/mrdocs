@@ -34,10 +34,10 @@ namespace {
 
     @param Values The vector of Info objects to merge.
 */
-mrdocs::Expected<std::unique_ptr<Symbol>>
-mergeInfos(std::vector<std::unique_ptr<Symbol>>& Values)
+mrdocs::Expected<Polymorphic<Symbol>>
+mergeInfos(std::vector<Polymorphic<Symbol>>& Values)
 {
-    if(Values.empty() || ! Values[0])
+    if(Values.empty() || Values[0].valueless_after_move())
     {
         return Unexpected(formatError("no info values to merge"));
     }
@@ -68,15 +68,21 @@ report(
     // Add all new Info to the existing set.
     info_.merge(info);
 
-    // Merge duplicate IDs in info_.
-    for (auto& other : info)
+    // Merge duplicate IDs in info_. Each duplicate leaves its set as a
+    // node, which owns it, and the symbol of info_ is changed by taking
+    // its node out and putting it back.
+    while (!info.empty())
     {
-        auto it = info_.find(other->id);
+        detail::SymbolSet::node_type node = info.extract(info.begin());
+        Polymorphic<Symbol>& other = node.value();
+        auto const it = info_.find(other->id);
         MRDOCS_ASSERT(it != info_.end());
-        visit(**it, [&]<typename T>(T& target) {
-            auto *source = dynamic_cast<T*>(other.get());
-            MRDOCS_ASSERT(source);
-            merge(target, std::move(*source));
+        detail::modifySymbol(info_, it, [&](Symbol& held) {
+            visit(held, [&]<typename T>(T& target) {
+                auto *source = dynamic_cast<T*>(&*other);
+                MRDOCS_ASSERT(source);
+                merge(target, std::move(*source));
+            });
         });
     }
 
@@ -92,7 +98,7 @@ report(
     {
         if (auto infoIt = info_.find(it->id);
             infoIt != info_.end() &&
-            infoIt->get()->doc)
+            (*infoIt)->doc)
         {
             it = undocumented_.erase(it);
         }

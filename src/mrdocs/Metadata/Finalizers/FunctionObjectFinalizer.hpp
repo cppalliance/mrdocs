@@ -105,17 +105,17 @@ private:
     /** Mark a record and all its children as implementation-defined.
     */
     void
-    markImplementationDefined(RecordSymbol& R);
+    markImplementationDefined(RecordSymbol const& R);
 
     /** Process variables in a namespace, transforming function objects.
     */
     void
-    processNamespace(NamespaceSymbol& NS);
+    processNamespace(NamespaceSymbol const& NS);
 
     /** Process variables in a record, transforming function objects.
     */
     void
-    processRecord(RecordSymbol& R);
+    processRecord(RecordSymbol const& R);
 
     /** Core logic: check a variable and transform it if it qualifies.
 
@@ -123,7 +123,7 @@ private:
     */
     bool
     processVariable(
-        VariableSymbol& V,
+        VariableSymbol const& V,
         std::vector<SymbolID>& sourceList,
         std::vector<SymbolID>& targetList);
 };

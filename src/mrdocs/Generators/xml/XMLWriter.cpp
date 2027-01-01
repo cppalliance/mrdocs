@@ -164,7 +164,10 @@ XMLWriter::operator()(SymbolTy const& I)
     // Symbols are a flat list of typed elements at the top level; the tree
     // structure is recovered from the SymbolID references in their fields.
     writeObject(typeTag<SymbolTy>(), I);
-    corpus_.traverse(I, *this);
+    if constexpr (SymbolParent<SymbolTy>)
+    {
+        corpus_.visitMembers(I, *this);
+    }
 }
 
 #define INFO(Type) template void XMLWriter::operator()<Type##Symbol>(Type##Symbol const&);

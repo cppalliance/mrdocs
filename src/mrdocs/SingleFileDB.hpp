@@ -24,7 +24,7 @@ namespace mrdocs {
 
     A small helper for driving extraction over one source file, used by the
     test harnesses. The tool builds its compilation database from the
-    configuration instead (see `MrDocsCompilationDatabase`).
+    configuration instead (see `detail::MrDocsCompilationDatabase`).
 */
 class SingleFileDB
     : public clang::tooling::CompilationDatabase
