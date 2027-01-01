@@ -763,6 +763,19 @@ bestMatch(
                 MRDOCS_CHECK_OR(
                     T.args.size() == component.TemplateArguments.size(),
                     matchRes);
+
+                // For a class, `box` is the primary template, and `box<>` is a
+                // specialization with an empty list. For a function template,
+                // `get` and `get<>` are the same
+                if (!F.isFunction)
+                {
+                    if (T.args.empty())
+                    {
+                        MRDOCS_CHECK_OR(
+                            component.HasTemplateArguments == T.primary,
+                            matchRes);
+                    }
+                }
             }
             matchRes = MatchLevel::TemplateArgsSize;
 
