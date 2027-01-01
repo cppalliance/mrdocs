@@ -70,7 +70,6 @@ loadDirConfig(
     dirConfig.sourceRoot = dirPath;
     dirConfig.input = {dirPath};
     std::string const& configPath = files::appendPath(dirPath, "mrdocs.yml");
-    bool const hasTagfileOverride = !dirConfig.tagfile.empty();
     if (files::exists(configPath))
     {
         MRDOCS_TRY(Config::loadFile(dirConfig, configPath));
@@ -78,12 +77,6 @@ loadDirConfig(
 
     // Normalize settings with base paths
     MRDOCS_TRY(dirConfig.normalize(dirs, reporter));
-
-    // Golden tests shouldn't emit tagfiles unless a test explicitly requests one.
-    if (!hasTagfileOverride)
-    {
-        dirConfig.tagfile.clear();
-    }
     return dirConfig;
 }
 
@@ -204,15 +197,11 @@ buildTestLayout(
     bool const dirMultipage = loaded.dirMultipage;
     bool const hasFileConfig = loaded.hasFileConfig;
     Config settings = std::move(loaded.settings);
-    bool const hasTagfileOverride = !settings.tagfile.empty();
-
     // The no-op generator produces no output: normalize and return without a
     // scratch directory.
     if (generatorExtension.empty())
     {
         MRDOCS_TRY(settings.normalize(dirs, reporter));
-        if (!hasTagfileOverride)
-            settings.tagfile.clear();
         return std::pair{std::move(settings), std::optional<ScopedTempDirectory>{}};
     }
 
@@ -221,12 +210,7 @@ buildTestLayout(
     std::optional<ScopedTempDirectory> scratch(std::in_place, "mrdocs-test-output");
     MRDOCS_CHECK_OR(!scratch->failed(), Unexpected(scratch->error()));
     settings.output = std::string(scratch->path());
-    if (!settings.tagfile.empty() &&
-        !llvm::sys::path::is_absolute(settings.tagfile))
-        settings.tagfile = files::appendPath(scratch->path(), settings.tagfile);
     MRDOCS_TRY(settings.normalize(dirs, reporter));
-    if (!hasTagfileOverride)
-        settings.tagfile.clear();
 
     // Validate that the on-disk fixtures match the configured mode. The
     // comparison recomputes these paths the same way.

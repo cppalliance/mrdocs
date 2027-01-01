@@ -96,6 +96,63 @@ createExecutors(
     return group;
 }
 
+/** Return where a generator writes its tagfile, or an empty string for none.
+
+    A string `tagfile` in the options block of the generator wins over the
+    global option. A relative value resolves against the folder of the
+    generator, and an absolute one is used as given:
+
+    @code{.cpp}
+    // `output: out` and `tagfile: tags/lib.tag.xml`, with the generators
+    // `html` and `adoc`, where `outputDir` is `out/html`
+    Expected<std::string> path = tagfilePath(gen, config, params, outputDir);
+    assert(*path == "out/html/tags/lib.tag.xml");
+    @endcode
+
+    Several generators would overwrite each other through a global value that
+    is absolute or climbs out with `..`, so each takes the file name into its
+    own folder.
+
+    @param gen The generator, which an error names.
+    @param config The configuration holding the global option.
+    @param generatorOptions The generator's own options block.
+    @param outputDir The folder the generator writes to.
+*/
+Expected<std::string>
+tagfilePath(
+    HandlebarsGenerator const& gen,
+    Config const& config,
+    dom::Object const& generatorOptions,
+    std::string_view const outputDir)
+{
+    std::string value = config.tagfile;
+    dom::Value const own = generatorOptions.get("tagfile");
+    bool const global = own.isUndefined();
+    if (!global)
+    {
+        MRDOCS_CHECK(own.isString() || own.isNull(), formatError(
+            "`generator-options.{}.tagfile` option: expected a string",
+            gen.id()));
+        value = own.isNull()
+            ? std::string()
+            : std::string(own.getString().get());
+    }
+    if (value.empty())
+    {
+        return value;
+    }
+    if (global && config.generator.values.size() > 1)
+    {
+        std::filesystem::path const path =
+            std::filesystem::path(value).lexically_normal();
+        if (files::isAbsolute(value) || *path.begin() == "..")
+        {
+            value = std::string(files::getFileName(value));
+        }
+    }
+    return files::normalizePath(files::makeAbsolute(value, outputDir));
+}
+
 } // (anon)
 
 //------------------------------------------------
@@ -154,17 +211,16 @@ build(
     std::string const outputPath = getGeneratorOutputPath(*this, config);
     dom::Object const params = getGeneratorParams(*this, config);
     bool const multipage = rendersMultiPage(config, params);
-    std::string_view const configuredTagfile = config.tagfile;
 
-    // The tagfile and the copied stylesheets land in the same directory as
-    // the generator's output, so they never collide between generators.
+    // `dir` is the folder of the generator's output
     auto writeTagfile = [&](std::string_view dir) -> Expected<void>
     {
-        MRDOCS_CHECK_OR(!configuredTagfile.empty(), {});
-        std::string const tagfilePath = files::appendPath(
-            dir, files::getFileName(configuredTagfile));
+        MRDOCS_TRY(
+            std::string const path,
+            tagfilePath(*this, config, params, dir));
+        MRDOCS_CHECK_OR(!path.empty(), {});
         return buildTagfile(
-            tagfilePath, corpus, config, reporter, params, multipage);
+            path, corpus, config, reporter, params, multipage);
     };
 
     if (!multipage)
@@ -252,9 +308,9 @@ buildTagfile(
     }
     else
     {
-        // The single-page filename is the same regardless of which
-        // directory this generator writes to.
-        auto const singlePagePath = getSinglePageFullPath(config.output, fileExtension());
+        // The tagfile links to the page this generator writes
+        auto const singlePagePath = getSinglePageFullPath(
+            getGeneratorOutputPath(*this, config), fileExtension());
         MRDOCS_CHECK_OR(singlePagePath, Unexpected(singlePagePath.error()));
         auto const singlePathFilename = files::getFileName(*singlePagePath);
         MRDOCS_TRY(auto tagFileWriter, TagfileWriter::create(
@@ -291,6 +347,8 @@ buildTagfile(
     {
         return Unexpected(formatError("std::ofstream threw \"{}\"", ex.what()));
     }
+    MRDOCS_CHECK(os, formatError(
+        "cannot open the tagfile \"{}\" for writing", fileName));
     try
     {
         return buildTagfile(os, corpus, config, reporter, params, multipage);
