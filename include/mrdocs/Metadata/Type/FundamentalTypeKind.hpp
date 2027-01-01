@@ -15,7 +15,7 @@
 #include <mrdocs/Platform.hpp>
 #include <mrdocs/Dom.hpp>
 #include <string_view>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 
 namespace mrdocs {
 

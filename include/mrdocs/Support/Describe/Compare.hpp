@@ -8,10 +8,10 @@
 // Official repository: https://github.com/cppalliance/mrdocs
 //
 
-#ifndef MRDOCS_API_SUPPORT_REFLECTION_COMPAREREFLECTEDTYPE_HPP
-#define MRDOCS_API_SUPPORT_REFLECTION_COMPAREREFLECTEDTYPE_HPP
+#ifndef MRDOCS_API_SUPPORT_DESCRIBE_COMPARE_HPP
+#define MRDOCS_API_SUPPORT_DESCRIBE_COMPARE_HPP
 
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 #include <compare>
 
 namespace mrdocs {
@@ -91,4 +91,4 @@ operator==(T const& a, T const& b)
 
 } // namespace mrdocs
 
-#endif // MRDOCS_API_SUPPORT_REFLECTION_COMPAREREFLECTEDTYPE_HPP
+#endif // MRDOCS_API_SUPPORT_DESCRIBE_COMPARE_HPP

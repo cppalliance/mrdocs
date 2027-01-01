@@ -15,7 +15,7 @@
 
 #include <mrdocs/Platform.hpp>
 #include <mrdocs/Metadata/Symbol/SymbolBase.hpp>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 #include <compare>
 
 namespace mrdocs {
@@ -23,13 +23,14 @@ namespace mrdocs {
 class Config;
 class Corpus;
 
-// Register Symbol's concrete kinds so the generic `visit`
-// (Support/Reflection/Describe.hpp) can dispatch over them.
-#define INFO(Type) MRDOCS_KIND_ENTRY(Symbol, Type##Symbol)
-MRDOCS_DESCRIBE_KINDS_BEGIN(Symbol)
+// The classes derived from Symbol. Each one derives from it, so
+// `SymbolBase.hpp` declares the base alone, and this list is what lets
+// `visit` and the comparisons reach a derived class through a reference to
+// Symbol.
+#define INFO(X) MRDOCS_DERIVED_ENTRY(Symbol, X##Symbol)
+MRDOCS_DESCRIBE_DERIVED_BEGIN(Symbol)
 #include <mrdocs/Metadata/Symbol/SymbolNodes.inc>
-MRDOCS_DESCRIBE_KINDS_END(Symbol)
-#undef INFO
+MRDOCS_DESCRIBE_DERIVED_END(Symbol)
 
 /** Merges two Symbol objects according to the behavior of the derived class.
 

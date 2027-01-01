@@ -21,7 +21,7 @@
 #include <mrdocs/Metadata/Symbol/RecordInterface.hpp>
 #include <mrdocs/Metadata/Symbol/RecordKeyKind.hpp>
 #include <mrdocs/Metadata/Template.hpp>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 
 namespace mrdocs {
 

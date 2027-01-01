@@ -17,7 +17,7 @@
 #include <mrdocs/Platform.hpp>
 #include <mrdocs/Metadata/DocComment/Block/BlockBase.hpp>
 #include <mrdocs/Metadata/DocComment/Inline.hpp>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 #include <string>
 
 namespace mrdocs::doc {
@@ -32,7 +32,7 @@ namespace mrdocs::doc {
     Another paragraph.
     @endcode
 */
-struct MRDOCS_VISIBLE ParagraphBlock
+struct MRDOCS_VISIBLE ParagraphBlock final
     : BlockCommonBase<BlockKind::Paragraph>
     , InlineContainer
 {

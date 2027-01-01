@@ -17,7 +17,7 @@
 #include <mrdocs/Platform.hpp>
 #include <mrdocs/Metadata/DocComment/Inline/TextInline.hpp>
 #include <mrdocs/Metadata/Symbol/SymbolID.hpp>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 #include <string>
 
 namespace mrdocs::doc {
@@ -30,7 +30,7 @@ namespace mrdocs::doc {
     @ref target "label"
     @endcode
 */
-struct MRDOCS_VISIBLE ReferenceInline
+struct MRDOCS_VISIBLE ReferenceInline final
     : InlineCommonBase<InlineKind::Reference>
 {
     /** Display text of the reference.

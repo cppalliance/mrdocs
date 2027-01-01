@@ -14,7 +14,7 @@
 #include <mrdocs/Metadata/Symbol/FileKind.hpp>
 #include <mrdocs/Metadata/Symbol/Location.hpp>
 #include <mrdocs/Metadata/Symbol/Source.hpp>
-#include <mrdocs/Support/Reflection/MergeReflectedType.hpp>
+#include <mrdocs/Support/Describe/Merge.hpp>
 #include <llvm/ADT/STLExtras.h>
 #include <ranges>
 

@@ -14,7 +14,7 @@
 
 #include <mrdocs/Platform.hpp>
 #include <mrdocs/Metadata/DocComment/Inline/InlineBase.hpp>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 #include <string>
 
 namespace mrdocs::doc {
@@ -29,7 +29,7 @@ namespace mrdocs::doc {
     $2 + 2 = 4$ or $x_{i+1}^2$
     @endcode
 */
-struct MRDOCS_VISIBLE MathInline
+struct MRDOCS_VISIBLE MathInline final
     : InlineCommonBase<InlineKind::Math>
 {
     /** Raw LaTeX/TeX math content.

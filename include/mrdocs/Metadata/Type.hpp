@@ -25,19 +25,21 @@
 #include <mrdocs/Metadata/Type/PointerType.hpp>
 #include <mrdocs/Metadata/Type/RValueReferenceType.hpp>
 #include <mrdocs/Metadata/Type/TypeBase.hpp>
+#include <mrdocs/Support/TypeTraits/TaggedHierarchy.hpp>
 #include <mrdocs/Support/TypeTraits/TypeTraits.hpp>
 #include <mrdocs/Support/TypeTraits/Visitor.hpp>
 
 namespace mrdocs {
 
-// Register Type's concrete kinds for the generic visit
-// (Support/Reflection/Describe.hpp).
-#define INFO(X) MRDOCS_KIND_ENTRY(Type, X##Type)
-MRDOCS_DESCRIBE_KINDS_BEGIN(Type)
+// The classes derived from Type. Each one derives from it, so `TypeBase.hpp`
+// declares the base alone, and this list is what lets `visit` and the
+// comparisons reach a derived class through a reference to Type.
+#define INFO(X) MRDOCS_DERIVED_ENTRY(Type, X##Type)
+MRDOCS_DESCRIBE_DERIVED_BEGIN(Type)
 #include <mrdocs/Metadata/Type/TypeNodes.inc>
-MRDOCS_DESCRIBE_KINDS_END(Type)
-#undef INFO
+MRDOCS_DESCRIBE_DERIVED_END(Type)
 
+static_assert(tagged_hierarchy<Type>);
 
 /** Return the inner type.
 

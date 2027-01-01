@@ -15,7 +15,7 @@
 
 #include <mrdocs/Platform.hpp>
 #include <mrdocs/Metadata/Symbol/RecordTranche.hpp>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 
 namespace mrdocs {
 
@@ -77,7 +77,7 @@ auto
 allMembers(RecordInterface const& T)
 {
     // Concatenate the access tranches (emulating C++26 views::concat).
-    // The tranches are discovered by reflection, so this needs no
+    // The tranches come from the description, so this needs no
     // hand-maintained per-tranche switch.
     static constexpr auto tranches =
         describe::memberPointers<RecordInterface>();

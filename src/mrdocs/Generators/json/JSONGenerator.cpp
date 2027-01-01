@@ -39,7 +39,7 @@ isEmptyForJson(dom::Value const& v)
         (v.isObject() && v.getObject().empty());
 }
 
-// Copy `v`, dropping the reflection `$meta` field unless `includeMeta`, and
+// Copy `v`, dropping the `$meta` field unless `includeMeta`, and
 // dropping empty entries (see isEmptyForJson) when `!emitEmpty`. Scalars pass
 // through unchanged. Filtering is bottom-up, so an object left empty after its
 // members are dropped is itself dropped. This is the only shaping the generator
@@ -143,7 +143,7 @@ build(
     // with a `symbols` array holding each symbol's DOM (the same projection the
     // Handlebars templates see). Two generator options tune the output, read
     // from `generator-options.json.<name>`:
-    //   - `include-meta` (default false): keep the reflection `$meta` field.
+    //   - `include-meta` (default false): keep the `$meta` field.
     //   - `emit-empty`   (default true): keep empty fields and elements; set
     //     false to drop them (see filterValue for the "empty" definition).
     dom::Object const params = getGeneratorParams(*this, config);

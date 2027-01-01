@@ -35,5 +35,14 @@
 #include <mrdocs/Metadata/Symbol/Variable.hpp>
 #include <mrdocs/Metadata/Template.hpp>
 #include <mrdocs/Metadata/Type.hpp>
+#include <mrdocs/Support/TypeTraits/TaggedHierarchy.hpp>
+
+namespace mrdocs {
+
+// The headers of the classes derived from Symbol include `Symbol.hpp`, so
+// this is the first header where all of them are complete.
+static_assert(tagged_hierarchy<Symbol>);
+
+} // mrdocs
 
 #endif // MRDOCS_API_METADATA_HPP

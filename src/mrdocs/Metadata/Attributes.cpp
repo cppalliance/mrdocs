@@ -9,7 +9,7 @@
 //
 
 #include <mrdocs/Metadata/Attributes.hpp>
-#include <mrdocs/Support/Reflection/CompareReflectedType.hpp>
+#include <mrdocs/Support/Describe/Compare.hpp>
 
 namespace mrdocs {
 
@@ -29,7 +29,7 @@ operator<=>(Polymorphic<Attribute> const& lhs, Polymorphic<Attribute> const& rhs
 }
 
 // Defined out of line, not inline in a header: the body resolves `lhs <=>
-// rhs`, which drives the visitor comparison and `has_describe_kinds<Attribute>`.
+// rhs`, which drives the visitor comparison and `has_describe_derived<Attribute>`.
 // This translation unit includes Attributes.hpp, so the kinds are already
 // registered here; a header-inline body could be parsed before the
 // registration and cache the trait as false (Clang <= 19).

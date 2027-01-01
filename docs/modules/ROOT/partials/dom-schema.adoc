@@ -635,7 +635,7 @@ Describes a namespace and its members.
 |The members of this namespace.
 
 |`usingDirectives`
-|`<<names,Name[]>>`
+|`<<names,IdentifierName[]>>`
 |Namespaces nominated by using-directives.
 
 |===

@@ -15,7 +15,7 @@
 #include <mrdocs/ADT/Polymorphic.hpp>
 #include <mrdocs/Metadata/Name/NameKind.hpp>
 #include <mrdocs/Metadata/Symbol/SymbolID.hpp>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 #include <functional>
 
 namespace mrdocs {
@@ -147,6 +147,16 @@ protected:
         constexpr
         Name(NameKind const kind) noexcept
         : Kind(kind) {}
+
+    /** Copy and move a `Name`, for the derived classes.
+
+        They are protected to prevent object slicing: no other code can
+        copy the base alone.
+    */
+    Name(Name const&) = default;
+    Name(Name&&) = default;
+    Name& operator=(Name const&) = default;
+    Name& operator=(Name&&) = default;
 };
 
 MRDOCS_DESCRIBE_STRUCT(
@@ -154,6 +164,45 @@ MRDOCS_DESCRIBE_STRUCT(
     (),
     (Kind, id, Identifier, Prefix)
 )
+
+/** CRTP base that ties a concrete name to a fixed NameKind.
+*/
+template <NameKind K>
+struct NameCommonBase : Name
+{
+    /** Static discriminator for the concrete name.
+    */
+    static constexpr NameKind kind_id = K;
+
+    /** True when this concrete kind is an identifier.
+        @return `true` if `kind_id` is `NameKind::Identifier`.
+    */
+    static constexpr bool isIdentifier()     noexcept { return K == NameKind::Identifier; }
+    /** True when this concrete kind has template arguments.
+        @return `true` if `kind_id` is `NameKind::Specialization`.
+    */
+    static constexpr bool isSpecialization() noexcept { return K == NameKind::Specialization; }
+
+    MRDOCS_DESCRIBE_CLASS(NameCommonBase, (Name), ())
+
+protected:
+    /** Construct the base with the fixed kind.
+    */
+    constexpr NameCommonBase() noexcept
+        : Name(K)
+    {
+    }
+
+    /** Copy and move a `NameCommonBase`, for the derived classes.
+
+        They are protected to prevent object slicing: no other code can
+        copy the base alone.
+    */
+    NameCommonBase(NameCommonBase const&) = default;
+    NameCommonBase(NameCommonBase&&) = default;
+    NameCommonBase& operator=(NameCommonBase const&) = default;
+    NameCommonBase& operator=(NameCommonBase&&) = default;
+};
 
 /** Convert the name to a human-readable string.
     @return The textual form of the name.

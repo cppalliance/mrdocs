@@ -23,7 +23,7 @@
 #include "TypeBuilder.hpp"
 #include <mrdocs/Metadata.hpp>
 #include <mrdocs/Support/Container/Algorithm.hpp>
-#include <mrdocs/Support/Reflection/MergeReflectedType.hpp>
+#include <mrdocs/Support/Describe/Merge.hpp>
 #include <mrdocs/Support/ScopeExit.hpp>
 #include <clang/AST/AST.h>
 #include <clang/AST/Attr.h>
@@ -425,7 +425,7 @@ traverse(clang::UsingDirectiveDecl const* D)
     MRDOCS_CHECK_OR(res, nullptr);
     MRDOCS_ASSERT(!res->valueless_after_move());
     MRDOCS_ASSERT((*res)->isIdentifier());
-    if (Name NI = **res;
+    if (IdentifierName NI = (*res)->asIdentifier();
         !contains(PNI.UsingDirectives, NI))
     {
         PNI.UsingDirectives.push_back(std::move(NI));

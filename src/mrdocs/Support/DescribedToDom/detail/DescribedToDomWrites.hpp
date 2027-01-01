@@ -18,7 +18,7 @@ namespace mrdocs {
 
 //------------------------------------------------
 //
-// Reflection-driven writes
+// Writes driven by the descriptions
 //
 // Assigns a dom::Value into any described field of a described object.
 // The proxy `set` paths use it to write through to the underlying C++
@@ -525,26 +525,26 @@ buildPolymorphic(
 
     // A bare string is shorthand for "the text kind, with the string
     // as its sole content". The convention is one specific derived
-    // class registered under the kebab-name `text`: for an `Inline`
+    // class with the kebab-name `text` as its kind: for an `Inline`
     // base that lands on `TextInline`, for any other base it must
     // expose the same kind name. Without it, a string source has no
     // unambiguous derived class to target and is rejected.
     if (src.isString())
     {
-        if constexpr (!describe::has_describe_kinds<Base>::value)
+        if constexpr (!describe::has_derived<Base>)
         {
             return Unexpected(formatError(
-                "field '{}' is a polymorphic base with no described kinds",
+                "field '{}' is a polymorphic base with no described derived classes",
                 fieldName));
         }
         else
         {
             Expected<void> result = Unexpected(formatError(
-                "field '{}': no 'text' kind registered to accept a "
+                "field '{}': no derived class of kind 'text' to accept a "
                 "bare string", fieldName));
             bool matched = false;
             describe::for_each(
-                describe::describe_kinds<Base>{},
+                describe::describe_derived<Base>{},
                 [&](auto descriptor)
                 {
                     if (matched) { return; }
@@ -587,10 +587,10 @@ buildPolymorphic(
     }
     std::string_view const kindStr = kindV.getString();
 
-    if constexpr (!describe::has_describe_kinds<Base>::value)
+    if constexpr (!describe::has_derived<Base>)
     {
         return Unexpected(formatError(
-            "field '{}' is a polymorphic base with no described kinds",
+            "field '{}' is a polymorphic base with no described derived classes",
             fieldName));
     }
     else
@@ -600,7 +600,7 @@ buildPolymorphic(
             fieldName, kindStr));
         bool matched = false;
         describe::for_each(
-            describe::describe_kinds<Base>{},
+            describe::describe_derived<Base>{},
             [&](auto descriptor)
             {
                 if (matched) { return; }

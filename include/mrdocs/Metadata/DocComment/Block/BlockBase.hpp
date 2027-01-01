@@ -19,8 +19,8 @@
 #include <mrdocs/Dom.hpp>
 #include <mrdocs/Metadata/DocComment/Block/BlockKind.hpp>
 #include <mrdocs/Metadata/DocComment/Inline.hpp>
-#include <mrdocs/Support/Reflection/CompareReflectedType.hpp>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Compare.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 #include <algorithm>
 #include <string>
 
@@ -113,6 +113,16 @@ protected:
     Block(BlockKind const kind_) noexcept
         : Kind(kind_)
     {}
+
+    /** Copy and move a `Block`, for the derived classes.
+
+        They are protected to prevent object slicing: no other code can
+        copy the base alone.
+    */
+    Block(Block const&) = default;
+    Block(Block&&) = default;
+    Block& operator=(Block const&) = default;
+    Block& operator=(Block&&) = default;
 };
 
 /** Base class for providing variant discriminator functions.
@@ -147,6 +157,16 @@ protected:
     constexpr explicit BlockCommonBase()
         : Block(K)
     {}
+
+    /** Copy and move a `BlockCommonBase`, for the derived classes.
+
+        They are protected to prevent object slicing: no other code can
+        copy the base alone.
+    */
+    BlockCommonBase(BlockCommonBase const&) = default;
+    BlockCommonBase(BlockCommonBase&&) = default;
+    BlockCommonBase& operator=(BlockCommonBase const&) = default;
+    BlockCommonBase& operator=(BlockCommonBase&&) = default;
 };
 
 MRDOCS_DESCRIBE_STRUCT(

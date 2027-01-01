@@ -14,7 +14,7 @@
 
 #include <mrdocs/Platform.hpp>
 #include <mrdocs/Metadata/DocComment/Inline/InlineBase.hpp>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 #include <string>
 
 namespace mrdocs::doc {
@@ -31,7 +31,7 @@ namespace mrdocs::doc {
     plain text
     @endcode
 */
-struct MRDOCS_VISIBLE TextInline
+struct MRDOCS_VISIBLE TextInline final
     : InlineCommonBase<InlineKind::Text>
 {
     /** Plain text carried by this inline node.

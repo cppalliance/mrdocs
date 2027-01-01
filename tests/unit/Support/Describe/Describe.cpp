@@ -8,7 +8,7 @@
 // Official repository: https://github.com/cppalliance/mrdocs
 //
 
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 #include <test_suite/test_suite.hpp>
 #include <string>
 #include <type_traits>
@@ -20,9 +20,9 @@ namespace {
 // Fixture types
 // ------------------------------------------------------------------
 //
-// Toy class hierarchies registered with the variadic and the
-// BEGIN/END forms of `MRDOCS_DESCRIBE_KINDS`, plus one base with no
-// kinds at all and one type that is never registered.
+// Toy class hierarchies described with the variadic and the
+// BEGIN/END forms of `MRDOCS_DESCRIBE_DERIVED`, plus one base with no
+// derived classes and one type that is not described.
 
 // Variadic form.
 struct VBase {};
@@ -35,57 +35,57 @@ struct BBase {};
 struct BAlpha : BBase {};
 struct BBeta : BBase {};
 
-// Empty kind list (the base is registered, but no derived classes).
+// Empty list (the base is described, but has no derived classes).
 struct EBase {};
 
-// Never registered.
-struct NotRegistered {};
+// Not described.
+struct NotDescribed {};
 
-// Registrations live in the same (anonymous) namespace as the
+// The descriptions live in the same (anonymous) namespace as the
 // fixtures so ADL on the base type can find the descriptor
 // function. The function has internal linkage, which is fine
 // here: it's only consumed by `decltype` in this TU.
 
-MRDOCS_DESCRIBE_KINDS(VBase, VFoo, VBar, VBaz)
+MRDOCS_DESCRIBE_DERIVED(VBase, VFoo, VBar, VBaz)
 
-MRDOCS_DESCRIBE_KINDS(EBase)
+MRDOCS_DESCRIBE_DERIVED(EBase)
 
-#define INFO(Name) MRDOCS_KIND_ENTRY(BBase, B##Name)
-MRDOCS_DESCRIBE_KINDS_BEGIN(BBase)
+#define INFO(Name) MRDOCS_DERIVED_ENTRY(BBase, B##Name)
+MRDOCS_DESCRIBE_DERIVED_BEGIN(BBase)
 INFO(Alpha)
 INFO(Beta)
-MRDOCS_DESCRIBE_KINDS_END(BBase)
+MRDOCS_DESCRIBE_DERIVED_END(BBase)
 #undef INFO
 
 // ------------------------------------------------------------------
-// has_describe_kinds
+// has_describe_derived
 // ------------------------------------------------------------------
 
 struct TraitTest
 {
-    void test_true_for_registered_variadic()
+    void test_true_for_variadic()
     {
-        BOOST_TEST(describe::has_describe_kinds<VBase>::value);
+        BOOST_TEST(describe::has_describe_derived<VBase>::value);
     }
 
-    void test_true_for_registered_begin_end()
+    void test_true_for_begin_end()
     {
-        BOOST_TEST(describe::has_describe_kinds<BBase>::value);
+        BOOST_TEST(describe::has_describe_derived<BBase>::value);
     }
 
-    void test_true_for_empty_registration()
+    void test_true_for_empty_list()
     {
-        BOOST_TEST(describe::has_describe_kinds<EBase>::value);
+        BOOST_TEST(describe::has_describe_derived<EBase>::value);
     }
 
-    void test_false_for_unregistered_class()
+    void test_false_for_undescribed_class()
     {
-        BOOST_TEST(!describe::has_describe_kinds<NotRegistered>::value);
+        BOOST_TEST(!describe::has_describe_derived<NotDescribed>::value);
     }
 };
 
 // ------------------------------------------------------------------
-// describe_kinds and for_each
+// describe_derived and for_each
 // ------------------------------------------------------------------
 
 struct IterationTest
@@ -94,7 +94,7 @@ struct IterationTest
     {
         int n = 0;
         describe::for_each(
-            describe::describe_kinds<VBase>{},
+            describe::describe_derived<VBase>{},
             [&](auto) { ++n; });
         BOOST_TEST(n == 3);
     }
@@ -103,7 +103,7 @@ struct IterationTest
     {
         int n = 0;
         describe::for_each(
-            describe::describe_kinds<BBase>{},
+            describe::describe_derived<BBase>{},
             [&](auto) { ++n; });
         BOOST_TEST(n == 2);
     }
@@ -112,18 +112,18 @@ struct IterationTest
     {
         int n = 0;
         describe::for_each(
-            describe::describe_kinds<EBase>{},
+            describe::describe_derived<EBase>{},
             [&](auto) { ++n; });
         BOOST_TEST(n == 0);
     }
 
     void test_order_preserved_variadic()
     {
-        // Each kind contributes a digit; we verify they arrive in
+        // Each class contributes a digit; we verify they arrive in
         // the order they were listed in the macro invocation.
         std::string seen;
         describe::for_each(
-            describe::describe_kinds<VBase>{},
+            describe::describe_derived<VBase>{},
             [&](auto descriptor)
             {
                 using D = typename
@@ -148,7 +148,7 @@ struct IterationTest
     {
         std::string seen;
         describe::for_each(
-            describe::describe_kinds<BBase>{},
+            describe::describe_derived<BBase>{},
             [&](auto descriptor)
             {
                 using D = typename
@@ -168,15 +168,15 @@ struct IterationTest
 
 // ------------------------------------------------------------------
 
-struct DescribeKindsTest
+struct DescribeTest
 {
     void run()
     {
         TraitTest trait;
-        trait.test_true_for_registered_variadic();
-        trait.test_true_for_registered_begin_end();
-        trait.test_true_for_empty_registration();
-        trait.test_false_for_unregistered_class();
+        trait.test_true_for_variadic();
+        trait.test_true_for_begin_end();
+        trait.test_true_for_empty_list();
+        trait.test_false_for_undescribed_class();
 
         IterationTest iter;
         iter.test_count_variadic();
@@ -190,7 +190,7 @@ struct DescribeKindsTest
 } // namespace
 
 TEST_SUITE(
-    DescribeKindsTest,
-    "clang.mrdocs.Support.DescribeKinds");
+    DescribeTest,
+    "clang.mrdocs.Support.Describe");
 
 } // namespace mrdocs

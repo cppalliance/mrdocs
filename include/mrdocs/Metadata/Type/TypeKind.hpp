@@ -14,15 +14,15 @@
 
 #include <mrdocs/Platform.hpp>
 #include <mrdocs/Dom.hpp>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 #include <string_view>
 
 namespace mrdocs {
 
 /** Variants of C++ types captured in metadata.
 
-    @note `TypeKind` is described (see MRDOCS_DESCRIBE_ENUM below) for
-    reflection, but the custom `toString` is deliberately kept: it renders
+    @note `TypeKind` is described (see MRDOCS_DESCRIBE_ENUM below),
+    but the custom `toString` is deliberately kept: it renders
     `lvalue-reference` / `rvalue-reference`, whereas the generic described-enum
     `toString` would give the kebab name `l-value-reference` /
     `r-value-reference`. The custom spelling is what the DOM/Handlebars side and

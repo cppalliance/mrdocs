@@ -22,8 +22,8 @@
 #include <mrdocs/Metadata/Symbol/Source.hpp>
 #include <mrdocs/Metadata/Symbol/SymbolID.hpp>
 #include <mrdocs/Metadata/Symbol/SymbolKind.hpp>
-#include <mrdocs/Support/Reflection/CompareReflectedType.hpp>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Compare.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 
 namespace mrdocs {
 
@@ -178,14 +178,6 @@ protected:
     */
     constexpr Symbol() = default;
 
-    /** Copy constructor.
-    */
-    Symbol(Symbol const& Other) = default;
-
-    /** Move constructor.
-    */
-    Symbol(Symbol&& Other) = default;
-
     /** Construct a Symbol.
 
         @param kind The kind of symbol
@@ -199,6 +191,16 @@ protected:
         , id(ID)
     {
     }
+
+    /** Copy and move a `Symbol`, for the derived classes.
+
+        They are protected to prevent object slicing: no other code can
+        copy the base alone.
+    */
+    Symbol(Symbol const&) = default;
+    Symbol(Symbol&&) = default;
+    Symbol& operator=(Symbol const&) = default;
+    Symbol& operator=(Symbol&&) = default;
 };
 
 MRDOCS_DESCRIBE_STRUCT(
@@ -243,6 +245,16 @@ protected:
         : Symbol(K, ID)
     {
     }
+
+    /** Copy and move a `SymbolCommonBase`, for the derived classes.
+
+        They are protected to prevent object slicing: no other code can
+        copy the base alone.
+    */
+    SymbolCommonBase(SymbolCommonBase const&) = default;
+    SymbolCommonBase(SymbolCommonBase&&) = default;
+    SymbolCommonBase& operator=(SymbolCommonBase const&) = default;
+    SymbolCommonBase& operator=(SymbolCommonBase&&) = default;
 };
 
 /** Check whether two symbols may be merged.

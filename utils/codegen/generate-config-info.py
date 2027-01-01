@@ -302,7 +302,7 @@ def generate_config_schema_hpp(config):
         '<mrdocs/Support/Error/Error.hpp>',
         '<mrdocs/Config/ReferenceDirectories.hpp>',
         '<mrdocs/Dom/Object.hpp>',
-        '<mrdocs/Support/Reflection/Describe.hpp>',
+        '<mrdocs/Support/Describe/Describe.hpp>',
         '<string>',
         '<string_view>',
         '<span>',
@@ -595,7 +595,7 @@ def generate_config_schema_hpp(config):
 
     contents += '}; // struct ConfigSchema\n\n'
 
-    # Describe the struct so the reflection-to-DOM bridge (describedToDom)
+    # Describe the struct so the bridge to the DOM (describedToDom)
     # can project a ConfigSchema the same way it projects symbols, instead
     # of relying on a hand-materialized dom::Object.
     member_names = ', '.join(
@@ -620,7 +620,7 @@ def generate_config_schema_hpp(config):
         contents += '    return {};\n'
         contents += '}\n\n'
 
-    # Describe each enum so the reflection-based config loader can map a
+    # Describe each enum so the config loader can map a
     # YAML string to its enumerator (via describe::describe_enumerators and
     # toString), instead of a hand-written llvm::yaml ScalarEnumerationTraits.
     for [enum_name, enum_values] in get_valid_enum_categories().items():

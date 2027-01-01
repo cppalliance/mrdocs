@@ -26,17 +26,21 @@
 #include <mrdocs/Metadata/Attribute/NoreturnAttribute.hpp>
 #include <mrdocs/Metadata/Attribute/OtherAttribute.hpp>
 #include <mrdocs/Metadata/Attribute/UnlikelyAttribute.hpp>
+#include <mrdocs/Support/TypeTraits/TaggedHierarchy.hpp>
 #include <mrdocs/Support/TypeTraits/Visitor.hpp>
 
 namespace mrdocs {
 
-// Register Attribute's concrete kinds so the generic `visit`
-// (Support/Reflection/Describe.hpp) can dispatch over them.
-#define INFO(X) MRDOCS_KIND_ENTRY(Attribute, X##Attribute)
-MRDOCS_DESCRIBE_KINDS_BEGIN(Attribute)
+// The classes derived from Attribute. Each one derives from it, so
+// `AttributeBase.hpp` declares the base alone, and this list is what lets
+// `visit` and the comparisons reach a derived class through a reference to
+// Attribute.
+#define INFO(X) MRDOCS_DERIVED_ENTRY(Attribute, X##Attribute)
+MRDOCS_DESCRIBE_DERIVED_BEGIN(Attribute)
 #include <mrdocs/Metadata/Attribute/AttributeNodes.inc>
-MRDOCS_DESCRIBE_KINDS_END(Attribute)
-#undef INFO
+MRDOCS_DESCRIBE_DERIVED_END(Attribute)
+
+static_assert(tagged_hierarchy<Attribute>);
 
 } // mrdocs
 

@@ -18,7 +18,7 @@
 #include <mrdocs/ADT/Optional.hpp>
 #include <mrdocs/Dom.hpp>
 #include <mrdocs/Metadata/Symbol/Location.hpp>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 #include <string>
 
 namespace mrdocs {

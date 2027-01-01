@@ -14,13 +14,31 @@
 
 #include <mrdocs/Support/TypeTraits/TypeTraits.hpp>
 #include <mrdocs/Support/Error/Assert.hpp>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Queries.hpp>
+#include <mrdocs/Support/Describe/Concepts.hpp>
 #include <type_traits>
 #include <utility>
 
 namespace mrdocs {
 
 namespace detail {
+
+/** Satisfied when `T` has the static constant `kind_id`, the tag of its objects.
+
+    # Example
+    @code{.cpp}
+    struct Circle { static constexpr int kind_id = 0; };
+    struct Square {};
+
+    static_assert(has_kind_id<Circle>);
+    static_assert(!has_kind_id<Square>);
+    @endcode
+
+    The error of `visit` then names the derived class that lacks the
+    constant, such as `Square`.
+*/
+template<class T>
+concept has_kind_id = requires { T::kind_id; };
 
 /** Match a runtime kind against a list of derived types and dispatch.
 
@@ -31,7 +49,7 @@ namespace detail {
     `args`. The list is exhaustive for a well-formed object, so a value
     matching none is unreachable.
 
-    @param info The object whose `Kind` selects the derived type.
+    @param info The object with the `Kind` that selects the derived type.
     @param fn The function called with the downcast object and `args`.
     @param args Extra arguments forwarded to `fn`.
     @return The result of calling `fn`.
@@ -40,6 +58,9 @@ template<class Head, class... Tail, class Info, class Fn, class... Args>
 decltype(auto)
 visitByKindId(Info& info, Fn&& fn, Args&&... args)
 {
+    static_assert(
+        has_kind_id<Head>,
+        "each class derived from a tagged base needs a static `kind_id`");
     if (info.Kind == Head::kind_id)
     {
         return std::forward<Fn>(fn)(
@@ -59,23 +80,107 @@ visitByKindId(Info& info, Fn&& fn, Args&&... args)
 
 } // namespace detail
 
-/** Visit a polymorphic object by matching its kind to a derived type.
+/** Satisfied when `T` lists its derived classes and has the `Kind` that tells them apart.
 
-    Accepts either a polymorphic base registered with
-    `MRDOCS_DESCRIBE_KINDS`, or one of its concrete kinds (a type carrying
-    a `kind_id`).
+    # Example
+    @code{.cpp}
+    enum class ShapeKind { Circle };
+    struct Circle;
+    struct Shape { ShapeKind Kind; };
+    struct Circle : Shape
+    {
+        static constexpr ShapeKind kind_id = ShapeKind::Circle;
+        int radius = 1;
+    };
+    MRDOCS_DESCRIBE_DERIVED(Shape, Circle)
 
-    Given a base, it reads the concrete kinds from
-    `describe::describe_kinds` and calls `fn` with the object downcast to
-    the kind whose `kind_id` equals `info.Kind`, followed by `args`.
+    struct Disk;
+    struct Figure {}; // no `Kind`
+    struct Disk : Figure { int radius = 1; };
+    MRDOCS_DESCRIBE_DERIVED(Figure, Disk)
 
-    Given a concrete kind, the type is already known statically, so there
-    is nothing to dispatch: `fn` is called with `info` directly. This lets
-    a caller that already holds a concrete node (e.g. the global
-    `NamespaceSymbol`) pass it without casting to the base first.
+    static_assert(tagged_base<Shape>);
+    static_assert(!tagged_base<Figure>);
+    static_assert(!tagged_base<Circle>); // no list
+    @endcode
 
-    @param info The object to visit; when it is a base, `info.Kind`
-        selects the derived type.
+    A `Figure const&` can refer to a `Disk`, and nothing in the object
+    says that it does. A comparison of two of them would miss a different
+    `radius`, so @ref visit and the comparison operators of described
+    types reject `Figure`.
+
+    `describe::has_derived` holds for both, since
+    `MRDOCS_DESCRIBE_DERIVED` reads no `Kind`. The `kind_id` of the
+    derived classes is not part of this concept, because they can still be
+    incomplete where it is checked. `visit` checks it.
+*/
+template<class T>
+concept tagged_base =
+    describe::has_derived<T> &&
+    requires(T const& object) { object.Kind; };
+
+/** Call a function with an object of a tagged class hierarchy, as its derived class.
+
+    # Example
+    @code{.cpp}
+    enum class ShapeKind { Circle, Square };
+
+    struct Shape
+    {
+        ShapeKind Kind; // the tag
+    };
+
+    struct Circle : Shape
+    {
+        static constexpr ShapeKind kind_id = ShapeKind::Circle;
+        int radius = 1;
+        Circle() : Shape{kind_id} {}
+    };
+
+    struct Square : Shape
+    {
+        static constexpr ShapeKind kind_id = ShapeKind::Square;
+        int side = 2;
+        Square() : Shape{kind_id} {}
+    };
+
+    MRDOCS_DESCRIBE_DERIVED(Shape, Circle, Square) // the list
+
+    int
+    width(Shape const& shape)
+    {
+        return visit(shape, []<class T>(T const& concrete) -> int {
+            if constexpr (std::is_same_v<T, Circle>)
+                return 2 * concrete.radius;
+            else
+                return concrete.side;
+        });
+    }
+
+    Square const square;
+    int const squareWidth = width(square);
+    assert(squareWidth == 2);
+    @endcode
+
+    `Shape`, `Circle` and `Square` form a tagged class hierarchy, which
+    @ref tagged_hierarchy explains. This function needs its list, its
+    `Kind` and the `kind_id` of each derived class, all of them complete
+    where it is called. Without the list or `Kind`, `Shape` is not a
+    @ref tagged_base and no overload accepts it. Without the `kind_id`
+    of `Square`, an assertion in the body fails and names `Square`.
+
+    # Bases and derived classes
+    Given a base, it calls `fn` with the object downcast to the class that
+    has a `kind_id` equal to `info.Kind`, followed by `args`.
+
+    Given a derived class, the type is already known, so there is nothing
+    to select: `fn` is called with `info` directly.
+
+    # Complexity
+    Linear in the number of derived classes, plus the call of `fn`.
+
+    @param info The object to visit. When it is a base, `info.Kind`
+        selects the derived class.
     @param fn The function called with the concrete object and `args`.
     @param args Extra arguments forwarded to `fn`.
     @return The result of calling `fn` with the concrete object.
@@ -84,19 +189,20 @@ template<
     class Info,
     class Fn,
     class... Args>
-    requires (describe::has_describe_kinds<std::remove_cvref_t<Info>>::value
-        || requires { std::remove_cvref_t<Info>::kind_id; })
+    requires (tagged_base<std::remove_cvref_t<Info>>
+        || (!describe::has_derived<std::remove_cvref_t<Info>>
+            && detail::has_kind_id<std::remove_cvref_t<Info>>))
 decltype(auto)
 visit(Info& info, Fn&& fn, Args&&... args)
 {
     using Base = std::remove_cvref_t<Info>;
-    if constexpr (describe::has_describe_kinds<Base>::value)
+    if constexpr (tagged_base<Base>)
     {
-        return [&]<class... Kinds>(describe::list<Kinds...>) -> decltype(auto)
+        return [&]<class... Derived>(describe::list<Derived...>) -> decltype(auto)
         {
-            return detail::visitByKindId<typename Kinds::type...>(
+            return detail::visitByKindId<typename Derived::type...>(
                 info, std::forward<Fn>(fn), std::forward<Args>(args)...);
-        }(describe::describe_kinds<Base>{});
+        }(describe::describe_derived<Base>{});
     }
     else
     {

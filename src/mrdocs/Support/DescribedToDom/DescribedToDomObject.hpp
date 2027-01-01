@@ -21,10 +21,10 @@ namespace mrdocs {
 //
 // DescribedObjectProxy<T>
 //
-// Templated reflection-driven proxy over a described C++ object.
+// Proxy over a described C++ object.
 // Reads walk the described members via `describe::*` and convert
 // each field through `describedToDom`. Writes go through the
-// reflective setter and can target any described field of the
+// described setter and can target any described field of the
 // underlying type.
 //
 //------------------------------------------------
@@ -33,7 +33,7 @@ namespace mrdocs {
 
     The proxy holds a non-owning pointer to `obj` and forwards
     DOM accesses to its described fields. Writes go through the
-    reflection-driven setter machinery and can target any described
+    description-driven setter machinery and can target any described
     field of the underlying type.
 */
 template <class T>
@@ -202,7 +202,7 @@ public:
 private:
     /*  Invoke `fn(name, value)` for each described member of `obj`.
 
-        Walks `obj`'s reflected base classes (depth-first) and then its
+        Walks `obj`'s described base classes (depth-first) and then its
         own members, calling `fn` with the DOM-normalized member name
         (see `dom::detail::normalizeMemberName`) and a reference to the
         member value. `fn` returns `bool`: `false` stops the walk early

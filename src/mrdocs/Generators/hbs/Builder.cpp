@@ -496,7 +496,7 @@ Builder(
     registerDefaultHelpers(hbs_);
 
     // Build the shared `mrdocs` root object once. `mrdocs.corpus` is the
-    // reflection-driven corpus DOM (symbols/get/lookup, see
+    // corpus DOM built from the described types (symbols/get/lookup, see
     // buildCorpusDom), to which the generator adds a `url` function:
     // given a symbol object it returns the (absolute) href to that
     // symbol's page, which is presentation logic (output mode,

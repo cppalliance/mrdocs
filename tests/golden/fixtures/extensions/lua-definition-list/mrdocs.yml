@@ -1,0 +1,6 @@
+addons-supplemental:
+  - addons
+generator: [adoc, html]
+multipage: false
+warn-if-undocumented: false
+source-root: .
