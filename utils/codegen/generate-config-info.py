@@ -890,6 +890,9 @@ def generate_option_declaration(option, style=None):
         # Replace all '. ' with '. \n'
         option_details = option_details.replace('. ', '.\n\n').replace('/*', '/<star>')
         contents += f'{indent(text_wrap(option_details, 70), 4)}\n'
+    if 'deprecated' in option:
+        note = escape_doc_commands(option['deprecated'])
+        contents += f'\n{indent(text_wrap(f"Deprecated: {note}.", 70), 4)}\n'
     contents += ' */\n'
 
     # Generate the declaration

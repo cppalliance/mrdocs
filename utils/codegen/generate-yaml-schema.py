@@ -118,6 +118,8 @@ def yaml_schema_property(option: Option):
     prop["title"] = option["brief"]
     if "details" in option:
         prop["description"] = option["details"]
+    if "deprecated" in option:
+        prop["deprecated"] = True
     if "options" in option:
         prop["properties"] = yaml_schema_properties(option["options"])
         prop["required"] = yaml_schema_required_props(option["options"])

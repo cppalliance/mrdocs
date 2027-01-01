@@ -300,8 +300,8 @@
       },
       {
         "name": "extract-friends",
-        "brief": "Deprecated: friends are always extracted",
-        "details": "This option is deprecated and has no effect. Friend declarations are always extracted: each class records the functions and classes it declares as friends, and a hidden friend, declared only inside the class body, is documented as a function of the enclosing namespace. To leave friends out of the generated documentation, adjust the generator templates.",
+        "brief": "Friends are always extracted",
+        "details": "This option has no effect. Friend declarations are always extracted: each class records the functions and classes it declares as friends, and a hidden friend, declared only inside the class body, is documented as a function of the enclosing namespace. To leave friends out of the generated documentation, adjust the generator templates.",
         "type": "bool",
         "default": true,
         "deprecated": "Friends are always extracted; hide them in the generator templates instead"

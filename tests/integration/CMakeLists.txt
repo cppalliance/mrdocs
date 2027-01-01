@@ -17,6 +17,13 @@
 add_subdirectory(doxygen)
 add_subdirectory(plugin-api)
 
+# `--help` marks the options that are deprecated.
+add_test(NAME help-marks-deprecated-options
+         COMMAND $<TARGET_FILE:mrdocs> --help)
+set_tests_properties(help-marks-deprecated-options PROPERTIES
+    LABELS integration
+    PASS_REGULAR_EXPRESSION "--report=<value>[ ]+The minimum reporting level \\(deprecated\\)")
+
 # With `inline-namespace-members: move`, the warning about a specialization
 # has its template arguments.
 add_test(NAME warning-names-specialization

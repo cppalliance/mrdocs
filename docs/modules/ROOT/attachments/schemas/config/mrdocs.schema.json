@@ -211,12 +211,13 @@
     },
     "extract-friends": {
       "default": true,
-      "description": "This option is deprecated and has no effect. Friend declarations are always extracted: each class records the functions and classes it declares as friends, and a hidden friend, declared only inside the class body, is documented as a function of the enclosing namespace. To leave friends out of the generated documentation, adjust the generator templates.",
+      "deprecated": true,
+      "description": "This option has no effect. Friend declarations are always extracted: each class records the functions and classes it declares as friends, and a hidden friend, declared only inside the class body, is documented as a function of the enclosing namespace. To leave friends out of the generated documentation, adjust the generator templates.",
       "enum": [
         true,
         false
       ],
-      "title": "Deprecated: friends are always extracted",
+      "title": "Friends are always extracted",
       "type": "boolean"
     },
     "extract-implicit-base-classes": {
@@ -231,6 +232,7 @@
     },
     "extract-implicit-specializations": {
       "default": true,
+      "deprecated": true,
       "description": "When set to `true`, MrDocs extracts implicit template specializations that appear as base classes, treating them as dependencies. This gives it the metadata it needs to resolve the derived class's inherited members, as controlled by the `inherit-base-members` option.",
       "enum": [
         true,
@@ -572,6 +574,7 @@
     },
     "report": {
       "default": -1,
+      "deprecated": true,
       "description": "The reporting level determines the amount of information displayed during the generation of the documentation. The value `-1` delegates the decision to the `log-level` option.",
       "maximum": 5,
       "minimum": -1,
