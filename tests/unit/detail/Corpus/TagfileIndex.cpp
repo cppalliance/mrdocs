@@ -2542,7 +2542,8 @@ struct TagfileIndexTest
     // primary and `lib::tl<>` the specialization, so the base `tl<int,
     // char>` gets `prim` from `tl.html#prim` and the base `tl<>` gets
     // `empty` from `tl_empty.html#empty`; the typedef `atl`, `tl<int>`, gets
-    // `prim` too.
+    // `prim` too, and `lib::tl<>`, `lib::tl<>::empty` and `lib::tl::prim`
+    // resolve the same way from a reference.
     //
     // # Complexity
     //
@@ -2637,6 +2638,14 @@ struct TagfileIndexTest
         BOOST_TEST(s.url("lib::atl::empty") == "(not found)");
         BOOST_TEST(s.url("lib::dae::eh") == root + "aeh.html#eh");
         BOOST_TEST(s.url("lib::dae0::e0") == root + "ae0.html#e0");
+
+        // A reference tells the two apart the same way
+        BOOST_TEST(s.url("lib::tl<>") == root + "tl_empty.html");
+        BOOST_TEST(s.url("lib::tl<>::empty") == root + "tl_empty.html#empty");
+        BOOST_TEST(s.url("lib::tl<>::prim") == "(not found)");
+        BOOST_TEST(s.url("lib::tl") == root + "tl.html");
+        BOOST_TEST(s.url("lib::tl::prim") == root + "tl.html#prim");
+        BOOST_TEST(s.url("lib::tl::empty") == "(not found)");
     }
 
     // A written type matches a partial specialization with its template
@@ -7252,6 +7261,37 @@ struct TagfileIndexAddTest
             "https://example.org/ref/ns/box-3/volume.html");
     }
 
+    /*  An explicit specialization with an empty argument list is a specialization too.
+
+        `ns::box<>::onlyspec` is found, and `ns::box::onlyspec` is not.
+    */
+    void
+    testEmptyArgumentListSpecialization()
+    {
+        Loaded const index = read(
+            R"(<tagfile>
+<compound kind="struct">
+  <name>ns::box&lt;&gt;</name>
+  <filename>ns/spec.html</filename>
+  <member kind="function">
+    <name>onlyspec</name>
+    <anchorfile>ns/spec.html</anchorfile>
+    <anchor>a1</anchor>
+  </member>
+</compound>
+<compound kind="struct">
+  <name>ns::box</name>
+  <filename>ns/box.html</filename>
+</compound>
+</tagfile>
+)");
+        BOOST_TEST(index.find("ns::box") ==
+            "https://example.org/ref/ns/box.html");
+        BOOST_TEST(!index.find("ns::box::onlyspec"));
+        BOOST_TEST(index.find("ns::box<>::onlyspec") ==
+            "https://example.org/ref/ns/spec.html#a1");
+    }
+
     /*  An anchor file is a path inside the documentation set, so one
         written with a URL scheme, as a protocol-relative path or as an
         absolute path, is not an anchor file and is skipped: the classes
@@ -8674,6 +8714,7 @@ struct TagfileIndexAddTest
         testDeclarationForms();
         testFirstTargetWins();
         testSpecializationHasItsOwnSymbol();
+        testEmptyArgumentListSpecialization();
         testAnchorFileWithASchemeIsSkipped();
         testEmptyBaseUrlKeepsAnchorFilesRelative();
         testWhitespaceAroundAnchorFileAndAnchor();
