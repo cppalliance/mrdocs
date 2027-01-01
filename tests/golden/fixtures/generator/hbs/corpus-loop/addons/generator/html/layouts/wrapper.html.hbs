@@ -1,0 +1,7 @@
+<ul>
+{{#each (sort_by (values @root.mrdocs.corpus) "name")}}
+<li>{{kind}} {{name}}</li>
+{{/each}}
+</ul>
+<p>Records:{{#each @root.mrdocs.corpus}}{{#if (eq kind "record")}} record{{/if}}{{/each}}</p>
+<p>Size: {{@root.mrdocs.corpus.size}}</p>

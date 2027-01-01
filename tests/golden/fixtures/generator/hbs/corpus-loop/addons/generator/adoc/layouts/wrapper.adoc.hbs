@@ -1,0 +1,11 @@
+= Symbols of the corpus
+
+{{#each (sort_by (values @root.mrdocs.corpus) "name")}}
+* {{kind}} {{name}}
+{{/each}}
+
+Records:{{#each @root.mrdocs.corpus}}{{#if (eq kind "record")}} record{{/if}}{{/each}}
+
+Size: {{@root.mrdocs.corpus.size}}
+
+Members of the global namespace: {{len @root.mrdocs.corpus.globalNamespace.members.namespaces}}

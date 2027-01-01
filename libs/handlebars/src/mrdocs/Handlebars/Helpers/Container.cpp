@@ -131,13 +131,23 @@ auto keys_fn = dom::makeInvocable([](
     });
 
 auto values_fn = dom::makeInvocable([](
-        dom::Value container) -> dom::Value
+        dom::Value container) -> dom::Expected<dom::Value>
     {
         if (!container.isObject())
         {
             return container;
         }
         auto const& obj = container.getObject();
+        dom::Expected<std::optional<dom::Array>> setValues =
+            detail::valuesOfSet(obj);
+        if (!setValues)
+        {
+            return Unexpected(setValues.error());
+        }
+        if (*setValues)
+        {
+            return **std::move(setValues);
+        }
         dom::Array res;
         obj.visit([&res](auto const&, auto const& value)
         {
