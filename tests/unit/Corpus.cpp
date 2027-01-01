@@ -585,6 +585,35 @@ struct CorpusTest
         BOOST_TEST((own == std::vector<std::string>{"inner"}));
     }
 
+    /*  A parameter that is a function is the same as a pointer to it, as in C++.
+    */
+    void
+    testFunctionParameterIsAPointer()
+    {
+        Corpus const corpus = buildTestCorpus(
+            "namespace lib {\n"
+            "void f(int);\n"
+            "void f(int callback(long));\n"
+            "void g(int);\n"
+            "void g(int (*callback)(long));\n"
+            "}\n");
+        for (std::string const name: {"lib::f", "lib::g"})
+        {
+            Expected<Symbol const&> const number =
+                corpus.lookup(name + "(int)");
+            Expected<Symbol const&> const function =
+                corpus.lookup(name + "(int(long))");
+            Expected<Symbol const&> const pointer =
+                corpus.lookup(name + "(int (*)(long))");
+            BOOST_TEST(number.has_value());
+            BOOST_TEST(function.has_value());
+            BOOST_TEST(pointer.has_value());
+            MRDOCS_CHECK_OR_CONTINUE(number && function && pointer);
+            BOOST_TEST((function->id == pointer->id));
+            BOOST_TEST((function->id != number->id));
+        }
+    }
+
     /*  Run the tests of the suite. */
     void
     run()
@@ -599,6 +628,7 @@ struct CorpusTest
         testWalkWhileModifying();
         testLookupDuringFinalize();
         testVisitMembers();
+        testFunctionParameterIsAPointer();
     }
 };
 

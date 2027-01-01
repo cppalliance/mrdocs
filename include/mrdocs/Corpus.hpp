@@ -40,12 +40,11 @@ namespace mrdocs {
 
 struct CorpusTestAccess;
 
-/// A parsed symbol reference (see lib/AST/ParseRef.hpp).
+namespace detail {
+/// A parsed symbol reference (see mrdocs/detail/ParseRef.hpp).
 struct ParsedRef;
 /// A component of a parsed symbol reference.
 struct ParsedRefComponent;
-
-namespace detail {
 /// The compilation database that drives the extraction.
 class MrDocsCompilationDatabase;
 } // detail
@@ -582,15 +581,15 @@ private:
     lookupImpl(
         Self&& self,
         SymbolID const& context,
-        ParsedRef const& ref,
+        detail::ParsedRef const& ref,
         std::string_view name,
         bool cache);
 
     Symbol const*
     lookupImpl(
         SymbolID const& contextId,
-        ParsedRefComponent const& component,
-        ParsedRef const& ref,
+        detail::ParsedRefComponent const& component,
+        detail::ParsedRef const& ref,
         bool checkParameters) const;
 
     std::pair<Symbol const*, bool>

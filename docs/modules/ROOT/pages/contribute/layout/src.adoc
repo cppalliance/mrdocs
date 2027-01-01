@@ -65,6 +65,9 @@ New library code uses the quoted form, and a reviewer has to catch the angle for
 
 |`src/mrdocs/detail/`
 |The implementation of `include/mrdocs/detail/`.
+
+|`src/mrdocs/detail/<name>/`
+|Implementation details of `<name>.cpp`, which is in `src/mrdocs/` or in `src/mrdocs/detail/`.
 |===
 
 Two files sit at the top of `src/`.

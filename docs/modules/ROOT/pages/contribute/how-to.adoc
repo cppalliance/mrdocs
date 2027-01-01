@@ -155,9 +155,6 @@ Extraction runs Clang over each source file of the compilation database, and `sr
 | `TypeBuilder.cpp`, `NameBuilder.cpp`, `TerminalTypeVisitor.hpp`
 | Build the `Type` and `Name` values a symbol holds.
 
-| `ParseRef.cpp`
-| Parses the references in documentation, such as `@ref` targets.
-
 | `MacroCollector.cpp`
 | Collects the macros of a translation unit.
 |===

@@ -13,7 +13,7 @@
 //
 
 #include "ExtractDocComment.hpp"
-#include "ParseRef.hpp"
+#include <mrdocs/detail/ParseRef.hpp>
 #include <mrdocs/Metadata/DocComment.hpp>
 #include <mrdocs/Metadata/DocComment/Inline/Parts.hpp>
 #include <mrdocs/Support/Container/Algorithm.hpp>
@@ -415,7 +415,7 @@ class DocCommentVisitor
     std::string
     fixReference(std::string& ref, Cursor& cur)
     {
-        ParsedRef v;
+        detail::ParsedRef v;
         for (;;)
         {
             char const* first = ref.data();
