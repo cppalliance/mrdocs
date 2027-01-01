@@ -45,7 +45,7 @@ Nothing under `src/` is public: private headers live beside their sources in `sr
 |The extracted-symbol model, the core domain types.
 
 |`include/mrdocs/Support/`
-|Small utilities, grouped by theme: `Concurrency/`, `Container/`, `Error/`, `Filesystem/`, `Reflection/`, `String/` and `TypeTraits/`.
+|Small utilities, grouped by theme: `Concurrency/`, `Container/`, `Describe/`, `Error/`, `Filesystem/`, `String/` and `TypeTraits/`.
 
 |`include/mrdocs/detail/`
 |Implementation details of the public headers, in the `mrdocs::detail` namespace.

@@ -15,7 +15,7 @@
 #include <mrdocs/Metadata/Expression.hpp>
 #include <mrdocs/Metadata/Symbol.hpp>
 #include <mrdocs/Metadata/Symbol/Source.hpp>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 
 namespace mrdocs {
 

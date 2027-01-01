@@ -20,7 +20,7 @@ class Config;
 
     Owns the legible-name algorithm (see AnchorFinalizer.cpp): it computes
     a unique, filesystem- and URL-safe name for each symbol and stores it
-    in `Symbol::Anchor`. Making it a reflected field lets any generator
+    in `Symbol::Anchor`. Making it a described field lets any generator
     read it (as `anchor`) and build hrefs from it, instead of each
     generator rebuilding the name table.
 */

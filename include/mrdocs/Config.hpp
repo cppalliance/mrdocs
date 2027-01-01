@@ -18,7 +18,7 @@
 #include <mrdocs/ConfigSchema.hpp>
 #include <mrdocs/Dom/Object.hpp>
 #include <mrdocs/Support/Error/Error.hpp>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 #include <mrdocs/Support/Reporter.hpp>
 #include <string>
 #include <string_view>
@@ -261,8 +261,8 @@ private:
         bool fromString);
 };
 
-// Config adds no reflected options of its own; it only inherits the
-// schema. Describing that inheritance lets the reflection-to-DOM bridge
+// Config adds no described options of its own; it only inherits the
+// schema. Describing that inheritance lets the bridge to the DOM
 // project a Config directly, without a cast to its ConfigSchema base.
 MRDOCS_DESCRIBE_STRUCT(Config, (ConfigSchema), ())
 

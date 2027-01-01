@@ -16,17 +16,20 @@
 #include <mrdocs/Metadata/Name/IdentifierName.hpp>
 #include <mrdocs/Metadata/Name/NameBase.hpp>
 #include <mrdocs/Metadata/Name/SpecializationName.hpp>
+#include <mrdocs/Support/TypeTraits/TaggedHierarchy.hpp>
 #include <mrdocs/Support/TypeTraits/Visitor.hpp>
 
 namespace mrdocs {
 
-// Register Name's concrete kinds for the generic visit
-// (Support/Reflection/Describe.hpp).
-#define INFO(X) MRDOCS_KIND_ENTRY(Name, X##Name)
-MRDOCS_DESCRIBE_KINDS_BEGIN(Name)
+// The classes derived from Name. Each one derives from it, so `NameBase.hpp`
+// declares the base alone, and this list is what lets `visit` and the
+// comparisons reach a derived class through a reference to Name.
+#define INFO(X) MRDOCS_DERIVED_ENTRY(Name, X##Name)
+MRDOCS_DESCRIBE_DERIVED_BEGIN(Name)
 #include <mrdocs/Metadata/Name/NameNodes.inc>
-MRDOCS_DESCRIBE_KINDS_END(Name)
-#undef INFO
+MRDOCS_DESCRIBE_DERIVED_END(Name)
+
+static_assert(tagged_hierarchy<Name>);
 
 } // mrdocs
 

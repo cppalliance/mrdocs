@@ -44,7 +44,7 @@
 // base its kinds derive from. Kinds of a family are documented together and
 // referenced through an `Any<base>` choice.
 var VARIANTS = {
-  Symbol: "SymbolCommonBase", Type: "TypeCommonBase", Name: "Name",
+  Symbol: "SymbolCommonBase", Type: "TypeCommonBase", Name: "NameCommonBase",
   Attribute: "AttributeCommonBase", TArg: "TArgCommonBase", TParam: "TParamCommonBase",
   Block: "BlockCommonBase", Inline: "InlineCommonBase"
 };

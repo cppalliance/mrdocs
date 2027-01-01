@@ -1360,9 +1360,9 @@ removeInvalidIds(Corpus& corpus, std::vector<SymbolID>& refs)
 }
 
 inline void
-removeInvalidIds(Corpus& corpus, std::vector<struct Name>& refs)
+removeInvalidIds(Corpus& corpus, std::vector<IdentifierName>& refs)
 {
-    std::erase_if(refs, [&corpus](struct Name const& N) {
+    std::erase_if(refs, [&corpus](IdentifierName const& N) {
         if (N.id == SymbolID::invalid)
         {
             return true;
@@ -1370,13 +1370,6 @@ removeInvalidIds(Corpus& corpus, std::vector<struct Name>& refs)
         if (!corpus.find(N.id))
         {
             return true;
-        }
-        if (N.isSpecialization())
-        {
-            if (!corpus.find(N.asSpecialization().specializationID))
-            {
-                return true;
-            }
         }
         return false;
     });

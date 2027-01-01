@@ -60,7 +60,7 @@ void
 SortMembersFinalizer::
 sortMembers(NamespaceTranche& T)
 {
-    // Sort every member bucket. The lists are discovered by reflection,
+    // Sort every member bucket. The lists come from the description,
     // so adding a member to NamespaceTranche (e.g. Macros) is sorted
     // automatically, with no hand-maintained list to keep in sync.
     describe::for_each_member<NamespaceTranche>([&](auto const d) {

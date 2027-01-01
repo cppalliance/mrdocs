@@ -14,8 +14,8 @@
 #include <mrdocs/Platform.hpp>
 #include <mrdocs/ADT/Polymorphic.hpp>
 #include <mrdocs/Metadata/Attribute/AttributeKind.hpp>
-#include <mrdocs/Support/Reflection/CompareReflectedType.hpp>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Compare.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 #include <string>
 #include <vector>
 
@@ -120,6 +120,16 @@ protected:
         : Kind(kind)
     {
     }
+
+    /** Copy and move an `Attribute`, for the derived classes.
+
+        They are protected to prevent object slicing: no other code can
+        copy the base alone.
+    */
+    Attribute(Attribute const&) = default;
+    Attribute(Attribute&&) = default;
+    Attribute& operator=(Attribute const&) = default;
+    Attribute& operator=(Attribute&&) = default;
 };
 
 MRDOCS_DESCRIBE_STRUCT(
@@ -127,7 +137,6 @@ MRDOCS_DESCRIBE_STRUCT(
     (),
     (Kind, Name, balancedTokens)
 )
-
 
 /** CRTP base that ties a concrete attribute to a fixed AttributeKind.
 */
@@ -150,6 +159,16 @@ protected:
         : Attribute(K)
     {
     }
+
+    /** Copy and move an `AttributeCommonBase`, for the derived classes.
+
+        They are protected to prevent object slicing: no other code can
+        copy the base alone.
+    */
+    AttributeCommonBase(AttributeCommonBase const&) = default;
+    AttributeCommonBase(AttributeCommonBase&&) = default;
+    AttributeCommonBase& operator=(AttributeCommonBase const&) = default;
+    AttributeCommonBase& operator=(AttributeCommonBase&&) = default;
 };
 
 /** Compare two polymorphic attributes by visitor dispatch.

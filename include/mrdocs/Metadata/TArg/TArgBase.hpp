@@ -16,8 +16,8 @@
 
 #include <mrdocs/Platform.hpp>
 #include <mrdocs/Metadata/TArg/TArgKind.hpp>
-#include <mrdocs/Support/Reflection/CompareReflectedType.hpp>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Compare.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 
 namespace mrdocs {
 
@@ -104,6 +104,16 @@ protected:
         : Kind(kind)
     {
     }
+
+    /** Copy and move a `TArg`, for the derived classes.
+
+        They are protected to prevent object slicing: no other code can
+        copy the base alone.
+    */
+    TArg(TArg const&) = default;
+    TArg(TArg&&) = default;
+    TArg& operator=(TArg const&) = default;
+    TArg& operator=(TArg&&) = default;
 };
 
 MRDOCS_DESCRIBE_STRUCT(TArg, (), (Kind, IsPackExpansion))
@@ -140,6 +150,16 @@ protected:
         : TArg(K)
     {
     }
+
+    /** Copy and move a `TArgCommonBase`, for the derived classes.
+
+        They are protected to prevent object slicing: no other code can
+        copy the base alone.
+    */
+    TArgCommonBase(TArgCommonBase const&) = default;
+    TArgCommonBase(TArgCommonBase&&) = default;
+    TArgCommonBase& operator=(TArgCommonBase const&) = default;
+    TArgCommonBase& operator=(TArgCommonBase&&) = default;
 };
 
 /** Convert a template argument to a human-readable string.

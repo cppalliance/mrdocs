@@ -20,7 +20,7 @@ namespace mrdocs {
 /** A `dom::ArrayImpl` view over a `std::vector<E>&`.
 
     Reads produce per-element proxies via @ref describedToDom; writes
-    (`set`, `emplace_back`) push through the reflection-driven write
+    (`set`, `emplace_back`) push through the description-driven write
     machinery and mutate the underlying vector. The interface covers
     indexed set and append; length-shrink and arbitrary erase would need
     an extension to `dom::ArrayImpl`.

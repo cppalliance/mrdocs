@@ -1,0 +1,7 @@
+
+{{#each items}}
+{{> doc/inline-container term}}{{{repeat ":" (add (or ../depth 1) 1)}}} {{#each blocks}}{{#unless @first}}+
+{{/unless}}
+{{#if (eq kind "paragraph")}}{{> doc/inline-container }}{{else if (eq kind "definition-list")}}{{> doc/block/definition-list depth=(add (or ../../depth 1) 1) }}{{else}}{{> doc/block }}{{/if}}
+{{/each}}
+{{/each}}

@@ -16,7 +16,7 @@
 #include <mrdocs/Metadata/Symbol/Param.hpp>
 #include <mrdocs/Metadata/Symbol/Record.hpp>
 #include <mrdocs/Metadata/Type/NamedType.hpp>
-#include <mrdocs/Support/Reflection/MergeReflectedType.hpp>
+#include <mrdocs/Support/Describe/Merge.hpp>
 #include <test_suite/test_suite.hpp>
 
 namespace mrdocs {

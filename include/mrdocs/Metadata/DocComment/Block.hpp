@@ -32,18 +32,19 @@
 #include <mrdocs/Metadata/DocComment/Block/TableBlock.hpp>
 #include <mrdocs/Metadata/DocComment/Block/ThematicBreakBlock.hpp>
 #include <mrdocs/Metadata/DocComment/Block/ThrowsBlock.hpp>
+#include <mrdocs/Support/TypeTraits/TaggedHierarchy.hpp>
 #include <mrdocs/Support/TypeTraits/Visitor.hpp>
 
 /** Doc-comment enums and helpers that describe admonition kinds. */
 namespace mrdocs::doc {
 
-// Register Block's concrete kinds for the generic visit
-// (Support/Reflection/Describe.hpp).
-#define INFO(X) MRDOCS_KIND_ENTRY(Block, X##Block)
-MRDOCS_DESCRIBE_KINDS_BEGIN(Block)
+// The classes derived from Block. Each one derives from it, so
+// `BlockBase.hpp` declares the base alone, and this list is what lets `visit`
+// and the comparisons reach a derived class through a reference to Block.
+#define INFO(X) MRDOCS_DERIVED_ENTRY(Block, X##Block)
+MRDOCS_DESCRIBE_DERIVED_BEGIN(Block)
 #include <mrdocs/Metadata/DocComment/Block/BlockNodes.inc>
-MRDOCS_DESCRIBE_KINDS_END(Block)
-#undef INFO
+MRDOCS_DESCRIBE_DERIVED_END(Block)
 
 /** Three-way comparison between polymorphic block wrappers.
 */
@@ -59,6 +60,7 @@ operator==(Polymorphic<Block> const& lhs, Polymorphic<Block> const& rhs)
     return lhs <=> rhs == std::strong_ordering::equal;
 }
 
+static_assert(tagged_hierarchy<Block>);
 
 /** Removes leading whitespace from the block.
 

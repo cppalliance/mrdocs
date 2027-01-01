@@ -13,7 +13,7 @@
 
 #include "../DescribedToDom.hpp"
 #include <mrdocs/Dom.hpp>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 #include <functional>
 #include <map>
 #include <string>

@@ -15,10 +15,11 @@
 #define MRDOCS_API_METADATA_DOCCOMMENT_INLINE_INLINEBASE_HPP
 
 #include <mrdocs/Platform.hpp>
+#include <mrdocs/ADT/Polymorphic.hpp>
 #include <mrdocs/Metadata/DocComment/Inline/InlineKind.hpp>
 #include <mrdocs/Metadata/DomCorpus.hpp>
-#include <mrdocs/Support/Reflection/CompareReflectedType.hpp>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Compare.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 #include <string>
 
 namespace mrdocs::doc {
@@ -114,6 +115,16 @@ protected:
         : Kind(kind_)
     {
     }
+
+    /** Copy and move an `Inline`, for the derived classes.
+
+        They are protected to prevent object slicing: no other code can
+        copy the base alone.
+    */
+    Inline(Inline const&) = default;
+    Inline(Inline&&) = default;
+    Inline& operator=(Inline const&) = default;
+    Inline& operator=(Inline&&) = default;
 };
 
 /** Base class for providing variant discriminator functions.
@@ -148,6 +159,16 @@ protected:
     constexpr explicit InlineCommonBase()
         : Inline(K)
     {}
+
+    /** Copy and move an `InlineCommonBase`, for the derived classes.
+
+        They are protected to prevent object slicing: no other code can
+        copy the base alone.
+    */
+    InlineCommonBase(InlineCommonBase const&) = default;
+    InlineCommonBase(InlineCommonBase&&) = default;
+    InlineCommonBase& operator=(InlineCommonBase const&) = default;
+    InlineCommonBase& operator=(InlineCommonBase&&) = default;
 };
 
 

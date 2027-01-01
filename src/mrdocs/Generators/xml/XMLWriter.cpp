@@ -19,6 +19,7 @@
 #include <mrdocs/Metadata/Specifiers.hpp>
 #include <mrdocs/Metadata/Template.hpp>
 #include <mrdocs/Metadata/Type.hpp>
+#include <mrdocs/Support/Demangle.hpp>
 #include <mrdocs/Support/TypeTraits/TypeTraits.hpp>
 #include <algorithm>
 #include <ranges>
@@ -41,7 +42,7 @@ constexpr bool is_token =
     (std::is_arithmetic_v<T> || std::is_enum_v<T> || std::is_same_v<T, SymbolID>);
 
 // A described object collapses to plain text when it has a single string
-// member. Shared with the reflection DOM proxy (single source of truth).
+// member. Shared with the DOM proxy (single source of truth).
 template <typename T>
 constexpr bool is_single_text_object = describe::isSingleStringObject<T>;
 
@@ -56,9 +57,9 @@ constexpr bool is_text =
 template <typename T>
 constexpr bool is_leaf_text = is_token<T> || is_text<T>;
 
-// A range whose members are not reflected
+// A range whose members are not described
 template <typename T>
-concept unreflected_range =
+concept undescribed_range =
     std::ranges::range<T> &&
     !is_leaf_text<T> &&
     !describe::has_describe_members<T>::value;
@@ -90,7 +91,7 @@ isOmittedFromXML(T const& value)
         return !value || isOmittedFromXML(*value);
     else if constexpr (is_specialization_of_v<Type, Polymorphic>)
         return value.valueless_after_move();
-    else if constexpr (unreflected_range<Type>)
+    else if constexpr (undescribed_range<Type>)
         return std::ranges::all_of(
             value, [](auto const& e) { return isOmittedFromXML(e); });
     else if constexpr (std::is_same_v<Type, SymbolID>)
@@ -236,7 +237,7 @@ XMLWriter::writeObjectField(std::string_view tag, T const& value)
         }
     }
     // Lists
-    else if constexpr (unreflected_range<Type>)
+    else if constexpr (undescribed_range<Type>)
     {
         if (value.empty())
             return;
@@ -363,7 +364,7 @@ XMLWriter::writeValue(T const& value)
         writeScalar(os_, value);
         os_ << "</string>\n";
     }
-    // A plain reflected object list entry (rule 7): tag is its type name.
+    // A plain described object list entry (rule 7): tag is its type name.
     else if constexpr (describe::has_describe_members<Type>::value)
     {
         writeObject(typeTag<Type>(), value);

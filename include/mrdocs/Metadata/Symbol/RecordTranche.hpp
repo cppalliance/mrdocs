@@ -15,7 +15,7 @@
 
 #include <mrdocs/Platform.hpp>
 #include <mrdocs/Metadata/Symbol/SymbolID.hpp>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 #include <vector>
 
 namespace mrdocs {
@@ -81,7 +81,7 @@ auto
 allMembers(RecordTranche const& T)
 {
     // Concatenate every member list (emulating C++26 views::concat).
-    // The lists are discovered by reflection, so adding a member to
+    // The lists come from the description, so adding a member to
     // RecordTranche extends this automatically, no switch to keep in
     // sync.
     static constexpr auto members =

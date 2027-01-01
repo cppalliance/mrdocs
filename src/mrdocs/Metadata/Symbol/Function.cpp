@@ -16,7 +16,7 @@
 #include <mrdocs/Metadata/Type.hpp>
 #include <mrdocs/Metadata/Type/LValueReferenceType.hpp>
 #include <mrdocs/Metadata/Type/RValueReferenceType.hpp>
-#include <mrdocs/Support/Reflection/MergeReflectedType.hpp>
+#include <mrdocs/Support/Describe/Merge.hpp>
 #include <mrdocs/Support/TypeTraits/TypeTraits.hpp>
 #include <algorithm>
 #include <ranges>

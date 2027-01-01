@@ -11,7 +11,7 @@
 //
 
 #include <mrdocs/Metadata/Symbol/Friend.hpp>
-#include <mrdocs/Support/Reflection/MergeReflectedType.hpp>
+#include <mrdocs/Support/Describe/Merge.hpp>
 #include <algorithm>
 #include <vector>
 

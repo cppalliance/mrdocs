@@ -19,7 +19,7 @@
 #include <mrdocs/Metadata/Type/FundamentalTypeKind.hpp>
 #include <mrdocs/Metadata/Type/TypeBase.hpp>
 #include <mrdocs/Metadata/Type/TypeKind.hpp>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 #include <optional>
 
 namespace mrdocs {

@@ -18,7 +18,7 @@
 #include <mrdocs/Metadata/DocComment/Inline/Parts.hpp>
 #include <mrdocs/Support/Container/Algorithm.hpp>
 #include <mrdocs/Support/Error/Error.hpp>
-#include <mrdocs/Support/Reflection/MergeReflectedType.hpp>
+#include <mrdocs/Support/Describe/Merge.hpp>
 #include <mrdocs/Support/Filesystem/Path.hpp>
 #include <mrdocs/Support/ScopeExit.hpp>
 #include <mrdocs/Support/String/String.hpp>

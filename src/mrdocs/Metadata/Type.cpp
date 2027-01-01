@@ -16,7 +16,7 @@
 #include <mrdocs/Metadata/Type/NamedType.hpp>
 #include <mrdocs/Metadata/Type/QualifierKind.hpp>
 #include <mrdocs/Support/Error/Expected.hpp>
-#include <mrdocs/Support/Reflection/MergeReflectedType.hpp>
+#include <mrdocs/Support/Describe/Merge.hpp>
 #include <algorithm>
 
 namespace mrdocs {
@@ -604,7 +604,7 @@ operator<=>(Polymorphic<Type> const& lhs, Polymorphic<Type> const& rhs)
 }
 
 // Defined out of line, not inline in a header: the body resolves `lhs <=>
-// rhs`, which drives the visitor comparison and `has_describe_kinds<Type>`.
+// rhs`, which drives the visitor comparison and `has_describe_derived<Type>`.
 // This translation unit includes Type.hpp, so the kinds are already
 // registered here; a header-inline body could be parsed before the
 // registration and cache the trait as false (Clang <= 19).

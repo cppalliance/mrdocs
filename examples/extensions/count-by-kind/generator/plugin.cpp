@@ -20,7 +20,7 @@
 #include <mrdocs/Metadata.hpp>
 #include <mrdocs/Plugin.hpp>
 #include <mrdocs/Support/Error/Error.hpp>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 #include <filesystem>
 #include <fstream>
 #include <map>

@@ -26,8 +26,8 @@ class jit_indenter;
 
 /** A writer that outputs XML.
 
-    The output is driven entirely by the metadata's compile-time reflection
-    (Boost.Describe); the writer walks each value with `if constexpr` and emits
+    The output is driven entirely by the compile-time descriptions of the
+    metadata types; the writer walks each value with `if constexpr` and emits
     it by these rules:
 
     @li Field names use camelCase (the member name with its first letter
@@ -101,12 +101,12 @@ public:
     operator()(SymbolTy const& I);
 
 private:
-    // Emit `value` as a `<tag>` element, with its reflected fields as children.
+    // Emit `value` as a `<tag>` element, with its described fields as children.
     template <typename T>
     void
     writeObject(const std::string& tag, T const& value);
 
-    // Emit each reflected member of `obj` (inherited members included) as a field.
+    // Emit each described member of `obj` (inherited members included) as a field.
     template <typename T>
     void
     writeObjectBody(T const& obj);

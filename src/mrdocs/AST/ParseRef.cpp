@@ -839,8 +839,8 @@ private:
             curParam = Polymorphic<Type>(std::in_place_type<PointerType>);
             auto& curAsPointerType = curParam->asPointer();
             curAsPointerType.PointeeType = std::move(PrevParamType.ElementType);
-            auto& PrevAsBase = PrevParamType.asType();
-            *curParam = std::move(PrevAsBase);
+            curAsPointerType.IsPackExpansion = PrevParamType.IsPackExpansion;
+            curAsPointerType.Constraints = std::move(PrevParamType.Constraints);
         }
 
         // 3. After producing the list of parameter types, any top-level

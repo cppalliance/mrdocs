@@ -14,7 +14,7 @@
 
 #include <mrdocs/Platform.hpp>
 #include <mrdocs/Metadata/DocComment/Inline/InlineBase.hpp>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 #include <string>
 
 namespace mrdocs::doc {
@@ -38,7 +38,7 @@ namespace mrdocs::doc {
     and this is the continuation on the next line.
     @endcode
 */
-struct MRDOCS_VISIBLE SoftBreakInline
+struct MRDOCS_VISIBLE SoftBreakInline final
     : InlineCommonBase<InlineKind::SoftBreak>
 {
     /** Virtual destructor for inline hierarchy.

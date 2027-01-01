@@ -11,6 +11,7 @@
 #ifndef MRDOCS_LIB_SUPPORT_DESCRIBEDTODOM_DETAIL_DETAIL_HPP
 #define MRDOCS_LIB_SUPPORT_DESCRIBEDTODOM_DETAIL_DETAIL_HPP
 
+#include <mrdocs/Support/Demangle.hpp>
 #include <mrdocs/Support/DescribedToDom/DescribedToDomForward.hpp>
 
 // Private helpers shared by the DescribedToDom proxies (object and array).
@@ -50,7 +51,7 @@ normalizeMemberName(std::string_view name)
     Appends each base class name (via @ref unqualifiedTypeName)
     to `out`, depth-first, so a template can test inheritance with
     `contains $meta.bases "Symbol"`. The type name comes from the one
-    shared reflection utility, not a proxy-local copy.
+    shared utility, not a proxy-local copy.
 
     @tparam T The described type whose base names to collect.
     @param out The array to append base names to.
@@ -74,10 +75,10 @@ proxyCollectBaseNames(mrdocs::dom::Array& out)
     }
 }
 
-/** Whether a member value should appear in the reflection DOM.
+/** Return `true` when a member value should appear in the DOM.
 
     Mirrors the XML writer's omission rule (`isOmittedFromXML`) so the
-    reflection view matches "do the same as XML": a member whose value is
+    DOM view matches "do the same as XML": a member whose value is
     "empty" is treated as absent and skipped by `get`/`exists`/`visit`/
     `size`. The rule is per value category; everything not listed is
     always emitted.
@@ -138,10 +139,9 @@ proxyShouldEmit(T const& value)
     }
 }
 
-/** The `$meta` object exposed for every proxied type `T`.
+/** Return the `$meta` object exposed for every proxied type `T`.
 
-    Replaces the `addMetaObject` the old io.map path synthesized. It
-    carries the reflected type identity a template routes on:
+    It carries the type identity a template routes on:
 
     @li `type`: the unqualified C++ type name, e.g. `"FunctionSymbol"`.
     @li `bases`: the recursive base class names, e.g. `["Symbol"]`,

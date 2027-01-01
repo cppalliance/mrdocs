@@ -18,7 +18,7 @@
 #include <mrdocs/Platform.hpp>
 #include <mrdocs/ADT/Polymorphic.hpp>
 #include <mrdocs/Metadata/DocComment/Block.hpp>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 
 namespace mrdocs {
 
@@ -208,7 +208,7 @@ MRDOCS_DESCRIBE_STRUCT(
     appending would accumulate near-duplicate sections, so the first
     declaration's is kept.
 
-    The members are visited through the struct's reflection so new list fields
+    The members are visited through the struct's description so new list fields
     stay covered automatically (defaulting to keep-first).
 */
 MRDOCS_DECL

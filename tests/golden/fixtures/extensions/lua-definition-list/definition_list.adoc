@@ -1,0 +1,37 @@
+= Reference
+:mrdocs:
+
+[#index]
+== Global index
+
+=== Functions
+
+[cols="1"]
+|===
+| Name
+| link:#f[`f`] 
+|===
+
+
+[#f]
+== f
+
+=== Synopsis
+
+Declared in `&lt;definition&lowbar;list&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+void
+f();
+----
+
+=== Description
+
+
+Markdown:: A markup language&period;
+HTML:: A language for web pages&period;
++
+Browsers render it&period;
+
+[.small]#Created with https://www.mrdocs.com[MrDocs]#

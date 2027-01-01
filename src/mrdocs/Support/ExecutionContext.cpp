@@ -16,7 +16,7 @@
 #include <mrdocs/Metadata.hpp>
 #include <mrdocs/Metadata/Symbol/Namespace.hpp>
 #include <mrdocs/Support/Error/Assert.hpp>
-#include <mrdocs/Support/Reflection/MergeReflectedType.hpp>
+#include <mrdocs/Support/Describe/Merge.hpp>
 #include <mrdocs/Support/Reporter.hpp>
 #include <ranges>
 

@@ -14,18 +14,15 @@
 #include <mrdocs/Platform.hpp>
 #include <mrdocs/Metadata/Name/NameBase.hpp>
 #include <mrdocs/Metadata/TArg.hpp>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 
 namespace mrdocs {
 
 /** Represents a (possibly qualified) symbol name with template arguments.
 */
 struct MRDOCS_VISIBLE SpecializationName final
-    : Name
+    : NameCommonBase<NameKind::Specialization>
 {
-    /** The variant discriminator constant of this concrete name kind. */
-    static constexpr NameKind kind_id = NameKind::Specialization;
-
     /** The template arguments.
     */
     std::vector<Polymorphic<TArg>> TemplateArgs;
@@ -37,9 +34,7 @@ struct MRDOCS_VISIBLE SpecializationName final
     /** Construct an empty specialization name.
     */
     constexpr
-    SpecializationName() noexcept
-        : Name(NameKind::Specialization)
-    {}
+    SpecializationName() noexcept = default;
 
     /** Compare specialization names by base name and template arguments.
     */
@@ -55,7 +50,7 @@ struct MRDOCS_VISIBLE SpecializationName final
     }
 };
 
-MRDOCS_DESCRIBE_STRUCT(SpecializationName, (Name), (TemplateArgs))
+MRDOCS_DESCRIBE_STRUCT(SpecializationName, (NameCommonBase<NameKind::Specialization>), (TemplateArgs))
 
 } // mrdocs
 

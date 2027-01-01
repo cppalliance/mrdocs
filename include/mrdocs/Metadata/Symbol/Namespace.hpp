@@ -16,7 +16,7 @@
 #include <mrdocs/Platform.hpp>
 #include <mrdocs/Metadata/Name.hpp>
 #include <mrdocs/Metadata/Symbol.hpp>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 #include <ranges>
 #include <vector>
 
@@ -81,7 +81,7 @@ auto
 allMembers(NamespaceTranche const& T)
 {
     // Concatenate every member list (emulating C++26 views::concat).
-    // The lists are discovered by reflection, so adding a member to
+    // The lists come from the description, so adding a member to
     // NamespaceTranche extends this automatically, no switch to keep
     // in sync.
     static constexpr auto members =
@@ -106,7 +106,7 @@ struct MRDOCS_VISIBLE NamespaceSymbol final
 
     /** Namespaces nominated by using-directives.
     */
-    std::vector<struct Name> UsingDirectives;
+    std::vector<IdentifierName> UsingDirectives;
 
     /** The members of this namespace.
     */

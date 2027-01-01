@@ -11,7 +11,7 @@
 #ifndef MRDOCS_LIB_SUPPORT_DESCRIBEDTODOM_HPP
 #define MRDOCS_LIB_SUPPORT_DESCRIBEDTODOM_HPP
 
-// The reflection-to-DOM bridge: turns any value of a `describe`d C++ type
+// The bridge from described types to the DOM: turns any value of a `describe`d C++ type
 // into a `dom::Value`, and back (writes). This is the header to include.
 // Its parts live under DescribedToDom/: DescribedToDomForward.hpp (the
 // shared forward declarations that break the proxy/entry-point cycle),
@@ -31,7 +31,7 @@ namespace mrdocs {
 
 /** Project a value of a described C++ type into a `dom::Value`.
 
-    This is the read side of the reflection-to-DOM bridge. The mapping is:
+    This is the read side of the bridge to the DOM. The mapping is:
 
     @li Primitives (string, bool, integers) become matching DOM scalars.
     @li `SymbolID` becomes its base58 string, or `undefined` when invalid.
@@ -157,9 +157,9 @@ describedToDom(T& value)
     }
     else if constexpr (describe::isSingleStringObject<U>)
     {
-        // A described struct whose only reflected member is a string
+        // A described struct whose only described member is a string
         // collapses to that string, exactly as the XML writer emits it
-        // (see describe::isSingleStringObject). E.g. ExprInfo reflects as
+        // (see describe::isSingleStringObject). E.g. ExprInfo becomes
         // its written expression, so a template writes `{{requires}}`
         // rather than `{{requires.written}}`.
         dom::Value result;
@@ -187,7 +187,7 @@ describedToDom(T& value)
 
 /** Convert any described value to a `dom::Value` via the `valueFrom` idiom.
 
-    Lets `dom::valueFrom(obj)` produce the reflection view for any
+    Lets `dom::valueFrom(obj)` produce the DOM view for any
     described type, so callers use the standard dom conversion point
     instead of naming `DescribedObjectProxy`/`describedToDom`
     directly. It simply forwards to @ref describedToDom.

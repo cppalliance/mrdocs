@@ -10,9 +10,9 @@ across as many files as it needs.
 - `TypeTraits/` — `TypeTraits`, `Concepts`, `Visitor`, `AnyCallable`.
 - `String/` — `String`, `StringList`, `SplitLines`, `Parse`.
 - `Error/` — `Error`, `Expected`, `Assert`.
-- `Reflection/` — Boost.Describe-based helpers: `Describe`, `DescribeKinds`,
-  `EnumToString`, `CompareReflectedType`, `MapReflectedType`,
-  `MergeReflectedType`.
+- `Describe/`: descriptions of types, in the style of Boost.Describe.
+  `Describe` has the macros and includes `Queries`, `TypeTraits`, `Concepts`,
+  `ForEach` and `Enum`. `Compare` and `Merge` work on described types.
 - `Concurrency/` — `ThreadPool`, `ExecutorGroup`, `UnlockGuard`.
 - `Filesystem/` — `Path`, `Glob`.
 - (root) `Report`, `ScopeExit`, `source_location` — cross-cutting bits that

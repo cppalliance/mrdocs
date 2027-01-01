@@ -13,7 +13,7 @@
 #include <mrdocs/Metadata/Symbol/Location.hpp>
 #include <mrdocs/Metadata/TArg.hpp>
 #include <mrdocs/Metadata/Type.hpp>
-#include <mrdocs/Support/Reflection/CompareReflectedType.hpp>
+#include <mrdocs/Support/Describe/Compare.hpp>
 #include <test_suite/test_suite.hpp>
 
 namespace mrdocs {

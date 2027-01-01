@@ -15,7 +15,7 @@
 #include <mrdocs/Platform.hpp>
 #include <mrdocs/Metadata/DocComment/Inline/TextInline.hpp>
 #include <mrdocs/Metadata/Symbol/SymbolID.hpp>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 #include <string>
 
 namespace mrdocs::doc {
@@ -30,7 +30,7 @@ namespace mrdocs::doc {
     [^footnote-id]
     @endcode
 */
-struct MRDOCS_VISIBLE FootnoteReferenceInline
+struct MRDOCS_VISIBLE FootnoteReferenceInline final
     : InlineCommonBase<InlineKind::FootnoteReference>
 {
     /** Footnote label that the reference points to.

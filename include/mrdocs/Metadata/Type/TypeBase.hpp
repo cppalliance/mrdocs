@@ -17,8 +17,8 @@
 #include <mrdocs/Metadata/Expression.hpp>
 #include <mrdocs/Metadata/Symbol/SymbolID.hpp>
 #include <mrdocs/Metadata/Type/TypeKind.hpp>
-#include <mrdocs/Support/Reflection/CompareReflectedType.hpp>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Compare.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 #include <vector>
 
 namespace mrdocs {
@@ -133,6 +133,16 @@ protected:
         : Kind(kind)
     {
     }
+
+    /** Copy and move a `Type`, for the derived classes.
+
+        They are protected to prevent object slicing: no other code can
+        copy the base alone.
+    */
+    Type(Type const&) = default;
+    Type(Type&&) = default;
+    Type& operator=(Type const&) = default;
+    Type& operator=(Type&&) = default;
 };
 
 MRDOCS_DESCRIBE_STRUCT(
@@ -140,7 +150,6 @@ MRDOCS_DESCRIBE_STRUCT(
     (),
     (Kind, IsPackExpansion, IsConst, IsVolatile, Constraints)
 )
-
 
 /** CRTP base that ties a concrete type to a fixed TypeKind.
 */
@@ -196,6 +205,16 @@ protected:
         : Type(K)
     {
     }
+
+    /** Copy and move a `TypeCommonBase`, for the derived classes.
+
+        They are protected to prevent object slicing: no other code can
+        copy the base alone.
+    */
+    TypeCommonBase(TypeCommonBase const&) = default;
+    TypeCommonBase(TypeCommonBase&&) = default;
+    TypeCommonBase& operator=(TypeCommonBase const&) = default;
+    TypeCommonBase& operator=(TypeCommonBase&&) = default;
 };
 
 /** Compare two polymorphic types by visitor dispatch.

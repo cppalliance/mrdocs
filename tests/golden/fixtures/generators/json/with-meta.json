@@ -357,6 +357,7 @@
                     "$meta": {
                         "type": "IdentifierName",
                         "bases": [
+                            "NameCommonBase",
                             "Name"
                         ]
                     },
@@ -480,6 +481,7 @@
                     "$meta": {
                         "type": "IdentifierName",
                         "bases": [
+                            "NameCommonBase",
                             "Name"
                         ]
                     },
@@ -589,6 +591,7 @@
                     "$meta": {
                         "type": "IdentifierName",
                         "bases": [
+                            "NameCommonBase",
                             "Name"
                         ]
                     },
@@ -865,6 +868,7 @@
                     "$meta": {
                         "type": "IdentifierName",
                         "bases": [
+                            "NameCommonBase",
                             "Name"
                         ]
                     },

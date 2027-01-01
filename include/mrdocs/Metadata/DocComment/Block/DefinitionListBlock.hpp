@@ -17,7 +17,7 @@
 #include <mrdocs/Metadata/DocComment/Block/DefinitionListItem.hpp>
 #include <mrdocs/Metadata/DocComment/Block/ListKind.hpp>
 #include <mrdocs/Metadata/DocComment/Block/ParagraphBlock.hpp>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 #include <string>
 #include <vector>
 
@@ -50,7 +50,7 @@ namespace mrdocs::doc {
     @endcode
 */
 struct MRDOCS_VISIBLE DefinitionListBlock final
-    : BlockCommonBase<BlockKind::List>
+    : BlockCommonBase<BlockKind::DefinitionList>
 {
     /** Sequence of definition list items.
     */
@@ -60,7 +60,7 @@ struct MRDOCS_VISIBLE DefinitionListBlock final
 
 MRDOCS_DESCRIBE_STRUCT(
     DefinitionListBlock,
-    (BlockCommonBase<BlockKind::List>),
+    (BlockCommonBase<BlockKind::DefinitionList>),
     (items)
 )
 

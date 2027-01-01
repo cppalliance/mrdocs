@@ -23,8 +23,46 @@
 
 namespace mrdocs {
 
+// Whether no code outside the hierarchy of `T` can copy, move or assign one
+template <class T>
+constexpr bool cannotBeSliced =
+    !std::is_copy_constructible_v<T> &&
+    !std::is_move_constructible_v<T> &&
+    !std::is_copy_assignable_v<T> &&
+    !std::is_move_assignable_v<T>;
+
 struct SymbolTest
 {
+    // A copy of one of these alone would drop the members of the derived
+    // object. The bases are covered by `tagged_hierarchy`
+    void
+    test_common_bases_are_not_copyable()
+    {
+        static_assert(
+            cannotBeSliced<SymbolCommonBase<SymbolKind::Record>>);
+        static_assert(cannotBeSliced<TypeCommonBase<TypeKind::Named>>);
+        static_assert(cannotBeSliced<NameCommonBase<NameKind::Identifier>>);
+        static_assert(cannotBeSliced<TArgCommonBase<TArgKind::Type>>);
+        static_assert(cannotBeSliced<TParamCommonBase<TParamKind::Type>>);
+        static_assert(cannotBeSliced<
+            AttributeCommonBase<AttributeKind::Deprecated>>);
+        static_assert(cannotBeSliced<
+            doc::BlockCommonBase<doc::BlockKind::Paragraph>>);
+        static_assert(cannotBeSliced<
+            doc::InlineCommonBase<doc::InlineKind::Text>>);
+    }
+
+    // Every family answers for a class, without an object of it
+    void
+    test_kind_of_a_class()
+    {
+        static_assert(IdentifierName::isIdentifier());
+        static_assert(!IdentifierName::isSpecialization());
+        static_assert(SpecializationName::isSpecialization());
+        static_assert(SpecializationName::kind_id == NameKind::Specialization);
+        static_assert(NamedType::isNamed());
+    }
+
     /*  Check that `compareForListing` is a strict weak order for every
         combination of the options, and where it puts the constructors.
 
@@ -207,6 +245,8 @@ struct SymbolTest
     void
     run()
     {
+        test_common_bases_are_not_copyable();
+        test_kind_of_a_class();
         test_strict_weak_order();
         test_order_of_mixed_parents();
     }

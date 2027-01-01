@@ -13,7 +13,7 @@
 
 #include <mrdocs/Platform.hpp>
 #include <mrdocs/Metadata/Name/NameBase.hpp>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 
 namespace mrdocs {
 
@@ -30,17 +30,12 @@ namespace mrdocs {
     the `id` field will be set to `SymbolID::invalid`.
 */
 struct MRDOCS_VISIBLE IdentifierName final
-    : Name
+    : NameCommonBase<NameKind::Identifier>
 {
-    /** The variant discriminator constant of this concrete name kind. */
-    static constexpr NameKind kind_id = NameKind::Identifier;
-
     /** Default-construct an identifier with kind Identifier.
     */
     constexpr
-    IdentifierName() noexcept
-        : Name(NameKind::Identifier)
-    {}
+    IdentifierName() noexcept = default;
 
     /** Compare identifiers by their base name state.
     */
@@ -51,7 +46,7 @@ struct MRDOCS_VISIBLE IdentifierName final
     }
 };
 
-MRDOCS_DESCRIBE_STRUCT(IdentifierName, (Name), ())
+MRDOCS_DESCRIBE_STRUCT(IdentifierName, (NameCommonBase<NameKind::Identifier>), ())
 
 } // mrdocs
 

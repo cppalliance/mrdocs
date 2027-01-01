@@ -9,11 +9,11 @@
 // Official repository: https://github.com/cppalliance/mrdocs
 //
 
-#ifndef MRDOCS_API_SUPPORT_REFLECTION_MERGEREFLECTEDTYPE_HPP
-#define MRDOCS_API_SUPPORT_REFLECTION_MERGEREFLECTEDTYPE_HPP
+#ifndef MRDOCS_API_SUPPORT_DESCRIBE_MERGE_HPP
+#define MRDOCS_API_SUPPORT_DESCRIBE_MERGE_HPP
 
 #include <mrdocs/ADT/Polymorphic.hpp>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 #include <mrdocs/Support/TypeTraits/TypeTraits.hpp>
 #include <algorithm>
 #include <concepts>
@@ -288,4 +288,4 @@ merge(
 
 } // namespace mrdocs
 
-#endif // MRDOCS_API_SUPPORT_REFLECTION_MERGEREFLECTEDTYPE_HPP
+#endif // MRDOCS_API_SUPPORT_DESCRIBE_MERGE_HPP

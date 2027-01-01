@@ -16,7 +16,7 @@
 #include <mrdocs/Metadata/DocComment.hpp>
 #include <mrdocs/Metadata/DocComment/Inline/Parts.hpp>
 #include <mrdocs/Metadata/DomCorpus.hpp>
-#include <mrdocs/Support/Reflection/MergeReflectedType.hpp>
+#include <mrdocs/Support/Describe/Merge.hpp>
 #include <llvm/Support/Error.h>
 #include <llvm/Support/Path.h>
 #include <format>
@@ -130,7 +130,7 @@ void
 merge(DocComment& I, DocComment&& other)
 {
     // Sticky flags: set once either declaration sets them. These are not part
-    // of the reflected member set visited below.
+    // of the described members visited below.
     I.IsFunctionObject |= other.IsFunctionObject;
     I.IsSeeBelow |= other.IsSeeBelow;
     I.IsImplementationDefined |= other.IsImplementationDefined;

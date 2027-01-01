@@ -33,18 +33,22 @@
 #include <mrdocs/Metadata/DocComment/Inline/SuperscriptInline.hpp>
 #include <mrdocs/Metadata/DocComment/Inline/TextInline.hpp>
 #include <mrdocs/Support/TypeTraits/Concepts.hpp>
+#include <mrdocs/Support/TypeTraits/TaggedHierarchy.hpp>
 #include <mrdocs/Support/TypeTraits/Visitor.hpp>
 #include <compare>
 
 namespace mrdocs::doc {
 
-// Register Inline's concrete kinds for the generic visit
-// (Support/Reflection/Describe.hpp).
-#define INFO(X) MRDOCS_KIND_ENTRY(Inline, X##Inline)
-MRDOCS_DESCRIBE_KINDS_BEGIN(Inline)
+// The classes derived from Inline. Each one derives from it, so
+// `InlineBase.hpp` declares the base alone, and this list is what lets
+// `visit` and the comparisons reach a derived class through a reference to
+// Inline.
+#define INFO(X) MRDOCS_DERIVED_ENTRY(Inline, X##Inline)
+MRDOCS_DESCRIBE_DERIVED_BEGIN(Inline)
 #include <mrdocs/Metadata/DocComment/Inline/InlineNodes.inc>
-MRDOCS_DESCRIBE_KINDS_END(Inline)
-#undef INFO
+MRDOCS_DESCRIBE_DERIVED_END(Inline)
+
+static_assert(tagged_hierarchy<Inline>);
 
 /** Three-way comparison for polymorphic inline elements.
 */

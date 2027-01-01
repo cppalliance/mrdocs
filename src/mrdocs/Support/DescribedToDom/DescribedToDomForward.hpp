@@ -18,7 +18,7 @@
 #include <mrdocs/Metadata/Symbol/SymbolID.hpp>
 #include <mrdocs/Support/Error/Error.hpp>
 #include <mrdocs/Support/Error/Expected.hpp>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 #include <mrdocs/Support/String/String.hpp>
 #include <mrdocs/Support/TypeTraits/TypeTraits.hpp>
 

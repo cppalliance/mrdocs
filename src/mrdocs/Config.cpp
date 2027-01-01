@@ -19,7 +19,7 @@
 #include <mrdocs/Dom/Value.hpp>
 #include <mrdocs/Support/Filesystem/Glob.hpp>
 #include <mrdocs/Support/Filesystem/Path.hpp>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 #include <mrdocs/Support/Reporter.hpp>
 #include <mrdocs/Support/String/StringList.hpp>
 #include <mrdocs/Support/TypeTraits/Concepts.hpp>
@@ -145,8 +145,8 @@ toDom(llvm::yaml::Node* Value)
 
    This is the one place that turns a parsed value (a scalar, sequence, or
    mapping, already normalized to a `dom::Value`) into whatever type the
-   option has, using reflection for the categories that need it
-   (enumerators). Both the YAML loader and the command-line overrides route
+   option has, using the description of the type for the
+   categories that need it (enumerators). Both the YAML loader and the command-line overrides route
    through it, so a value behaves the same whichever source it comes from.
    Free-form object options keep their DOM shape.
 
@@ -298,7 +298,7 @@ assignConfigValue(T& out, dom::Value const& v)
 
 // Apply the `--option` overrides parsed from argv onto a schema. Internal to
 // this translation unit; the only public entry points are load / loadFile,
-// which route through it. Defined below, after the reflection helpers it uses.
+// which route through it. Defined below, after the helpers it uses.
 Expected<void>
 applyCommandLineOverrides(Config& c, char const** argv);
 
@@ -349,7 +349,7 @@ load(
     char const** argv)
 {
     // Walk the YAML mapping once and route each value straight to the schema
-    // member with the matching key. Reflection over the schema (forEach) yields
+    // member with the matching key. A walk over the schema (forEach) yields
     // the option's kebab-case key and its type, so a single value conversion
     // (assignConfigValue, shared with the command line) turns the parsed
     // scalar, sequence, or mapping into the option's type, including the
@@ -427,7 +427,7 @@ namespace {
 
 // Whether `key` names an option that takes a command-line value. Object-map
 // options have no scalar flag (their nested keys arrive as dotted overrides),
-// so they are not command-line keys in this sense. Reflection makes the check
+// so they are not command-line keys in this sense. Walking the schema makes the check
 // cheap enough to run per token instead of precomputing a set.
 bool
 isCommandLineOptionKey(ConfigSchema const& c, std::string_view const key)

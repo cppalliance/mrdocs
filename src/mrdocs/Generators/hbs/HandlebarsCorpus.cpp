@@ -22,7 +22,7 @@ dom::Object
 HandlebarsCorpus::
 construct(Symbol const& I) const
 {
-    // A pure reflection view of the C++ object
+    // A view of the described members of the C++ object
     return this->DomCorpus::construct(I);
 }
 

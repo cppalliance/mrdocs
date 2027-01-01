@@ -18,8 +18,8 @@
 #include <mrdocs/ADT/Polymorphic.hpp>
 #include <mrdocs/Metadata/TArg/TArgBase.hpp>
 #include <mrdocs/Metadata/TParam/TParamKind.hpp>
-#include <mrdocs/Support/Reflection/CompareReflectedType.hpp>
-#include <mrdocs/Support/Reflection/Describe.hpp>
+#include <mrdocs/Support/Describe/Compare.hpp>
+#include <mrdocs/Support/Describe/Describe.hpp>
 #include <string>
 
 namespace mrdocs {
@@ -118,10 +118,19 @@ protected:
         : Kind(kind)
     {
     }
+
+    /** Copy and move a `TParam`, for the derived classes.
+
+        They are protected to prevent object slicing: no other code can
+        copy the base alone.
+    */
+    TParam(TParam const&) = default;
+    TParam(TParam&&) = default;
+    TParam& operator=(TParam const&) = default;
+    TParam& operator=(TParam&&) = default;
 };
 
 MRDOCS_DESCRIBE_STRUCT(TParam, (), (Kind, Name, IsParameterPack, Default))
-
 
 /** CRTP base that fixes the parameter kind.
 */
@@ -157,6 +166,16 @@ protected:
         : TParam(K)
     {
     }
+
+    /** Copy and move a `TParamCommonBase`, for the derived classes.
+
+        They are protected to prevent object slicing: no other code can
+        copy the base alone.
+    */
+    TParamCommonBase(TParamCommonBase const&) = default;
+    TParamCommonBase(TParamCommonBase&&) = default;
+    TParamCommonBase& operator=(TParamCommonBase const&) = default;
+    TParamCommonBase& operator=(TParamCommonBase&&) = default;
 };
 
 } // mrdocs

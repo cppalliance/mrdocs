@@ -19,17 +19,18 @@
 #include <mrdocs/Metadata/TArg/TArgBase.hpp>
 #include <mrdocs/Metadata/TArg/TemplateTArg.hpp>
 #include <mrdocs/Metadata/TArg/TypeTArg.hpp>
+#include <mrdocs/Support/TypeTraits/TaggedHierarchy.hpp>
 #include <mrdocs/Support/TypeTraits/Visitor.hpp>
 
 namespace mrdocs {
 
-// Register TArg's concrete kinds for the generic visit
-// (Support/Reflection/Describe.hpp).
-#define INFO(X) MRDOCS_KIND_ENTRY(TArg, X##TArg)
-MRDOCS_DESCRIBE_KINDS_BEGIN(TArg)
+// The classes derived from TArg. Each one derives from it, so `TArgBase.hpp`
+// declares the base alone, and this list is what lets `visit` and the
+// comparisons reach a derived class through a reference to TArg.
+#define INFO(X) MRDOCS_DERIVED_ENTRY(TArg, X##TArg)
+MRDOCS_DESCRIBE_DERIVED_BEGIN(TArg)
 #include <mrdocs/Metadata/TArg/TArgInfoNodes.inc>
-MRDOCS_DESCRIBE_KINDS_END(TArg)
-#undef INFO
+MRDOCS_DESCRIBE_DERIVED_END(TArg)
 
 /** Compare polymorphic template arguments.
 */
@@ -45,6 +46,7 @@ operator==(Polymorphic<TArg> const& a, Polymorphic<TArg> const& b)
     return std::is_eq(a <=> b);
 }
 
+static_assert(tagged_hierarchy<TArg>);
 
 /** Compare two template arguments for equality.
 
