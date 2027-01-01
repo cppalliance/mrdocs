@@ -259,6 +259,36 @@ struct HandlebarsGeneratorTest
     }
 
     void
+    testMultipageThatIsNotABoolean()
+    {
+        for (std::string_view const value: {"\"false\"", "0"})
+        {
+            Run const run;
+            Expected<void> const built = build(run, {"html"},
+                "output: $OUT\n"
+                "generator-options:\n"
+                "  html:\n"
+                "    multipage: " + std::string(value) + "\n");
+            BOOST_TEST(!built.has_value());
+            if (!built)
+            {
+                BOOST_TEST(built.error().message().find(
+                    "`generator-options.html.multipage` option: "
+                    "expected a Boolean") != std::string::npos);
+            }
+        }
+
+        // An empty value leaves the global one
+        Run const empty;
+        BOOST_TEST(build(empty, {"html"},
+            "output: $OUT\nmultipage: true\n"
+            "generator-options:\n"
+            "  html:\n"
+            "    multipage:\n").has_value());
+        BOOST_TEST(empty.wrote("Widget.html"));
+    }
+
+    void
     testFolderInTheWay()
     {
         Run const run;
@@ -288,6 +318,46 @@ struct HandlebarsGeneratorTest
             "    output: $OUT/site\n").has_value());
         BOOST_TEST(holds(files::appendPath(
             folder.out.path(), "site/reference.tag.xml"), "reference.html#"));
+    }
+
+    void
+    testLinksFollowTheMultipageOfTheGenerator()
+    {
+        // One page, so every link and tagfile entry points into it
+        Run const page;
+        BOOST_TEST(build(page, {"html", "adoc"},
+            "output: $OUT\nmultipage: true\n"
+            "generator-options:\n"
+            "  html:\n"
+            "    multipage: false\n").has_value());
+        std::string const html =
+            files::appendPath(page.out.path(), "html/reference.html");
+        BOOST_TEST(holds(html, "href=\"#Widget\""));
+        BOOST_TEST(!holds(html, "Widget.html"));
+        std::string const pageTags =
+            files::appendPath(page.out.path(), "html/reference.tag.xml");
+        BOOST_TEST(holds(pageTags, "reference.html#Widget"));
+        BOOST_TEST(!holds(pageTags, "Widget.html"));
+
+        // The other generator keeps the global value
+        BOOST_TEST(page.wrote("adoc/Widget.adoc"));
+        BOOST_TEST(holds(files::appendPath(
+            page.out.path(), "adoc/reference.tag.xml"), "Widget.adoc"));
+
+        // A page for each symbol, so the links name the pages
+        Run const pages;
+        BOOST_TEST(build(pages, {"html"},
+            "output: $OUT\nmultipage: false\n"
+            "generator-options:\n"
+            "  html:\n"
+            "    multipage: true\n").has_value());
+        BOOST_TEST(pages.wrote("Widget.html"));
+        std::string const index =
+            files::appendPath(pages.out.path(), "index.html");
+        BOOST_TEST(holds(index, "Widget.html\""));
+        BOOST_TEST(!holds(index, "href=\"#Widget\""));
+        BOOST_TEST(holds(files::appendPath(
+            pages.out.path(), "reference.tag.xml"), "Widget.html"));
     }
 
     void
@@ -345,8 +415,10 @@ struct HandlebarsGeneratorTest
         testDiskDoesNotChangeThePlace();
         testEmptyGlobalValueWritesNone();
         testValueThatIsNotAString();
+        testMultipageThatIsNotABoolean();
         testFolderInTheWay();
         testTagfileNamesThePageOfTheGenerator();
+        testLinksFollowTheMultipageOfTheGenerator();
         testGeneratorOptionsWin();
         testEmptyValueTurnsOneGeneratorOff();
     }

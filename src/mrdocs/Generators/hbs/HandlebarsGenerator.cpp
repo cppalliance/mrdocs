@@ -153,6 +153,40 @@ tagfilePath(
     return files::normalizePath(files::makeAbsolute(value, outputDir));
 }
 
+/** Return the configuration with the `multipage` value of one generator.
+
+    A Boolean `multipage` in the options block of the generator wins over the
+    global option. The pages, their links, the templates and the tagfile all
+    read this copy, so they agree on where a symbol is documented:
+
+    @code{.yaml}
+    multipage: true
+    generator-options:
+      html:
+        multipage: false # links are `#lib-A`, not `/lib/A.html`
+    @endcode
+
+    @param gen The generator, named in the error.
+    @param config The configuration holding the global option.
+    @param generatorOptions The generator's own options block.
+    @return The configuration, or an error for a value that is no Boolean,
+    such as the string `"false"`.
+*/
+Expected<Config>
+withOwnMultipage(
+    HandlebarsGenerator const& gen,
+    Config config,
+    dom::Object const& generatorOptions)
+{
+    dom::Value const own = generatorOptions.get("multipage");
+    MRDOCS_CHECK_OR(!own.isUndefined() && !own.isNull(), config);
+    MRDOCS_CHECK(own.isBoolean(), formatError(
+        "`generator-options.{}.multipage` option: expected a Boolean",
+        gen.id()));
+    config.multipage = own.getBool();
+    return config;
+}
+
 } // (anon)
 
 //------------------------------------------------
@@ -182,35 +216,19 @@ HandlebarsGenerator(
     }
 }
 
-/** Whether the generator renders a tree of pages rather than a single page.
-
-    The generator's own `multipage` option wins over the global one.
-
-    @param config The configuration holding the global flag.
-    @param params The generator's own options block.
-*/
-bool
-rendersMultiPage(Config const& config, dom::Object const& params)
-{
-    if (dom::Value const m = params.get("multipage"); m.isBoolean())
-    {
-        return m.getBool();
-    }
-    return config.multipage;
-}
-
 Expected<void>
 HandlebarsGenerator::
 build(
     Corpus const& corpus,
-    Config const& config,
+    Config const& globalConfig,
     report::Reporter& reporter) const
 {
+    dom::Object const params = getGeneratorParams(*this, globalConfig);
+    MRDOCS_TRY(
+        Config const config, withOwnMultipage(*this, globalConfig, params));
     // Resolve where this generator writes (a directory for a multi-page
     // render, a file or directory for a single document) from the config.
     std::string const outputPath = getGeneratorOutputPath(*this, config);
-    dom::Object const params = getGeneratorParams(*this, config);
-    bool const multipage = rendersMultiPage(config, params);
 
     // `dir` is the folder of the generator's output
     auto writeTagfile = [&](std::string_view dir) -> Expected<void>
@@ -219,11 +237,10 @@ build(
             std::string const path,
             tagfilePath(*this, config, params, dir));
         MRDOCS_CHECK_OR(!path.empty(), {});
-        return buildTagfile(
-            path, corpus, config, reporter, params, multipage);
+        return buildTagfile(path, corpus, config, reporter, params);
     };
 
-    if (!multipage)
+    if (!config.multipage)
     {
         // Single document: write it to the resolved file (a directory
         // output becomes reference.<ext>), then the stylesheets and tagfile
@@ -266,9 +283,9 @@ buildTagfile(
     report::Reporter& reporter) const
 {
     dom::Object const params = getGeneratorParams(*this, config);
-    return buildTagfile(
-        os, corpus, config, reporter, params,
-        rendersMultiPage(config, params));
+    MRDOCS_TRY(
+        Config const own, withOwnMultipage(*this, config, params));
+    return buildTagfile(os, corpus, own, reporter, params);
 }
 
 Expected<void>
@@ -280,9 +297,9 @@ buildTagfile(
     report::Reporter& reporter) const
 {
     dom::Object const params = getGeneratorParams(*this, config);
-    return buildTagfile(
-        fileName, corpus, config, reporter, params,
-        rendersMultiPage(config, params));
+    MRDOCS_TRY(
+        Config const own, withOwnMultipage(*this, config, params));
+    return buildTagfile(fileName, corpus, own, reporter, params);
 }
 
 Expected<void>
@@ -292,14 +309,13 @@ buildTagfile(
     Corpus const& corpus,
     Config const& config,
     report::Reporter& reporter,
-    dom::Object const& params,
-    bool const multipage) const
+    dom::Object const& generatorOptions) const
 {
     HandlebarsCorpus domCorpus{
-        corpus, config, params, fileExtension(), formatChain()};
+        corpus, config, generatorOptions, fileExtension(), formatChain()};
     prepareCorpus(domCorpus, reporter);
     RawOstream raw_os(os);
-    if (multipage)
+    if (config.multipage)
     {
         MRDOCS_TRY(auto tagFileWriter, TagfileWriter::create(
                         domCorpus,
@@ -329,8 +345,7 @@ buildTagfile(
     Corpus const& corpus,
     Config const& config,
     report::Reporter& reporter,
-    dom::Object const& params,
-    bool const multipage) const
+    dom::Object const& generatorOptions) const
 {
     std::string const dir(files::getParentDir(fileName));
     MRDOCS_TRY(files::createDirectory(dir));
@@ -351,7 +366,7 @@ buildTagfile(
         "cannot open the tagfile \"{}\" for writing", fileName));
     try
     {
-        return buildTagfile(os, corpus, config, reporter, params, multipage);
+        return buildTagfile(os, corpus, config, reporter, generatorOptions);
     }
     catch(std::exception const& ex)
     {
