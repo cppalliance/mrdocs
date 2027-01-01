@@ -1,0 +1,5 @@
+# move: the corpus has no inline namespace, so the references that name one stay
+# plain text and warn.
+inline-namespace-members: move
+warn-broken-ref: true
+warn-as-error: false

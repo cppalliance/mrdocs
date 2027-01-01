@@ -18,6 +18,7 @@
 #include <mrdocs/Metadata/Symbol/SymbolBase.hpp>
 #include <mrdocs/Support/Describe/Describe.hpp>
 #include <compare>
+#include <string>
 
 namespace mrdocs {
 
@@ -63,6 +64,27 @@ concept SymbolParent = requires(SymbolTy const& I)
 {
     { allMembers(I) } -> range_of<SymbolID>;
 };
+
+/** Return the name of a symbol with its template arguments.
+
+    # Example
+    @code{.cpp}
+    template <class T = void> struct box {};
+    template <> struct box<int> {};
+    template <> struct box<> {};
+    template <class... T> struct list {};
+    template <> struct list<> {};
+    @endcode
+
+    The names of the specializations are `box<int>`, `box<>` and `list<>`.
+    The names of the primary templates are `box` and `list`.
+
+    @param symbol The symbol.
+    @return The name, which is not qualified.
+*/
+MRDOCS_DECL
+std::string
+nameWithTemplateArguments(Symbol const& symbol);
 
 /** Order two symbols the way a list of members shows them.
 

@@ -696,10 +696,28 @@ MRDOCS_DECL
 clang::NonTypeTemplateParmDecl const*
 getNTTPFromExpr(clang::Expr const* E, unsigned Depth);
 
-// Get the parent declaration of a declaration
+/*  Get the parent declaration of a declaration.
+
+    A declaration written in a context that is transparent is a member of
+    the scope around it: an anonymous struct or union, an anonymous namespace, or
+    an inline namespace. Setting `skipInlineNamespaces` to false keeps an
+    inline namespace as the parent, which is where a configuration that
+    documents it as a namespace of its own puts its members.
+
+    The parent is the nearest enclosing translation unit, namespace, record,
+    enum or class template specialization that is not transparent. It is
+    null when there is none.
+
+    For `x` in `namespace app { inline namespace abi { int x; } }`, the
+    result is the declaration of `app` by default and the declaration of
+    `abi` when `skipInlineNamespaces` is false.
+
+    A namespace first opened in an inline namespace, and opened again outside
+    it, has the inline namespace as its parent in both places.
+*/
 MRDOCS_DECL
 clang::Decl const*
-getParent(clang::Decl const* D);
+getParent(clang::Decl const* D, bool skipInlineNamespaces = true);
 
 MRDOCS_DECL
 void

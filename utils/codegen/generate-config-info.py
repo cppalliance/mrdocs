@@ -65,6 +65,7 @@ def get_valid_enum_categories():
     valid_enum_cats = {
         'log-level': ["trace", "debug", "info", "warn", "error", "fatal"],
         'base-member-inheritance': ["never", "reference", "copy-dependencies", "copy-all"],
+        'inline-namespace-members': ["move", "keep", "copy"],
         'sort-symbol-by': ["name", "location"]
     }
     return valid_enum_cats

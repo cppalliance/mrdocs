@@ -1,0 +1,8 @@
+# copy: the namespace around the inline namespace lists the set of overloads
+# of the inline namespace, which documents them, and it documents its own
+# overload of the same name. The set is not formed again for the namespace
+# around it, so the overloads keep one page each.
+inline-namespace-members: copy
+generator: [xml, adoc]
+warn-broken-ref: true
+warn-as-error: true

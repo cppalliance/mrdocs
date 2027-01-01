@@ -20,6 +20,7 @@
 #include "Metadata/Finalizers/DocCommentFinalizer.hpp"
 #include "Metadata/Finalizers/FunctionObjectFinalizer.hpp"
 #include "Metadata/Finalizers/HiddenFriendsFinalizer.hpp"
+#include "Metadata/Finalizers/InlineMembersFinalizer.hpp"
 #include "Metadata/Finalizers/NamespacesFinalizer.hpp"
 #include "Metadata/Finalizers/OverloadsFinalizer.hpp"
 #include "Metadata/Finalizers/SortMembersFinalizer.hpp"
@@ -503,35 +504,58 @@ globalNamespace() const noexcept
     return global_;
 }
 
-void
-Corpus::
-qualifiedName(Symbol const& I, std::string& result) const
-{
-    result.clear();
-    if (!I.id || I.id == SymbolID::global)
-    {
-        return;
-    }
+namespace {
 
-    if (I.Parent &&
-        I.Parent != SymbolID::global)
+// Append the qualified name of a symbol to a text
+void
+appendQualifiedName(
+    Corpus const& corpus,
+    Symbol const& I,
+    Corpus::QualifiedNameOptions const& options,
+    std::string& result)
+{
+    MRDOCS_CHECK_OR(I.id && I.id != SymbolID::global);
+    if (I.Parent && I.Parent != SymbolID::global)
     {
-        if (Optional<Symbol const&> const PI = get(I.Parent))
+        if (Optional<Symbol const&> const parent = corpus.get(I.Parent))
         {
-            qualifiedName(*PI, result);
+            appendQualifiedName(corpus, *parent, options, result);
             result += "::";
         }
     }
-    if (!I.Name.empty())
-    {
-        result += I.Name;
-    }
-    else
+    if (I.Name.empty())
     {
         result += "<unnamed ";
         result += toString(I.Kind);
         result += ">";
     }
+    else if (options.templateArguments)
+    {
+        result += nameWithTemplateArguments(I);
+    }
+    else
+    {
+        result += I.Name;
+    }
+}
+
+} // (anon)
+
+void
+Corpus::
+qualifiedName(Symbol const& I, std::string& result) const
+{
+    result.clear();
+    appendQualifiedName(*this, I, {}, result);
+}
+
+std::string
+Corpus::
+qualifiedName(Symbol const& I, QualifiedNameOptions const& options) const
+{
+    std::string result;
+    appendQualifiedName(*this, I, options, result);
+    return result;
 }
 
 void
@@ -620,6 +644,17 @@ Corpus::finalize(Config const& config, report::Reporter& reporter)
     {
         reporter.debug("  - Finalizing overloads");
         OverloadsFinalizer finalizer(*this, config);
+        finalizer.build();
+    }
+
+    // The members of an inline namespace are copied into the namespace
+    // around it once the members are complete, so a copied function is the
+    // overload set of the inline namespace, which its own page documents.
+    if (config.inlineNamespaceMembers ==
+        ConfigSchema::InlineNamespaceMembers::Copy)
+    {
+        reporter.debug("  - Copying inline namespace members");
+        InlineMembersFinalizer finalizer(*this);
         finalizer.build();
     }
 
@@ -1022,13 +1057,20 @@ lookupImpl(
             matchRes = MatchLevel::NoExceptOperand;
             return matchRes;
         });
-        if (memberMatchLevel > matchLevel)
+        // Of two members that match equally well, the one that the context
+        // declares goes before one that it lists from another scope, such as
+        // a member copied from an inline namespace
+        bool const declaredHere = member.Parent == context.id;
+        bool const betterScope =
+            res && declaredHere && res->Parent != context.id;
+        if (memberMatchLevel > matchLevel ||
+            (memberMatchLevel == matchLevel && betterScope))
         {
             res = &member;
             matchLevel = memberMatchLevel;
             // Early exit if the match level is the highest possible
             // for the component and the parsed reference
-            if (matchLevel >= highestMatchLevel)
+            if (declaredHere && matchLevel >= highestMatchLevel)
             {
                 break;
             }

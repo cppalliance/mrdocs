@@ -1,0 +1,7 @@
+# keep: the overloads of the inline namespace are documented in it, in a set
+# of their own, and the namespace around it lists the set and its own
+# overload under the name they share.
+inline-namespace-members: keep
+generator: [xml, adoc]
+warn-broken-ref: true
+warn-as-error: true

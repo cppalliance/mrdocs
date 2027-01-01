@@ -1,0 +1,6 @@
+source-root: .
+file-patterns:
+  - conflict.cpp
+inline-namespace-members: move
+generator: noop
+warn-if-undocumented: false

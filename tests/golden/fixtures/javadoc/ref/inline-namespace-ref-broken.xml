@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mrdocs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://mrdocs.com/docs/mrdocs/master/_attachments/schemas/generators/mrdocs.rng">
+<namespace>
+  <anchor>index</anchor>
+  <kind>namespace</kind>
+  <id>4ZrjxJnU1LA5xSyrWMNuXTvSYKwt</id>
+  <extraction>regular</extraction>
+  <members>
+    <namespaces>3qdKhKhuYsvERYG8cY8KoqdRtpz6</namespaces>
+    <functions>JujCiYurHeAD3PXiWa1gjKEDU8M</functions>
+  </members>
+</namespace>
+<namespace>
+  <name>lib</name>
+  <anchor>lib</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>inline-namespace-ref-broken.cpp</shortPath>
+        <sourcePath>inline-namespace-ref-broken.cpp</sourcePath>
+        <lineNumber>1</lineNumber>
+        <columnNumber>1</columnNumber>
+      </location>
+    </loc>
+  </loc>
+  <kind>namespace</kind>
+  <id>3qdKhKhuYsvERYG8cY8KoqdRtpz6</id>
+  <extraction>regular</extraction>
+  <parent>4ZrjxJnU1LA5xSyrWMNuXTvSYKwt</parent>
+  <members>
+    <records>4GhfY5xBCJeAyS89uVTM9DME4NVa</records>
+  </members>
+</namespace>
+<record>
+  <name>widget</name>
+  <anchor>widget</anchor>
+  <loc>
+    <defLoc>
+      <shortPath>inline-namespace-ref-broken.cpp</shortPath>
+      <sourcePath>inline-namespace-ref-broken.cpp</sourcePath>
+      <lineNumber>6</lineNumber>
+      <columnNumber>1</columnNumber>
+      <documented/>
+    </defLoc>
+  </loc>
+  <kind>record</kind>
+  <id>4GhfY5xBCJeAyS89uVTM9DME4NVa</id>
+  <extraction>regular</extraction>
+  <parent>3qdKhKhuYsvERYG8cY8KoqdRtpz6</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>A widget</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <keyKind>struct</keyKind>
+</record>
+<function>
+  <name>refs</name>
+  <anchor>refs</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>inline-namespace-ref-broken.cpp</shortPath>
+        <sourcePath>inline-namespace-ref-broken.cpp</sourcePath>
+        <lineNumber>15</lineNumber>
+        <columnNumber>1</columnNumber>
+        <documented/>
+      </location>
+    </loc>
+  </loc>
+  <kind>function</kind>
+  <id>JujCiYurHeAD3PXiWa1gjKEDU8M</id>
+  <extraction>regular</extraction>
+  <parent>4ZrjxJnU1LA5xSyrWMNuXTvSYKwt</parent>
+  <doc>
+    <document>
+      <paragraph>
+        <kind>paragraph</kind>
+        <children>
+          <text>
+            <kind>text</kind>
+            <literal>See </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>lib::v3::widget</literal>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal>, </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>lib::v2::v2::widget</literal>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal> and </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>lib::widget</literal>
+            <id>4GhfY5xBCJeAyS89uVTM9DME4NVa</id>
+          </reference>
+        </children>
+      </paragraph>
+    </document>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>Only the inline namespace of lib is transparent</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <returnType>
+    <named>
+      <kind>named</kind>
+      <name>
+        <identifier>
+          <kind>identifier</kind>
+          <identifier>void</identifier>
+        </identifier>
+      </name>
+      <fundamentalType>void</fundamentalType>
+    </named>
+  </returnType>
+  <funcClass>normal</funcClass>
+</function>
+</mrdocs>

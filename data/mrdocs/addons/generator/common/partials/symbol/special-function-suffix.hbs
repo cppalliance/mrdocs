@@ -1,6 +1,8 @@
 {{!--
     Renders a suffix for a special function types
-    (e.g., constructor, destructor, overload, variant member)
+    (e.g., constructor, destructor, overload, variant member), an inline
+    namespace, and a member listed outside the inline namespace that
+    declares it
 
     This partial is used in symbol tables to display additional information
     about a symbol.
@@ -37,3 +39,14 @@
     {{str ' '}}{{#>markup/span class="small"}}[noreturn]{{/markup/span}}
 {{~/if~}}
 {{~/each~}}
+{{~#if (and (eq kind "namespace") isInline)~}}
+    {{str ' '}}{{#>markup/span class="small"}}[inline]{{/markup/span}}
+{{~/if~}}
+{{!-- `listingNamespace` is the namespace whose members a table lists. A member that an inline namespace under it declares names that namespace. --}}
+{{~#if (and listingNamespace parent (ne parent listingNamespace))~}}
+    {{~#with (@root.mrdocs.corpus.get parent) as | declaring |~}}
+        {{~#if (and (eq declaring.kind "namespace") declaring.isInline)~}}
+            {{str ' '}}{{#>markup/span class="small"}}[{{> symbol/detail/namespace-path declaring listingNamespace=../listingNamespace}}]{{/markup/span}}
+        {{~/if~}}
+    {{~/with~}}
+{{~/if~}}

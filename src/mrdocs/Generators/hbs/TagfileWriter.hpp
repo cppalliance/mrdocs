@@ -20,6 +20,7 @@
 #include <concepts>
 #include <fstream>
 #include <string>
+#include <unordered_set>
 
 
 namespace mrdocs {
@@ -27,6 +28,18 @@ namespace mrdocs {
 struct SimpleWriterTag {}; //Tag dispatch for simple writers
 
 class jit_indenter;
+
+/** A callback that accepts every concrete symbol type.
+
+    A callback that names one kind, such as `[](NamespaceSymbol const&)`,
+    does not satisfy it, so it is rejected where the walk is written.
+*/
+template<class F>
+concept SymbolKindVisitor =
+    []<class... Derived>(describe::list<Derived...>)
+    {
+        return (std::invocable<F&, typename Derived::type const&> && ...);
+    }(describe::describe_derived<Symbol>{});
 
 /** A writer which outputs Tagfiles.
 
@@ -45,6 +58,7 @@ class jit_indenter;
     template<class T> struct box {};
     template<> struct box<int> {};
     struct counted : box<int> {};
+    inline namespace v3 { struct late {}; }
     }
     namespace app { using lib::widget; }
     @endcode
@@ -77,9 +91,6 @@ class TagfileWriter
 public:
     /** Create a TagfileWriter instance.
 
-        This static function creates a TagfileWriter instance using the provided
-        HandlebarsCorpus, tagfile, and default filename.
-
         This overload provides a default filename for symbols. This is useful
         when generating a tagfile for single page output, as there's a single
         page to reference before the anchors. All symbols are references to
@@ -100,9 +111,6 @@ public:
         std::string_view defaultFilename);
 
     /** Create a TagfileWriter instance without a reference to a default filename.
-
-        This static function creates a TagfileWriter instance using the provided
-        HandlebarsCorpus and tagfile.
 
         This overload provides no default filename for symbols. This is useful
         when generating a tagfile for multipage output, as there's no single
@@ -159,7 +167,8 @@ private:
 
         The compound holds `<name>`, `<filename>` and what `writeMembers`
         writes, and then the compounds of the symbols it holds. A namespace
-        that holds nothing but namespaces gets no compound of its own.
+        that holds nothing but non-inline namespaces gets no compound of its
+        own.
 
         # Example
         @code{.cpp}
@@ -210,22 +219,63 @@ private:
     void
     writeScope(T const& I, std::string const* copyName = nullptr);
 
-    /*  Write the members of a namespace or a record inside its compound.
-
-        That is the `<class>` elements of its records, and its `<member>`
-        elements.
+    /*  Visit the members of a scope and the members of its inline namespaces.
 
         # Example
-        In the example of the class, the compound of `lib` has:
+        @code{.cpp}
+        namespace lib {
+        struct early {};
+        inline namespace v3 { struct late {}; }
+        }
+        @endcode
+
+        For `lib`, it visits `early`, `v3` and `late`, and
+        `Corpus::visitMembers` visits only `early` and `v3`. With
+        `inline-namespace-members: copy`, `late` is in the lists of both
+        namespaces, and it is visited once.
+
+        The members that a class inherits are not visited.
+    */
+    template<class T, class F>
+    requires std::derived_from<T, Symbol> &&
+        SymbolKindVisitor<F>
+    void
+    visitPotentiallyInlinedMembers(T const& I, F&& f) const;
+
+    /*  Visit the members that are not in `seen`, and add each one to it.
+    */
+    template<class T, class F>
+    requires std::derived_from<T, Symbol> &&
+        SymbolKindVisitor<F>
+    void
+    visitPotentiallyInlinedMembers(
+        T const& I, F&& f, std::unordered_set<SymbolID>& seen) const;
+
+    /*  Write the members of a namespace or a record inside its compound.
+
+        That is the `<namespace>` elements for its inline namespaces and for
+        the namespaces such an inline namespace holds, the `<class>` elements
+        of its records, and its `<member>` elements.
+
+        # Example
+        In the example of the class, the compound of `lib` has the inline
+        namespace `v3`, and the class of `v3` as a member of `lib`:
         @code{.xml}
         <compound kind="namespace">
           <name>lib</name>
           <filename>lib.html</filename>
+          <namespace>lib::v3</namespace>
           <class kind="struct">lib::base</class>
           ...
-          <class kind="class">lib::widget</class>
+          <class kind="struct">lib::late</class>
         </compound>
         @endcode
+        With a namespace `deep` in `v3`, the compound of `lib` has the element
+        `<namespace>lib::deep</namespace>` too.
+
+        This is the output with `inline-namespace-members` as `keep` or
+        `copy`. With `move`, the corpus has no `v3`, so `lib` has the class and
+        no `<namespace>` element.
 
         The members a record inherits are left out, as the compound of the
         base class describes them. Members for which no page is generated

@@ -575,7 +575,9 @@ ASTVisitor::
 traverseParent(InfoTy& I, DeclTy const* DC)
 {
     MRDOCS_SYMBOL_TRACE(DC, *this);
-    if (clang::Decl const* PD = getParent(DC))
+    // The members of an inline namespace stay in it here. With the `move`
+    // setting, `NamespacesFinalizer` moves them once all of them are known.
+    if (clang::Decl const* PD = getParent(DC, false))
     {
         MRDOCS_SYMBOL_TRACE(PD, *this);
 
@@ -1209,7 +1211,8 @@ void
 ASTVisitor::
 populate(TypedefSymbol& I, clang::TypedefNameDecl const* D)
 {
-    clang::QualType const QT = D->getUnderlyingType();
+    // In `typedef int I; typedef I I;`, only the first one names `int`
+    clang::QualType const QT = D->getCanonicalDecl()->getUnderlyingType();
     I.Type = toType(QT);
 }
 
@@ -1438,6 +1441,8 @@ populate(
     NamespaceAliasSymbol& I,
     clang::NamespaceAliasDecl const* D)
 {
+    // In `namespace a = b; namespace a = a;`, only the first one names `b`
+    D = D->getCanonicalDecl();
     clang::NamedDecl const* Aliased = D->getAliasedNamespace();
     clang::NestedNameSpecifier NNS = D->getQualifier();
     Optional<Polymorphic<Name>> NI = toName(Aliased, {}, NNS);

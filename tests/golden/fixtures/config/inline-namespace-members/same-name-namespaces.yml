@@ -1,0 +1,4 @@
+# move: `lib::detail` and `lib::widget` are ambiguous in a program, so the
+# namespace and the type of the inline namespace are not in the output. The
+# ones that `lib` declares are. Each one left out gives a warning.
+inline-namespace-members: move

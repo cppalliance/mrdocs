@@ -55,6 +55,31 @@ struct SymbolTest
             doc::InlineCommonBase<doc::InlineKind::Text>>);
     }
 
+    void
+    test_name_with_template_arguments()
+    {
+        Corpus const corpus = buildTestCorpus(
+            "template <class T = void> struct box {};\n"
+            "template <> struct box<int> {};\n"
+            "template <> struct box<> {};\n"
+            "template <class... T> struct list {};\n"
+            "template <> struct list<> {};\n"
+            "template <class T, class U> void f(T, U);\n"
+            "template <> void f<int, char>(int, char);\n");
+        std::vector<std::string> names;
+        for (Symbol const& symbol: corpus)
+        {
+            if (symbol.isRecord() || symbol.isFunction())
+            {
+                names.push_back(nameWithTemplateArguments(symbol));
+            }
+        }
+        std::ranges::sort(names);
+        BOOST_TEST((names == std::vector<std::string>{
+            "box", "box<>", "box<int>", "f", "f<int, char>", "list",
+            "list<>"}));
+    }
+
     // Every family answers for a class, without an object of it
     void
     test_kind_of_a_class()
@@ -393,6 +418,7 @@ struct SymbolTest
     run()
     {
         test_common_bases_are_not_copyable();
+        test_name_with_template_arguments();
         test_kind_of_a_class();
         test_listing_ties();
         test_listing_functions();

@@ -42,12 +42,15 @@ operator()(T const& I)
         });
     }
     MRDOCS_CHECK_OR(!I.isUsing());
-    // A member a record inherits keeps the record that declares it as its
-    // parent, so it is written once, from there.
+    // A member is documented by the scope that holds it: a member a record
+    // inherits, and a member of an inline namespace that the setting lists
+    // in the scope around it as well, keep the scope that holds them as
+    // their parent, so they are written once, from there.
     if constexpr (SymbolParent<T>)
     {
         constexpr Corpus::VisitMembersOptions opts = {
-            .skipInherited = std::same_as<T, RecordSymbol>};
+            .skipInherited = std::same_as<T, RecordSymbol> ||
+                std::same_as<T, NamespaceSymbol>};
         corpus_.visitMembers<opts>(I, *this);
     }
 }

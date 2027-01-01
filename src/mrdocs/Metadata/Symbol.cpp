@@ -145,6 +145,35 @@ compareTemplatable(T const& a, T const& b)
 
 } // (anon)
 
+std::string
+nameWithTemplateArguments(Symbol const& symbol)
+{
+    std::string result = symbol.Name;
+    visit(symbol, [&](auto const& object)
+    {
+        if constexpr (requires { object.Template; })
+        {
+            // An explicit specialization with no arguments, `list<>`, has the
+            // brackets as well, which tell it from the primary template
+            if (object.Template &&
+                (!object.Template->Args.empty() ||
+                 object.Template->Params.empty()))
+            {
+                result += '<';
+                bool first = true;
+                for (Polymorphic<TArg> const& arg : object.Template->Args)
+                {
+                    result += first ? "" : ", ";
+                    result += toString(*arg);
+                    first = false;
+                }
+                result += '>';
+            }
+        }
+    });
+    return result;
+}
+
 std::strong_ordering
 compareForListing(Symbol const& a, Symbol const& b)
 {

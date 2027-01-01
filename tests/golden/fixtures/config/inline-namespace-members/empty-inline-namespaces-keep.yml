@@ -1,0 +1,7 @@
+# keep: the documented inline namespace is documented in it with no members,
+# and the inline namespace with no documentation is removed like any other
+# namespace with no members and no documentation.
+inline-namespace-members: keep
+generator: [xml, adoc]
+warn-broken-ref: true
+warn-as-error: true

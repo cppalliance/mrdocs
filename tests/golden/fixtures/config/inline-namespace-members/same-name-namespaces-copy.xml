@@ -1,0 +1,407 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mrdocs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://mrdocs.com/docs/mrdocs/master/_attachments/schemas/generators/mrdocs.rng">
+<namespace>
+  <anchor>index</anchor>
+  <kind>namespace</kind>
+  <id>4ZrjxJnU1LA5xSyrWMNuXTvSYKwt</id>
+  <extraction>regular</extraction>
+  <members>
+    <namespaces>3qdKhKhuYsvERYG8cY8KoqdRtpz6</namespaces>
+  </members>
+</namespace>
+<namespace>
+  <name>lib</name>
+  <anchor>lib</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>same-name-namespaces.cpp</shortPath>
+        <sourcePath>same-name-namespaces.cpp</sourcePath>
+        <lineNumber>7</lineNumber>
+        <columnNumber>1</columnNumber>
+      </location>
+    </loc>
+  </loc>
+  <kind>namespace</kind>
+  <id>3qdKhKhuYsvERYG8cY8KoqdRtpz6</id>
+  <extraction>regular</extraction>
+  <parent>4ZrjxJnU1LA5xSyrWMNuXTvSYKwt</parent>
+  <members>
+    <namespaces>9Pt3s3weLsnWDJ6nVhDfGhaXqv9 3AWnnHTQdaJdzhnueY2XFykxbgFC 37vmTTRkpCBm7xEULnT2KNvtoVhE</namespaces>
+    <records>3DAsQpHXAMgpWkHD5xtvXLmVFhh5 R7kWWNqt79StLSjTsqYQtWwJxEo</records>
+  </members>
+</namespace>
+<namespace>
+  <name>detail</name>
+  <anchor>detail</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>same-name-namespaces.cpp</shortPath>
+        <sourcePath>same-name-namespaces.cpp</sourcePath>
+        <lineNumber>10</lineNumber>
+        <columnNumber>1</columnNumber>
+        <documented/>
+      </location>
+    </loc>
+  </loc>
+  <kind>namespace</kind>
+  <id>9Pt3s3weLsnWDJ6nVhDfGhaXqv9</id>
+  <extraction>regular</extraction>
+  <parent>3qdKhKhuYsvERYG8cY8KoqdRtpz6</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>A namespace of the namespace around the inline namespace.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <members>
+    <records>14brNvcRhYbWp5L5J7CDDiP1ZP9</records>
+  </members>
+</namespace>
+<record>
+  <name>a</name>
+  <anchor>a</anchor>
+  <loc>
+    <defLoc>
+      <shortPath>same-name-namespaces.cpp</shortPath>
+      <sourcePath>same-name-namespaces.cpp</sourcePath>
+      <lineNumber>13</lineNumber>
+      <columnNumber>1</columnNumber>
+      <documented/>
+    </defLoc>
+  </loc>
+  <kind>record</kind>
+  <id>14brNvcRhYbWp5L5J7CDDiP1ZP9</id>
+  <extraction>regular</extraction>
+  <parent>9Pt3s3weLsnWDJ6nVhDfGhaXqv9</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>A type of the namespace around the inline namespace.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <keyKind>struct</keyKind>
+</record>
+<namespace>
+  <name>detail</name>
+  <anchor>detail</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>same-name-namespaces.cpp</shortPath>
+        <sourcePath>same-name-namespaces.cpp</sourcePath>
+        <lineNumber>26</lineNumber>
+        <columnNumber>1</columnNumber>
+        <documented/>
+      </location>
+    </loc>
+  </loc>
+  <kind>namespace</kind>
+  <id>3AWnnHTQdaJdzhnueY2XFykxbgFC</id>
+  <extraction>regular</extraction>
+  <parent>37vmTTRkpCBm7xEULnT2KNvtoVhE</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>A namespace of the inline namespace. It has the name of the namespace of the namespace around it, and it is not that namespace.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <members>
+    <records>M7ebSTFwCrzQ5DiinACBMVoNfnY</records>
+  </members>
+</namespace>
+<record>
+  <name>b</name>
+  <anchor>b</anchor>
+  <loc>
+    <defLoc>
+      <shortPath>same-name-namespaces.cpp</shortPath>
+      <sourcePath>same-name-namespaces.cpp</sourcePath>
+      <lineNumber>29</lineNumber>
+      <columnNumber>1</columnNumber>
+      <documented/>
+    </defLoc>
+  </loc>
+  <kind>record</kind>
+  <id>M7ebSTFwCrzQ5DiinACBMVoNfnY</id>
+  <extraction>regular</extraction>
+  <parent>3AWnnHTQdaJdzhnueY2XFykxbgFC</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>A type of </literal>
+        </text>
+        <code>
+          <kind>code</kind>
+          <children>
+            <text>
+              <kind>text</kind>
+              <literal>lib::v3::detail</literal>
+            </text>
+          </children>
+        </code>
+        <text>
+          <kind>text</kind>
+          <literal>, and not of </literal>
+        </text>
+        <code>
+          <kind>code</kind>
+          <children>
+            <text>
+              <kind>text</kind>
+              <literal>lib::detail</literal>
+            </text>
+          </children>
+        </code>
+        <text>
+          <kind>text</kind>
+          <literal>.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <keyKind>struct</keyKind>
+</record>
+<namespace>
+  <name>v3</name>
+  <anchor>v3</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>same-name-namespaces.cpp</shortPath>
+        <sourcePath>same-name-namespaces.cpp</sourcePath>
+        <lineNumber>22</lineNumber>
+        <columnNumber>1</columnNumber>
+        <documented/>
+      </location>
+    </loc>
+  </loc>
+  <kind>namespace</kind>
+  <id>37vmTTRkpCBm7xEULnT2KNvtoVhE</id>
+  <extraction>regular</extraction>
+  <parent>3qdKhKhuYsvERYG8cY8KoqdRtpz6</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>The inline namespace of the library: its members are members of </literal>
+        </text>
+        <code>
+          <kind>code</kind>
+          <children>
+            <text>
+              <kind>text</kind>
+              <literal>lib</literal>
+            </text>
+          </children>
+        </code>
+        <text>
+          <kind>text</kind>
+          <literal> too.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <isInline/>
+  <members>
+    <namespaces>3AWnnHTQdaJdzhnueY2XFykxbgFC</namespaces>
+    <records>R7kWWNqt79StLSjTsqYQtWwJxEo</records>
+  </members>
+</namespace>
+<namespace>
+  <name>detail</name>
+  <anchor>detail</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>same-name-namespaces.cpp</shortPath>
+        <sourcePath>same-name-namespaces.cpp</sourcePath>
+        <lineNumber>26</lineNumber>
+        <columnNumber>1</columnNumber>
+        <documented/>
+      </location>
+    </loc>
+  </loc>
+  <kind>namespace</kind>
+  <id>3AWnnHTQdaJdzhnueY2XFykxbgFC</id>
+  <extraction>regular</extraction>
+  <parent>37vmTTRkpCBm7xEULnT2KNvtoVhE</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>A namespace of the inline namespace. It has the name of the namespace of the namespace around it, and it is not that namespace.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <members>
+    <records>M7ebSTFwCrzQ5DiinACBMVoNfnY</records>
+  </members>
+</namespace>
+<record>
+  <name>b</name>
+  <anchor>b</anchor>
+  <loc>
+    <defLoc>
+      <shortPath>same-name-namespaces.cpp</shortPath>
+      <sourcePath>same-name-namespaces.cpp</sourcePath>
+      <lineNumber>29</lineNumber>
+      <columnNumber>1</columnNumber>
+      <documented/>
+    </defLoc>
+  </loc>
+  <kind>record</kind>
+  <id>M7ebSTFwCrzQ5DiinACBMVoNfnY</id>
+  <extraction>regular</extraction>
+  <parent>3AWnnHTQdaJdzhnueY2XFykxbgFC</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>A type of </literal>
+        </text>
+        <code>
+          <kind>code</kind>
+          <children>
+            <text>
+              <kind>text</kind>
+              <literal>lib::v3::detail</literal>
+            </text>
+          </children>
+        </code>
+        <text>
+          <kind>text</kind>
+          <literal>, and not of </literal>
+        </text>
+        <code>
+          <kind>code</kind>
+          <children>
+            <text>
+              <kind>text</kind>
+              <literal>lib::detail</literal>
+            </text>
+          </children>
+        </code>
+        <text>
+          <kind>text</kind>
+          <literal>.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <keyKind>struct</keyKind>
+</record>
+<record>
+  <name>widget</name>
+  <anchor>widget</anchor>
+  <loc>
+    <defLoc>
+      <shortPath>same-name-namespaces.cpp</shortPath>
+      <sourcePath>same-name-namespaces.cpp</sourcePath>
+      <lineNumber>35</lineNumber>
+      <columnNumber>1</columnNumber>
+      <documented/>
+    </defLoc>
+  </loc>
+  <kind>record</kind>
+  <id>R7kWWNqt79StLSjTsqYQtWwJxEo</id>
+  <extraction>regular</extraction>
+  <parent>37vmTTRkpCBm7xEULnT2KNvtoVhE</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>A type of the inline namespace. It has the name of the type of the namespace around it, and it is not that type.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <keyKind>struct</keyKind>
+</record>
+<record>
+  <name>widget</name>
+  <anchor>widget</anchor>
+  <loc>
+    <defLoc>
+      <shortPath>same-name-namespaces.cpp</shortPath>
+      <sourcePath>same-name-namespaces.cpp</sourcePath>
+      <lineNumber>18</lineNumber>
+      <columnNumber>1</columnNumber>
+      <documented/>
+    </defLoc>
+  </loc>
+  <kind>record</kind>
+  <id>3DAsQpHXAMgpWkHD5xtvXLmVFhh5</id>
+  <extraction>regular</extraction>
+  <parent>3qdKhKhuYsvERYG8cY8KoqdRtpz6</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>A type of the namespace around the inline namespace.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <keyKind>struct</keyKind>
+</record>
+<record>
+  <name>widget</name>
+  <anchor>widget</anchor>
+  <loc>
+    <defLoc>
+      <shortPath>same-name-namespaces.cpp</shortPath>
+      <sourcePath>same-name-namespaces.cpp</sourcePath>
+      <lineNumber>35</lineNumber>
+      <columnNumber>1</columnNumber>
+      <documented/>
+    </defLoc>
+  </loc>
+  <kind>record</kind>
+  <id>R7kWWNqt79StLSjTsqYQtWwJxEo</id>
+  <extraction>regular</extraction>
+  <parent>37vmTTRkpCBm7xEULnT2KNvtoVhE</parent>
+  <doc>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>A type of the inline namespace. It has the name of the type of the namespace around it, and it is not that type.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <keyKind>struct</keyKind>
+</record>
+</mrdocs>

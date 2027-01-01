@@ -1,0 +1,7 @@
+# keep: the inline namespace is documented, so the namespace and the type it
+# holds are its own members, and the namespace around it holds the namespace
+# and the type of the same names.
+inline-namespace-members: keep
+generator: [xml, adoc]
+warn-broken-ref: true
+warn-as-error: true

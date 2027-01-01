@@ -585,6 +585,26 @@ struct CorpusTest
         BOOST_TEST((own == std::vector<std::string>{"inner"}));
     }
 
+    /*  `templateArguments` writes the arguments of every part of the name.
+    */
+    void
+    testQualifiedName()
+    {
+        Corpus const corpus = buildTestCorpus(
+            "namespace lib {\n"
+            "template <class T> struct box;\n"
+            "template <> struct box<int> { int get(); };\n"
+            "}\n");
+        Symbol const& get = corpus.lookup("lib::box<int>::get").value();
+        constexpr Corpus::QualifiedNameOptions withArguments{
+            .templateArguments = true};
+        BOOST_TEST_EQ(corpus.qualifiedName(get), "lib::box::get");
+        BOOST_TEST_EQ(
+            corpus.qualifiedName(get, withArguments), "lib::box<int>::get");
+        BOOST_TEST_EQ(
+            corpus.qualifiedName(corpus.globalNamespace(), withArguments), "");
+    }
+
     /*  A parameter that is a function is the same as a pointer to it, as in C++.
     */
     void
@@ -628,6 +648,7 @@ struct CorpusTest
         testWalkWhileModifying();
         testLookupDuringFinalize();
         testVisitMembers();
+        testQualifiedName();
         testFunctionParameterIsAPointer();
     }
 };
