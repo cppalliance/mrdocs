@@ -810,13 +810,14 @@ loadOneTagfile(
 Expected<TagfileIndex>
 loadTagfiles(Config const& config, report::Reporter& reporter)
 {
-    // The tagfiles are read in the order of their paths, and a symbol two of
-    // them list is the one of the earlier tagfile.
+    // The tagfiles are read in the order the user wrote them, and a symbol
+    // two of them list is the one of the earlier tagfile.
     TagfileIndex index;
-    for (auto const& [path, baseUrl]: config.inputTagfiles)
+    for (PathMapEntry const& entry: config.inputTagfiles)
     {
-        std::string const file = files::makeAbsolute(path, config.configDir());
-        MRDOCS_TRY(loadOneTagfile(index, file, baseUrl, reporter));
+        std::string const& path = entry.path;
+        std::string const& baseUrl = entry.value;
+        MRDOCS_TRY(loadOneTagfile(index, path, baseUrl, reporter));
     }
     // No more tagfiles are read, so the index gives its spare capacity back
     index.shrink_to_fit();

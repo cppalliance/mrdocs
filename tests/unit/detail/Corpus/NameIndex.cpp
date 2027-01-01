@@ -150,7 +150,7 @@ struct NameIndexTest
             config.excludeSymbols.push_back(*std::move(glob));
         }
         config.inputTagfiles = {
-            {
+            PathMapEntry{
                 files::makePosixStyle(tagfilePath), "https://lib.example/"}};
         Expected<Corpus> corpus = Corpus::build(config, f.reporter);
         BOOST_TEST(corpus.has_value());

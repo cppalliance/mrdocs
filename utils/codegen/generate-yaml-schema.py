@@ -77,7 +77,7 @@ def to_yaml_schema_type(option: Option) -> SchemaType:
         "list<symbol-glob>",
     ]:
         return {"type": "array", "items": {"type": "string"}}
-    if option_type in ['map<string,string>']:
+    if option_type in ['map<string,string>', 'map<file-path,string>']:
         return {
             "type": "object",
             "additionalProperties": {"type": "string"},

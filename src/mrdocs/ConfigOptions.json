@@ -110,9 +110,12 @@
       {
         "name": "input-tagfiles",
         "brief": "Tagfiles of other documentation sets to link against",
-        "details": "Each key is the path of a tagfile. Its value is the base URL of the documentation the tagfile describes, or any other prefix. A URL has a scheme followed by `//`, starts with `//`, starts with `/` (from the root of the output in HTML, written as given in AsciiDoc), or is relative to the page that holds the link. A value that starts with a name and a colon, with no `//` after them, is a prefix, which is used as written. `docs:geom:` is one. A relative key resolves against the directory of the configuration file, and a tagfile that does not exist is an error. A reference to a symbol a tagfile lists links there. When several tagfiles list a name, the one whose path sorts first wins. See External documentation on the inputs page.",
-        "type": "map<string,string>",
-        "default": {}
+        "details": "Each key is the path of a tagfile. Its value is the base URL of the documentation the tagfile describes, or any other prefix. A URL has a scheme followed by `//`, starts with `//`, starts with `/` (from the root of the output in HTML, written as given in AsciiDoc), or is relative to the page that holds the link. A value that starts with a name and a colon, with no `//` after them, is a prefix, which is used as written. `docs:geom:` is one. A relative key resolves against the directory of the configuration file, and a tagfile that does not exist is an error. A reference to a symbol a tagfile lists links there. When several tagfiles list a name, the one listed first wins, so the order of the entries matters. See External documentation on the inputs page.",
+        "type": "map<file-path,string>",
+        "default": {},
+        "relative-to": "<config-dir>",
+        "must-exist": true,
+        "should-exist": true
       }
     ]
   },

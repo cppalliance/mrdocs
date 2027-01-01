@@ -46,7 +46,7 @@ writeURLTestProject(
     config.implementationDefined = {
         SymbolGlobPattern::create("impl").value(),
         SymbolGlobPattern::create("**::impl").value()};
-    config.inputTagfiles = {{
+    config.inputTagfiles = {PathMapEntry{
         files::makePosixStyle(tagfilePath), "https://geom.example"}};
     return project;
 }

@@ -59,7 +59,7 @@
               </children>
             </code>
           </children>
-          <href>https://a.example/first_widget.html</href>
+          <href>https://b.example/second_widget.html</href>
         </link>
         <text>
           <kind>text</kind>

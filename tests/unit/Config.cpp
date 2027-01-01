@@ -263,8 +263,206 @@ struct ConfigTest
         Expected<void> const result = Config::load(c, "", argv);
         BOOST_TEST(result.has_value());
         BOOST_TEST(c.inputTagfiles.size() == 2);
-        BOOST_TEST(c.inputTagfiles.at("a.tag.xml") == "https://a.example/docs/");
-        BOOST_TEST(c.inputTagfiles.at("C:/b.tag") == "https://b.example/?v=1");
+        BOOST_TEST(c.inputTagfiles[0].path == "a.tag.xml");
+        BOOST_TEST(c.inputTagfiles[0].value == "https://a.example/docs/");
+        BOOST_TEST(c.inputTagfiles[1].path == "C:/b.tag");
+        BOOST_TEST(c.inputTagfiles[1].value == "https://b.example/?v=1");
+    }
+
+    /*  The entries of `inputTagfiles` stay in the order they are written, in
+        the configuration file and on the command line, because the first
+        tagfile that lists a name is the one that wins.
+    */
+    void
+    testInputTagfilesKeepTheWrittenOrder()
+    {
+        {
+            Config c;
+            Expected<void> const result = Config::load(c,
+                "input-tagfiles:\n"
+                "  b.tag: https://b.example/\n"
+                "  a.tag: https://a.example/\n"
+                "  c.tag: https://c.example/\n");
+            BOOST_TEST(result.has_value());
+            BOOST_TEST(c.inputTagfiles.size() == 3);
+            BOOST_TEST(c.inputTagfiles[0].path == "b.tag");
+            BOOST_TEST(c.inputTagfiles[1].path == "a.tag");
+            BOOST_TEST(c.inputTagfiles[2].path == "c.tag");
+        }
+        {
+            char const* argv[] = {
+                "mrdocs",
+                "--input-tagfiles=b.tag=https://b.example/",
+                "--input-tagfiles=a.tag=https://a.example/",
+                nullptr};
+            Config c;
+            Expected<void> const result = Config::load(c, "", argv);
+            BOOST_TEST(result.has_value());
+            BOOST_TEST(c.inputTagfiles.size() == 2);
+            BOOST_TEST(c.inputTagfiles[0].path == "b.tag");
+            BOOST_TEST(c.inputTagfiles[1].path == "a.tag");
+        }
+    }
+
+    /*  A command-line entry for a path the configuration file already lists
+        replaces that entry's value and keeps its position, and a path the
+        file does not list goes after the file's entries. An entry moved to
+        the end would lose to a tagfile it should beat.
+    */
+    void
+    testInputTagfilesCommandLineMergesIntoFile()
+    {
+        char const* argv[] = {
+            "mrdocs",
+            "--input-tagfiles=a.tag=https://new.example/",
+            "--input-tagfiles=z.tag=https://z.example/",
+            nullptr};
+        Config c;
+        Expected<void> const result = Config::load(c,
+            "input-tagfiles:\n"
+            "  b.tag: https://b.example/\n"
+            "  a.tag: https://a.example/\n",
+            argv);
+        BOOST_TEST(result.has_value());
+        BOOST_TEST(c.inputTagfiles.size() == 3);
+        BOOST_TEST(c.inputTagfiles[0].path == "b.tag");
+        BOOST_TEST(c.inputTagfiles[0].value == "https://b.example/");
+        BOOST_TEST(c.inputTagfiles[1].path == "a.tag");
+        BOOST_TEST(c.inputTagfiles[1].value == "https://new.example/");
+        BOOST_TEST(c.inputTagfiles[2].path == "z.tag");
+    }
+
+    /*  The keys of `input-tagfiles` are file paths: a relative one is
+        resolved against the directory of the configuration file, the order
+        survives, and a path that is not a regular file is an error.
+    */
+    void
+    testInputTagfilesPaths()
+    {
+        ScopedTempDirectory dir("mrdocs-config-tagfiles-test");
+        BOOST_TEST(dir);
+        std::string const root(dir.path());
+        std::string const configPath = files::appendPath(root, "mrdocs.yml");
+        std::string const tagB = files::appendPath(root, "b.tag");
+        std::string const tagA = files::appendPath(root, "a.tag");
+        BOOST_TEST(files::writeFileText(tagB, "<tagfile/>").has_value());
+        BOOST_TEST(files::writeFileText(tagA, "<tagfile/>").has_value());
+        ReferenceDirectories dirs;
+        dirs.cwd = root;
+        dirs.mrdocsRoot = root;
+        std::string const base =
+            "source-root: .\naddons: .\ninput:\n  - .\noutput: docs\n";
+        {
+            Config c;
+            report::Reporter reporter;
+            reporter.setMinimumLevel(report::Level::fatal);
+            Expected<void> const result = Config::loadString(c,
+                base + "input-tagfiles:\n"
+                       "  b.tag: https://b.example/\n"
+                       "  " + tagA + ": https://a.example/\n",
+                configPath, dirs, reporter);
+            BOOST_TEST(result.has_value());
+            BOOST_TEST(c.inputTagfiles.size() == 2);
+            BOOST_TEST(c.inputTagfiles[0].path == files::makePosixStyle(tagB));
+            BOOST_TEST(c.inputTagfiles[0].value == "https://b.example/");
+            BOOST_TEST(c.inputTagfiles[1].path == files::makePosixStyle(tagA));
+        }
+        {
+            Config c;
+            report::Reporter reporter;
+            reporter.setMinimumLevel(report::Level::fatal);
+            Expected<void> const result = Config::loadString(c,
+                base + "input-tagfiles:\n"
+                       "  missing.tag: https://m.example/\n",
+                configPath, dirs, reporter);
+            BOOST_TEST(!result.has_value());
+        }
+        {
+            Config c;
+            report::Reporter reporter;
+            reporter.setMinimumLevel(report::Level::fatal);
+            Expected<void> const result = Config::loadString(c,
+                base + "input-tagfiles:\n"
+                       "  .: https://m.example/\n",
+                configPath, dirs, reporter);
+            BOOST_TEST(!result.has_value());
+        }
+    }
+
+    /*  A command-line entry that spells a file the configuration file
+        already lists another way, relative with `./` or absolute, sets that
+        entry's location instead of adding a second entry.
+
+        `a.tag` matches the listed path while the arguments are read, and the
+        other two spellings match only once `normalizePathMap` resolves every
+        path. Without that second step, one tagfile would be read twice,
+        under two base URLs.
+    */
+    void
+    testInputTagfilesCommandLineSpellings()
+    {
+        ScopedTempDirectory dir("mrdocs-config-tagfiles-cli-test");
+        BOOST_TEST(dir);
+        std::string const root(dir.path());
+        std::string const configPath = files::appendPath(root, "mrdocs.yml");
+        std::string const tagA = files::appendPath(root, "a.tag");
+        BOOST_TEST(files::writeFileText(tagA, "<tagfile/>").has_value());
+        ReferenceDirectories dirs;
+        dirs.cwd = root;
+        dirs.mrdocsRoot = root;
+        std::string const yaml =
+            "source-root: .\naddons: .\ninput:\n  - .\noutput: docs\n"
+            "input-tagfiles:\n"
+            "  a.tag: https://old.example/\n";
+        for (std::string const& spelling:
+            {std::string("./a.tag"), tagA, std::string("a.tag")})
+        {
+            std::string const option =
+                "--input-tagfiles=" + spelling + "=https://new.example/";
+            char const* argv[] = {"mrdocs", option.c_str(), nullptr};
+            Config c;
+            report::Reporter reporter;
+            reporter.setMinimumLevel(report::Level::fatal);
+            Expected<void> const result = Config::loadString(
+                c, yaml, configPath, dirs, argv, reporter);
+            BOOST_TEST(result.has_value());
+            BOOST_TEST(c.inputTagfiles.size() == 1);
+            if (!c.inputTagfiles.empty())
+            {
+                BOOST_TEST(c.inputTagfiles[0].path ==
+                    files::makePosixStyle(tagA));
+                BOOST_TEST(c.inputTagfiles[0].value == "https://new.example/");
+            }
+        }
+    }
+
+    /*  Two entries that name the same file once the paths resolve keep the
+        first one, so its location is the one used.
+    */
+    void
+    testInputTagfilesDuplicateKeepsFirst()
+    {
+        ScopedTempDirectory dir("mrdocs-config-tagfiles-dup-test");
+        BOOST_TEST(dir);
+        std::string const root(dir.path());
+        std::string const configPath = files::appendPath(root, "mrdocs.yml");
+        BOOST_TEST(files::writeFileText(
+            files::appendPath(root, "a.tag"), "<tagfile/>").has_value());
+        ReferenceDirectories dirs;
+        dirs.cwd = root;
+        dirs.mrdocsRoot = root;
+        Config c;
+        report::Reporter reporter;
+        reporter.setMinimumLevel(report::Level::fatal);
+        Expected<void> const result = Config::loadString(c,
+            "source-root: .\naddons: .\ninput:\n  - .\noutput: docs\n"
+            "input-tagfiles:\n"
+            "  a.tag: https://first.example/\n"
+            "  ./a.tag: https://second.example/\n",
+            configPath, dirs, reporter);
+        BOOST_TEST(result.has_value());
+        BOOST_TEST(c.inputTagfiles.size() == 1);
+        BOOST_TEST(c.inputTagfiles[0].value == "https://first.example/");
     }
 
     void
@@ -279,6 +477,11 @@ struct ConfigTest
         testDeprecatedTagfileFromFile();
         testDeprecatedTagfileFromCommandLine();
         testInputTagfilesFromCommandLine();
+        testInputTagfilesKeepTheWrittenOrder();
+        testInputTagfilesCommandLineMergesIntoFile();
+        testInputTagfilesPaths();
+        testInputTagfilesCommandLineSpellings();
+        testInputTagfilesDuplicateKeepsFirst();
     }
 };
 

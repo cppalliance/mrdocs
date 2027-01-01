@@ -85,11 +85,11 @@ struct CorpusTest
         BOOST_TEST(files::writeFileText(
             truncated, "<tagfile><compound").has_value());
         config.inputTagfiles = {
-            {files::makePosixStyle(truncated), "https://lib.example/"}};
+            PathMapEntry{files::makePosixStyle(truncated), "https://lib.example/"}};
         BOOST_TEST(!Corpus::build(config, reporter));
         std::string const missing = files::appendPath(root, "missing.tag");
         config.inputTagfiles = {
-            {files::makePosixStyle(missing), "https://lib.example/"}};
+            PathMapEntry{files::makePosixStyle(missing), "https://lib.example/"}};
         BOOST_TEST(!Corpus::build(config, reporter));
     }
 
@@ -115,7 +115,7 @@ struct CorpusTest
             "<name>sb::thing</name><filename>thing.html</filename>"
             "</compound></tagfile>").has_value());
         Config& config = project.config;
-        config.inputTagfiles = {{
+        config.inputTagfiles = {PathMapEntry{
             files::makePosixStyle(tagfile), "https://ext.example/"}};
         Expected<Corpus> corpus = Corpus::build(config, reporter);
         BOOST_TEST(corpus.has_value());
@@ -162,7 +162,7 @@ struct CorpusTest
         config.excludeSymbols = {SymbolGlobPattern::create("ext::**").value()};
         config.implementationDefined = {
             SymbolGlobPattern::create("impl").value()};
-        config.inputTagfiles = {{
+        config.inputTagfiles = {PathMapEntry{
             files::makePosixStyle(tagfile), "https://ext.example/"}};
         Expected<Corpus> corpus = Corpus::build(config, reporter);
         BOOST_TEST(corpus.has_value());
