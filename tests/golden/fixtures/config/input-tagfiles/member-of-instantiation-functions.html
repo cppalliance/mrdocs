@@ -1,0 +1,87 @@
+<html lang="en">
+<head>
+<title>Reference</title>
+<meta charset="utf-8">
+</head>
+<body>
+<div>
+<h1>Reference</h1>
+<div class="symbol">
+<div class="header">
+<h2 id="index">Global namespace</h2>
+</div><!-- /header -->
+<h3>Types</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#user"><code>user</code></a> </td><td>A signature that names function members of an instantiation.</td></tr>
+</tbody>
+</table>
+
+<h3>Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#refs"><code>refs</code></a> </td><td>References to a member function template of an instantiation.</td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="user">user</h2>
+<div class="brief">
+<p>A signature that names function members of an instantiation.</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;member-of-instantiation-functions.cpp&gt;</code></p>
+<pre><code class="source-code cpp">struct user;</code></pre>
+</div><!-- /synopsis -->
+<div class="description">
+<h3>Description</h3>
+<p>The tagfile lists the class template <code>lib::tbox</code> with overloaded functions, an operator and a nested class. A function of an instantiation links to the overload its parameters select, so <code>lib::tbox&lt;long&gt;::get(double)</code> links to the <code>double</code> overload.</p>
+</div><!-- /description -->
+<div class="friends">
+<h3>Friends</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code><a href="https://lib.example/tbox_nest.html#nf">lib::tbox&lt;long&gt;::nest::f</a></code></td><td></td></tr>
+<tr><td><code><a href="https://lib.example/tbox.html#teq">lib::tbox&lt;long&gt;::operator&#x3D;&#x3D;</a></code></td><td></td></tr>
+<tr><td><code><a href="https://lib.example/tbox.html#tgd">lib::tbox&lt;long&gt;::get</a></code></td><td></td></tr>
+<tr><td><code><a href="https://lib.example/tbox.html#tput">lib::tbox&lt;long&gt;::put</a></code></td><td></td></tr>
+</tbody>
+</table>
+</div><!-- /friends -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="refs">refs</h2>
+<div class="brief">
+<p>References to a member function template of an instantiation.</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;member-of-instantiation-functions.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+refs();</code></pre>
+</div><!-- /synopsis -->
+<div class="description">
+<h3>Description</h3>
+<p>The tagfile lists <code>mf</code> as a member template of the primary and of the partial specialization, and as a plain member of the explicit specialization <code>lib::mb&lt;char&gt;</code>. The class the arguments pick decides, so <a href="https://lib.example/mb.html#pmf"><code>lib::mb&lt;long&gt;::mf&lt;int&gt;</code></a> and <a href="https://lib.example/mb.html#pmf"><code>lib::mb&lt;long&gt;::mf&lt;int&gt;(int)</code></a> link the member of the primary, and <a href="https://lib.example/mb_ptr.html#qmf"><code>lib::mb&lt;int*&gt;::mf&lt;int&gt;</code></a> links the member of the partial specialization.</p>
+</div><!-- /description -->
+</div><!-- /symbol -->
+
+</div>
+<footer class="mrdocs-footer">
+<span>Created with <a href="https://www.mrdocs.com">MrDocs</a></span>
+</footer>
+</body>
+</html>

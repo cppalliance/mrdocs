@@ -1,0 +1,16 @@
+generator: [xml, html]
+# The library is excluded, as when a project is split, and a tagfile of Doxygen
+# documents it. `formatter` has partial specializations that `enable_if`
+# selects, so a reference with arguments links to the primary template and never
+# to a specialization that might be wrong. A type in a signature links to the
+# specialization that Clang picks, or to the primary template when the tagfile
+# does not list that specialization with the same arguments.
+# The tagfile is written by Doxygen 1.18.0 from uncertain-specialization.hpp with
+# `INPUT = uncertain-specialization.hpp`, `EXTRACT_ALL = YES`,
+# `CASE_SENSE_NAMES = NO` and `GENERATE_TAGFILE`.
+exclude-symbols:
+  - 'lib::**'
+input-tagfiles:
+  uncertain-specialization.tag.xml: https://lib.example/
+warn-broken-ref: true
+warn-as-error: false

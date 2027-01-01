@@ -1,0 +1,10 @@
+generator: [xml, html, adoc]
+# A library declares widget and one f in the inline namespace lib::v1 and
+# another f in lib, and exclude-symbols keeps it out of the corpus. Its
+# tagfile lists lib::v1 as a plain namespace, so each symbol takes the link
+# of the entry under its name with the inline namespace: lib::f and
+# lib::v1::f link to their own pages.
+exclude-symbols:
+  - 'lib::**'
+input-tagfiles:
+  inline-namespace-listed.tag.xml: https://lib.example/

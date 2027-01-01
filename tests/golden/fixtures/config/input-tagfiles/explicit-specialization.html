@@ -1,0 +1,166 @@
+<html lang="en">
+<head>
+<title>Reference</title>
+<meta charset="utf-8">
+</head>
+<body>
+<div>
+<h1>Reference</h1>
+<div class="symbol">
+<div class="header">
+<h2 id="index">Global namespace</h2>
+</div><!-- /header -->
+<h3>Types</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#mine"><code>mine</code></a> </td><td>A class that derives from a library class and from one of its explicit specializations.</td></tr>
+</tbody>
+</table>
+
+<h3>Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#declared"><code>declared</code></a> </td><td>A member type of the specialization in a signature.</td></tr>
+<tr><td><a href="#refs"><code>refs</code></a> </td><td>References to the specialization and to its member.</td></tr>
+<tr><td><a href="#sig"><code>sig</code></a> </td><td>A parameter that is an explicit specialization of a library template.</td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="mine">mine</h2>
+<div class="brief">
+<p>A class that derives from a library class and from one of its explicit specializations.</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;explicit-specialization.cpp&gt;</code></p>
+<pre><code class="source-code cpp">struct mine
+    : <a href="https://lib.example/base.html">lib::base</a>
+    , <a href="https://lib.example/box-char.html">lib::box&lt;char&gt;</a></code></pre>
+</div><!-- /synopsis -->
+<div class="description">
+<h3>Description</h3>
+<p><code>mine</code> inherits the members of the specialization, such as <code>spec_only</code>. It does not inherit <code>primary_only</code>.</p>
+</div><!-- /description -->
+<div class="base-classes">
+<h3>Base Classes</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td><code><a href="https://lib.example/base.html">lib::base</a></code></td><td></td></tr>
+<tr><td><code><a href="https://lib.example/box-char.html">lib::box&lt;char&gt;</a></code></td><td></td></tr>
+</tbody>
+</table>
+</div><!-- /base-classes -->
+<h3>Types</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#mine-declared"><code>declared</code></a> </td></tr>
+</tbody>
+</table>
+
+<h3>Member Functions</h3>
+<table style="table-layout: fixed; width: 100%;">
+<thead>
+<tr><th>Name</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#mine-spec_only"><code>spec_only</code></a> </td></tr>
+</tbody>
+</table>
+
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="mine-declared"><a href="#mine">mine</a>::declared</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;explicit-specialization.cpp&gt;</code></p>
+<pre><code class="source-code cpp">struct declared;</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="mine-spec_only"><a href="#mine">mine</a>::spec_only</h2>
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;explicit-specialization.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+spec_only();</code></pre>
+</div><!-- /synopsis -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="declared">declared</h2>
+<div class="brief">
+<p>A member type of the specialization in a signature.</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;explicit-specialization.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+declared(<a href="https://lib.example/box-char-declared.html">lib::box&lt;char, int&gt;::declared</a> d);</code></pre>
+</div><!-- /synopsis -->
+<div class="description">
+<h3>Description</h3>
+<p>The headers declare <code>lib::box&lt;char, int&gt;::declared</code> and the project does not extract it. The tagfile lists it, and both the signature and the reference <a href="https://lib.example/box-char-declared.html"><code>lib::box&lt;char, int&gt;::declared</code></a> link to its page.</p>
+</div><!-- /description -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="refs">refs</h2>
+<div class="brief">
+<p>References to the specialization and to its member.</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;explicit-specialization.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+refs();</code></pre>
+</div><!-- /synopsis -->
+<div class="description">
+<h3>Description</h3>
+<p>A reference names the specialization when it writes every argument, as in <code>lib::box&lt;char, int&gt;</code>: <a href="https://lib.example/box-char.html"><code>lib::box&lt;char, int&gt;</code></a> and <a href="https://lib.example/box-char.html#so"><code>lib::box&lt;char, int&gt;::spec_only</code></a>. The tagfile lists no default for <code>U</code>, so <code>lib::box&lt;char&gt;</code> is matched on the argument it has, and the specialization is the only one that starts with <code>char</code>: <a href="https://lib.example/box-char.html"><code>lib::box&lt;char&gt;</code></a>.</p>
+</div><!-- /description -->
+</div><!-- /symbol -->
+<div class="symbol">
+<div class="header">
+<h2 id="sig">sig</h2>
+<div class="brief">
+<p>A parameter that is an explicit specialization of a library template.</p></div><!-- /brief -->
+</div><!-- /header -->
+<div class="synopsis">
+<h3>Synopsis</h3>
+<p>Declared in <code>&lt;explicit-specialization.cpp&gt;</code></p>
+<pre><code class="source-code cpp">void
+sig(
+    <a href="https://lib.example/box-char.html">lib::box&lt;char&gt;</a> b,
+    <a href="https://lib.example/box.html">lib::box&lt;double&gt;</a> d);</code></pre>
+</div><!-- /synopsis -->
+<div class="description">
+<h3>Description</h3>
+<p>The tagfile lists the primary template and the specialization <code>lib::box&lt;char, int&gt;</code>, and <code>lib::box&lt;char&gt;</code> links to the page of the specialization. <code>lib::box&lt;double&gt;</code> is an implicit instantiation and links to the page of the primary template.</p>
+</div><!-- /description -->
+</div><!-- /symbol -->
+
+</div>
+<footer class="mrdocs-footer">
+<span>Created with <a href="https://www.mrdocs.com">MrDocs</a></span>
+</footer>
+</body>
+</html>

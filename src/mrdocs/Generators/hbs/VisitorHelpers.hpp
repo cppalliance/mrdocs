@@ -47,8 +47,8 @@ isPageOfMember(Symbol const& page, Symbol const& I);
 /** Find the enclosing record or enum with the page that holds `I`.
 
     A namespace is not an enclosing page. This is the last resort for a
-    member with no page of its own, after the primary template. It returns
-    nullptr when there is none.
+    member with no page of its own, after the primary template and the
+    tagfiles. It returns nullptr when there is none.
 
     A member of an implicit instantiation is documented under the same
     member of the specialization the instantiation comes from, when that
@@ -76,7 +76,8 @@ isPageOfMember(Symbol const& page, Symbol const& I);
     }
     @endcode
     the partial specialization `lib::box<T*>` the instantiation comes from,
-    and its `inner`, are dependencies with no page.
+    and its `inner`, are dependencies that no lookup accepts, and the URL a
+    link to the member takes comes from that tagfile instead.
 
     @param instantiationSource The template an implicit instantiation comes
     from, as @ref Corpus::getTemplate gives it. A template with a page gives

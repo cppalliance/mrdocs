@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<tagfile>
+  <compound kind="struct">
+    <name>ext::thing</name>
+    <filename>thing.html</filename>
+  </compound>
+  <compound kind="struct">
+    <name>ext::other</name>
+    <filename>other.html</filename>
+  </compound>
+</tagfile>

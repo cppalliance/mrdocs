@@ -57,7 +57,9 @@ public:
 
     /** Get the URL a link to a symbol goes to, or nothing if there is no page.
 
-        The result is the first of these pages that exists:
+        Here `lib` is the project, and `geom` is a library with a tagfile for
+        the pages at "https://geom.example". The result is the first of these
+        pages that exists:
 
         1. The page of the symbol. The class `lib::box` gives "/lib/box.html".
         2. The page of the primary template. The instantiation `lib::box<int>`
@@ -67,9 +69,18 @@ public:
         4. The page of the enum around an enumerator. With
            `show-enum-constants: false`, the enumerator `lib::color::red`
            gives "/lib/color.html".
+        5. The page in a tagfile. The class `geom::point` gives
+           "https://geom.example/point.html".
+        6. The page in a tagfile of the primary template. When the tagfile
+           lists `geom::list` and not `geom::list<T*>`, the partial
+           specialization `geom::list<T*>` gives
+           "https://geom.example/list.html".
+        7. The page in a tagfile of the class or enum around the symbol. When
+           the tagfile lists `geom::shape` and not `geom::shape::iterator`,
+           `geom::shape::iterator` gives "https://geom.example/shape.html".
 
         A symbol that is implementation-defined, such as `lib::box::impl`, has
-        no URL.
+        no URL, even when a tagfile lists it: the project hides it.
     */
     Optional<std::string>
     getURL(Symbol const& I) const;
@@ -102,6 +113,14 @@ public:
     getQualifiedAnchor(Symbol const& I, char delim) const;
 
 private:
+    /*  Return the page of this output that a link to a symbol goes to, or nothing.
+
+        It is one of the first four pages that `getURL` lists. A class that
+        only a tagfile documents, such as `geom::point`, gives nothing.
+    */
+    Optional<std::string>
+    getGeneratedPageURL(Symbol const& I) const;
+
     /*  Return the page a resolved name links to, or nothing.
 
         1. The page of the symbol, when this output has one. The name

@@ -1,0 +1,84 @@
+= Reference
+:mrdocs:
+
+[#ext-widget]
+== https://ext.example/ext.html[ext]::widget
+
+A widget&period;
+
+=== Synopsis
+
+Declared in `&lt;hidden&hyphen;symbols&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+struct widget;
+----
+
+=== Non-Member Functions
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#proj-paint[`&colon;&colon;proj&colon;&colon;paint`]
+| Paint a widget&period;
+|===
+
+[#ext-color]
+== https://ext.example/ext.html[ext]::color
+
+The colors of a widget&period;
+
+=== Synopsis
+
+Declared in `&lt;hidden&hyphen;symbols&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+enum class color : int;
+----
+
+=== Members
+
+[cols="1,4"]
+|===
+| Name| Description
+| `red` 
+| The color of a warning&period;
+|===
+
+
+[#proj-paint]
+== proj::paint
+
+Paint a widget&period;
+
+=== Synopsis
+
+Declared in `&lt;hidden&hyphen;symbols&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+void
+paint(
+    link:#ext-widget[ext::widget] w,
+    link:#ext-color[ext::color] c = ext&colon;&colon;color&colon;&colon;red);
+----
+
+=== Description
+
+The namespace https://ext.example/ext.html[`ext`] has no page here, and the tagfile documents it&period; The enumerator link:#ext-color[`ext&colon;&colon;color&colon;&colon;red`] is on the page of its enum&period; The class link:#ext-widget[`ext&colon;&colon;widget`] has its own page&period; The namespace `proj` has no page here, and no tagfile lists it&period;
+
+=== Parameters
+
+[cols="1,4"]
+|===
+| Name| Description
+| *w*
+| A widget&period;
+| *c*
+| The colors of a widget&period;
+|===
+
+
+[.small]#Created with https://www.mrdocs.com[MrDocs]#

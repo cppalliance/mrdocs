@@ -1,0 +1,10 @@
+generator: [xml, html, adoc]
+# The project documents every symbol here, and the settings hide two kinds
+# of them: a namespace and an enumerator get no page. The tagfile lists the
+# namespace ext and everything in it. The hidden namespace links to the page
+# of the tagfile, the hidden enumerator to its own enum in this output, and
+# the symbols with a page to that page.
+show-namespaces: false
+show-enum-constants: false
+input-tagfiles:
+  hidden-symbols.tag.xml: https://ext.example/

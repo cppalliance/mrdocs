@@ -1,0 +1,8 @@
+generator: [xml, html, adoc]
+# A type a signature names but exclude-symbols keeps out of the corpus
+# is held without a page of its own, so the tagfile that lists it
+# supplies the link.
+exclude-symbols:
+  - 'ext::**'
+input-tagfiles:
+  ext.tag.xml: https://ext.example/

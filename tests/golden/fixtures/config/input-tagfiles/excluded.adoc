@@ -1,0 +1,37 @@
+= Reference
+:mrdocs:
+
+[#index]
+== Global namespace
+
+=== Functions
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#f[`f`] 
+| Take a thing of another library&period;
+|===
+
+
+[#f]
+== f
+
+Take a thing of another library&period;
+
+=== Synopsis
+
+Declared in `&lt;excluded&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+void
+f(https://ext.example/thing.html[ext::thing] t);
+----
+
+=== Description
+
+The parameter is an https://ext.example/thing.html[`ext&colon;&colon;thing`], which the tagfile documents and this corpus excludes&period; https://ext.example/other.html[`ext&colon;&colon;other`] is only in the tagfile&period;
+
+
+[.small]#Created with https://www.mrdocs.com[MrDocs]#

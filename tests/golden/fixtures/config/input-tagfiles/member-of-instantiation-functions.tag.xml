@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<tagfile>
+  <compound kind="struct">
+    <name>lib::tbox</name>
+    <filename>tbox.html</filename>
+    <templarg>class T</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>put</name>
+      <anchorfile>tbox.html</anchorfile>
+      <anchor>tput</anchor>
+      <arglist>(int x)</arglist>
+    </member>
+    <member kind="function">
+      <type>int</type>
+      <name>get</name>
+      <anchorfile>tbox.html</anchorfile>
+      <anchor>tgi</anchor>
+      <arglist>(int x)</arglist>
+    </member>
+    <member kind="function">
+      <type>int</type>
+      <name>get</name>
+      <anchorfile>tbox.html</anchorfile>
+      <anchor>tgd</anchor>
+      <arglist>(double x)</arglist>
+    </member>
+    <member kind="function">
+      <type>bool</type>
+      <name>operator==</name>
+      <anchorfile>tbox.html</anchorfile>
+      <anchor>teq</anchor>
+      <arglist>(const tbox &amp;rhs) const</arglist>
+    </member>
+    <class kind="struct">lib::tbox::nest</class>
+  </compound>
+  <compound kind="struct">
+    <name>lib::tbox::nest</name>
+    <filename>tbox_nest.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>f</name>
+      <anchorfile>tbox_nest.html</anchorfile>
+      <anchor>nf</anchor>
+      <arglist>(int x)</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::mb</name>
+    <filename>mb.html</filename>
+    <templarg>class T</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>mf</name>
+      <anchorfile>mb.html</anchorfile>
+      <anchor>pmf</anchor>
+      <arglist>(U x)</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>g</name>
+      <anchorfile>mb.html</anchorfile>
+      <anchor>pg</anchor>
+      <arglist>(int x)</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::mb&lt; T * &gt;</name>
+    <filename>mb_ptr.html</filename>
+    <templarg>class T</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>mf</name>
+      <anchorfile>mb_ptr.html</anchorfile>
+      <anchor>qmf</anchor>
+      <arglist>(U x)</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>g</name>
+      <anchorfile>mb_ptr.html</anchorfile>
+      <anchor>qg</anchor>
+      <arglist>(int x)</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::mb&lt; char &gt;</name>
+    <filename>mb_char.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>mf</name>
+      <anchorfile>mb_char.html</anchorfile>
+      <anchor>cmf</anchor>
+      <arglist>(int x)</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>g</name>
+      <anchorfile>mb_char.html</anchorfile>
+      <anchor>cg</anchor>
+      <arglist>(int x)</arglist>
+    </member>
+  </compound>
+</tagfile>

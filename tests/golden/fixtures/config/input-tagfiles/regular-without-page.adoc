@@ -1,0 +1,60 @@
+= Reference
+:mrdocs:
+
+[#app-paint]
+== app::paint
+
+Paint a widget&period;
+
+=== Synopsis
+
+Declared in `&lt;regular&hyphen;without&hyphen;page&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+void
+paint();
+----
+
+=== Description
+
+The namespace https://lib.example/lib.html[`lib`] has no page here, and the tagfile lists it&period; The inline namespace https://lib.example/v2.html[`lib&colon;&colon;v2`] has no page here, and the tagfile lists it&period; The enumerator link:#lib-color[`lib&colon;&colon;color&colon;&colon;red`] is on the page of its enum&period;
+
+[#lib-widget]
+== https://lib.example/lib.html[lib]::widget
+
+=== Synopsis
+
+Declared in `&lt;regular&hyphen;without&hyphen;page&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+struct widget;
+----
+
+[#lib-color]
+== https://lib.example/lib.html[lib]::color
+
+The colors of a widget&period;
+
+=== Synopsis
+
+Declared in `&lt;regular&hyphen;without&hyphen;page&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+enum class color : int;
+----
+
+=== Members
+
+[cols="1,4"]
+|===
+| Name| Description
+| `red` 
+| The color of a warning&period;
+|===
+
+
+
+[.small]#Created with https://www.mrdocs.com[MrDocs]#

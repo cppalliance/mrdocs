@@ -21,6 +21,44 @@ getURL(Symbol const& I) const
 {
     MRDOCS_CHECK_OR(
         I.Extraction != ExtractionMode::ImplementationDefined, std::nullopt);
+    if (Optional<std::string> url = getGeneratedPageURL(I))
+    {
+        return url;
+    }
+    if (Optional<std::string> url = corpus_.tagfileURL(I))
+    {
+        return url;
+    }
+    if (I.isRecord() && I.asRecord().Template)
+    {
+        Optional<Symbol const&> const primary =
+            corpus_.get(I.asRecord().Template->Primary);
+        if (Optional<std::string> url = primary
+                ? corpus_.tagfileURL(*primary) : std::nullopt)
+        {
+            return url;
+        }
+    }
+    // A namespace is not in the loop, since the page of a namespace says
+    // nothing about a class that the tagfile does not list
+    for (Optional<Symbol const&> scope = corpus_.get(I.Parent);
+         scope && (scope->isRecord() || scope->isEnum());
+         scope = corpus_.get(scope->Parent))
+    {
+        if (Optional<std::string> url = corpus_.tagfileURL(*scope))
+        {
+            return url;
+        }
+    }
+    return std::nullopt;
+}
+
+Optional<std::string>
+HandlebarsURLGenerator::
+getGeneratedPageURL(Symbol const& I) const
+{
+    MRDOCS_CHECK_OR(
+        I.Extraction != ExtractionMode::ImplementationDefined, std::nullopt);
     if (shouldGenerate(I, config_))
     {
         return getCanonicalURL(I);
@@ -30,7 +68,7 @@ getURL(Symbol const& I) const
         // The page of an enum lists its enumerators
         Optional<Symbol const&> const parent = corpus_.get(I.Parent);
         MRDOCS_CHECK_OR(parent, std::nullopt);
-        return getURL(*parent);
+        return getGeneratedPageURL(*parent);
     }
     if (Symbol const* const primary = findPrimaryURLInfo(corpus_, config_, I))
     {

@@ -1,0 +1,10 @@
+generator: [xml, html, adoc]
+# A namespace and an enumerator that get no page, and an inline namespace that
+# is not in the corpus, all listed by the tagfile. The namespaces link to the
+# pages of the tagfile, and the enumerator to the page of its enum in this
+# output.
+show-namespaces: false
+show-enum-constants: false
+inline-namespace-members: move
+input-tagfiles:
+  regular-without-page.tag.xml: https://lib.example/

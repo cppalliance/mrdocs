@@ -1,0 +1,165 @@
+= Reference
+:mrdocs:
+
+[#index]
+== Global namespace
+
+=== Types
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#mine[`mine`] 
+| A class that derives from a library class and from one of its explicit specializations&period;
+|===
+
+
+=== Functions
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#declared[`declared`] 
+| A member type of the specialization in a signature&period;
+| link:#refs[`refs`] 
+| References to the specialization and to its member&period;
+| link:#sig[`sig`] 
+| A parameter that is an explicit specialization of a library template&period;
+|===
+
+
+[#mine]
+== mine
+
+A class that derives from a library class and from one of its explicit specializations&period;
+
+=== Synopsis
+
+Declared in `&lt;explicit&hyphen;specialization&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+struct mine
+    : https://lib.example/base.html[lib::base]
+    , https://lib.example/box-char.html[lib::box&lt;char&gt;]
+----
+
+=== Description
+
+`mine` inherits the members of the specialization, such as `spec&lowbar;only`&period; It does not inherit `primary&lowbar;only`&period;
+
+=== Base Classes
+
+[cols="1,4"]
+|===
+| Name| Description
+| `https://lib.example/base.html[lib::base]`
+| 
+| `https://lib.example/box-char.html[lib::box&lt;char&gt;]`
+| 
+|===
+
+=== Types
+
+[cols="1"]
+|===
+| Name
+| link:#mine-declared[`declared`] 
+|===
+
+
+=== Member Functions
+
+[cols="1"]
+|===
+| Name
+| link:#mine-spec_only[`spec&lowbar;only`] 
+|===
+
+
+[#mine-declared]
+== link:#mine[mine]::declared
+
+=== Synopsis
+
+Declared in `&lt;explicit&hyphen;specialization&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+struct declared;
+----
+
+[#mine-spec_only]
+== link:#mine[mine]::spec&lowbar;only
+
+=== Synopsis
+
+Declared in `&lt;explicit&hyphen;specialization&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+void
+spec&lowbar;only();
+----
+
+[#declared]
+== declared
+
+A member type of the specialization in a signature&period;
+
+=== Synopsis
+
+Declared in `&lt;explicit&hyphen;specialization&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+void
+declared(https://lib.example/box-char-declared.html[lib::box&lt;char, int&gt;::declared] d);
+----
+
+=== Description
+
+The headers declare `lib&colon;&colon;box&lt;char, int&gt;&colon;&colon;declared` and the project does not extract it&period; The tagfile lists it, and both the signature and the reference https://lib.example/box-char-declared.html[`lib&colon;&colon;box&lt;char, int&gt;&colon;&colon;declared`] link to its page&period;
+
+[#refs]
+== refs
+
+References to the specialization and to its member&period;
+
+=== Synopsis
+
+Declared in `&lt;explicit&hyphen;specialization&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+void
+refs();
+----
+
+=== Description
+
+A reference names the specialization when it writes every argument, as in `lib&colon;&colon;box&lt;char, int&gt;`&colon; https://lib.example/box-char.html[`lib&colon;&colon;box&lt;char, int&gt;`] and https://lib.example/box-char.html#so[`lib&colon;&colon;box&lt;char, int&gt;&colon;&colon;spec&lowbar;only`]&period; The tagfile lists no default for `U`, so `lib&colon;&colon;box&lt;char&gt;` is matched on the argument it has, and the specialization is the only one that starts with `char`&colon; https://lib.example/box-char.html[`lib&colon;&colon;box&lt;char&gt;`]&period;
+
+[#sig]
+== sig
+
+A parameter that is an explicit specialization of a library template&period;
+
+=== Synopsis
+
+Declared in `&lt;explicit&hyphen;specialization&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+void
+sig(
+    https://lib.example/box-char.html[lib::box&lt;char&gt;] b,
+    https://lib.example/box.html[lib::box&lt;double&gt;] d);
+----
+
+=== Description
+
+The tagfile lists the primary template and the specialization `lib&colon;&colon;box&lt;char, int&gt;`, and `lib&colon;&colon;box&lt;char&gt;` links to the page of the specialization&period; `lib&colon;&colon;box&lt;double&gt;` is an implicit instantiation and links to the page of the primary template&period;
+
+
+[.small]#Created with https://www.mrdocs.com[MrDocs]#
