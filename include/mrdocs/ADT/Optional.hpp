@@ -17,6 +17,7 @@
 #include <mrdocs/ADT/Nullable.hpp>
 #include <mrdocs/Support/TypeTraits/Concepts.hpp>
 #include <compare>
+#include <concepts>
 #include <optional>
 #include <type_traits>
 #include <utility>
@@ -92,7 +93,6 @@ class Optional {
     template<typename From>
     static constexpr bool ConstructFromContainedValue<From, bool>
         = true;
-
 
     storage_t s_;
 
@@ -405,7 +405,6 @@ public:
         return *this;
     }
 
-
     /** Assign from another Optional rvalue with convertible contained value.
         @param u Source optional.
     */
@@ -630,6 +629,49 @@ public:
         {
             return std::move(*s_);
         }
+    }
+
+    /** Return the contained value as a new `value_type`, or `default_value` when there is none.
+
+        A value that the nullable traits of `T` count as empty, such as the
+        empty `std::string`, takes the fallback too.
+
+        # Example
+        @code{.cpp}
+        Optional<std::string> empty{ "" };
+        std::string const value = empty.value_or("fallback");
+        assert(value == "fallback");
+        @endcode
+
+        @param default_value The value to use when there is no contained
+        value.
+    */
+    template <class U>
+    requires std::convertible_to<U, value_type>
+    constexpr value_type
+    value_or(U&& default_value) const&
+    {
+        return has_value()
+            ? **this
+            : static_cast<value_type>(std::forward<U>(default_value));
+    }
+
+    /** Return the contained value, moved out, or `default_value` when there is none.
+
+        An rvalue optional takes this overload, including one that is not
+        named: `std::move(o).value_or("fallback")`.
+
+        @param default_value The value to use when there is no contained
+        value.
+    */
+    template <class U>
+    requires std::convertible_to<U, value_type>
+    constexpr value_type
+    value_or(U&& default_value) &&
+    {
+        return has_value()
+            ? std::move(**this)
+            : static_cast<value_type>(std::forward<U>(default_value));
     }
 
     /** Pointer-like access.
@@ -1152,6 +1194,26 @@ public:
             throw std::bad_optional_access();
         }
         return *p_;
+    }
+
+    /** Return a copy of the bound object, or `default_value` when none is bound.
+
+        The result drops the cv-qualifiers of `T`: `value_or` of an
+        `Optional<int const&>` returns an `int`.
+
+        @param default_value The value to use when no object is bound.
+        @return A copy of the bound object, or `default_value`.
+    */
+    template <class U>
+    requires std::convertible_to<U, value_type>
+    constexpr
+    std::remove_cv_t<T>
+    value_or(U&& default_value) const
+    {
+        return has_value()
+            ? *p_
+            : static_cast<std::remove_cv_t<T>>(
+                std::forward<U>(default_value));
     }
 
     /** Exchange the contained value with another Optional.

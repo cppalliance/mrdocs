@@ -77,6 +77,20 @@ struct OptionalTest {
         BOOST_TEST(o2.has_value());
         BOOST_TEST(o2.value() == "abc");
 
+        // value_or() gives the contained value, and the fallback when there
+        // is none
+        BOOST_TEST(o2.value_or("fallback") == "abc");
+        Optional<std::string> o3;
+        BOOST_TEST(o3.value_or("fallback") == "fallback");
+        BOOST_TEST(std::move(o2).value_or("fallback") == "abc");
+        BOOST_TEST(o3.value_or(std::string("fallback")) == "fallback");
+
+        // The nullable traits of a string count the empty one as no value,
+        // so the fallback stands for it
+        Optional<std::string> empty{ "" };
+        BOOST_TEST(!empty.has_value());
+        BOOST_TEST(empty.value_or("fallback") == "fallback");
+
         // comparisons (spaceship defaults)
         Optional<std::string> a{ "abc" }, b{ "abc" }, c{ "abd" };
         BOOST_TEST(a == b);
@@ -210,6 +224,14 @@ struct OptionalTest {
         o = nullptr;
         BOOST_TEST(!o.has_value());
 
+        // value_or() gives the contained value, and the fallback when there
+        // is none
+        Optional<NoTraits> withValue{ NoTraits{ 5 } };
+        BOOST_TEST(withValue.value_or(NoTraits{ 42 }).x == 5);
+        Optional<NoTraits> empty;
+        BOOST_TEST(empty.value_or(NoTraits{ 42 }).x == 42);
+        BOOST_TEST(std::move(withValue).value_or(NoTraits{ 42 }).x == 5);
+
         // comparisons
         Optional<NoTraits> a, b;
         BOOST_TEST(a == b); // both disengaged
@@ -301,6 +323,11 @@ struct OptionalTest {
         Optional<int&> rz = z;
         int& zref = std::move(rz).value();
         BOOST_TEST(&zref == &z);
+
+        // value_or() gives a copy of the bound object, and the fallback when
+        // none is bound
+        BOOST_TEST(r1.value_or(9) == a);
+        BOOST_TEST(rn.value_or(9) == 9);
 
         static_assert(!std::is_constructible_v<Optional<int&>, int&&>);
         static_assert(!std::is_constructible_v<Optional<int&>, int const&&>);
