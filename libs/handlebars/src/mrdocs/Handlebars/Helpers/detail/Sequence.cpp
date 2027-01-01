@@ -472,6 +472,51 @@ find_index_fn(
     return range;
 }
 
+dom::Expected<std::optional<dom::Array>>
+valuesOfSet(dom::Object const& possibleSet)
+{
+    dom::Value const values = possibleSet.get("values");
+    if (!values.isFunction() ||
+        !possibleSet.get("size").isInteger() ||
+        !possibleSet.get("has").isFunction() ||
+        !possibleSet.get("forEach").isFunction())
+    {
+        return std::nullopt;
+    }
+    dom::Expected<dom::Value> const iterator =
+        values.getFunction().tryInvoke();
+    if (!iterator)
+    {
+        return Unexpected(iterator.error());
+    }
+    dom::Value const next = iterator->isObject()
+        ? iterator->get("next") : dom::Value();
+    if (!next.isFunction())
+    {
+        return Unexpected(dom::Error(
+            "the `values` function of a set returned no iterator"));
+    }
+    dom::Array result;
+    while (true)
+    {
+        dom::Expected<dom::Value> const step = next.getFunction().tryInvoke();
+        if (!step)
+        {
+            return Unexpected(step.error());
+        }
+        if (!step->isObject())
+        {
+            return Unexpected(dom::Error(
+                "the `next` function of an iterator returned no object"));
+        }
+        if (step->get("done").isTruthy())
+        {
+            return result;
+        }
+        result.push_back(step->get("value"));
+    }
+}
+
 } // namespace detail
 } // namespace handlebars
 } // namespace mrdocs

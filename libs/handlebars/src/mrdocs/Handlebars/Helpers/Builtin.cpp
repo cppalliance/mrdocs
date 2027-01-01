@@ -9,6 +9,7 @@
 //
 
 #include <mrdocs/Handlebars/Helpers/Builtin.hpp>
+#include <mrdocs/Handlebars/Helpers/detail/Sequence.hpp>
 #include <mrdocs/Handlebars.hpp>
 #include <algorithm>
 #include <array>
@@ -140,6 +141,20 @@ each_fn(dom::Value context, dom::Value const& options)
 
     if (context.isFunction()) {
         auto _hbs_try30 = context.getFunction().tryInvoke(options.get("context")); if (!_hbs_try30) return Unexpected(_hbs_try30.error()); context = *std::move(_hbs_try30);
+    }
+
+    if (context.isObject())
+    {
+        dom::Expected<std::optional<dom::Array>> setValues =
+            detail::valuesOfSet(context.getObject());
+        if (!setValues)
+        {
+            return Unexpected(setValues.error());
+        }
+        if (*setValues)
+        {
+            context = **std::move(setValues);
+        }
     }
 
     if (options.get("data")) {

@@ -17,6 +17,7 @@
 
 #include <mrdocs/Dom.hpp>
 #include <cstdint>
+#include <optional>
 
 namespace mrdocs {
 namespace handlebars {
@@ -53,6 +54,22 @@ replace_fn(dom::Array const& arguments);
 /** Find the index of a value within a range. */
 dom::Value
 find_index_fn(dom::Array const& arguments);
+
+/** Return the values of an object that works like a JavaScript `Set`, or nothing.
+
+    Such an object has a `size` and the functions `has`, `forEach` and
+    `values`, as the corpus does. Any other object gives nothing, also one
+    with only a `values` function: `#each` then loops over its keys.
+
+    The values are read into an array, as Handlebars.js does for `#each`, so
+    `@last` is known.
+
+    @param possibleSet The object to read.
+    @return The values, nothing when the object is no set, or the error of
+    a function it calls.
+*/
+dom::Expected<std::optional<dom::Array>>
+valuesOfSet(dom::Object const& possibleSet);
 
 } // namespace detail
 } // namespace handlebars

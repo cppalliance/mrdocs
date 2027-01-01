@@ -15,8 +15,11 @@
 #include <algorithm>
 #include <cctype>
 #include <format>
+#include <memory>
 #include <string>
+#include <string_view>
 #include <utility>
+#include <vector>
 
 // Handlebars behavior tests: in-code BOOST_TEST checks only. No fixtures and
 // no LLVM; this executable links only mrdocs::handlebars + test_suite.
@@ -2384,6 +2387,102 @@ builtin_each()
             return dom::Value(goodbyes);
         }));
         BOOST_TEST(hbs.render(string, ctx) == "cruel world!");
+    }
+
+    // each with an object that works like a JavaScript `Set`
+    {
+        auto const makeSet = [](std::vector<std::string_view> const& names)
+        {
+            dom::Object set;
+            set.set("size", static_cast<std::int64_t>(names.size()));
+            set.set("has", dom::makeInvocable([]() { return true; }));
+            set.set("forEach", dom::makeInvocable([]() {}));
+            set.set("values", dom::makeInvocable([names]()
+            {
+                dom::Object iterator;
+                iterator.set("next", dom::makeInvocable(
+                    [names, i = std::make_shared<std::size_t>(0)]()
+                {
+                    dom::Object step;
+                    step.set("done", *i == names.size());
+                    if (*i < names.size())
+                    {
+                        dom::Object value;
+                        value.set("text", names[(*i)++]);
+                        step.set("value", value);
+                    }
+                    return dom::Value(step);
+                }));
+                return dom::Value(iterator);
+            }));
+            return set;
+        };
+        dom::Object ctx;
+        ctx.set("set", makeSet({"a", "b", "c"}));
+        ctx.set("none", makeSet({}));
+        BOOST_TEST(hbs.render(
+            "{{#each set}}{{@index}}{{@key}}{{text}}{{#unless @last}}, {{/unless}}{{/each}}",
+            ctx) == "00a, 11b, 22c");
+        BOOST_TEST(hbs.render(
+            "{{#each set as |value i|}}{{i}}{{value.text}} {{/each}}",
+            ctx) == "0a 1b 2c ");
+        BOOST_TEST(hbs.render(
+            "{{#each none}}{{text}}{{else}}empty{{/each}}", ctx) == "empty");
+
+        // An object with only some of the functions of a set loops over its
+        // keys, and its functions are not called
+        dom::Object part;
+        auto const fails = dom::makeInvocable([]() -> dom::Expected<dom::Value>
+            { return Unexpected(dom::Error("called")); });
+        part.set("title", "T");
+        part.set("values", fails);
+        part.set("next", fails);
+        ctx.set("part", part);
+        BOOST_TEST(hbs.render(
+            "{{#each part}}{{@key}} {{/each}}", ctx) == "title values next ");
+
+        // A set whose `values` returns no iterator is an error
+        dom::Object broken = makeSet({});
+        broken.set("values", dom::makeInvocable([]() { return dom::Value(1); }));
+        ctx.set("broken", broken);
+        BOOST_TEST_THROW_WITH(
+            hbs.render("{{#each broken}}{{/each}}", ctx),
+            handlebars::Error,
+            "the `values` function of a set returned no iterator - 1:0");
+
+        // So are an iterator whose `next` returns no object, and an error
+        // that `values` or `next` returns
+        auto const iteratorWith = [](dom::Value const& next)
+        {
+            dom::Object iterator;
+            iterator.set("next", next);
+            return dom::makeInvocable(
+                [iterator]() { return dom::Value(iterator); });
+        };
+        for (auto const& [values, message]: {
+                 std::pair<dom::Value, std::string>{
+                     iteratorWith(dom::makeInvocable(
+                         []() { return dom::Value(1); })),
+                     "the `next` function of an iterator returned no object"},
+                 {iteratorWith(fails), "called"},
+                 {fails, "called"}})
+        {
+            broken.set("values", values);
+            ctx.set("broken", broken);
+            BOOST_TEST_THROW_WITH(
+                hbs.render("{{#each broken}}{{/each}}", ctx),
+                handlebars::Error,
+                message + " - 1:0");
+        }
+
+        // The `values` helper gives an array the other helpers take
+        handlebars::helpers::registerContainerHelpers(hbs);
+        BOOST_TEST(hbs.render(
+            "{{#each (reverse (values set))}}{{text}}{{/each}}", ctx) == "cba");
+        BOOST_TEST_THROW_WITH(
+            hbs.render("{{values broken}}", ctx),
+            handlebars::Error,
+            "called - 1:2");
     }
 
     // each object when last key is an empty string

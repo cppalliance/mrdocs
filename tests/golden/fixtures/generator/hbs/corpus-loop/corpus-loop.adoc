@@ -1,0 +1,12 @@
+= Symbols of the corpus
+
+* record circle
+* function draw
+* namespace shapes
+* record square
+
+Records: record record
+
+Size: 4
+
+Members of the global namespace: 1
