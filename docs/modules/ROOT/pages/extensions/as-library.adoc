@@ -79,8 +79,6 @@ The cpp:Session::generators[generators()] of the session is a cpp:GeneratorRegis
 include::example$examples/library/breaking-changes/src/main.cpp[tag=install-and-run,indent=0]
 ----
 
-Order matters when a session transforms a corpus. A script may keep a value that refers to the corpus, so a program that calls cpp:Session::applyTransforms[] declares the corpus before the session, and the session is destroyed first. This example declares the session first, which is safe because it never transforms its corpora.
-
 A program that goes through several configurations passes one cpp:ExtensionRegistry::LibraryRegistry[] to each cpp:Session::create[], so the entry point of a plugin runs once.
 
 The body of cpp:Generator::build[] is short, the heavy lifting is the diff and the formatter:

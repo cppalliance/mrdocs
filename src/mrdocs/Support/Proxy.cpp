@@ -10,9 +10,46 @@
 
 #include "Proxy.hpp"
 #include <functional>
+#include <stdexcept>
+#include <string>
 #include <typeinfo>
+#include <utility>
 
 namespace mrdocs {
+
+ProxyState::
+ProxyState(std::string error)
+    : error_(std::move(error))
+{
+}
+
+std::shared_ptr<ProxyState const> const&
+ProxyState::
+alwaysValid()
+{
+    // The threads of a generator copy this pointer for each object they read.
+    // It owns nothing, so a copy has no reference count to change, which all
+    // the threads would do at the same address
+    static ProxyState const state("this object is not valid");
+    static std::shared_ptr<ProxyState const> const pointer(
+        std::shared_ptr<void>(), &state);
+    return pointer;
+}
+
+void
+ProxyState::
+throwInvalid(std::string_view const name, std::string_view const key) const
+{
+    std::string text(name);
+    if (!key.empty())
+    {
+        text += '.';
+        text += key;
+    }
+    text += ": ";
+    text += error_;
+    throw std::runtime_error(text);
+}
 
 namespace {
 
@@ -28,10 +65,10 @@ identityOfImpl(Impl const* impl)
         ProxyTarget const target = proxy->target();
         if (target.address)
         {
-            return {target, typeid(*impl)};
+            return {target, typeid(*impl), &proxy->state()};
         }
     }
-    return {{impl, typeid(Impl)}, typeid(Impl)};
+    return {{impl, typeid(Impl)}, typeid(Impl), nullptr};
 }
 
 } // (anon)
@@ -84,7 +121,8 @@ operator()(mrdocs::ValueIdentity const& identity) const noexcept
              std::hash<void const*>()(identity.target.address),
              identity.target.type.hash_code(),
              std::hash<void const*>()(identity.target.member),
-             identity.implementation.hash_code()})
+             identity.implementation.hash_code(),
+             std::hash<void const*>()(identity.state)})
     {
         result ^= part + 0x9e3779b9 + (result << 6) + (result >> 2);
     }

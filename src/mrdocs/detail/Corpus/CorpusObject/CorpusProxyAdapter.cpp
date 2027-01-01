@@ -109,6 +109,7 @@ values(Corpus const&, dom::Array const&) const
          state = std::make_shared<State>(begin())](
             dom::Array const&) -> dom::Expected<dom::Value>
         {
+            self.state()->requireValid(self.name(), "values");
             std::optional<dom::Value> symbol;
             if (!state->done)
             {

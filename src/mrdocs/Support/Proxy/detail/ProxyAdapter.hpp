@@ -64,8 +64,11 @@ concept has_valid_target =
 
 /** Satisfied when a class defines what the adapters of objects and arrays share.
 
+    @li `name()` returns what the script calls the proxy, for the errors.
     @li `object()` returns a pointer to the C++ object, or `nullptr` when the
     object is gone.
+    @li `state()` returns the state that the proxy shares. It is
+    `ProxyState::alwaysValid()` when nobody invalidates the proxy.
     @li `constMembers` and `mutableMembers` are optional arrays of
     @ref ProxyMember, `static` and public.
     @li `target()` is optional. An adapter defines it when its proxy represents
@@ -78,17 +81,27 @@ concept proxy_adapter =
     std::copy_constructible<Adapter> &&
     requires(Adapter const& adapter)
     {
+        { adapter.name() } -> std::convertible_to<std::string_view>;
         { adapter.object() } -> std::convertible_to<void const*>;
+        { adapter.state() } ->
+            std::same_as<std::shared_ptr<ProxyState const> const&>;
     } &&
     has_valid_members<Adapter> &&
     has_valid_target<Adapter>;
 
 /** Return the target of the proxy of an adapter.
+
+    The C++ object of a proxy that is not valid can be gone, so its target has
+    no address.
 */
 template <proxy_adapter Adapter>
 ProxyTarget
 targetOfProxyAdapter(Adapter const& adapter)
 {
+    if (!adapter.state()->valid())
+    {
+        return {};
+    }
     if constexpr (requires { adapter.target(); })
     {
         return adapter.target();

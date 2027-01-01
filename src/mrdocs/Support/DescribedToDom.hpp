@@ -11,6 +11,7 @@
 #ifndef MRDOCS_LIB_SUPPORT_DESCRIBEDTODOM_HPP
 #define MRDOCS_LIB_SUPPORT_DESCRIBEDTODOM_HPP
 
+#include "Proxy.hpp"
 #include "detail/DescribedToDom.hpp"
 #include "detail/PointerAccessor.hpp"
 #include <mrdocs/Dom.hpp>
@@ -22,7 +23,7 @@ namespace mrdocs {
 /** Project a value of a described C++ type into a `dom::Value`.
 
     The result reads and writes `value` in place, so `value` must outlive
-    it. A `const` value gives a read-only view.
+    it, or the time the state is valid. A `const` value gives a read-only view.
 
     @code{.cpp}
     struct Widget { std::string Name; int Width = 0; };
@@ -34,13 +35,17 @@ namespace mrdocs {
     @endcode
 
     @param value The value.
+    @param state The state that the proxies of the result share.
 */
 template <class T>
 dom::Value
-describedToDom(T& value)
+describedToDom(
+    T& value,
+    std::shared_ptr<ProxyState const> const& state =
+        ProxyState::alwaysValid())
 {
     return detail::accessorToDom(
-        detail::PointerAccessor<T>(std::addressof(value)));
+        detail::PointerAccessor<T>(std::addressof(value)), state);
 }
 
 /** Convert any described value to a `dom::Value` via the `valueFrom` idiom.

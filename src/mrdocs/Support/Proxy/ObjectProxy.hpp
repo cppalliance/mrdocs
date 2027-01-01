@@ -49,7 +49,7 @@ concept has_valid_key_writes =
     write is an error.
 
     The adapter also satisfies @ref detail::proxy_adapter, which asks for its
-    C++ object.
+    name, its C++ object and its state.
 
     @tparam Adapter The class to check, such as `CounterProxyAdapter`.
 */
@@ -88,7 +88,13 @@ concept object_proxy_adapter =
         {
         }
 
+        std::string_view name() const { return "counter"; }
         Counter* object() const { return counter_; }
+
+        std::shared_ptr<ProxyState const> const& state() const
+        {
+            return ProxyState::alwaysValid();
+        }
 
         dom::Value get(Counter const& counter, std::string_view key) const
         {
@@ -118,8 +124,8 @@ concept object_proxy_adapter =
     assert(object.get("value") == 3);
     @endcode
 
-    Each function calls the one of the adapter with the C++ object. When the
-    C++ object is gone, the proxy has no keys.
+    Each function checks the state, and then calls the one of the adapter with
+    the C++ object. When the C++ object is gone, the proxy has no keys.
 
     @tparam Adapter The class that reads the C++ object.
 */
@@ -147,6 +153,7 @@ public:
     dom::Value
     get(std::string_view key) const override
     {
+        this->requireValid(key);
         if (auto const* const object = this->adapter_.object())
         {
             dom::Value value = this->adapter_.get(*object, key);
@@ -168,6 +175,7 @@ public:
     void
     set(dom::String key, dom::Value newValue) override
     {
+        this->requireValid(key.get());
         if constexpr (requires(Adapter& adapter)
             { adapter.set(std::move(key), std::move(newValue)); })
         {
@@ -190,6 +198,7 @@ public:
     bool
     exists(std::string_view key) const override
     {
+        this->requireValid(key);
         auto const* const object = this->adapter_.object();
         return object && this->adapter_.exists(*object, key);
     }
@@ -199,6 +208,7 @@ public:
     std::size_t
     size() const override
     {
+        this->requireValid();
         auto const* const object = this->adapter_.object();
         return object ? this->adapter_.size(*object) : 0;
     }
@@ -207,6 +217,7 @@ public:
     bool
     visit(std::function<bool(dom::String, dom::Value)> fn) const override
     {
+        this->requireValid();
         auto const* const object = this->adapter_.object();
         return !object || this->adapter_.visit(*object, fn);
     }

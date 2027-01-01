@@ -42,6 +42,7 @@ template <class T>
 class NumbersProxyAdapter
 {
     T* numbers_;
+    std::shared_ptr<ProxyState const> state_;
 
 public:
     using Member = ProxyMember<NumbersProxyAdapter, T const>;
@@ -68,15 +69,29 @@ public:
 
     explicit
     NumbersProxyAdapter(
-        T* numbers)
+        T* numbers,
+        std::shared_ptr<ProxyState const> state = ProxyState::alwaysValid())
         : numbers_(numbers)
+        , state_(std::move(state))
     {
+    }
+
+    std::string_view
+    name() const
+    {
+        return "numbers";
     }
 
     T*
     object() const
     {
         return numbers_;
+    }
+
+    std::shared_ptr<ProxyState const> const&
+    state() const
+    {
+        return state_;
     }
 
     dom::Value
@@ -119,10 +134,22 @@ public:
     {
     }
 
+    std::string_view
+    name() const
+    {
+        return "named";
+    }
+
     Named const*
     object() const
     {
         return named_;
+    }
+
+    std::shared_ptr<ProxyState const> const&
+    state() const
+    {
+        return ProxyState::alwaysValid();
     }
 
     dom::Value
@@ -158,19 +185,34 @@ template <class T>
 class VectorProxyAdapter
 {
     T* vector_;
+    std::shared_ptr<ProxyState const> state_;
 
 public:
     explicit
     VectorProxyAdapter(
-        T& vector)
+        T& vector,
+        std::shared_ptr<ProxyState const> state = ProxyState::alwaysValid())
         : vector_(&vector)
+        , state_(std::move(state))
     {
+    }
+
+    std::string_view
+    name() const
+    {
+        return "list";
     }
 
     T*
     object() const
     {
         return vector_;
+    }
+
+    std::shared_ptr<ProxyState const> const&
+    state() const
+    {
+        return state_;
     }
 
     std::size_t
@@ -205,10 +247,11 @@ public:
 template <class T>
 dom::Object
 makeObject(
-    T* numbers)
+    T* numbers,
+    std::shared_ptr<ProxyState const> state = ProxyState::alwaysValid())
 {
     return dom::newObject<ObjectProxy<NumbersProxyAdapter<T>>>(
-        NumbersProxyAdapter<T>(numbers));
+        NumbersProxyAdapter<T>(numbers, std::move(state)));
 }
 
 /*  Return the array of a vector.
@@ -216,10 +259,11 @@ makeObject(
 template <class T>
 dom::Array
 makeArray(
-    T& vector)
+    T& vector,
+    std::shared_ptr<ProxyState const> state = ProxyState::alwaysValid())
 {
     return dom::newArray<ArrayProxy<VectorProxyAdapter<T>>>(
-        VectorProxyAdapter<T>(vector));
+        VectorProxyAdapter<T>(vector, std::move(state)));
 }
 
 /*  An adapter whose list has a function of another class.
@@ -422,28 +466,31 @@ struct ProxyTest
             }));
     }
 
-    /*  The identity separates the class and the function, and not two reads.
+    /*  The identity separates the class, the function and the state, and not two reads.
     */
     void
     testIdentity()
     {
         Numbers numbers;
-        auto const make = [&]
+        auto const state = std::make_shared<ProxyState>("ended");
+        auto const later = std::make_shared<ProxyState>("ended");
+        auto const make = [&](std::shared_ptr<ProxyState const> s)
         {
-            return makeObject<Numbers>(&numbers);
+            return makeObject<Numbers>(&numbers, std::move(s));
         };
-        dom::Object const a = make();
-        BOOST_TEST((valueIdentityOf(a) == valueIdentityOf(make())));
+        dom::Object const a = make(state);
+        BOOST_TEST((valueIdentityOf(a) == valueIdentityOf(make(state))));
         std::hash<ValueIdentity> const hash;
         BOOST_TEST(
-            hash(valueIdentityOf(a)) == hash(valueIdentityOf(make())));
+            hash(valueIdentityOf(a)) == hash(valueIdentityOf(make(state))));
+        BOOST_TEST((valueIdentityOf(a) != valueIdentityOf(make(later))));
 
         auto const functionOf = [](
             dom::Object const& proxyObject, std::string_view key)
         {
             return valueIdentityOf(proxyObject.get(key).getFunction());
         };
-        BOOST_TEST((functionOf(a, "count") == functionOf(make(), "count")));
+        BOOST_TEST((functionOf(a, "count") == functionOf(make(state), "count")));
         BOOST_TEST((functionOf(a, "count") != functionOf(a, "append")));
         BOOST_TEST((functionOf(a, "count") != functionOf(a, "equals")));
 
@@ -459,7 +506,42 @@ struct ProxyTest
         BOOST_TEST((valueIdentityOf(gone) == valueIdentityOf(dom::Object(gone))));
         BOOST_TEST((valueIdentityOf(gone) !=
             valueIdentityOf(makeObject<Numbers>(none))));
+        BOOST_TEST(!valueIdentityOf(gone).state);
         BOOST_TEST(!proxyTargetOf("text").address);
+    }
+
+    void
+    testInvalidate()
+    {
+        auto numbers = std::make_unique<Numbers>();
+        numbers->named.name = "primes";
+        numbers->values = {2, 3};
+        auto const state = std::make_shared<ProxyState>("the run has ended");
+        dom::Object object =
+            makeObject<Numbers>(numbers.get(), state);
+        dom::Array const list = makeArray<std::vector<int>>(
+            numbers->values, state);
+        dom::Function const count = object.get("count").getFunction();
+        dom::Function const equal = object.get("equals").getFunction();
+        BOOST_TEST(object.get("name") == "primes");
+
+        state->invalidate();
+        numbers.reset();
+        BOOST_TEST(errorOf([&] { object.get("name"); }) ==
+            "numbers.name: the run has ended");
+        BOOST_TEST(errorOf([&] { object.set("name", 1); }) ==
+            "numbers.name: the run has ended");
+        BOOST_TEST(errorOf([&] { object.exists("name"); }) ==
+            "numbers.name: the run has ended");
+        BOOST_TEST(errorOf([&] { object.size(); }) ==
+            "numbers: the run has ended");
+        BOOST_TEST(errorOf([&] { list.size(); }) == "list: the run has ended");
+        BOOST_TEST(errorOf([&] { list.get(0); }) == "list: the run has ended");
+        BOOST_TEST(errorOf([&] { (void)count.tryInvoke(); }) ==
+            "numbers.count: the run has ended");
+        BOOST_TEST(errorOf([&] { (void)equal.tryInvoke(object); }) ==
+            "numbers.equals: the run has ended");
+        BOOST_TEST(!proxyTargetOf(object).address);
     }
 
     void
@@ -469,6 +551,7 @@ struct ProxyTest
         testArray();
         testEquals();
         testIdentity();
+        testInvalidate();
     }
 };
 

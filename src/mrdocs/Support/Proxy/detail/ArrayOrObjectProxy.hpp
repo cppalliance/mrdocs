@@ -22,7 +22,7 @@ namespace mrdocs::detail {
 
 /** The part that @ref ObjectProxy and @ref ArrayProxy have in common.
 
-    It has the adapter, the target and the functions of the proxy.
+    It has the adapter, the state, the target and the functions of the proxy.
     The two derived classes add the reads and writes of an object or of an
     array.
 
@@ -54,6 +54,13 @@ public:
     target() const final
     {
         return targetOfProxyAdapter(adapter_);
+    }
+
+    /// @copydoc Proxy::state
+    ProxyState const&
+    state() const noexcept final
+    {
+        return *adapter_.state();
     }
 
     /** Return `equals`, a function in the lists of the adapter, or an undefined value.
@@ -108,6 +115,16 @@ protected:
     ArrayOrObjectProxy(Adapter adapter)
         : adapter_(std::move(adapter))
     {
+    }
+
+    /** Throw a `std::runtime_error` when the proxy is not valid.
+
+        @param key The key the script used, or an empty string.
+    */
+    void
+    requireValid(std::string_view const key = {}) const
+    {
+        state().requireValid(adapter_.name(), key);
     }
 
 private:

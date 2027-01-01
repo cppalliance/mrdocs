@@ -45,23 +45,16 @@ class Corpus;
     and generators the session runs report through it, and so does a corpus
     built with it, so two sessions never share a level or a total.
 
-    A corpus given to @ref applyTransforms must outlive the session,
-    because a script may keep the corpus it was handed. So the corpus is
-    declared before the session and destroyed after it.
-
     A session can be moved. The references that @ref log, @ref generators
     and @ref extensions returned stay valid.
 
     @code
     Config config = ...;
-    // The corpus is declared before the session, so it is destroyed after
-    std::optional<Corpus> corpus;
     MRDOCS_TRY(Session session, Session::create(std::move(config)));
-    MRDOCS_TRY(Corpus built, Corpus::build(session.config(), session.log()));
-    corpus.emplace(std::move(built));
-    MRDOCS_TRY(session.applyTransforms(*corpus));
+    MRDOCS_TRY(Corpus corpus, Corpus::build(session.config(), session.log()));
+    MRDOCS_TRY(session.applyTransforms(corpus));
     Generator const* generator = session.generators().find(id);
-    MRDOCS_TRY(session.build(*generator, *corpus));
+    MRDOCS_TRY(session.build(*generator, corpus));
     @endcode
 */
 class MRDOCS_DECL
@@ -158,8 +151,7 @@ public:
         configuration of the session. The context of each transform
         carries the reporter of the session.
 
-        @param corpus The corpus to transform. It must outlive the
-        session.
+        @param corpus The corpus to transform.
         @return The error, if any occurred, naming the transform it came
         from.
     */

@@ -19,8 +19,9 @@ setNamedProperty(jerry_value_t obj, char const* name, jerry_value_t value)
 
 // Return the callback for the engine that runs `F`, a lambda with no captures.
 //
-// A DOM value can throw: a write to a read-only object does. The engine is
-// written in C, so the exception becomes a `TypeError` of the script here.
+// A DOM value can throw: a write to a read-only object does, and so does a
+// read of a `ctx.corpus` that is no longer valid. The engine is written in C, so
+// the exception becomes a `TypeError` of the script here.
 template <class F>
 static jerry_external_handler_t
 withScriptErrors(F)

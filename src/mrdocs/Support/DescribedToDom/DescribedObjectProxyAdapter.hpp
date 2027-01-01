@@ -73,18 +73,32 @@ class DescribedObjectProxyAdapter
     using T = std::remove_cv_t<typename Accessor::value_type>;
 
     Accessor accessor_;
+    std::shared_ptr<ProxyState const> state_;
 
 public:
     /** Construct the adapter of the object of an accessor.
 
-        The object must outlive the adapter.
+        The object must outlive the adapter, or the time the state is valid.
 
         @param accessor The accessor of the object.
+        @param state The state the proxy and the proxies of its fields share.
     */
     explicit
-    DescribedObjectProxyAdapter(Accessor accessor) noexcept
+    DescribedObjectProxyAdapter(
+        Accessor accessor,
+        std::shared_ptr<ProxyState const> state =
+            ProxyState::alwaysValid()) noexcept
         : accessor_(std::move(accessor))
+        , state_(std::move(state))
     {
+    }
+
+    /** Return what the errors call the proxy.
+    */
+    std::string_view
+    name() const noexcept
+    {
+        return "object";
     }
 
     /** Return the object of the accessor, or `nullptr` when it is gone.
@@ -93,6 +107,14 @@ public:
     object() const
     {
         return accessor_.read();
+    }
+
+    /** Return the state that the proxy shares.
+    */
+    std::shared_ptr<ProxyState const> const&
+    state() const noexcept
+    {
+        return state_;
     }
 
     /** Look up `key` among the described fields of the underlying object.
@@ -279,7 +301,7 @@ private:
     {
         return accessorToDom(makeChildAccessor(accessor_, [](auto& obj) {
             return std::addressof(obj.*D::pointer);
-        }));
+        }), state_);
     }
 };
 

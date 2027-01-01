@@ -76,10 +76,14 @@ namespace mrdocs::detail {
     A value of any other type gives `undefined` too.
 
     @param accessor The accessor of the value.
+    @param state The state that the proxies of the result share.
 */
 template <value_accessor Accessor>
 dom::Value
-accessorToDom(Accessor const& accessor)
+accessorToDom(
+    Accessor const& accessor,
+    std::shared_ptr<ProxyState const> const& state =
+        ProxyState::alwaysValid())
 {
     using U = std::remove_cv_t<typename Accessor::value_type>;
     auto const* const pointer = accessor.read();
@@ -127,7 +131,7 @@ accessorToDom(Accessor const& accessor)
         else
         {
             return accessorToDom(
-                PointerAccessor<std::remove_pointer_t<U>>(value));
+                PointerAccessor<std::remove_pointer_t<U>>(value), state);
         }
     }
     else if constexpr (std::is_integral_v<U>)
@@ -150,13 +154,13 @@ accessorToDom(Accessor const& accessor)
         }
         return accessorToDom(makeChildAccessor(accessor, [](auto& optional) {
             return optional.has_value() ? std::addressof(*optional) : nullptr;
-        }));
+        }), state);
     }
     else if constexpr (array_like<U>)
     {
         using Adapter = DescribedArrayProxyAdapter<Accessor>;
         return dom::Value(dom::newArray<ArrayProxy<Adapter>>(
-            Adapter(accessor)));
+            Adapter(accessor, state)));
     }
     else if constexpr (mrdocs::specialization_of<U, std::map>)
     {
@@ -172,7 +176,7 @@ accessorToDom(Accessor const& accessor)
                     auto const it = map.find(key);
                     return it != map.end()
                         ? std::addressof(it->second) : nullptr;
-                })));
+                }), state));
         }
         return dom::Value(std::move(obj));
     }
@@ -187,7 +191,7 @@ accessorToDom(Accessor const& accessor)
         return accessorToDom(makeChildAccessor(accessor, [](auto& polymorphic) {
             return polymorphic.valueless_after_move()
                 ? nullptr : std::addressof(*polymorphic);
-        }));
+        }), state);
     }
     else if constexpr (tagged_base<U>)
     {
@@ -204,7 +208,7 @@ accessorToDom(Accessor const& accessor)
                 });
             using Adapter = DescribedObjectProxyAdapter<decltype(concrete)>;
             result = dom::Value(dom::newObject<ObjectProxy<Adapter>>(
-                Adapter(std::move(concrete))));
+                Adapter(std::move(concrete), state)));
         });
         return result;
     }
@@ -224,7 +228,7 @@ accessorToDom(Accessor const& accessor)
     {
         using Adapter = DescribedObjectProxyAdapter<Accessor>;
         return dom::Value(dom::newObject<ObjectProxy<Adapter>>(
-            Adapter(accessor)));
+            Adapter(accessor, state)));
     }
     else if constexpr (dom::HasValueFromWithoutContext<U>)
     {
