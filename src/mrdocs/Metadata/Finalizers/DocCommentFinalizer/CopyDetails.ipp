@@ -34,7 +34,7 @@ copyDetails(Symbol const& I)
         for (doc::CopyDetailsInline const& copied: copiedRefs)
         {
             // Find element
-            auto resRef = corpus_.lookup(I.id, copied.string);
+            auto resRef = lookupSymbol(I.id, copied.string);
             if (!resRef)
             {
                 if (config_.warnings &&
@@ -361,7 +361,7 @@ copyDetails(Symbol const& ctx, DocComment& doc)
         }
 
         // Find the node to copy from
-        auto resRef = corpus_.lookup(ctx.id, copied->string);
+        auto resRef = lookupSymbol(ctx.id, copied->string);
         if (!resRef)
         {
             if (config_.warnings &&

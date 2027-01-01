@@ -238,6 +238,8 @@ struct NamespacesFinalizerTest
             ConfigSchema::InlineNamespaceMembers::Move);
         BOOST_TEST(corpus.has_value());
         MRDOCS_CHECK_OR(corpus);
+        BOOST_TEST(corpus->lookup("lib::x::g").has_value());
+        BOOST_TEST(corpus->lookup("other::x::f").has_value());
         Expected<Symbol const&> const a = corpus->lookup("a");
         Expected<Symbol const&> const b = corpus->lookup("b");
         Expected<Symbol const&> const inLib = corpus->lookup("lib::x");

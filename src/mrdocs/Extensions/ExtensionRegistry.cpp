@@ -170,7 +170,7 @@ public:
     // `ctx.corpus` (per-symbol proxies plus `get(id)` / `lookup(name)`),
     // `ctx.config`, its own `ctx.params`, and `ctx.report`. Each write
     // (`ctx.corpus.get(id).name = "..."`) changes the symbol through
-    // `Corpus::modify`, so the next read and the next lookup see it at
+    // `Corpus::modify`, so the next read and the name index see it at
     // once. The context is built for each call, and the corpus object and
     // `state` are the ones of the run.
     Expected<void>
@@ -327,8 +327,8 @@ ExtensionRegistry::applyTransforms(
 {
     // Invoke each transform once, in the order it was added, stopping at
     // the first failure. Every change a transform makes goes through the
-    // corpus, which then forgets the name lookups it remembers, so the next
-    // transform resolves names against what the previous ones wrote.
+    // corpus, which keeps its name index right, so the next transform
+    // resolves names against what the previous ones wrote.
     //
     // The script transforms share one corpus object, which a script can
     // keep. A C++ transform changes the corpus without the object, so the

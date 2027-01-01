@@ -1,0 +1,8 @@
+generator: [xml, html]
+# No tagfile: the corpus alone picks the partial specialization a name
+# selects, whatever the parameters in its pattern are: a non-type parameter,
+# a template template parameter, and an enumeration as a non-type parameter.
+# A member of an implicit instantiation is the member of the specialization
+# the instantiation comes from.
+warn-broken-ref: true
+warn-as-error: true

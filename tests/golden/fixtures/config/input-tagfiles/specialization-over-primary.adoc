@@ -1,0 +1,529 @@
+= Reference
+:mrdocs:
+
+[#index]
+== Global namespace
+
+=== Namespaces
+
+[cols="1"]
+|===
+| Name
+| link:#lib[`lib`] 
+|===
+
+
+=== Functions
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#defaulted[`defaulted`] 
+| A default argument left out&period;
+| link:#empty_list[`empty&lowbar;list`] 
+| A list with no argument&period;
+| link:#inherited_node[`inherited&lowbar;node`] 
+| A member inherited from a specialization with another argument&period;
+| link:#of_char[`of&lowbar;char`] 
+| A specialization that the project documents as well&period;
+| link:#of_int[`of&lowbar;int`] 
+| A specialization that nothing documents&period;
+| link:#of_long[`of&lowbar;long`] 
+| A specialization whose entry has no page&period;
+| link:#of_member[`of&lowbar;member`] 
+| A specialization of a member of a specialization&period;
+| link:#of_pointer[`of&lowbar;pointer`] 
+| A specialization that only the tagfile documents&period;
+| link:#poke[`poke`] 
+| A function of a specialization that only the tagfile documents&period;
+|===
+
+
+[#lib]
+== lib
+
+=== Namespaces
+
+[cols="1"]
+|===
+| Name
+| link:#lib-na[`na`] 
+| link:#lib-nb[`nb`] 
+|===
+
+
+=== Types
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#lib-a-0d9[`a`] 
+| An outer template&period;
+| link:#lib-box-04[`box`] 
+| A box&period;
+| link:#lib-df[`df`] 
+| A box with a default argument&period;
+| link:#lib-tl[`tl`] 
+| A list&period;
+| link:#lib-tr[`tr`] 
+| A list of anything&period;
+|===
+
+
+[#lib-na]
+== link:#lib[lib]::na
+
+=== Types
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#lib-na-box-0e[`box`] 
+| A box of the first namespace&period;
+|===
+
+
+[#lib-na-box-0e]
+== link:#lib[lib]::link:#lib-na[na]::box
+
+A box of the first namespace&period;
+
+=== Synopsis
+
+Declared in `&lt;specialization&hyphen;over&hyphen;primary&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+template&lt;class T&gt;
+struct box;
+----
+
+=== Types
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#lib-na-box-0e-node[`node`] 
+| Its node&period;
+|===
+
+
+=== Derived Classes
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#lib-nb-box[`box`] 
+| A box that derives from the other one with another argument&period;
+|===
+
+[#lib-na-box-0e-node]
+== link:#lib[lib]::link:#lib-na[na]::link:#lib-na-box-0e[box]::node
+
+Its node&period;
+
+=== Synopsis
+
+Declared in `&lt;specialization&hyphen;over&hyphen;primary&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+struct node;
+----
+
+[#lib-nb]
+== link:#lib[lib]::nb
+
+=== Types
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#lib-nb-box[`box`] 
+| A box that derives from the other one with another argument&period;
+|===
+
+
+[#lib-nb-box]
+== link:#lib[lib]::link:#lib-nb[nb]::box
+
+A box that derives from the other one with another argument&period;
+
+=== Synopsis
+
+Declared in `&lt;specialization&hyphen;over&hyphen;primary&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+template&lt;class T&gt;
+struct box
+    : link:#lib-na-box-0e[na::box&lt;T*&gt;]
+----
+
+=== Base Classes
+
+[cols="1,4"]
+|===
+| Name| Description
+| `link:#lib-na-box-0e[na::box&lt;T*&gt;]`
+| A box of the first namespace&period;
+|===
+
+=== Types
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#lib-na-box-0e-node[`node`] 
+| Its node&period;
+|===
+
+
+[#lib-a-0d9]
+== link:#lib[lib]::a
+
+An outer template&period;
+
+=== Synopsis
+
+Declared in `&lt;specialization&hyphen;over&hyphen;primary&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+template&lt;class T&gt;
+struct a;
+----
+
+=== Types
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#lib-a-0d9-b[`b`] 
+| A member of it&period;
+|===
+
+
+[#lib-a-0d9-b]
+== link:#lib[lib]::link:#lib-a-0d9[a]::b
+
+A member of it&period;
+
+=== Synopsis
+
+Declared in `&lt;specialization&hyphen;over&hyphen;primary&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+struct b;
+----
+
+[#lib-box-04]
+== link:#lib[lib]::box
+
+A box&period;
+
+=== Synopsis
+
+Declared in `&lt;specialization&hyphen;over&hyphen;primary&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+template&lt;class T&gt;
+struct box;
+----
+
+=== Specializations
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#lib-box-0b[`box&lt;char&gt;`] 
+| A box of characters&period;
+|===
+
+
+=== Non-Member Functions
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#of_int[`&colon;&colon;of&lowbar;int`]
+| A specialization that nothing documents&period;
+| link:#of_long[`&colon;&colon;of&lowbar;long`]
+| A specialization whose entry has no page&period;
+| link:#of_member[`&colon;&colon;of&lowbar;member`]
+| A specialization of a member of a specialization&period;
+| link:#of_pointer[`&colon;&colon;of&lowbar;pointer`]
+| A specialization that only the tagfile documents&period;
+| link:#poke[`&colon;&colon;poke`]
+| A function of a specialization that only the tagfile documents&period;
+|===
+
+[#lib-box-0b]
+== link:#lib[lib]::link:#lib-box-04[box]&lt;char&gt;
+
+A box of characters&period;
+
+=== Synopsis
+
+Declared in `&lt;specialization&hyphen;over&hyphen;primary&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+template&lt;&gt;
+struct link:#lib-box-04[box]&lt;char&gt;;
+----
+
+=== Non-Member Functions
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#of_char[`&colon;&colon;of&lowbar;char`]
+| A specialization that the project documents as well&period;
+|===
+
+[#lib-df]
+== link:#lib[lib]::df
+
+A box with a default argument&period;
+
+=== Synopsis
+
+Declared in `&lt;specialization&hyphen;over&hyphen;primary&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+template&lt;class T = void&gt;
+struct df;
+----
+
+[#lib-tl]
+== link:#lib[lib]::tl
+
+A list&period;
+
+=== Synopsis
+
+Declared in `&lt;specialization&hyphen;over&hyphen;primary&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+template&lt;class&period;&period;&period; Ts&gt;
+struct tl;
+----
+
+[#lib-tr]
+== link:#lib[lib]::tr
+
+A list of anything&period;
+
+=== Synopsis
+
+Declared in `&lt;specialization&hyphen;over&hyphen;primary&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+template&lt;class T&gt;
+struct tr;
+----
+
+=== Non-Member Functions
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#inherited_node[`&colon;&colon;inherited&lowbar;node`]
+| A member inherited from a specialization with another argument&period;
+|===
+
+[#defaulted]
+== defaulted
+
+A default argument left out&period;
+
+=== Synopsis
+
+Declared in `&lt;specialization&hyphen;over&hyphen;primary&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+void
+defaulted();
+----
+
+=== Description
+
+The reference https://ext.example/df-void.html[`lib&colon;&colon;df&lt;&gt;`] and https://ext.example/df-void.html[`lib&colon;&colon;df&lt;void&gt;`] link to the page of the tagfile&period;
+
+[#empty_list]
+== empty&lowbar;list
+
+A list with no argument&period;
+
+=== Synopsis
+
+Declared in `&lt;specialization&hyphen;over&hyphen;primary&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+void
+empty&lowbar;list();
+----
+
+=== Description
+
+The reference https://ext.example/tl-empty.html[`lib&colon;&colon;tl&lt;&gt;`] links to the page of the tagfile&period;
+
+[#inherited_node]
+== inherited&lowbar;node
+
+A member inherited from a specialization with another argument&period;
+
+=== Synopsis
+
+Declared in `&lt;specialization&hyphen;over&hyphen;primary&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+void
+inherited&lowbar;node(link:#lib-tr[lib::tr&lt;lib::nb::box&lt;int&gt;::node&gt;]);
+----
+
+=== Description
+
+The signature links to the primary template of the project&period;
+
+[#of_char]
+== of&lowbar;char
+
+A specialization that the project documents as well&period;
+
+=== Synopsis
+
+Declared in `&lt;specialization&hyphen;over&hyphen;primary&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+link:#lib-box-0b[lib::box&lt;char&gt;]
+of&lowbar;char();
+----
+
+=== Description
+
+The signature and the reference link:#lib-box-0b[`lib&colon;&colon;box&lt;char&gt;`] link to the page of the project&period;
+
+=== Return Value
+
+A box of characters&period;
+
+[#of_int]
+== of&lowbar;int
+
+A specialization that nothing documents&period;
+
+=== Synopsis
+
+Declared in `&lt;specialization&hyphen;over&hyphen;primary&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+link:#lib-box-04[lib::box&lt;int&gt;]
+of&lowbar;int();
+----
+
+=== Description
+
+The signature and the reference link:#lib-box-04[`lib&colon;&colon;box&lt;int&gt;`] link to the primary template of the project&period;
+
+=== Return Value
+
+A box&period;
+
+[#of_long]
+== of&lowbar;long
+
+A specialization whose entry has no page&period;
+
+=== Synopsis
+
+Declared in `&lt;specialization&hyphen;over&hyphen;primary&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+link:#lib-box-04[lib::box&lt;long&gt;]
+of&lowbar;long();
+----
+
+=== Description
+
+The signature and the reference link:#lib-box-04[`lib&colon;&colon;box&lt;long&gt;`] link to the primary template of the project&period;
+
+=== Return Value
+
+A box&period;
+
+[#of_member]
+== of&lowbar;member
+
+A specialization of a member of a specialization&period;
+
+=== Synopsis
+
+Declared in `&lt;specialization&hyphen;over&hyphen;primary&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+link:#lib-box-04[lib::box&lt;lib::a&lt;int&gt;::b&gt;]
+of&lowbar;member();
+----
+
+=== Description
+
+The reference https://ext.example/box-ab.html[`lib&colon;&colon;box&lt;lib&colon;&colon;a&lt;int&gt;&colon;&colon;b&gt;`] links to the page of the tagfile&period; No header declares the specialization, so the signature links to the primary template of the project&period;
+
+=== Return Value
+
+A box&period;
+
+[#of_pointer]
+== of&lowbar;pointer
+
+A specialization that only the tagfile documents&period;
+
+=== Synopsis
+
+Declared in `&lt;specialization&hyphen;over&hyphen;primary&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+link:#lib-box-04[lib::box&lt;ext::ptr&lt;int&gt;&gt;]
+of&lowbar;pointer();
+----
+
+=== Description
+
+The reference https://ext.example/box-ptr.html[`lib&colon;&colon;box&lt;ext&colon;&colon;ptr&lt;int&gt;&gt;`] links to the page of the tagfile&period; No header declares the specialization, so the signature links to the primary template of the project&period;
+
+=== Return Value
+
+A box&period;
+
+[#poke]
+== poke
+
+A function of a specialization that only the tagfile documents&period;
+
+=== Synopsis
+
+Declared in `&lt;specialization&hyphen;over&hyphen;primary&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+void
+poke();
+----
+
+
+[.small]#Created with https://www.mrdocs.com[MrDocs]#

@@ -8,10 +8,11 @@
 # Official repository: https://github.com/cppalliance/mrdocs
 #
 
-# Doxygen reads the tagfile that MrDocs writes. The test needs Doxygen 1.15 or
-# newer, the oldest version it was run with, so it is registered only when
-# `find_package(Doxygen)` finds it, and a machine without it skips the test
-# without a message.
+# MrDocs and Doxygen read the tagfiles each other writes. The tests need
+# Doxygen 1.15 or newer, the oldest version they were run with, so they are
+# registered only when `find_package(Doxygen)` finds it, and a machine without
+# it skips them without a message. Doxygen 1.9.8 does not copy the names a
+# using-declaration brings in.
 find_package(Doxygen 1.15 QUIET)
 if (NOT DOXYGEN_FOUND)
     return()
@@ -33,6 +34,18 @@ add_test(NAME mrdocs-doxygen-reads-mrdocs-tagfile
         "-DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/mrdocs-to-doxygen"
         -P "${CMAKE_CURRENT_SOURCE_DIR}/CheckMrdocsToDoxygen.cmake")
 
+# Doxygen writes the tagfile of a library and MrDocs documents a consumer
+# that refers to it
+add_test(NAME mrdocs-reads-doxygen-tagfile
+    COMMAND ${CMAKE_COMMAND}
+        "-DMRDOCS=$<TARGET_FILE:mrdocs>"
+        "-DMRDOCS_ARGS=${MRDOCS_DOXYGEN_TEST_ARGS}"
+        "-DDOXYGEN=${DOXYGEN_EXECUTABLE}"
+        "-DSOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}"
+        "-DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/doxygen-to-mrdocs"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/CheckDoxygenToMrdocs.cmake")
+
 set_tests_properties(
     mrdocs-doxygen-reads-mrdocs-tagfile
+    mrdocs-reads-doxygen-tagfile
     PROPERTIES LABELS integration)

@@ -28,11 +28,15 @@ namespace mrdocs {
 
 TagfileWriter::
 TagfileWriter(
-    hbs::HandlebarsCorpus const& corpus,
+    Corpus const& corpus,
+    Config const& config,
+    hbs::HandlebarsURLGenerator const& urlGenerator,
     llvm::raw_ostream& os,
     std::string_view const defaultFilename
     ) noexcept
     : corpus_(corpus)
+    , config_(config)
+    , urlGenerator_(urlGenerator)
     , os_(os)
     , tags_(os)
     , defaultFilename_(defaultFilename)
@@ -41,11 +45,13 @@ TagfileWriter(
 Expected<TagfileWriter>
 TagfileWriter::
 create(
-    hbs::HandlebarsCorpus const& corpus,
+    Corpus const& corpus,
+    Config const& config,
+    hbs::HandlebarsURLGenerator const& urlGenerator,
     llvm::raw_ostream& os,
     std::string_view defaultFilename)
 {
-    return TagfileWriter(corpus, os, defaultFilename);
+    return TagfileWriter(corpus, config, urlGenerator, os, defaultFilename);
 }
 
 void
@@ -53,7 +59,7 @@ TagfileWriter::
 build()
 {
     initialize();
-    operator()(corpus_->globalNamespace());
+    operator()(corpus_.globalNamespace());
     finalize();
 }
 
@@ -79,7 +85,7 @@ void
 TagfileWriter::
 operator()(T const& I)
 {
-    if (!hbs::shouldGenerate(I, corpus_.config()))
+    if (!shouldGenerate(I, config_))
     {
         return;
     }
@@ -113,9 +119,9 @@ writeNamespace(
 {
     // Check if this namespace contains only other namespaces
     bool onlyNamespaces = true;
-    corpus_->visitMembers(I, [&](Symbol const& U)
+    corpus_.visitMembers(I, [&](Symbol const& U)
     {
-        if (!hbs::shouldGenerate(U, corpus_.config()))
+        if (!shouldGenerate(U, config_))
         {
             return;
         }
@@ -135,7 +141,7 @@ writeNamespace(
             { "kind", "namespace" }
         });
 
-        tags_.write("name", corpus_->qualifiedName(I));
+        tags_.write("name", corpus_.qualifiedName(I));
         tags_.write("filename", generateFilename(I));
         writeMembers(I);
         tags_.close("compound");
@@ -145,7 +151,7 @@ writeNamespace(
     // `inline-namespace-members: copy`, the members of an inline namespace
     // are here too, and their compounds are written with that namespace.
     constexpr Corpus::VisitMembersOptions own{.skipInherited = true};
-    corpus_->visitMembers<own>(I, [this](auto const& J)
+    corpus_.visitMembers<own>(I, [this](auto const& J)
         {
             this->operator()(J);
         });
@@ -172,7 +178,7 @@ writeScope(
     tags_.open("compound", {{ "kind", kind }});
     tags_.write("name", copyName
         ? *copyName
-        : corpus_->qualifiedName(I, {.templateArguments = true}));
+        : corpus_.qualifiedName(I, {.templateArguments = true}));
     tags_.write("filename", generateFilename(I));
     if constexpr (T::isRecord())
     {
@@ -188,7 +194,7 @@ writeScope(
         }
         for (BaseInfo const& base: I.Bases)
         {
-            tags_.write("base", detail::baseClassAsText(corpus_.getCorpus(), base));
+            tags_.write("base", detail::baseClassAsText(corpus_, base));
         }
         writeMembers(I);
     }
@@ -206,7 +212,7 @@ writeScope(
         // genuinely nested in this record (Parent == I.id): the members
         // inherited from a base are described in the compound of the base.
         constexpr Corpus::VisitMembersOptions own{.skipInherited = true};
-        corpus_->visitMembers<own>(I, [this]<typename U>(U const& J)
+        corpus_.visitMembers<own>(I, [this]<typename U>(U const& J)
         {
             if constexpr (U::isRecord() || U::isConcept() || U::isUsing())
             {
@@ -242,7 +248,7 @@ visitPotentiallyInlinedMembers(
     // The members of a namespace can have an inline namespace as the parent
     constexpr Corpus::VisitMembersOptions options{
         .skipInherited = T::isRecord()};
-    corpus_->visitMembers<options>(I, [&]<typename U>(U const& J)
+    corpus_.visitMembers<options>(I, [&]<typename U>(U const& J)
     {
         if (!seen.insert(J.id).second)
         {
@@ -281,12 +287,12 @@ writeMembers(T const& I)
             if constexpr (U::isNamespace())
             {
                 if ((J.IsInline || J.Parent != I.id) &&
-                    hbs::shouldGenerate(J, corpus_.config()))
+                    shouldGenerate(J, config_))
                 {
                     tags_.write(
                         "namespace",
                         detail::nameAsPotentiallyInlinedMemberOf(
-                            corpus_.getCorpus(), J, I));
+                            corpus_, J, I));
                 }
             }
         });
@@ -298,24 +304,24 @@ writeMembers(T const& I)
         if constexpr (U::isRecord())
         {
             if (!(T::isRecord() && J.InheritedFrom) &&
-                hbs::shouldGenerate(J, corpus_.config()))
+                shouldGenerate(J, config_))
             {
                 tags_.write(
                     "class",
-                    detail::nameAsPotentiallyInlinedMemberOf(corpus_.getCorpus(), J, I),
+                    detail::nameAsPotentiallyInlinedMemberOf(corpus_, J, I),
                     {{"kind", toString(J.KeyKind)}});
             }
         }
         else if constexpr (U::isUsing())
         {
             if (!(T::isRecord() && J.InheritedFrom) &&
-                hbs::shouldGenerate(J, corpus_.config()))
+                shouldGenerate(J, config_))
             {
                 if (RecordSymbol const* const target = usedRecord(J))
                 {
                     tags_.write(
                         "class",
-                        detail::nameAsPotentiallyInlinedMemberOf(corpus_.getCorpus(), J, I),
+                        detail::nameAsPotentiallyInlinedMemberOf(corpus_, J, I),
                         {{"kind", toString(target->KeyKind)}});
                 }
             }
@@ -328,7 +334,7 @@ writeMembers(T const& I)
     visitPotentiallyInlinedMembers(I, [&]<typename U>(U const& J)
     {
         if ((T::isRecord() && J.InheritedFrom) ||
-            !hbs::shouldGenerate(J, corpus_.config()))
+            !shouldGenerate(J, config_))
         {
             return;
         }
@@ -342,11 +348,11 @@ writeMembers(T const& I)
             // have functions of the base classes too.
             for (SymbolID const& id: J.Members)
             {
-                Optional<Symbol const&> const member = corpus_->get(id);
+                Optional<Symbol const&> member = corpus_.get(id);
                 if (member && member->isFunction() &&
                     member->Parent == J.Parent &&
                     !(T::isRecord() && member->InheritedFrom) &&
-                    hbs::shouldGenerate(*member, corpus_.config()))
+                    shouldGenerate(*member, config_))
                 {
                     writeFunctionMember(member->asFunction());
                 }
@@ -414,7 +420,7 @@ writeEnumMember(EnumSymbol const& I)
         // unscoped one are members of its scope instead.
         for (SymbolID const& id: I.Constants)
         {
-            Optional<Symbol const&> const constant = corpus_->get(id);
+            Optional<Symbol const&> constant = corpus_.get(id);
             MRDOCS_CHECK_OR_CONTINUE(constant);
             auto [file, constantAnchor] = generateFileAndAnchor(*constant);
             tags_.write(
@@ -432,7 +438,7 @@ writeUnscopedEnumerators(EnumSymbol const& I)
 {
     for (SymbolID const& id: I.Constants)
     {
-        Optional<Symbol const&> const constant = corpus_->get(id);
+        Optional<Symbol const&> constant = corpus_.get(id);
         MRDOCS_CHECK_OR_CONTINUE(constant);
         tags_.open("member", {{"kind", "enumvalue"}});
         tags_.write("name", constant->Name);
@@ -469,7 +475,7 @@ writeUsedMembers(UsingSymbol const& I)
     }
     auto const copy = [&](Symbol const& target)
     {
-        MRDOCS_CHECK_OR(hbs::shouldGenerate(target, corpus_.config()));
+        MRDOCS_CHECK_OR(shouldGenerate(target, config_));
         visit(target, [&]<typename S>(S const& symbol)
         {
             if constexpr (S::isFunction())
@@ -502,13 +508,13 @@ writeUsedMembers(UsingSymbol const& I)
     };
     for (SymbolID const& id: I.ShadowDeclarations)
     {
-        Optional<Symbol const&> const target = corpus_->get(id);
+        Optional<Symbol const&> const target = corpus_.get(id);
         MRDOCS_CHECK_OR_CONTINUE(target);
         if (OverloadsSymbol const* set = target->asOverloadsPtr())
         {
             for (SymbolID const& member: set->Members)
             {
-                if (Optional<Symbol const&> const function = corpus_->get(member))
+                if (Optional<Symbol const&> function = corpus_.get(member))
                 {
                     copy(*function);
                 }
@@ -531,9 +537,9 @@ usedRecord(UsingSymbol const& I) const
     }
     for (SymbolID const& id: I.ShadowDeclarations)
     {
-        Optional<Symbol const&> const target = corpus_->get(id);
+        Optional<Symbol const&> const target = corpus_.get(id);
         if (target && target->isRecord() &&
-            hbs::shouldGenerate(*target, corpus_.config()))
+            shouldGenerate(*target, config_))
         {
             return &target->asRecord();
         }
@@ -548,7 +554,7 @@ writeUsedRecord(UsingSymbol const& I)
     if (RecordSymbol const* const target = usedRecord(I))
     {
         std::string const name =
-            corpus_->qualifiedName(I, {.templateArguments = true});
+            corpus_.qualifiedName(I, {.templateArguments = true});
         writeScope(*target, &name);
     }
 }
@@ -575,10 +581,10 @@ std::string
 TagfileWriter::
 generateFilename(T const& I)
 {
-    std::string url = corpus_.getURL(I);
+    std::string url = urlGenerator_.getURL(I).value_or(std::string());
     // In single page mode, getURL always returns an
     // anchor.
-    if (!corpus_.config().multipage) {
+    if (!config_.multipage) {
         // filename is #<anchor>
         if (!url.starts_with('#'))
         {
@@ -601,7 +607,7 @@ std::pair<std::string, std::string>
 TagfileWriter::
 generateFileAndAnchor(T const& I)
 {
-    std::string url = corpus_.getURL(I);
+    std::string url = urlGenerator_.getURL(I).value_or(std::string());
     // Make relative to output dir
     if (url.starts_with('/'))
     {
@@ -610,7 +616,7 @@ generateFileAndAnchor(T const& I)
     // In single page mode, getURL always returns an
     // anchor. So the filename is the default and the
     // anchor is the URL.
-    if (!corpus_.config().multipage) {
+    if (!config_.multipage) {
         if (url.starts_with('#'))
         {
             url.erase(0, 1);

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mrdocs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://mrdocs.com/docs/mrdocs/master/_attachments/schemas/generators/mrdocs.rng">
+<namespace>
+  <anchor>index</anchor>
+  <kind>namespace</kind>
+  <id>4ZrjxJnU1LA5xSyrWMNuXTvSYKwt</id>
+  <extraction>regular</extraction>
+  <members>
+    <functions>3WB9tVatMdT8usB7kG91HHDMUYwU</functions>
+  </members>
+</namespace>
+<function>
+  <name>f</name>
+  <anchor>f</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>precedence.cpp</shortPath>
+        <sourcePath>precedence.cpp</sourcePath>
+        <lineNumber>5</lineNumber>
+        <columnNumber>1</columnNumber>
+        <documented/>
+      </location>
+    </loc>
+  </loc>
+  <kind>function</kind>
+  <id>3WB9tVatMdT8usB7kG91HHDMUYwU</id>
+  <extraction>regular</extraction>
+  <parent>4ZrjxJnU1LA5xSyrWMNuXTvSYKwt</parent>
+  <doc>
+    <document>
+      <paragraph>
+        <kind>paragraph</kind>
+        <children>
+          <text>
+            <kind>text</kind>
+            <literal>Two tagfiles document that name, and the corpus does not hold it.</literal>
+          </text>
+        </children>
+      </paragraph>
+    </document>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>Use a </literal>
+        </text>
+        <link>
+          <kind>link</kind>
+          <children>
+            <code>
+              <kind>code</kind>
+              <children>
+                <text>
+                  <kind>text</kind>
+                  <literal>lib::widget</literal>
+                </text>
+              </children>
+            </code>
+          </children>
+          <href>https://a.example/first_widget.html</href>
+        </link>
+        <text>
+          <kind>text</kind>
+          <literal>.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <returnType>
+    <named>
+      <kind>named</kind>
+      <name>
+        <identifier>
+          <kind>identifier</kind>
+          <identifier>void</identifier>
+        </identifier>
+      </name>
+      <fundamentalType>void</fundamentalType>
+    </named>
+  </returnType>
+  <funcClass>normal</funcClass>
+</function>
+</mrdocs>

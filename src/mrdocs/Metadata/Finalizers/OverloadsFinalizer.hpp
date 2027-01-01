@@ -12,7 +12,6 @@
 #define MRDOCS_LIB_METADATA_FINALIZERS_OVERLOADSFINALIZER_HPP
 
 #include <mrdocs/Corpus.hpp>
-#include <set>
 
 namespace mrdocs {
 

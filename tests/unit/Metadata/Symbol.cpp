@@ -11,17 +11,22 @@
 #include "../TestProject.hpp"
 #include <mrdocs/Config.hpp>
 #include <mrdocs/Corpus.hpp>
+#include <mrdocs/Dom.hpp>
 #include <mrdocs/Metadata.hpp>
+#include <mrdocs/Support/Describe/Compare.hpp>
 #include <mrdocs/Support/Filesystem/Path.hpp>
 #include <mrdocs/Support/Reporter.hpp>
 #include <test_suite/test_suite.hpp>
 #include <algorithm>
 #include <compare>
 #include <string>
+#include <string_view>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
 namespace mrdocs {
+namespace {
 
 // Whether no code outside the hierarchy of `T` can copy, move or assign one
 template <class T>
@@ -89,6 +94,71 @@ struct SymbolTest
         static_assert(SpecializationName::isSpecialization());
         static_assert(SpecializationName::kind_id == NameKind::Specialization);
         static_assert(NamedType::isNamed());
+    }
+
+    void
+    test_generated_symbols()
+    {
+        static_assert(mightGenerate(ExtractionMode::Regular));
+        static_assert(mightGenerate(ExtractionMode::SeeBelow));
+        static_assert(!mightGenerate(ExtractionMode::Dependency));
+        static_assert(!mightGenerate(ExtractionMode::ImplementationDefined));
+
+        Config config;
+        config.showEnumConstants = true;
+        config.showNamespaces = true;
+        EnumConstantSymbol red(SymbolID::createFromString("color::red"));
+        NamespaceSymbol v1(SymbolID::createFromString("lib::v1"));
+        v1.IsInline = true;
+        red.Extraction = ExtractionMode::Regular;
+        v1.Extraction = ExtractionMode::SeeBelow;
+        BOOST_TEST(mightGenerate(red));
+        BOOST_TEST(shouldGenerate(red, config));
+        BOOST_TEST(shouldGenerate(v1, config));
+
+        // The options hide symbols that might have a page
+        config.showEnumConstants = false;
+        BOOST_TEST(mightGenerate(red));
+        BOOST_TEST(!shouldGenerate(red, config));
+        BOOST_TEST(shouldGenerate(v1, config));
+        config.showNamespaces = false;
+        BOOST_TEST(!shouldGenerate(v1, config));
+
+        // No option gives a dependency a page
+        RecordSymbol dependency(SymbolID::createFromString("lib::dep"));
+        dependency.Extraction = ExtractionMode::Regular;
+        BOOST_TEST(shouldGenerate(dependency, config));
+        dependency.Extraction = ExtractionMode::Dependency;
+        BOOST_TEST(!mightGenerate(dependency));
+        BOOST_TEST(!shouldGenerate(dependency, config));
+    }
+
+    // The object of a base has the members of the derived class
+    void
+    test_object_of_a_base()
+    {
+        RecordSymbol record(SymbolID::createFromString("lib::circle"));
+        record.Name = "circle";
+        record.IsFinal = true;
+        Symbol const& base = record;
+        dom::Value const object = dom::valueFrom(base);
+        BOOST_TEST(object.isObject());
+        MRDOCS_CHECK_OR(object.isObject());
+        BOOST_TEST(object.get("name").getString() == "circle");
+        BOOST_TEST(object.get("kind").getString() == "record");
+        BOOST_TEST(object.get("isFinal").getBool());
+    }
+
+    void
+    test_derived_symbols_are_assignable()
+    {
+        RecordSymbol target(SymbolID::global);
+        RecordSymbol source(SymbolID::global);
+        source.Name = "widget";
+        source.IsFinal = true;
+        target = std::as_const(source);
+        BOOST_TEST(target.Name == "widget");
+        BOOST_TEST(target.IsFinal);
     }
 
     /*  Check that records that differ only in `IsFinal` tie in a listing.
@@ -418,17 +488,22 @@ struct SymbolTest
     run()
     {
         test_common_bases_are_not_copyable();
+        test_order_of_mixed_parents();
         test_name_with_template_arguments();
         test_kind_of_a_class();
+        test_generated_symbols();
+        test_object_of_a_base();
+        test_derived_symbols_are_assignable();
         test_listing_ties();
         test_listing_functions();
         test_listing_ignores_source_order();
         test_listing_ignores_anchors();
         test_listing_guides();
         test_strict_weak_order();
-        test_order_of_mixed_parents();
     }
 };
+
+} // (anon)
 
 TEST_SUITE(SymbolTest, "clang.mrdocs.Metadata.Symbol");
 

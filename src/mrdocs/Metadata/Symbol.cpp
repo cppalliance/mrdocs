@@ -15,7 +15,9 @@
 #include <mrdocs/Dom.hpp>
 #include <mrdocs/Metadata.hpp>
 #include <mrdocs/Support/DescribedToDom.hpp>
+#include <mrdocs/Support/Error/Error.hpp>
 #include <compare>
+#include <string>
 #include <tuple>
 
 namespace mrdocs {
@@ -288,6 +290,21 @@ compareForListing(
         }
     }
     return compareForListing(a, b);
+}
+
+bool
+shouldGenerate(Symbol const& I, Config const& config)
+{
+    MRDOCS_CHECK_OR(mightGenerate(I), false);
+    if (I.isEnumConstant() && !config.showEnumConstants)
+    {
+        return false;
+    }
+    if (!config.showNamespaces && I.isNamespace())
+    {
+        return false;
+    }
+    return true;
 }
 
 void

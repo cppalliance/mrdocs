@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mrdocs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://mrdocs.com/docs/mrdocs/master/_attachments/schemas/generators/mrdocs.rng">
+<namespace>
+  <anchor>index</anchor>
+  <kind>namespace</kind>
+  <id>4ZrjxJnU1LA5xSyrWMNuXTvSYKwt</id>
+  <extraction>regular</extraction>
+  <members>
+    <namespaces>2buXaq5YEtJhY4cNxSRtzAbdAXba</namespaces>
+    <records>2N4ArrHJxgDdspkZ9XkfZFMtdZKA</records>
+  </members>
+</namespace>
+<namespace>
+  <name>app</name>
+  <anchor>app</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>mismatch.cpp</shortPath>
+        <sourcePath>mismatch.cpp</sourcePath>
+        <lineNumber>3</lineNumber>
+        <columnNumber>1</columnNumber>
+      </location>
+    </loc>
+  </loc>
+  <kind>namespace</kind>
+  <id>2buXaq5YEtJhY4cNxSRtzAbdAXba</id>
+  <extraction>regular</extraction>
+  <parent>4ZrjxJnU1LA5xSyrWMNuXTvSYKwt</parent>
+  <members>
+    <functions>4SRJBzwGaPzHPcJjwkanVDZ6VMtq</functions>
+  </members>
+</namespace>
+<function>
+  <name>f</name>
+  <anchor>f</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>mismatch.cpp</shortPath>
+        <sourcePath>mismatch.cpp</sourcePath>
+        <lineNumber>12</lineNumber>
+        <columnNumber>1</columnNumber>
+        <documented/>
+      </location>
+    </loc>
+  </loc>
+  <kind>function</kind>
+  <id>4SRJBzwGaPzHPcJjwkanVDZ6VMtq</id>
+  <extraction>regular</extraction>
+  <parent>2buXaq5YEtJhY4cNxSRtzAbdAXba</parent>
+  <doc>
+    <document>
+      <paragraph>
+        <kind>paragraph</kind>
+        <children>
+          <text>
+            <kind>text</kind>
+            <literal>The parameter is a </literal>
+          </text>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>socket</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
+            <href>https://t.example/app_socket.html</href>
+          </link>
+          <text>
+            <kind>text</kind>
+            <literal>. Inside </literal>
+          </text>
+          <code>
+            <kind>code</kind>
+            <children>
+              <text>
+                <kind>text</kind>
+                <literal>app</literal>
+              </text>
+            </children>
+          </code>
+          <text>
+            <kind>text</kind>
+            <literal> that name is the </literal>
+          </text>
+          <code>
+            <kind>code</kind>
+            <children>
+              <text>
+                <kind>text</kind>
+                <literal>app::socket</literal>
+              </text>
+            </children>
+          </code>
+          <text>
+            <kind>text</kind>
+            <literal> the tagfile lists, as it would be if both were one project, so it links to the tagfile&apos;s page. The corpus has only the excluded ::socket, and the tagfile lists no such symbol, so </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>::socket</literal>
+            <id>2N4ArrHJxgDdspkZ9XkfZFMtdZKA</id>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal> has no link.</literal>
+          </text>
+        </children>
+      </paragraph>
+    </document>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>Take a socket.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <returnType>
+    <named>
+      <kind>named</kind>
+      <name>
+        <identifier>
+          <kind>identifier</kind>
+          <identifier>void</identifier>
+        </identifier>
+      </name>
+      <fundamentalType>void</fundamentalType>
+    </named>
+  </returnType>
+  <params>
+    <param>
+      <type>
+        <named>
+          <kind>named</kind>
+          <name>
+            <identifier>
+              <kind>identifier</kind>
+              <id>2N4ArrHJxgDdspkZ9XkfZFMtdZKA</id>
+              <identifier>socket</identifier>
+            </identifier>
+          </name>
+        </named>
+      </type>
+      <name>s</name>
+    </param>
+  </params>
+  <funcClass>normal</funcClass>
+</function>
+</mrdocs>

@@ -41,10 +41,10 @@ struct Kernel {};
 // Case 1: an implicit specialization reached as the type of a parameter.
 // Traversing the parameter type leads to `Manager<Module>::Invalidator`, and
 // from there to its parent `Manager<Module>`. Both are dependencies: neither
-// gets a page, and the parameter type in the synopsis of `use` links to the
-// primary `Manager`. Before the fix, both came out as regular symbols with
-// every instantiated member, and one could be reported as undocumented even
-// though there is no declaration to put a comment on.
+// gets a page, and the parameter type in the synopsis of `use` links to
+// `Manager::Invalidator`, the member of the primary template that the
+// instantiation comes from. Neither is a regular symbol, so none can be
+// reported as undocumented where there is no declaration to comment.
 
 /// Uses a nested type of an implicit specialization as a parameter type.
 /// @param Inv The invalidator.

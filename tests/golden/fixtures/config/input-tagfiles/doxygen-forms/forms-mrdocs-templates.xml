@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mrdocs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://mrdocs.com/docs/mrdocs/master/_attachments/schemas/generators/mrdocs.rng">
+<namespace>
+  <anchor>index</anchor>
+  <kind>namespace</kind>
+  <id>4ZrjxJnU1LA5xSyrWMNuXTvSYKwt</id>
+  <extraction>regular</extraction>
+  <members>
+    <functions>JujCiYurHeAD3PXiWa1gjKEDU8M</functions>
+  </members>
+</namespace>
+<function>
+  <name>refs</name>
+  <anchor>refs</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>forms-mrdocs-templates.cpp</shortPath>
+        <sourcePath>forms-mrdocs-templates.cpp</sourcePath>
+        <lineNumber>13</lineNumber>
+        <columnNumber>1</columnNumber>
+        <documented/>
+      </location>
+    </loc>
+  </loc>
+  <kind>function</kind>
+  <id>JujCiYurHeAD3PXiWa1gjKEDU8M</id>
+  <extraction>regular</extraction>
+  <parent>4ZrjxJnU1LA5xSyrWMNuXTvSYKwt</parent>
+  <doc>
+    <document>
+      <paragraph>
+        <kind>paragraph</kind>
+        <children>
+          <text>
+            <kind>text</kind>
+            <literal>The primary templates, </literal>
+          </text>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>lib::constrained</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
+            <href>https://forms.example/docs/lib/constrained-0e.html</href>
+          </link>
+          <text>
+            <kind>text</kind>
+            <literal> and </literal>
+          </text>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>lib::dependent_value</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
+            <href>https://forms.example/docs/lib/dependent_value-06.html</href>
+          </link>
+          <text>
+            <kind>text</kind>
+            <literal>. A type-constraint may reject the arguments, so </literal>
+          </text>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>lib::constrained&lt;int*&gt;</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
+            <href>https://forms.example/docs/lib/constrained-0e.html</href>
+          </link>
+          <text>
+            <kind>text</kind>
+            <literal> names the primary template, and </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>lib::constrained&lt;int*&gt;::pointer</literal>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal>, which only the partial specialization has, stays plain text. The partial specialization whose non-type parameter names a member of another, </literal>
+          </text>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>lib::dependent_value&lt;lib::member_type*, 1&gt;</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
+            <href>https://forms.example/docs/lib/dependent_value-0b.html</href>
+          </link>
+          <text>
+            <kind>text</kind>
+            <literal> and </literal>
+          </text>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>lib::dependent_value&lt;lib::member_type*, 1&gt;::pointer</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
+            <href>https://forms.example/docs/lib/dependent_value-0b/pointer.html</href>
+          </link>
+          <text>
+            <kind>text</kind>
+            <literal>. A member of the primary, </literal>
+          </text>
+          <link>
+            <kind>link</kind>
+            <children>
+              <code>
+                <kind>code</kind>
+                <children>
+                  <text>
+                    <kind>text</kind>
+                    <literal>lib::dependent_value&lt;int, 1&gt;::primary</literal>
+                  </text>
+                </children>
+              </code>
+            </children>
+            <href>https://forms.example/docs/lib/dependent_value-06/primary.html</href>
+          </link>
+          <text>
+            <kind>text</kind>
+            <literal>.</literal>
+          </text>
+        </children>
+      </paragraph>
+    </document>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>References into the tagfile MrDocs wrote for the constrained and dependent templates of output-tagfile-forms.cpp.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <returnType>
+    <named>
+      <kind>named</kind>
+      <name>
+        <identifier>
+          <kind>identifier</kind>
+          <identifier>void</identifier>
+        </identifier>
+      </name>
+      <fundamentalType>void</fundamentalType>
+    </named>
+  </returnType>
+  <funcClass>normal</funcClass>
+</function>
+</mrdocs>

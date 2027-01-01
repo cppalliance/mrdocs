@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
+<tagfile doxygen_version="1.18.0">
+  <compound kind="file">
+    <name>derived.hpp</name>
+    <path></path>
+    <filename>derived_8hpp.html</filename>
+    <class kind="struct">lib2::derived</class>
+    <namespace>lib2</namespace>
+  </compound>
+  <compound kind="struct">
+    <name>lib2::derived</name>
+    <filename>structlib2_1_1derived.html</filename>
+    <base>lib::QWidget</base>
+    <member kind="function">
+      <type>void</type>
+      <name>own</name>
+      <anchorfile>structlib2_1_1derived.html</anchorfile>
+      <anchor>a9dc092e560e5fb1fab01edfa35aa56e7</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="namespace">
+    <name>lib2</name>
+    <filename>namespacelib2.html</filename>
+    <class kind="struct">lib2::derived</class>
+    <member kind="typedef">
+      <type>lib::wr&lt; T &gt;</type>
+      <name>tbox</name>
+      <anchorfile>namespacelib2.html</anchorfile>
+      <anchor>a331c00c72dee2e3438e0dddb35244f7f</anchor>
+      <arglist></arglist>
+    </member>
+  </compound>
+</tagfile>

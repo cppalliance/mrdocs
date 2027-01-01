@@ -1,5 +1,5 @@
 // Check if all std includes are functional with -nostdinc
-// defined in MrDocsCompilationDatabase.cpp and headers/libc-stubs
+// defined in detail/MrDocsCompilationDatabase.cpp and headers/libc-stubs
 
 // libcxx
 #include <algorithm>

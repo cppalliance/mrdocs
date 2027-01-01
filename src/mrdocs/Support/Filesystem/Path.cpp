@@ -235,7 +235,7 @@ getFileText(
     std::ifstream file(std::filesystem::path(
         std::u8string(pathName.begin(), pathName.end())));
     if(! file.good())
-        return Unexpected(formatError("std::ifstream(\"{}\" returned \"{}\"",
+        return Unexpected(formatError("std::ifstream(\"{}\") returned \"{}\"",
             pathName, std::error_code(errno, std::generic_category())));
     std::istreambuf_iterator<char> it(file);
     std::istreambuf_iterator<char> const end;

@@ -1,0 +1,26 @@
+[#other]
+= other
+:mrdocs:
+
+== Types
+
+[cols="1,4"]
+|===
+| Name| Description
+| xref:other/mine.adoc[`mine`] 
+| A type of the project&period;
+|===
+
+
+== Functions
+
+[cols="1,4"]
+|===
+| Name| Description
+| xref:other/use.adoc[`use`] 
+| Takes the type of the project&period;
+|===
+
+
+
+[.small]#Created with https://www.mrdocs.com[MrDocs]#

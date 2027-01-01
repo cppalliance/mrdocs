@@ -8,7 +8,8 @@
 // Official repository: https://github.com/cppalliance/mrdocs
 //
 
-// One symbol of each form the references of consumer/consumer.hpp name.
+// The library half of the tagfile round trip. It holds one symbol of each form
+// the references of consumer/consumer.hpp name.
 #ifndef MRDOCS_TEST_INTEGRATION_DOXYGEN_LIBRARY_LIB_HPP
 #define MRDOCS_TEST_INTEGRATION_DOXYGEN_LIBRARY_LIB_HPP
 

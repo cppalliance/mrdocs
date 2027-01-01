@@ -1,0 +1,53 @@
+<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
+<tagfile doxygen_version="1.18.0">
+  <compound kind="file">
+    <name>inlinelib.hpp</name>
+    <path></path>
+    <filename>inlinelib_8hpp.html</filename>
+    <class kind="class">inlinelib::v2::gadget</class>
+    <class kind="struct">inlinelib::v2::detail::helper</class>
+    <namespace>inlinelib</namespace>
+    <namespace>inlinelib::v2</namespace>
+    <namespace>inlinelib::v2::detail</namespace>
+  </compound>
+  <compound kind="class">
+    <name>inlinelib::v2::gadget</name>
+    <filename>classinlinelib_1_1v2_1_1gadget.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>run</name>
+      <anchorfile>classinlinelib_1_1v2_1_1gadget.html</anchorfile>
+      <anchor>a6c8a7351f4a795cb1e6be2d8114e8834</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="variable">
+      <type>int</type>
+      <name>size</name>
+      <anchorfile>classinlinelib_1_1v2_1_1gadget.html</anchorfile>
+      <anchor>a724b575669f5562b981d7e4cf35522fa</anchor>
+      <arglist></arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>inlinelib::v2::detail::helper</name>
+    <filename>structinlinelib_1_1v2_1_1detail_1_1helper.html</filename>
+  </compound>
+  <compound kind="namespace">
+    <name>inlinelib</name>
+    <filename>namespaceinlinelib.html</filename>
+    <namespace>inlinelib::v2</namespace>
+    <namespace>inlinelib::detail</namespace>
+    <class kind="class">inlinelib::gadget</class>
+  </compound>
+  <compound kind="namespace">
+    <name>inlinelib::v2</name>
+    <filename>namespaceinlinelib_1_1v2.html</filename>
+    <namespace>inlinelib::v2::detail</namespace>
+    <class kind="class">inlinelib::v2::gadget</class>
+  </compound>
+  <compound kind="namespace">
+    <name>inlinelib::v2::detail</name>
+    <filename>namespaceinlinelib_1_1v2_1_1detail.html</filename>
+    <class kind="struct">inlinelib::v2::detail::helper</class>
+  </compound>
+</tagfile>

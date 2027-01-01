@@ -1,0 +1,1499 @@
+<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
+<tagfile doxygen_version="1.18.0">
+  <compound kind="file">
+    <name>lib.hpp</name>
+    <path></path>
+    <filename>lib_8hpp.html</filename>
+    <class kind="struct">lib::Node</class>
+    <class kind="struct">lib::wrapper</class>
+    <class kind="struct">lib::box</class>
+    <class kind="struct">lib::box::inner</class>
+    <class kind="struct">lib::box&lt; T * &gt;</class>
+    <class kind="struct">lib::dd</class>
+    <class kind="struct">lib::td</class>
+    <class kind="struct">lib::pd</class>
+    <class kind="struct">lib::de</class>
+    <class kind="struct">lib::ser</class>
+    <class kind="struct">lib::ser&lt; int &gt;</class>
+    <class kind="struct">lib::dsintv</class>
+    <class kind="struct">lib::hash</class>
+    <class kind="struct">lib::hs</class>
+    <class kind="struct">lib::hs&lt; T * &gt;</class>
+    <class kind="struct">lib::dhs</class>
+    <class kind="struct">lib::pr</class>
+    <class kind="struct">lib::pr&lt; T, T &gt;</class>
+    <class kind="struct">lib::dpi</class>
+    <class kind="struct">lib::tl</class>
+    <class kind="struct">lib::tl&lt;&gt;</class>
+    <class kind="struct">lib::dtl</class>
+    <class kind="struct">lib::dtl0</class>
+    <class kind="struct">lib::twin&lt; int &gt;</class>
+    <class kind="struct">lib::twin&lt; char &gt;</class>
+    <class kind="struct">lib::us</class>
+    <class kind="struct">lib::us&lt; Node &gt;</class>
+    <class kind="struct">lib::us&lt; const Node * &gt;</class>
+    <class kind="struct">lib::us&lt; wrapper&lt; T &gt; &gt;</class>
+    <class kind="struct">lib::dmi</class>
+    <class kind="struct">lib::dmi&lt; const Node * &gt;</class>
+    <class kind="struct">lib::sn</class>
+    <class kind="struct">lib::sn&lt; Node &gt;</class>
+    <class kind="struct">lib::detail::ds</class>
+    <class kind="struct">lib::detail::ds&lt; Node &gt;</class>
+    <class kind="struct">lib::tup</class>
+    <class kind="struct">lib::tup&lt; int &gt;</class>
+    <class kind="struct">lib::arr</class>
+    <class kind="struct">lib::arr&lt; int, 3 &gt;</class>
+    <class kind="struct">lib::wr</class>
+    <class kind="struct">lib::wr&lt; sn&lt; Node &gt; &gt;</class>
+    <class kind="struct">lib::tr</class>
+    <class kind="struct">lib::tr&lt; sn&lt; T &gt; &gt;</class>
+    <class kind="struct">lib::pw</class>
+    <class kind="struct">lib::pw&lt; Node &gt;</class>
+    <class kind="struct">lib::other::os</class>
+    <class kind="struct">lib::other::os&lt; Node &gt;</class>
+    <class kind="struct">lib::other::oplain</class>
+    <class kind="struct">lib::other::os2</class>
+    <class kind="struct">lib::other::os2&lt; Node &gt;</class>
+    <class kind="struct">lib::other::o</class>
+    <class kind="struct">lib::Basis</class>
+    <class kind="struct">lib::Basis::Nested</class>
+    <class kind="struct">lib::D</class>
+    <class kind="struct">lib::P</class>
+    <class kind="struct">lib::cursor</class>
+    <class kind="struct">lib::cursor::mark</class>
+    <class kind="struct">lib::parr</class>
+    <class kind="struct">lib::parr&lt; T *, N &gt;</class>
+    <class kind="struct">lib::psize</class>
+    <class kind="struct">lib::psize&lt; parr&lt; T, N &gt; &gt;</class>
+    <class kind="struct">lib::phasty</class>
+    <class kind="struct">lib::pty</class>
+    <class kind="struct">lib::pty&lt; T *, V &gt;</class>
+    <class kind="class">lib::QObject</class>
+    <class kind="struct">lib::QObject::Meta</class>
+    <class kind="class">lib::QPaintDevice</class>
+    <class kind="class">lib::QWidget</class>
+    <class kind="struct">lib::QWidget::Geometry</class>
+    <class kind="class">lib::QDialog</class>
+    <class kind="class">lib::QFrame</class>
+    <class kind="struct">lib::v2::shared</class>
+    <class kind="class">lib::dwidget</class>
+    <class kind="struct">lib::nest</class>
+    <class kind="struct">lib::nest&lt; nest&lt; char &gt; &gt;</class>
+    <class kind="class">lib::sockets::acceptor</class>
+    <class kind="struct">lib::sockets::acceptor::options</class>
+    <class kind="class">lib::pane</class>
+    <class kind="struct">lib::pane::kind</class>
+    <class kind="class">lib::fwdonly::holder</class>
+    <class kind="class">lib::Gadget4</class>
+    <class kind="struct">lib::Gadget4::Inner</class>
+    <class kind="class">lib::Ov</class>
+    <class kind="struct">libns::thing</class>
+    <class kind="class">gwidget</class>
+    <class kind="struct">lib::os2</class>
+    <class kind="struct">lib::oplain</class>
+    <namespace>lib</namespace>
+    <namespace>lib::detail</namespace>
+    <namespace>lib::other</namespace>
+    <namespace>lib::v2</namespace>
+    <namespace>lib::sockets</namespace>
+    <namespace>lib::fwdonly</namespace>
+    <namespace>libns</namespace>
+  </compound>
+  <compound kind="class">
+    <name>lib::sockets::acceptor</name>
+    <filename>classlib_1_1sockets_1_1acceptor.html</filename>
+    <class kind="struct">lib::sockets::acceptor::options</class>
+    <member kind="function">
+      <type>void</type>
+      <name>accept</name>
+      <anchorfile>classlib_1_1sockets_1_1acceptor.html</anchorfile>
+      <anchor>ae403186b4c3b7fcdf9149f24d0bb10d5</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::arr</name>
+    <filename>structlib_1_1arr.html</filename>
+    <templarg>class T</templarg>
+    <templarg>int N</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>aprim</name>
+      <anchorfile>structlib_1_1arr.html</anchorfile>
+      <anchor>a569bd3983024f14aec848b6815036f43</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::arr&lt; int, 3 &gt;</name>
+    <filename>structlib_1_1arr_3_01int_00_013_01_4.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>three</name>
+      <anchorfile>structlib_1_1arr_3_01int_00_013_01_4.html</anchorfile>
+      <anchor>a1487c7adda861a5f827982d83a3cfc0e</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>aprim</name>
+      <anchorfile>structlib_1_1arr.html</anchorfile>
+      <anchor>a569bd3983024f14aec848b6815036f43</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::Basis</name>
+    <filename>structlib_1_1_basis.html</filename>
+    <class kind="struct">lib::Basis::Nested</class>
+    <member kind="function">
+      <type>void</type>
+      <name>g</name>
+      <anchorfile>structlib_1_1_basis.html</anchorfile>
+      <anchor>a910c6876a515335a15b376f2fd9ceea7</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>g</name>
+      <anchorfile>structlib_1_1_basis.html</anchorfile>
+      <anchor>a569bcd97a8c71ce870b00223e8210542</anchor>
+      <arglist>(int)</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::box</name>
+    <filename>structlib_1_1box.html</filename>
+    <templarg>class T</templarg>
+    <class kind="struct">lib::box::inner</class>
+    <member kind="variable">
+      <type>T</type>
+      <name>v</name>
+      <anchorfile>structlib_1_1box.html</anchorfile>
+      <anchor>ae0338c02e1a4a29863f49fd63fb62d21</anchor>
+      <arglist></arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::box&lt; T * &gt;</name>
+    <filename>structlib_1_1box_3_01_t_01_5_01_4.html</filename>
+    <templarg>class T</templarg>
+    <member kind="typedef">
+      <type>box</type>
+      <name>self</name>
+      <anchorfile>structlib_1_1box_3_01_t_01_5_01_4.html</anchorfile>
+      <anchor>a188b8a93fc8c4bbc7a80fdf8b0e51816</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="function">
+      <type>T *</type>
+      <name>get_ptr</name>
+      <anchorfile>structlib_1_1box_3_01_t_01_5_01_4.html</anchorfile>
+      <anchor>a5fe6b42f06671b4fa000e3670f563571</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="variable">
+      <type>T</type>
+      <name>v</name>
+      <anchorfile>structlib_1_1box.html</anchorfile>
+      <anchor>ae0338c02e1a4a29863f49fd63fb62d21</anchor>
+      <arglist></arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::cursor</name>
+    <filename>structlib_1_1cursor.html</filename>
+    <class kind="struct">lib::cursor::mark</class>
+    <member kind="function">
+      <type>void</type>
+      <name>move</name>
+      <anchorfile>structlib_1_1cursor.html</anchorfile>
+      <anchor>a98c86e5391bbca61562f7a645697e694</anchor>
+      <arglist>(int)</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::D</name>
+    <filename>structlib_1_1_d.html</filename>
+    <base>lib::Basis</base>
+    <member kind="function">
+      <type>void</type>
+      <name>g</name>
+      <anchorfile>structlib_1_1_d.html</anchorfile>
+      <anchor>a7618dba48636a52bc93e4ccab13d033d</anchor>
+      <arglist>(double)</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>g</name>
+      <anchorfile>structlib_1_1_d.html</anchorfile>
+      <anchor>a910c6876a515335a15b376f2fd9ceea7</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>g</name>
+      <anchorfile>structlib_1_1_d.html</anchorfile>
+      <anchor>a569bcd97a8c71ce870b00223e8210542</anchor>
+      <arglist>(int)</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::dd</name>
+    <filename>structlib_1_1dd.html</filename>
+    <base>lib::box&lt; double &gt;</base>
+  </compound>
+  <compound kind="struct">
+    <name>lib::de</name>
+    <filename>structlib_1_1de.html</filename>
+    <base>lib::box&lt; T &gt;::inner</base>
+  </compound>
+  <compound kind="struct">
+    <name>lib::dhs</name>
+    <filename>structlib_1_1dhs.html</filename>
+    <base>lib::hs&lt; int * &gt;</base>
+  </compound>
+  <compound kind="struct">
+    <name>lib::dmi</name>
+    <filename>structlib_1_1dmi.html</filename>
+    <templarg>class T</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>prim</name>
+      <anchorfile>structlib_1_1dmi.html</anchorfile>
+      <anchor>a7c579b57acccb0b431c24fc5e810599d</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::dmi&lt; const Node * &gt;</name>
+    <filename>structlib_1_1dmi_3_01const_01_node_01_5_01_4.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>cn</name>
+      <anchorfile>structlib_1_1dmi_3_01const_01_node_01_5_01_4.html</anchorfile>
+      <anchor>a17ea3283b88886e3e1f5ae1acb5ed148</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>prim</name>
+      <anchorfile>structlib_1_1dmi.html</anchorfile>
+      <anchor>a7c579b57acccb0b431c24fc5e810599d</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::dpi</name>
+    <filename>structlib_1_1dpi.html</filename>
+    <base>lib::pr&lt; int &gt;</base>
+  </compound>
+  <compound kind="struct">
+    <name>lib::detail::ds</name>
+    <filename>structlib_1_1detail_1_1ds.html</filename>
+    <templarg>class T</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>dsm</name>
+      <anchorfile>structlib_1_1detail_1_1ds.html</anchorfile>
+      <anchor>a21c9ec7457dc42c15414e8125ecf9e56</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::detail::ds&lt; Node &gt;</name>
+    <filename>structlib_1_1detail_1_1ds_3_01_node_01_4.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>dn</name>
+      <anchorfile>structlib_1_1detail_1_1ds_3_01_node_01_4.html</anchorfile>
+      <anchor>a5f93eb95df60091eba48af3273131988</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>dsm</name>
+      <anchorfile>structlib_1_1detail_1_1ds.html</anchorfile>
+      <anchor>a21c9ec7457dc42c15414e8125ecf9e56</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::dsintv</name>
+    <filename>structlib_1_1dsintv.html</filename>
+    <base>lib::ser&lt; int, void &gt;</base>
+  </compound>
+  <compound kind="struct">
+    <name>lib::dtl</name>
+    <filename>structlib_1_1dtl.html</filename>
+    <base>lib::tl&lt; int, char &gt;</base>
+  </compound>
+  <compound kind="struct">
+    <name>lib::dtl0</name>
+    <filename>structlib_1_1dtl0.html</filename>
+    <base>lib::tl&lt;&gt;</base>
+  </compound>
+  <compound kind="class">
+    <name>lib::dwidget</name>
+    <filename>classlib_1_1dwidget.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>draw</name>
+      <anchorfile>classlib_1_1dwidget.html</anchorfile>
+      <anchor>acc01977de9b5c30baf7235eae04ef66e</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="class">
+    <name>lib::Gadget4</name>
+    <filename>classlib_1_1_gadget4.html</filename>
+    <class kind="struct">lib::Gadget4::Inner</class>
+    <member kind="function">
+      <type>void</type>
+      <name>g</name>
+      <anchorfile>classlib_1_1_gadget4.html</anchorfile>
+      <anchor>ace856fd527ec253817974933d3c18a67</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::QWidget::Geometry</name>
+    <filename>structlib_1_1_q_widget_1_1_geometry.html</filename>
+    <member kind="function">
+      <type>int</type>
+      <name>width</name>
+      <anchorfile>structlib_1_1_q_widget_1_1_geometry.html</anchorfile>
+      <anchor>ab365d9f5921c233bfc18afc7deb29729</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="class">
+    <name>gwidget</name>
+    <filename>classgwidget.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>show</name>
+      <anchorfile>classgwidget.html</anchorfile>
+      <anchor>a600d5818948a1836e771e9a778c82892</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::hash</name>
+    <filename>structlib_1_1hash.html</filename>
+    <templarg>class T</templarg>
+  </compound>
+  <compound kind="class">
+    <name>lib::fwdonly::holder</name>
+    <filename>classlib_1_1fwdonly_1_1holder.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>hold</name>
+      <anchorfile>classlib_1_1fwdonly_1_1holder.html</anchorfile>
+      <anchor>a2fc09f66397bacde9a539489e31fd2c4</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::hs</name>
+    <filename>structlib_1_1hs.html</filename>
+    <templarg>class T</templarg>
+    <templarg>class H</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>prim</name>
+      <anchorfile>structlib_1_1hs.html</anchorfile>
+      <anchor>a6b5caede9b33a3b8be3cd4a1a9992f4b</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::hs&lt; T * &gt;</name>
+    <filename>structlib_1_1hs_3_01_t_01_5_01_4.html</filename>
+    <templarg>class T</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>hptr</name>
+      <anchorfile>structlib_1_1hs_3_01_t_01_5_01_4.html</anchorfile>
+      <anchor>ac717dc64a59ef8fc0324bf1b1084f571</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>prim</name>
+      <anchorfile>structlib_1_1hs.html</anchorfile>
+      <anchor>a6b5caede9b33a3b8be3cd4a1a9992f4b</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::Gadget4::Inner</name>
+    <filename>structlib_1_1_gadget4_1_1_inner.html</filename>
+    <member kind="variable">
+      <type>int</type>
+      <name>x</name>
+      <anchorfile>structlib_1_1_gadget4_1_1_inner.html</anchorfile>
+      <anchor>a63c8c98731449e5b1e69604b8589aac6</anchor>
+      <arglist></arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::box::inner</name>
+    <filename>structlib_1_1box_1_1inner.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>deep</name>
+      <anchorfile>structlib_1_1box_1_1inner.html</anchorfile>
+      <anchor>a764f7d884b21b42939345c4e07b7c0ab</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::pane::kind</name>
+    <filename>structlib_1_1pane_1_1kind.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>k</name>
+      <anchorfile>structlib_1_1pane_1_1kind.html</anchorfile>
+      <anchor>ad423f244a7783e5853bc68fbb1fa4b3d</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::cursor::mark</name>
+    <filename>structlib_1_1cursor_1_1mark.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>set</name>
+      <anchorfile>structlib_1_1cursor_1_1mark.html</anchorfile>
+      <anchor>a9d2bf547051217bc43916391578f5691</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::QObject::Meta</name>
+    <filename>structlib_1_1_q_object_1_1_meta.html</filename>
+    <member kind="function">
+      <type>int</type>
+      <name>x</name>
+      <anchorfile>structlib_1_1_q_object_1_1_meta.html</anchorfile>
+      <anchor>adebf9d3b79a48bff176806dd4e9507ee</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::nest</name>
+    <filename>structlib_1_1nest.html</filename>
+    <templarg>class T</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>prim</name>
+      <anchorfile>structlib_1_1nest.html</anchorfile>
+      <anchor>a8ee8e79a5e9308aa2406f60f5074906e</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::nest&lt; nest&lt; char &gt; &gt;</name>
+    <filename>structlib_1_1nest_3_01nest_3_01char_01_4_01_4.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>bb</name>
+      <anchorfile>structlib_1_1nest_3_01nest_3_01char_01_4_01_4.html</anchorfile>
+      <anchor>aa7e6c4bbda4f7507ec2e09d405357796</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>prim</name>
+      <anchorfile>structlib_1_1nest.html</anchorfile>
+      <anchor>a8ee8e79a5e9308aa2406f60f5074906e</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::Basis::Nested</name>
+    <filename>structlib_1_1_basis_1_1_nested.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>nm</name>
+      <anchorfile>structlib_1_1_basis_1_1_nested.html</anchorfile>
+      <anchor>abae58928d5533f92ddd9922e858feebe</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::Node</name>
+    <filename>structlib_1_1_node.html</filename>
+  </compound>
+  <compound kind="struct">
+    <name>lib::other::o</name>
+    <filename>structlib_1_1other_1_1o.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>m</name>
+      <anchorfile>structlib_1_1other_1_1o.html</anchorfile>
+      <anchor>acdf81e2c7735529f4fd9bd274431c174</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::oplain</name>
+    <filename>structlib_1_1oplain.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>op</name>
+      <anchorfile>structlib_1_1oplain.html</anchorfile>
+      <anchor>a40e3e1e8647ee748b03d72e864479f3d</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::other::oplain</name>
+    <filename>structlib_1_1other_1_1oplain.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>op</name>
+      <anchorfile>structlib_1_1other_1_1oplain.html</anchorfile>
+      <anchor>a40e3e1e8647ee748b03d72e864479f3d</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::sockets::acceptor::options</name>
+    <filename>structlib_1_1sockets_1_1acceptor_1_1options.html</filename>
+    <member kind="function">
+      <type>bool</type>
+      <name>reuse</name>
+      <anchorfile>structlib_1_1sockets_1_1acceptor_1_1options.html</anchorfile>
+      <anchor>a2bf96a752560811851de3c131fd070df</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::other::os</name>
+    <filename>structlib_1_1other_1_1os.html</filename>
+    <templarg>class T</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>oprim</name>
+      <anchorfile>structlib_1_1other_1_1os.html</anchorfile>
+      <anchor>a597eeb7a9bdb4c4c983aae38c7232295</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::os2</name>
+    <filename>structlib_1_1os2.html</filename>
+    <templarg>class T</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>o2prim</name>
+      <anchorfile>structlib_1_1os2.html</anchorfile>
+      <anchor>a0056ffc86dafcfac1461cb9a5d27b874</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::other::os2</name>
+    <filename>structlib_1_1other_1_1os2.html</filename>
+    <templarg>class T</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>o2prim</name>
+      <anchorfile>structlib_1_1other_1_1os2.html</anchorfile>
+      <anchor>a0056ffc86dafcfac1461cb9a5d27b874</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::other::os2&lt; Node &gt;</name>
+    <filename>structlib_1_1other_1_1os2_3_01_node_01_4.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>o2a</name>
+      <anchorfile>structlib_1_1other_1_1os2_3_01_node_01_4.html</anchorfile>
+      <anchor>a358f564fb397b393d4ef56f7477b6e17</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>o2prim</name>
+      <anchorfile>structlib_1_1os2.html</anchorfile>
+      <anchor>a0056ffc86dafcfac1461cb9a5d27b874</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::other::os&lt; Node &gt;</name>
+    <filename>structlib_1_1other_1_1os_3_01_node_01_4.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>oa</name>
+      <anchorfile>structlib_1_1other_1_1os_3_01_node_01_4.html</anchorfile>
+      <anchor>a5b456e721b32955173c96fdb5265e7d0</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>oprim</name>
+      <anchorfile>structlib_1_1other_1_1os.html</anchorfile>
+      <anchor>a597eeb7a9bdb4c4c983aae38c7232295</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="class">
+    <name>lib::Ov</name>
+    <filename>classlib_1_1_ov.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>f</name>
+      <anchorfile>classlib_1_1_ov.html</anchorfile>
+      <anchor>abb1c0f3eefba338c74bce006a7b3738f</anchor>
+      <arglist>(int)</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>f</name>
+      <anchorfile>classlib_1_1_ov.html</anchorfile>
+      <anchor>a93bbc038c8447cae12ca6dade344ed57</anchor>
+      <arglist>(double)</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::P</name>
+    <filename>structlib_1_1_p.html</filename>
+    <base protection="private">lib::Basis</base>
+    <member kind="function">
+      <type>void</type>
+      <name>g</name>
+      <anchorfile>structlib_1_1_p.html</anchorfile>
+      <anchor>a910c6876a515335a15b376f2fd9ceea7</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>g</name>
+      <anchorfile>structlib_1_1_p.html</anchorfile>
+      <anchor>a569bcd97a8c71ce870b00223e8210542</anchor>
+      <arglist>(int)</arglist>
+    </member>
+  </compound>
+  <compound kind="class">
+    <name>lib::pane</name>
+    <filename>classlib_1_1pane.html</filename>
+    <class kind="struct">lib::pane::kind</class>
+    <member kind="function">
+      <type>void</type>
+      <name>show_pane</name>
+      <anchorfile>classlib_1_1pane.html</anchorfile>
+      <anchor>a87cdbdd2f92e38950fc092c2f72f2513</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::parr</name>
+    <filename>structlib_1_1parr.html</filename>
+    <templarg>class T</templarg>
+    <templarg>unsigned long N</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>prim</name>
+      <anchorfile>structlib_1_1parr.html</anchorfile>
+      <anchor>a5bf57f2d63bfc737c9b7c09b859238e9</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::parr&lt; T *, N &gt;</name>
+    <filename>structlib_1_1parr_3_01_t_01_5_00_01_n_01_4.html</filename>
+    <templarg>class T</templarg>
+    <templarg>unsigned long N</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>ptr</name>
+      <anchorfile>structlib_1_1parr_3_01_t_01_5_00_01_n_01_4.html</anchorfile>
+      <anchor>abe699f5838bec3c3c7ac553a773cfab6</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>prim</name>
+      <anchorfile>structlib_1_1parr.html</anchorfile>
+      <anchor>a5bf57f2d63bfc737c9b7c09b859238e9</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::pd</name>
+    <filename>structlib_1_1pd.html</filename>
+    <base>lib::box&lt; int * &gt;</base>
+  </compound>
+  <compound kind="struct">
+    <name>lib::phasty</name>
+    <filename>structlib_1_1phasty.html</filename>
+    <member kind="typedef">
+      <type>int</type>
+      <name>type</name>
+      <anchorfile>structlib_1_1phasty.html</anchorfile>
+      <anchor>a9a995691bb17cbd5691152894dac5091</anchor>
+      <arglist></arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::pr</name>
+    <filename>structlib_1_1pr.html</filename>
+    <templarg>class T</templarg>
+    <templarg>class U</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>g</name>
+      <anchorfile>structlib_1_1pr.html</anchorfile>
+      <anchor>a8b0e77228464ee994be5acd46a36a926</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::pr&lt; T, T &gt;</name>
+    <filename>structlib_1_1pr_3_01_t_00_01_t_01_4.html</filename>
+    <templarg>class T</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>same</name>
+      <anchorfile>structlib_1_1pr_3_01_t_00_01_t_01_4.html</anchorfile>
+      <anchor>a66e527c9f3b73f212094efff46c71357</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>g</name>
+      <anchorfile>structlib_1_1pr.html</anchorfile>
+      <anchor>a8b0e77228464ee994be5acd46a36a926</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::psize</name>
+    <filename>structlib_1_1psize.html</filename>
+    <templarg>class T</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>prim</name>
+      <anchorfile>structlib_1_1psize.html</anchorfile>
+      <anchor>af4b41fa268a67e75c6756ba8669029fa</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::psize&lt; parr&lt; T, N &gt; &gt;</name>
+    <filename>structlib_1_1psize_3_01parr_3_01_t_00_01_n_01_4_01_4.html</filename>
+    <templarg>class T</templarg>
+    <templarg>unsigned long N</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>ofarr</name>
+      <anchorfile>structlib_1_1psize_3_01parr_3_01_t_00_01_n_01_4_01_4.html</anchorfile>
+      <anchor>a1b56cce5bece16736093556643bb852b</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>prim</name>
+      <anchorfile>structlib_1_1psize.html</anchorfile>
+      <anchor>af4b41fa268a67e75c6756ba8669029fa</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::pty</name>
+    <filename>structlib_1_1pty.html</filename>
+    <templarg>class T</templarg>
+    <templarg>int V</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>prim</name>
+      <anchorfile>structlib_1_1pty.html</anchorfile>
+      <anchor>a640aac63670c5f83c7f109a481d6c73c</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::pty&lt; T *, V &gt;</name>
+    <filename>structlib_1_1pty_3_01_t_01_5_00_01_v_01_4.html</filename>
+    <templarg>class T</templarg>
+    <templarg>typename T::type V</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>ptr</name>
+      <anchorfile>structlib_1_1pty_3_01_t_01_5_00_01_v_01_4.html</anchorfile>
+      <anchor>aac1ce5249d7340cddca46501aa2e6655</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>prim</name>
+      <anchorfile>structlib_1_1pty.html</anchorfile>
+      <anchor>a640aac63670c5f83c7f109a481d6c73c</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::pw</name>
+    <filename>structlib_1_1pw.html</filename>
+    <templarg>class T</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>pprim</name>
+      <anchorfile>structlib_1_1pw.html</anchorfile>
+      <anchor>a81c69c30ebbf78104a6faf540f5b1d48</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::pw&lt; Node &gt;</name>
+    <filename>structlib_1_1pw_3_01_node_01_4.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>pspec</name>
+      <anchorfile>structlib_1_1pw_3_01_node_01_4.html</anchorfile>
+      <anchor>a042ab75d07f8fe11928764763e70f2d1</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>pprim</name>
+      <anchorfile>structlib_1_1pw.html</anchorfile>
+      <anchor>a81c69c30ebbf78104a6faf540f5b1d48</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="class">
+    <name>lib::QDialog</name>
+    <filename>classlib_1_1_q_dialog.html</filename>
+    <base>lib::QWidget</base>
+    <member kind="function">
+      <type>int</type>
+      <name>exec</name>
+      <anchorfile>classlib_1_1_q_dialog.html</anchorfile>
+      <anchor>ac6e2aeb318131cbaaf0ca9cf3e3895f5</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="class">
+    <name>lib::QFrame</name>
+    <filename>classlib_1_1_q_frame.html</filename>
+    <base>lib::QObject</base>
+    <member kind="function">
+      <type>void</type>
+      <name>frame</name>
+      <anchorfile>classlib_1_1_q_frame.html</anchorfile>
+      <anchor>a9b6c4a10b8002809dc415b610de89599</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="class">
+    <name>lib::QObject</name>
+    <filename>classlib_1_1_q_object.html</filename>
+    <class kind="struct">lib::QObject::Meta</class>
+    <member kind="function">
+      <type>void</type>
+      <name>connect</name>
+      <anchorfile>classlib_1_1_q_object.html</anchorfile>
+      <anchor>ac17bc619e89b7e7977428250d8178032</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="friend">
+      <type>friend bool</type>
+      <name>operator==</name>
+      <anchorfile>classlib_1_1_q_object.html</anchorfile>
+      <anchor>a35466dc87d3f1cf3e4dd214c2255755b</anchor>
+      <arglist>(QObject const &amp;, QObject const &amp;)</arglist>
+    </member>
+    <member kind="friend">
+      <type>friend void</type>
+      <name>swap</name>
+      <anchorfile>classlib_1_1_q_object.html</anchorfile>
+      <anchor>a8ae64cbc774ccf6f4dec7c16955083ff</anchor>
+      <arglist>(QObject &amp;, QObject &amp;)</arglist>
+    </member>
+  </compound>
+  <compound kind="class">
+    <name>lib::QPaintDevice</name>
+    <filename>classlib_1_1_q_paint_device.html</filename>
+    <member kind="function">
+      <type>int</type>
+      <name>depth</name>
+      <anchorfile>classlib_1_1_q_paint_device.html</anchorfile>
+      <anchor>a07d2a553c0283dacea39f7277f8165e7</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="class">
+    <name>lib::QWidget</name>
+    <filename>classlib_1_1_q_widget.html</filename>
+    <base>lib::QObject</base>
+    <base>lib::QPaintDevice</base>
+    <class kind="struct">lib::QWidget::Geometry</class>
+    <member kind="function">
+      <type>void</type>
+      <name>show</name>
+      <anchorfile>classlib_1_1_q_widget.html</anchorfile>
+      <anchor>a949a619c58edbd097f8e6994abef8104</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::ser</name>
+    <filename>structlib_1_1ser.html</filename>
+    <templarg>class T</templarg>
+    <templarg>class Enable</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>generic</name>
+      <anchorfile>structlib_1_1ser.html</anchorfile>
+      <anchor>a3a879f01f19fab01bd9c439905761781</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::ser&lt; int &gt;</name>
+    <filename>structlib_1_1ser_3_01int_01_4.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>from_int</name>
+      <anchorfile>structlib_1_1ser_3_01int_01_4.html</anchorfile>
+      <anchor>aa7570047b5db21c8e85cd6e1ec938b6a</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>generic</name>
+      <anchorfile>structlib_1_1ser.html</anchorfile>
+      <anchor>a3a879f01f19fab01bd9c439905761781</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::v2::shared</name>
+    <filename>structlib_1_1v2_1_1shared.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>lib_only</name>
+      <anchorfile>structlib_1_1v2_1_1shared.html</anchorfile>
+      <anchor>ad8a12398ca8db65a341578c753446bd9</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::sn</name>
+    <filename>structlib_1_1sn.html</filename>
+    <templarg>class T</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>sprim</name>
+      <anchorfile>structlib_1_1sn.html</anchorfile>
+      <anchor>a6036a39b79dafc08138a27cad07ebfaa</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::sn&lt; Node &gt;</name>
+    <filename>structlib_1_1sn_3_01_node_01_4.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>sa</name>
+      <anchorfile>structlib_1_1sn_3_01_node_01_4.html</anchorfile>
+      <anchor>a978021eb55b8fbd8ceb922c6cb8a7cc3</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>sprim</name>
+      <anchorfile>structlib_1_1sn.html</anchorfile>
+      <anchor>a6036a39b79dafc08138a27cad07ebfaa</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::td</name>
+    <filename>structlib_1_1td.html</filename>
+    <templarg>class T</templarg>
+    <base>lib::box&lt; T &gt;</base>
+  </compound>
+  <compound kind="struct">
+    <name>libns::thing</name>
+    <filename>structlibns_1_1thing.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>m</name>
+      <anchorfile>structlibns_1_1thing.html</anchorfile>
+      <anchor>a93bf8a459172fac42b44c056d87e8cc2</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::tl</name>
+    <filename>structlib_1_1tl.html</filename>
+    <templarg>class... Ts</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>prim</name>
+      <anchorfile>structlib_1_1tl.html</anchorfile>
+      <anchor>aa73b0c8fcfdc0fa6ae58b82de3906cf8</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::tl&lt;&gt;</name>
+    <filename>structlib_1_1tl_3_4.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>empty</name>
+      <anchorfile>structlib_1_1tl_3_4.html</anchorfile>
+      <anchor>aba7ac9d73f8a531abeecd578c8c2f781</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>prim</name>
+      <anchorfile>structlib_1_1tl.html</anchorfile>
+      <anchor>aa73b0c8fcfdc0fa6ae58b82de3906cf8</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::tr</name>
+    <filename>structlib_1_1tr.html</filename>
+    <templarg>class T</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>tprim</name>
+      <anchorfile>structlib_1_1tr.html</anchorfile>
+      <anchor>a5017f6446e69690354511e555820b342</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::tr&lt; sn&lt; T &gt; &gt;</name>
+    <filename>structlib_1_1tr_3_01sn_3_01_t_01_4_01_4.html</filename>
+    <templarg>class T</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>tspec</name>
+      <anchorfile>structlib_1_1tr_3_01sn_3_01_t_01_4_01_4.html</anchorfile>
+      <anchor>a394a823804479752306000ca60215960</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>tprim</name>
+      <anchorfile>structlib_1_1tr.html</anchorfile>
+      <anchor>a5017f6446e69690354511e555820b342</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::tup</name>
+    <filename>structlib_1_1tup.html</filename>
+    <templarg>class... Ts</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>tprim</name>
+      <anchorfile>structlib_1_1tup.html</anchorfile>
+      <anchor>a0c4871a61f987bdf7a5cc3515642e691</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::tup&lt; int &gt;</name>
+    <filename>structlib_1_1tup_3_01int_01_4.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>one</name>
+      <anchorfile>structlib_1_1tup_3_01int_01_4.html</anchorfile>
+      <anchor>a3d0b7b06b186b01ea6ed01b1c63d31e5</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>tprim</name>
+      <anchorfile>structlib_1_1tup.html</anchorfile>
+      <anchor>a0c4871a61f987bdf7a5cc3515642e691</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::twin</name>
+    <filename>structlib_1_1twin.html</filename>
+    <templarg>class T</templarg>
+  </compound>
+  <compound kind="struct">
+    <name>lib::twin&lt; char &gt;</name>
+    <filename>structlib_1_1twin_3_01char_01_4.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>f</name>
+      <anchorfile>structlib_1_1twin_3_01char_01_4.html</anchorfile>
+      <anchor>aa847598ec78060e3eca68a4055b17f89</anchor>
+      <arglist>(int)</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>f</name>
+      <anchorfile>structlib_1_1twin_3_01char_01_4.html</anchorfile>
+      <anchor>ae7ac12c4ab1601bca173b817ef80e412</anchor>
+      <arglist>(char)</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::twin&lt; int &gt;</name>
+    <filename>structlib_1_1twin_3_01int_01_4.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>f</name>
+      <anchorfile>structlib_1_1twin_3_01int_01_4.html</anchorfile>
+      <anchor>a62474ab95410b8c292dd19eeb24fe3aa</anchor>
+      <arglist>(int)</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>f</name>
+      <anchorfile>structlib_1_1twin_3_01int_01_4.html</anchorfile>
+      <anchor>afdf7776f2b1295721bfdb109ec45c486</anchor>
+      <arglist>(char)</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::us</name>
+    <filename>structlib_1_1us.html</filename>
+    <templarg>class T</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>prim</name>
+      <anchorfile>structlib_1_1us.html</anchorfile>
+      <anchor>ae0058c7240cae7ae767f7f723bbe6eb2</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::us&lt; const Node * &gt;</name>
+    <filename>structlib_1_1us_3_01const_01_node_01_5_01_4.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>d</name>
+      <anchorfile>structlib_1_1us_3_01const_01_node_01_5_01_4.html</anchorfile>
+      <anchor>a7513db95e9a8c2d00d4a6b907ab344bf</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>prim</name>
+      <anchorfile>structlib_1_1us.html</anchorfile>
+      <anchor>ae0058c7240cae7ae767f7f723bbe6eb2</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::us&lt; Node &gt;</name>
+    <filename>structlib_1_1us_3_01_node_01_4.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>a</name>
+      <anchorfile>structlib_1_1us_3_01_node_01_4.html</anchorfile>
+      <anchor>a18ea934309306f3bc27b49d91d61eeb1</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>prim</name>
+      <anchorfile>structlib_1_1us.html</anchorfile>
+      <anchor>ae0058c7240cae7ae767f7f723bbe6eb2</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::us&lt; wrapper&lt; T &gt; &gt;</name>
+    <filename>structlib_1_1us_3_01wrapper_3_01_t_01_4_01_4.html</filename>
+    <templarg>class T</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>w</name>
+      <anchorfile>structlib_1_1us_3_01wrapper_3_01_t_01_4_01_4.html</anchorfile>
+      <anchor>a8e68741aadd9e73eeb11727b358840a8</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>prim</name>
+      <anchorfile>structlib_1_1us.html</anchorfile>
+      <anchor>ae0058c7240cae7ae767f7f723bbe6eb2</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::wr</name>
+    <filename>structlib_1_1wr.html</filename>
+    <templarg>class T</templarg>
+    <member kind="function">
+      <type>void</type>
+      <name>wprim</name>
+      <anchorfile>structlib_1_1wr.html</anchorfile>
+      <anchor>a68519daa85b3badaa4d65f6d9fc21923</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::wr&lt; sn&lt; Node &gt; &gt;</name>
+    <filename>structlib_1_1wr_3_01sn_3_01_node_01_4_01_4.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>wspec</name>
+      <anchorfile>structlib_1_1wr_3_01sn_3_01_node_01_4_01_4.html</anchorfile>
+      <anchor>a49f36b28fea98f25eb143cd871df34c5</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>wprim</name>
+      <anchorfile>structlib_1_1wr.html</anchorfile>
+      <anchor>a68519daa85b3badaa4d65f6d9fc21923</anchor>
+      <arglist>()</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::wrapper</name>
+    <filename>structlib_1_1wrapper.html</filename>
+    <templarg>class T</templarg>
+  </compound>
+  <compound kind="namespace">
+    <name>lib</name>
+    <filename>namespacelib.html</filename>
+    <namespace>lib::detail</namespace>
+    <namespace>lib::other</namespace>
+    <namespace>lib::v2</namespace>
+    <namespace>lib::sockets</namespace>
+    <namespace>lib::fwdonly</namespace>
+    <class kind="struct">lib::Node</class>
+    <class kind="struct">lib::wrapper</class>
+    <class kind="struct">lib::box</class>
+    <class kind="struct">lib::box&lt; T * &gt;</class>
+    <class kind="struct">lib::dd</class>
+    <class kind="struct">lib::td</class>
+    <class kind="struct">lib::pd</class>
+    <class kind="struct">lib::de</class>
+    <class kind="struct">lib::ser</class>
+    <class kind="struct">lib::ser&lt; int &gt;</class>
+    <class kind="struct">lib::dsintv</class>
+    <class kind="struct">lib::hash</class>
+    <class kind="struct">lib::hs</class>
+    <class kind="struct">lib::hs&lt; T * &gt;</class>
+    <class kind="struct">lib::dhs</class>
+    <class kind="struct">lib::pr</class>
+    <class kind="struct">lib::pr&lt; T, T &gt;</class>
+    <class kind="struct">lib::dpi</class>
+    <class kind="struct">lib::tl</class>
+    <class kind="struct">lib::tl&lt;&gt;</class>
+    <class kind="struct">lib::dtl</class>
+    <class kind="struct">lib::dtl0</class>
+    <class kind="struct">lib::twin</class>
+    <class kind="struct">lib::twin&lt; int &gt;</class>
+    <class kind="struct">lib::twin&lt; char &gt;</class>
+    <class kind="struct">lib::us</class>
+    <class kind="struct">lib::us&lt; Node &gt;</class>
+    <class kind="struct">lib::us&lt; const Node * &gt;</class>
+    <class kind="struct">lib::us&lt; wrapper&lt; T &gt; &gt;</class>
+    <class kind="struct">lib::dmi</class>
+    <class kind="struct">lib::dmi&lt; const Node * &gt;</class>
+    <class kind="struct">lib::sn</class>
+    <class kind="struct">lib::sn&lt; Node &gt;</class>
+    <class kind="struct">lib::tup</class>
+    <class kind="struct">lib::tup&lt; int &gt;</class>
+    <class kind="struct">lib::arr</class>
+    <class kind="struct">lib::arr&lt; int, 3 &gt;</class>
+    <class kind="struct">lib::wr</class>
+    <class kind="struct">lib::wr&lt; sn&lt; Node &gt; &gt;</class>
+    <class kind="struct">lib::tr</class>
+    <class kind="struct">lib::tr&lt; sn&lt; T &gt; &gt;</class>
+    <class kind="struct">lib::pw</class>
+    <class kind="struct">lib::pw&lt; Node &gt;</class>
+    <class kind="struct">lib::Basis</class>
+    <class kind="struct">lib::D</class>
+    <class kind="struct">lib::P</class>
+    <class kind="struct">lib::cursor</class>
+    <class kind="struct">lib::parr</class>
+    <class kind="struct">lib::parr&lt; T *, N &gt;</class>
+    <class kind="struct">lib::psize</class>
+    <class kind="struct">lib::psize&lt; parr&lt; T, N &gt; &gt;</class>
+    <class kind="struct">lib::phasty</class>
+    <class kind="struct">lib::pty</class>
+    <class kind="struct">lib::pty&lt; T *, V &gt;</class>
+    <class kind="class">lib::QObject</class>
+    <class kind="class">lib::QPaintDevice</class>
+    <class kind="class">lib::QWidget</class>
+    <class kind="class">lib::QDialog</class>
+    <class kind="class">lib::QFrame</class>
+    <class kind="class">lib::dwidget</class>
+    <class kind="struct">lib::nest</class>
+    <class kind="struct">lib::nest&lt; nest&lt; char &gt; &gt;</class>
+    <class kind="class">lib::pane</class>
+    <class kind="class">lib::Gadget4</class>
+    <class kind="class">lib::Ov</class>
+    <class kind="struct">lib::shared</class>
+    <class kind="struct">lib::os2</class>
+    <class kind="struct">lib::oplain</class>
+    <member kind="typedef">
+      <type>box&lt; T &gt;</type>
+      <name>lbox</name>
+      <anchorfile>namespacelib.html</anchorfile>
+      <anchor>a443ece3c5bda72d5fc177dfb27c23dea</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="typedef">
+      <type>box&lt; double &gt;</type>
+      <name>dbox</name>
+      <anchorfile>namespacelib.html</anchorfile>
+      <anchor>a5a5555c8ea013c1822b57a29b139f0d0</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="typedef">
+      <type>dbox</type>
+      <name>dbox2</name>
+      <anchorfile>namespacelib.html</anchorfile>
+      <anchor>a8592b6f1e8f47df6862bc8068be1b4b2</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="typedef">
+      <type>ser&lt; int, void &gt;</type>
+      <name>sintv</name>
+      <anchorfile>namespacelib.html</anchorfile>
+      <anchor>aee553c5f547ad2e54253c2b653c7c45d</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="typedef">
+      <type>tl&lt; int &gt;</type>
+      <name>atl</name>
+      <anchorfile>namespacelib.html</anchorfile>
+      <anchor>afa54855df8c04d78ba844efa50dadd33</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="typedef">
+      <type>us&lt; T &gt;</type>
+      <name>us_alias</name>
+      <anchorfile>namespacelib.html</anchorfile>
+      <anchor>a9195805c47ac0d51acb0b26b085d5e9c</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="typedef">
+      <type>sn&lt; T &gt;</type>
+      <name>sn_alias</name>
+      <anchorfile>namespacelib.html</anchorfile>
+      <anchor>a993d21cdd4821c5b67a523145eaa966a</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="typedef">
+      <type>detail::ds&lt; T &gt;</type>
+      <name>dsa</name>
+      <anchorfile>namespacelib.html</anchorfile>
+      <anchor>ad858f70983a7e06cc788f5d9045cfacf</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="typedef">
+      <type>tup&lt; Ts... &gt;</type>
+      <name>tup_alias</name>
+      <anchorfile>namespacelib.html</anchorfile>
+      <anchor>a41a9806da639f87e44cfb2f09bf038e1</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="typedef">
+      <type>arr&lt; int, N &gt;</type>
+      <name>arr3</name>
+      <anchorfile>namespacelib.html</anchorfile>
+      <anchor>aea3be0a36732b955748acacf823fec27</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="typedef">
+      <type>wr&lt; T &gt;</type>
+      <name>wra</name>
+      <anchorfile>namespacelib.html</anchorfile>
+      <anchor>a97641c00ac3b8fe1578e1b776c237eb5</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="typedef">
+      <type>tr&lt; T &gt;</type>
+      <name>tra</name>
+      <anchorfile>namespacelib.html</anchorfile>
+      <anchor>abe9681fb74977e5ab0df84cda7dab5df</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="enumeration">
+      <type></type>
+      <name>level</name>
+      <anchorfile>namespacelib.html</anchorfile>
+      <anchor>aa43fc0033a83e0b95e2e37d60481b0d2</anchor>
+      <arglist></arglist>
+      <enumvalue file="namespacelib.html" anchor="aa43fc0033a83e0b95e2e37d60481b0d2a53cced8d281a1a0ace3cb6594daaa4f7">low</enumvalue>
+      <enumvalue file="namespacelib.html" anchor="aa43fc0033a83e0b95e2e37d60481b0d2a8d966b2253a917086c8604959e152243">high</enumvalue>
+    </member>
+    <member kind="enumeration">
+      <type></type>
+      <name>hue</name>
+      <anchorfile>namespacelib.html</anchorfile>
+      <anchor>a624f5c383a3a11c6584433c2a9790fe1</anchor>
+      <arglist></arglist>
+      <enumvalue file="namespacelib.html" anchor="a624f5c383a3a11c6584433c2a9790fe1aa957a3153eb7126b1c5f8b6aac35de53">warm</enumvalue>
+      <enumvalue file="namespacelib.html" anchor="a624f5c383a3a11c6584433c2a9790fe1ab1f4f9a523e36fd969f4573e25af4540">cool</enumvalue>
+    </member>
+    <member kind="enumeration">
+      <type></type>
+      <name>SE</name>
+      <anchorfile>namespacelib.html</anchorfile>
+      <anchor>abe993203310cf59c01b821fa480fb130</anchor>
+      <arglist></arglist>
+    </member>
+  </compound>
+  <compound kind="namespace">
+    <name>lib::detail</name>
+    <filename>namespacelib_1_1detail.html</filename>
+    <class kind="struct">lib::detail::ds</class>
+    <class kind="struct">lib::detail::ds&lt; Node &gt;</class>
+  </compound>
+  <compound kind="namespace">
+    <name>lib::fwdonly</name>
+    <filename>namespacelib_1_1fwdonly.html</filename>
+    <class kind="class">lib::fwdonly::holder</class>
+  </compound>
+  <compound kind="namespace">
+    <name>lib::other</name>
+    <filename>namespacelib_1_1other.html</filename>
+    <class kind="struct">lib::other::os</class>
+    <class kind="struct">lib::other::os&lt; Node &gt;</class>
+    <class kind="struct">lib::other::oplain</class>
+    <class kind="struct">lib::other::os2</class>
+    <class kind="struct">lib::other::os2&lt; Node &gt;</class>
+    <class kind="struct">lib::other::o</class>
+    <member kind="enumeration">
+      <type></type>
+      <name>SE</name>
+      <anchorfile>namespacelib_1_1other.html</anchorfile>
+      <anchor>abe993203310cf59c01b821fa480fb130</anchor>
+      <arglist></arglist>
+      <enumvalue file="namespacelib_1_1other.html" anchor="abe993203310cf59c01b821fa480fb130a8ddf878039b70767c4a5bcf4f0c4f65e">s1</enumvalue>
+      <enumvalue file="namespacelib_1_1other.html" anchor="abe993203310cf59c01b821fa480fb130afac989447cad2edbc89fbcba70003b36">s2</enumvalue>
+    </member>
+  </compound>
+  <compound kind="namespace">
+    <name>lib::sockets</name>
+    <filename>namespacelib_1_1sockets.html</filename>
+    <class kind="class">lib::sockets::acceptor</class>
+  </compound>
+  <compound kind="namespace">
+    <name>lib::v2</name>
+    <filename>namespacelib_1_1v2.html</filename>
+    <class kind="struct">lib::v2::shared</class>
+  </compound>
+  <compound kind="namespace">
+    <name>libns</name>
+    <filename>namespacelibns.html</filename>
+    <class kind="struct">libns::thing</class>
+  </compound>
+</tagfile>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<tagfile>
+  <compound kind="namespace">
+    <name>lib</name>
+    <filename>lib.html</filename>
+    <member kind="function">
+      <type>void</type>
+      <name>g</name>
+      <anchorfile>lib.html</anchorfile>
+      <anchor>g0</anchor>
+      <arglist>(int a=2)</arglist>
+    </member>
+  </compound>
+</tagfile>

@@ -1,0 +1,4 @@
+generator: xml
+# A see-below symbol that a base records is that base, and a see-below primary
+# template is not the specialization that an alias names.
+warn-broken-ref: false

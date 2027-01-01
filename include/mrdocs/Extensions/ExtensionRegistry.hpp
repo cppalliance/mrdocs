@@ -327,7 +327,7 @@ public:
         `transform-options` block with @ref getTransformParams. Run this after the corpus is built and
         finalized and before any generator runs, so the mutations are
         visible to every output format. Each change a transform makes goes
-        through the corpus, which forgets its remembered name lookups, so the
+        through the corpus, which updates its name index at once, so the
         next transform resolves names against what the previous ones wrote.
 
         @param corpus The corpus to transform.

@@ -129,7 +129,7 @@ xref:configuration/reference.adoc#output-tagfile_option[`output-tagfile`] writes
 
 TIP: A few projects use the tag file in a less obvious way: they read it from their own site-generation scripts to build a navigation tree or a search index from the symbol list, rather than maintaining one by hand.
 
-For the other direction (consuming tagfiles emitted by other projects, so that your pages link to *their* docs), see xref:configuration/inputs.adoc#other-documentation-sets[Other documentation sets].
+NOTE: The inverse direction (consuming tag files emitted by other projects so that your pages link to *their* symbols) is described in xref:configuration/inputs.adoc#external-documentation[External documentation].
 
 == Styling
 

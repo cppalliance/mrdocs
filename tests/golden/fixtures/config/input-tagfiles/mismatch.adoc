@@ -1,0 +1,49 @@
+= Reference
+:mrdocs:
+
+[#index]
+== Global namespace
+
+=== Namespaces
+
+[cols="1"]
+|===
+| Name
+| link:#app[`app`] 
+|===
+
+
+[#app]
+== app
+
+=== Functions
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#app-f[`f`] 
+| Take a socket&period;
+|===
+
+
+[#app-f]
+== link:#app[app]::f
+
+Take a socket&period;
+
+=== Synopsis
+
+Declared in `&lt;mismatch&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+void
+f(socket s);
+----
+
+=== Description
+
+The parameter is a https://t.example/app_socket.html[`socket`]&period; Inside `app` that name is the `app&colon;&colon;socket` the tagfile lists, as it would be if both were one project, so it links to the tagfile&apos;s page&period; The corpus has only the excluded &colon;&colon;socket, and the tagfile lists no such symbol, so `&colon;&colon;socket` has no link&period;
+
+
+[.small]#Created with https://www.mrdocs.com[MrDocs]#

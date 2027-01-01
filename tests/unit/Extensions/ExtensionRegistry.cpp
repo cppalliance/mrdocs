@@ -110,11 +110,9 @@ substitute(
     return result;
 }
 
-// The name of the symbol that `corpus` finds for `name`, or "none". Only the
-// lookup of a corpus that is not const remembers its results, so that is the
-// one used.
+// The name of the symbol that `corpus` finds for `name`, or "none".
 std::string
-lookedUp(Corpus& corpus, std::string_view name)
+lookedUp(Corpus const& corpus, std::string_view name)
 {
     Expected<Symbol const&> const found =
         corpus.lookup(SymbolID::global, name);
@@ -415,11 +413,10 @@ struct ExtensionRegistryTest
         BOOST_TEST((log == std::vector<std::string>{"alone:no-tag:Widget"}));
     }
 
-    // A lookup by name is remembered, and a rename makes what was
-    // remembered wrong. The corpus forgets it with each change, so
-    // the next transform and the generators see the new name.
+    // The tables of the name index are built again after each transform, so a rename is
+    // seen by the next transform and by the generators.
     void
-    testLookupCacheSeesRename()
+    testRenameSeenAfterTransform()
     {
         Expected<Corpus> corpus = buildCorpus();
         BOOST_TEST(corpus.has_value());
@@ -450,9 +447,9 @@ struct ExtensionRegistryTest
         BOOST_TEST(lookedUp(*corpus, "Gadget") == "Gadget");
     }
 
-    // The lookups are forgotten when a transform fails as well.
+    // The tables of the name index are built again when a transform fails as well.
     void
-    testLookupCacheIsClearedOnFailure()
+    testNameIndexRebuiltOnFailure()
     {
         Expected<Corpus> corpus = buildCorpus();
         BOOST_TEST(corpus.has_value());
@@ -675,8 +672,8 @@ struct ExtensionRegistryTest
             testScriptsAndNativeInLoadOrder();
             testScriptsAreLoadedOnce();
             testMissingParamsAreEmpty();
-            testLookupCacheSeesRename();
-            testLookupCacheIsClearedOnFailure();
+            testRenameSeenAfterTransform();
+            testNameIndexRebuiltOnFailure();
             testEmptyTableTakesKindOfField();
         }
         testCorpusDestroyedBeforeSession();

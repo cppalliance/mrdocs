@@ -1,0 +1,12 @@
+multipage: true
+generator: [html, adoc]
+# A tagfile location that starts with `/`, `/other/`, and a namespace of
+# the project with the same name. The pages of the project under `/other/`
+# link to each other as pages of the output. What only the tagfile
+# documents is relativized in HTML, like any path from the root of the
+# output, and written with `link:` in AsciiDoc, since it does not end with
+# `.adoc`. A @throws links the
+# references of its description, and its exception name stays plain code.
+input-tagfiles:
+  other.tag.xml: /other/
+warn-broken-ref: false

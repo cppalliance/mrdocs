@@ -1,0 +1,5 @@
+generator: xml
+# A see-below function goes before an overload that only a tagfile lists, and a
+# see-below class is not the class a tagfile names without listing it.
+input-tagfiles:
+  see-below-symbols.tag.xml: https://ext.example/

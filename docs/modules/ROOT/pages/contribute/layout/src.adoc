@@ -74,6 +74,10 @@ Two files sit at the top of `src/`.
 One is `CMakeLists.txt`, and the other is `setup-llvm.cmake`, which finds LLVM and defines the `mrdocs-llvm` target.
 The file `src/mrdocs/ConfigOptions.json` is the schema of the configuration options, and the generators in `utils/codegen/` read it.
 
+== Detail headers
+
+The private headers under `src/mrdocs/` follow the same rules as the public ones, in xref:contribute/layout/include.adoc#detail-layout[Detail headers] of `include/`.
+
 == Build integration
 
 The root build adds `src/` unconditionally.

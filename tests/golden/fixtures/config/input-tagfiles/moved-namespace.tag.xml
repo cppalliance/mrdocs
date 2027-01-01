@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<tagfile>
+  <compound kind="struct">
+    <name>ext::v1::widget</name>
+    <filename>widget.html</filename>
+  </compound>
+  <compound kind="namespace">
+    <name>ext</name>
+    <filename>ext.html</filename>
+    <namespace>ext::v1</namespace>
+    <class kind="struct">ext::widget</class>
+  </compound>
+  <compound kind="namespace">
+    <name>ext::v1</name>
+    <filename>v1.html</filename>
+    <class kind="struct">ext::v1::widget</class>
+  </compound>
+</tagfile>

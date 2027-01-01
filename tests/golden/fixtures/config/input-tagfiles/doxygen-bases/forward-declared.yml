@@ -1,0 +1,17 @@
+generator: [xml, html]
+inline-namespace-members: move
+# Classes, enumerations and specializations that lib.hpp defines and this file
+# only declares, as a Qt project forward-declares its classes. Their members
+# are still those of lib.tag.xml: through a using-declaration, a nested type
+# and a derived class. The hidden friends swap and operator== of lib::QObject
+# stay plain text even though the tagfile lists them as friend members: the
+# corpus finds the friend as an excluded symbol with no page and does not ask
+# the tagfile. The partial specializations at the end select by a pattern with
+# a non-type parameter. lib.tag.xml is written by Doxygen 1.18.0 from lib.hpp,
+# see lib.Doxyfile.
+exclude:
+  - lib.hpp
+input-tagfiles:
+  lib.tag.xml: https://lib.example/
+warn-broken-ref: true
+warn-as-error: false

@@ -12,7 +12,6 @@
 #define MRDOCS_LIB_METADATA_FINALIZERS_DOCCOMMENT_FUNCTION_HPP
 
 #include <mrdocs/Corpus.hpp>
-#include <mrdocs/detail/Corpus/SymbolSet.hpp>
 #include <mrdocs/Support/Container/Algorithm.hpp>
 #include <llvm/ADT/SmallVector.h>
 #include <format>

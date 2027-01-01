@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<tagfile>
+  <compound kind="struct">
+    <name>lib::my_error</name>
+    <filename>my_error.html</filename>
+  </compound>
+  <compound kind="struct">
+    <name>lib::wrapped</name>
+    <filename>wrapped.html</filename>
+    <templarg>class E</templarg>
+  </compound>
+  <compound kind="struct">
+    <name>lib::wrapped&lt; int &gt;</name>
+    <filename>wrapped_int.html</filename>
+  </compound>
+</tagfile>

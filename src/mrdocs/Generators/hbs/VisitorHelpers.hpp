@@ -14,35 +14,86 @@
 #include <mrdocs/Config.hpp>
 #include <mrdocs/Corpus.hpp>
 #include <mrdocs/Metadata/Symbol.hpp>
+#include <functional>
+#include <optional>
 
 namespace mrdocs::hbs {
 
-/** @brief Determine if the generator should generate a page for this Info.
+/** Find the Info with the URL that a link to `I` uses, or null.
 
-    This filters Info types for which the generator
-    should not generate independent pages or sections.
-*/
-MRDOCS_DECL
-bool
-shouldGenerate(Symbol const& I, Config const& config);
-
-/** Find an Info type whose URL we can use for the specified Info
-
-    When we should not generate a page for the Info as per
-    @ref shouldGenerate, other documentation pages might
-    still link to it.
-
-    In this case, we find a related Info type whose URL
-    we can use for the specified Info.
-
-    For specializations, we typically look for their primary
-    template. For record and enum members, we look for
-    the parent record or enum. For other Info types, we
-    return nullptr.
+    A page can link to a symbol that @ref shouldGenerate rejects. A
+    specialization `box<int>` with no page gives the primary template
+    `box`, and a member gives the same member of it. Any other Info type
+    gives nullptr.
 */
 MRDOCS_DECL
 Symbol const*
-findAlternativeURLInfo(Corpus const& c, Config const& config, Symbol const& I);
+findPrimaryURLInfo(Corpus const& c, Config const& config, Symbol const& I);
+
+/** Return true when the page of a symbol is the page of a member `I`.
+
+    Both have the same name and kind, or `page` is the overload set of the
+    name and `I` a function, because which overload an instantiated
+    function comes from is not recorded. The set `box::f` is the page of
+    `box<char>::f`, and the class `box` is not.
+
+    @param page The symbol with a page.
+    @param I The member to link to.
+*/
+MRDOCS_DECL
+bool
+isPageOfMember(Symbol const& page, Symbol const& I);
+
+/** Find the enclosing record or enum with the page that holds `I`.
+
+    A namespace is not an enclosing page. This is the last resort for a
+    member with no page of its own, after the primary template. It returns
+    nullptr when there is none.
+
+    A member of an implicit instantiation is documented under the same
+    member of the specialization the instantiation comes from, when that
+    specialization has a page and a member that `isPageOfMember` accepts,
+    and under the page of the specialization otherwise.
+
+    # Example
+    For the member `inner` of the instantiation `lib::box<int*>`, where the
+    parent has no page, the result is nullptr rather than a page that
+    documents it, when the project excludes `lib::**` and the class is known
+    only from a tagfile:
+    @code{.cpp}
+    namespace lib {
+    template<class T>
+    struct box
+    {
+        struct inner {};
+    };
+
+    template<class T>
+    struct box<T*>
+    {
+        struct inner {};
+    };
+    }
+    @endcode
+    the partial specialization `lib::box<T*>` the instantiation comes from,
+    and its `inner`, are dependencies with no page.
+
+    @param instantiationSource The template an implicit instantiation comes
+    from, as @ref Corpus::getTemplate gives it. A template with a page gives
+    the same member of it, or its own page when it has no such member. When
+    it gives nothing, or a template with no page, the page of the primary
+    template is used and no member is looked for. With no function (the
+    default), or a parent that is no instantiation it can answer, the same
+    member of the primary template is used when it has a page.
+*/
+MRDOCS_DECL
+Symbol const*
+findEnclosingURLInfo(
+    Corpus const& c,
+    Config const& config,
+    Symbol const& I,
+    std::function<Optional<Symbol const&>(Symbol const&)> const&
+        instantiationSource = {});
 
 } // mrdocs::hbs
 

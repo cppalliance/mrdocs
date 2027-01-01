@@ -16,6 +16,7 @@
 #include <mrdocs/Corpus.hpp>
 #include <mrdocs/Metadata/Symbol/ExtractionMode.hpp>
 #include <mrdocs/Metadata/Symbol/SymbolID.hpp>
+#include <mrdocs/Support/Container/Algorithm.hpp>
 #include <mrdocs/Support/DescribedToDom.hpp>
 #include <mrdocs/Support/Filesystem/Path.hpp>
 #include <mrdocs/Support/Reporter.hpp>
@@ -31,27 +32,10 @@ namespace hbs {
 
 namespace {
 
-/** The active generator's `generator-options.<id>` settings.
+/** Register each `.hbs` file under a directory as a Handlebars partial.
 
-    Exposed to templates as `generatorConfig` so shared partials can read a
-    per-generator option directly as `@root.generatorConfig.<key>`, avoiding a
-    costly generator-options lookup by generator name in the template and
-    letting common partials reach generator configuration without hardcoding
-    the generator. Returns an empty object when the generator has no entry.
-*/
-dom::Value
-generatorConfig(HandlebarsCorpus const& domCorpus)
-{
-    return dom::Value(domCorpus.params);
-}
-
-/** Loads Handlebars partial templates from a directory.
-
-    Recursively scans the specified directory for `.hbs` files and
-    registers each as a Handlebars partial. The partial name is derived
-    from the file's relative path (without extension), allowing
-    subdirectory organization (e.g., `components/button.hbs` becomes
-    partial `components/button`).
+    The partial is named by its relative path without the extension:
+    `components/button.hbs` is `components/button`.
 
     @param hbs The Handlebars instance to register partials with.
     @param partialsPath The directory path to scan for partial files.
@@ -97,14 +81,11 @@ loadPartials(
     }
 }
 
-/** Makes a URL relative to another URL.
+/** Make a URL relative to another URL, as Antora does.
 
-    This function implements Antora-style URL relativization, creating
-    relative URLs between two paths. It takes a target path (`to`) and
-    a source path (`from`), returning a relative path from `from` to `to`.
-
-    When called with a single argument, the current page URL (from
-    `data.root.page.url`) is used as the source path.
+    `/a/b.html` seen from `/a/c/d.html` is `../b.html`. The current page is
+    the source when `from` is not given, and a fragment such as `#top`
+    counts as the file at the root.
 
     @param to0 The target URL to make relative.
     @param from0 The source URL to relativize from (optional).
@@ -114,7 +95,10 @@ loadPartials(
     @see https://gitlab.com/antora/antora-ui-default/-/blob/master/src/helpers/relativize.js
 */
 dom::Value
-relativize_fn(dom::Value to0, dom::Value from0, dom::Value options)
+relativize_fn(
+    dom::Value to0,
+    dom::Value from0,
+    dom::Value options)
 {
     if (!to0)
     {
@@ -172,7 +156,11 @@ relativize_fn(dom::Value to0, dom::Value from0, dom::Value options)
     }
 
     // Handle the general case
-    std::string const fromDir(files::getParentDir(from));
+    // A single-page output names the current page with a fragment, such as
+    // `#top`, and that page is the one file of the output, at its root.
+    std::string const fromDir = from.starts_with('#')
+        ? std::string("/")
+        : std::string(files::getParentDir(from));
     std::string relativePath = std::filesystem::path(to).lexically_relative(fromDir).generic_string();
     if (relativePath.empty())
     {
@@ -188,77 +176,7 @@ relativize_fn(dom::Value to0, dom::Value from0, dom::Value options)
     return relativePath;
 }
 
-// Whether a link target starts with a URL scheme, such as `https:`: a
-// colon that comes before any `/`, `?` or `#`.
-bool
-hasScheme(std::string_view href)
-{
-    std::size_t const colon = href.find(':');
-    return colon != std::string_view::npos &&
-        colon < href.find_first_of("/?#");
-}
-
-/*  A link target with the characters that would end it, in an HTML
-    attribute or in an AsciiDoc `link:` macro, percent-encoded, braces
-    included, which AsciiDoc reads as an attribute reference.
-*/
-std::string
-withDelimitersEncoded(std::string_view href)
-{
-    static constexpr std::string_view delimiters = " \"<>[]{}";
-    std::string result;
-    for (char const c: href)
-    {
-        if (delimiters.find(c) != std::string_view::npos)
-        {
-            result += std::format("%{:02X}", static_cast<unsigned char>(c));
-        }
-        else
-        {
-            result += c;
-        }
-    }
-    return result;
-}
-
-/** Makes a location read from a tagfile usable from the current page.
-
-    The location is taken as Doxygen takes it: a URL, or a path starting
-    with `/`, is used as written, while any other path is relative to the
-    output directory, and gets the prefix that climbs there from the
-    current page (`data.root.page.relfileprefix`). Characters that would
-    end the link in either output format are percent-encoded, since the
-    location comes from a tagfile MrDocs did not write.
-
-    @param href0 The location.
-    @param options Handlebars options containing context data.
-    @return The link target.
-*/
-dom::Value
-external_href_fn(dom::Value href0, dom::Value options)
-{
-    std::string_view const href =
-        href0.isString() ? href0.getString().get() : std::string_view();
-    std::string target;
-    if (!hasScheme(href) && !href.starts_with('/'))
-    {
-        dom::Value const prefix =
-            options.lookup("data.root.page.relfileprefix");
-        if (prefix.isString())
-        {
-            target = prefix.getString().get();
-        }
-    }
-    target += href;
-    return withDelimitersEncoded(target);
-}
-
-/** Registers partial templates from multiple directories.
-
-    Iterates through each directory and loads all `.hbs` files as
-    Handlebars partials. Later directories in the list can override
-    partials from earlier ones, enabling supplemental addons to
-    customize templates.
+/** Register the partials of several directories; a later one overrides an earlier one.
 
     @param hbs The Handlebars instance to register partials with.
     @param dirs The list of directories to load partials from.
@@ -270,21 +188,15 @@ registerPartials(handlebars::Handlebars& hbs, std::vector<std::string> const& di
         loadPartials(hbs, dir);
 }
 
-/** Registers default Handlebars Generator helpers.
+/** Register the helpers available in all templates.
 
-    Registers the default set of helpers available in all templates:
-    - `primary_location`: Returns the primary source location for a symbol
-    - `relativize`: Creates relative URLs between paths
-    - `external_href`: Makes a location from a tagfile usable from the page
-    - Constructor, string, Antora, logical, math, container, and type helpers
-
-    These helpers are registered before user-defined helpers, allowing
-    users to override built-in behavior if needed.
+    They are registered before the user's helpers, which can override them.
 
     @param hbs The Handlebars instance to register helpers with.
 */
 void
-registerDefaultHelpers(handlebars::Handlebars& hbs)
+registerDefaultHelpers(
+    handlebars::Handlebars& hbs)
 {
     hbs.registerHelper("primary_location",
         dom::makeInvocable([](dom::Value const& v) -> dom::Value
@@ -322,17 +234,18 @@ registerDefaultHelpers(handlebars::Handlebars& hbs)
     handlebars::helpers::registerMathHelpers(hbs);
     handlebars::helpers::registerContainerHelpers(hbs);
     handlebars::helpers::registerTypeHelpers(hbs);
-    hbs.registerHelper("relativize", dom::makeInvocable(relativize_fn));
-    hbs.registerHelper("external_href", dom::makeInvocable(external_href_fn));
+    hbs.registerHelper("relativize", dom::makeInvocable(
+        [](dom::Value targetUrl, dom::Value sourceUrl, dom::Value options)
+        {
+            return relativize_fn(
+                std::move(targetUrl), std::move(sourceUrl), std::move(options));
+        }));
 }
 
-/** Categorizes files in the helper directories by extension.
+/** Collect the helper files of some directories by extension, recursively.
 
-    Walks each directory recursively, picking files whose name ends in
-    `ext`. Files whose stem starts with `_` are treated as utility scripts
-    (loaded before helpers); the rest are recorded as helpers keyed by
-    stem. Other extensions are ignored, so JS and Lua scans do not
-    interfere with each other.
+    A file with a name that starts with `_` is a utility script, loaded
+    before the helpers; the others are helpers named by their stem.
 
     @param helperDirs The directories to scan for helper files.
     @param ext The file extension to match (e.g. `.js`, `.lua`).
@@ -372,18 +285,11 @@ collectHelperFiles(
     return {};
 }
 
-/** Registers user-defined JavaScript helpers from addon directories.
+/** Register the JavaScript helpers of the addon directories.
 
-    Scans the specified directories for JavaScript files and registers
-    them as Handlebars helpers. Files are categorized into two types:
-
-    - **Utility files** (prefixed with `_`): Executed as scripts to define
-      shared globals. Loaded alphabetically before helper files.
-    - **Helper files**: Registered as Handlebars helpers with the filename
-      (minus `.js`) as the helper name.
-
-    This separation allows helpers to share common code through utilities
-    without duplicating implementations.
+    Each `.js` file is a helper named by its stem. A file that starts with
+    `_` is a utility script, run first in alphabetical order to define what
+    the helpers share.
 
     @param hbs The Handlebars instance to register helpers with.
     @param ctx The JavaScript context for script execution.
@@ -396,15 +302,8 @@ registerUserJsHelpers(
     js::Context& ctx,
     std::vector<std::string> const& helperDirs)
 {
-    // Collect all .js files, separating utilities from helpers.
-    // Utility files (starting with '_') define shared globals and are
-    // loaded before helper files. This allows helpers to share code
-    // without duplicating implementations.
-    //
-    // Utility files are loaded in alphabetical order to ensure predictable
-    // behavior when utilities depend on each other (e.g., _a.js runs before
-    // _b.js). If you need complex dependencies, consider consolidating into
-    // a single utility file.
+    // Utility files run first, in alphabetical order, so `_a.js` can define
+    // what `_b.js` and the helpers use.
     std::vector<std::string> utilityFiles;
     std::vector<std::pair<std::string, std::string>> helperFiles; // (name, path)
 
@@ -438,19 +337,10 @@ registerUserJsHelpers(
     return {};
 }
 
-/** Registers user-defined Lua helpers from addon directories.
+/** Register the Lua helpers of the addon directories.
 
-    Mirrors @ref registerUserJsHelpers for Lua. Files are categorized:
-
-    - **Utility files** (prefixed with `_`): Loaded as Lua chunks and
-      executed once. Use them to populate the global table or `package`
-      modules that helpers can reference.
-    - **Helper files**: Registered as Handlebars helpers via
-      @ref lua::registerHelper, using the filename stem as the helper name.
-
-    Both `.js` and `.lua` files can coexist in the same addon directory.
-    A `.lua` helper registered with the same name as an existing `.js`
-    helper replaces it (because Handlebars helper registration overwrites).
+    As @ref registerUserJsHelpers, for `.lua` files. A `.lua` helper
+    replaces a `.js` helper of the same name.
 
     @param hbs The Handlebars instance to register helpers with.
     @param ctx The Lua context for script execution.
@@ -493,17 +383,13 @@ registerUserLuaHelpers(
     return {};
 }
 
-/** Loads a layout template from addon directories.
-
-    Searches through the layout directories for the specified template
-    file. If found in multiple directories, later directories override
-    earlier ones (enabling supplemental addons to customize layouts).
+/** Load a layout template; a later directory overrides an earlier one.
 
     @param templates The map to store loaded templates (filename -> content).
     @param layoutDirs The directories to search for the template.
     @param filename The template filename to load (e.g., "index.html.hbs").
-    @return Success, or throws an error if the template is not found.
- */
+    @return Success, or an error if the template is not found.
+*/
 Expected<void, Error>
 loadLayoutTemplate(
     std::map<std::string, std::string, std::less<>>& templates,
@@ -532,25 +418,28 @@ loadLayoutTemplate(
 
 Builder::
 Builder(
-    HandlebarsCorpus const& corpus,
+    Corpus const& corpus,
+    Config const& config,
+    HandlebarsURLGenerator const& urlGenerator,
+    BuilderOptions const& options,
     std::function<void(handlebars::OutputRef&, std::string_view)> escapeFn)
     : escapeFn_(std::move(escapeFn))
-    , domCorpus(corpus)
+    , corpus_(corpus)
+    , config_(config)
+    , urlGenerator_(urlGenerator)
+    , options_(options)
 {
-    namespace fs = std::filesystem;
-
-    auto const& config = domCorpus.config();
-    auto const roots = addon_paths::addonRoots(config);
+    auto const roots = addon_paths::addonRoots(config_);
     // The format-inheritance chain: this generator's format id plus the
     // ids it extends, most-general first (e.g. {"adoc", "md"} for a `md`
     // generator that extends `adoc`). Partials and helpers are searched
     // along it so a derived format inherits its base's addons.
-    auto const& formatChain = domCorpus.formatChain;
+    auto const& formatChain = options_.formatChain;
     auto const partialDirs = addon_paths::partialDirs(roots, formatChain);
     auto const helperDirs = addon_paths::helperDirs(roots, formatChain);
     // Layouts do not inherit: each format owns its index.<id>.hbs and
     // wrapper.<id>.hbs because the filename is keyed on the leaf id.
-    auto const layoutDirs = addon_paths::layoutDirs(roots, domCorpus.fileExtension);
+    auto const layoutDirs = addon_paths::layoutDirs(roots, options_.fileExtension);
 
     // Load partials (later dirs overwrite earlier ones because we walk in order)
     registerPartials(hbs_, partialDirs);
@@ -561,49 +450,51 @@ Builder(
     // Handlebars side).
     registerDefaultHelpers(hbs_);
 
-    // Build the shared `mrdocs` root object once. `mrdocs.corpus` is the
-    // object of the corpus, to which the generator adds a `getUrl` function:
-    // given a symbol object it returns the (absolute) href to that
-    // symbol's page, which is presentation logic (output mode,
-    // primary-vs-dependency) that only the generator knows. `relativize`
-    // still turns the result relative to the page being rendered.
-    // `getUrl` computes a symbol's page URL.
-    dom::Value corpusVal = dom::valueFrom(domCorpus.getCorpus());
+    // The shared `mrdocs` root object, built once. The generator adds to the
+    // object of the corpus what only it knows: the URLs of the pages.
+    dom::Value corpusVal = dom::valueFrom(corpus_);
+    // `getUrl` takes the name as the page has it, and the symbol it is written
+    // in. A name with a symbol links to it. A name with only a `literal` is
+    // looked up in that scope and the tagfiles.
     corpusVal.getObject().set("getUrl", dom::makeInvocable(
-        [this](dom::Value const& symV) -> dom::Value
+        [this](dom::Value const& nameObject,
+            dom::Value const& scopeObject) -> dom::Value
         {
-            if (!symV.isObject())
+            if (!nameObject.isObject())
             {
                 return nullptr;
             }
-            dom::Value const idV = symV.get("id");
-            if (!idV.isString())
-            {
-                return nullptr;
-            }
-            std::optional<SymbolID> const id =
-                fromBase58Str(idV.getString());
-            if (!id)
-            {
-                return nullptr;
-            }
-            Optional<Symbol const&> const sym = domCorpus.getCorpus().get(*id);
+            Corpus const& held = corpus_;
+            dom::Value const idV = nameObject.get("id");
+            std::optional<SymbolID> const id = idV.isString()
+                ? fromBase58Str(idV.getString()) : std::nullopt;
+            Optional<Symbol const&> const sym = id ? held.get(*id) : std::nullopt;
             if (!sym)
             {
-                return nullptr;
+                // A reference that names no symbol of the corpus, such as
+                // the exception of a `@throws`, may name one a tagfile lists
+                dom::Value const literal = nameObject.get("literal");
+                if (!literal.isString())
+                {
+                    return nullptr;
+                }
+                SymbolID scope = SymbolID::global;
+                if (scopeObject.isObject() && scopeObject.get("id").isString())
+                {
+                    if (std::optional<SymbolID> const contextID =
+                            fromBase58Str(scopeObject.get("id").getString()))
+                    {
+                        scope = *contextID;
+                    }
+                }
+                return urlGenerator_.getReferenceURL(literal.getString(), scope)
+                    .value_or(std::string());
             }
-            return domCorpus.getURL(*sym);
+            return urlGenerator_.getURL(*sym).value_or(std::string());
         }));
-    // `qualifiedAnchor` returns the qualified heading/fragment id for a
-    // symbol, named to match getQualifiedAnchor. Symbol.Anchor stores only
-    // the unqualified name, so the qualified id (which must be unique on a
-    // page) is assembled here. It stays a helper rather than a Handlebars
-    // partial because a heading id is a hash-argument attribute value
-    // (markup/h `id=`), and a partial can only render content, not produce
-    // a value. It is not redundant with `getUrl`: an id is the '-'-joined
-    // qualified name, whereas a multipage url is a '/'-joined path with a
-    // file extension and a single-page url has a '#' prefix; both derive
-    // from getQualifiedAnchor, differing only in delimiter and affixes.
+    // The id of the heading of a symbol, qualified so that it is unique on a
+    // page. It is a helper because an id is an attribute value, which a
+    // partial cannot produce.
     corpusVal.getObject().set("qualifiedAnchor", dom::makeInvocable(
         [this](dom::Value const& symV) -> dom::Value
         {
@@ -622,12 +513,12 @@ Builder(
             {
                 return nullptr;
             }
-            Optional<Symbol const&> const sym = domCorpus.getCorpus().get(*id);
+            Optional<Symbol const&> sym = corpus_.get(*id);
             if (!sym)
             {
                 return nullptr;
             }
-            return dom::Value(domCorpus.getQualifiedAnchor(*sym, '-'));
+            return dom::Value(urlGenerator_.getQualifiedAnchor(*sym, '-'));
         }));
     // `isImplementationDefined` tells a template whether one of its values
     // names an implementation-defined symbol, so lists can drop such entries
@@ -657,7 +548,7 @@ Builder(
             {
                 return false;
             }
-            Optional<Symbol const&> const sym = domCorpus.getCorpus().get(*id);
+            Optional<Symbol const&> sym = corpus_.get(*id);
             return sym &&
                 sym->Extraction == ExtractionMode::ImplementationDefined;
         }));
@@ -671,9 +562,9 @@ Builder(
         exp.error().throwError();
 
     // Load layout templates
-    if (auto exp = loadLayoutTemplate(templates_, layoutDirs, std::format("index.{}.hbs", domCorpus.fileExtension)); !exp)
+    if (auto exp = loadLayoutTemplate(templates_, layoutDirs, std::format("index.{}.hbs", options_.fileExtension)); !exp)
         exp.error().throwError();
-    if (auto exp = loadLayoutTemplate(templates_, layoutDirs, std::format("wrapper.{}.hbs", domCorpus.fileExtension)); !exp)
+    if (auto exp = loadLayoutTemplate(templates_, layoutDirs, std::format("wrapper.{}.hbs", options_.fileExtension)); !exp)
         exp.error().throwError();
 }
 
@@ -724,25 +615,26 @@ createContext(Symbol const& I)
 {
     dom::Object ctx;
     dom::Object page;
-    page.set("stylesheets", domCorpus.stylesheets);
-    page.set("inlineStyles", domCorpus.inlineStyles);
-    page.set("inlineScripts", domCorpus.inlineScripts);
-    page.set("hasDefaultStyles", domCorpus.hasDefaultStyles);
-    if (domCorpus.config().multipage)
+    page.set("stylesheets", options_.stylesheets);
+    page.set("inlineStyles", options_.inlineStyles);
+    page.set("inlineScripts", options_.inlineScripts);
+    page.set("hasDefaultStyles", options_.hasDefaultStyles);
+    std::string const url = urlGenerator_.getURL(I).value_or(std::string());
+    if (config_.multipage)
     {
-        page.set("relfileprefix", makeRelfileprefix(domCorpus.getURL(I)));
+        page.set("relfileprefix", makeRelfileprefix(url));
     }
     // The URL of the page currently being rendered. `relativize` reads it
     // from `data.root.page.url` to make hrefs relative to this page.
-    page.set("url", domCorpus.getURL(I));
+    page.set("url", url);
     ctx.set("page", page);
     ctx.set("symbol", dom::valueFrom(I));
     ctx.set("mrdocs", mrdocs_);
-    ctx.set("config", describedToDom(domCorpus.config()));
+    ctx.set("config", describedToDom(config_));
     // The active generator's id, so templates can index per-generator
     // settings, e.g. lookup config.generator-options.<generatorId>.
-    ctx.set("generatorId", domCorpus.fileExtension);
-    ctx.set("generatorConfig", generatorConfig(domCorpus));
+    ctx.set("generatorId", options_.fileExtension);
+    ctx.set("generatorConfig", dom::Value(options_.params));
 
     return ctx;
 }
@@ -755,8 +647,7 @@ operator()(std::ostream& os, T const& I)
   std::string const templateFile = indexTemplateFile();
   dom::Object const ctx = createContext(I);
 
-    if (auto &config = domCorpus.config();
-        config.embedded || !config.multipage) {
+    if (config_.embedded || !config_.multipage) {
     // Single page or embedded pages render the index template directly
     // without the wrapper
     return callTemplate(os, templateFile, ctx);
@@ -795,17 +686,17 @@ renderWrapped(
         wrapperTemplateFile();
     dom::Object ctx;
     dom::Object page;
-    page.set("stylesheets", domCorpus.stylesheets);
-    page.set("inlineStyles", domCorpus.inlineStyles);
-    page.set("inlineScripts", domCorpus.inlineScripts);
-    page.set("hasDefaultStyles", domCorpus.hasDefaultStyles);
+    page.set("stylesheets", options_.stylesheets);
+    page.set("inlineStyles", options_.inlineStyles);
+    page.set("inlineScripts", options_.inlineScripts);
+    page.set("hasDefaultStyles", options_.hasDefaultStyles);
     ctx.set("page", page);
     ctx.set("mrdocs", mrdocs_);
-    ctx.set("config", describedToDom(domCorpus.config()));
+    ctx.set("config", describedToDom(config_));
     // The active generator's id, so templates can index per-generator
     // settings, e.g. lookup config.generator-options.<generatorId>.
-    ctx.set("generatorId", domCorpus.fileExtension);
-    ctx.set("generatorConfig", generatorConfig(domCorpus));
+    ctx.set("generatorId", options_.fileExtension);
+    ctx.set("generatorConfig", dom::Value(options_.params));
     ctx.set("contents",
             dom::makeInvocable([&](dom::Value const &) -> dom::Expected<dom::Value> {
               if (auto exp = contentsCb(); !exp) {
@@ -821,14 +712,14 @@ std::string
 Builder::
 indexTemplateFile() const
 {
-    return std::format("index.{}.hbs", domCorpus.fileExtension);
+    return std::format("index.{}.hbs", options_.fileExtension);
 }
 
 std::string
 Builder::
 wrapperTemplateFile() const
 {
-    return std::format("wrapper.{}.hbs", domCorpus.fileExtension);
+    return std::format("wrapper.{}.hbs", options_.fileExtension);
 }
 
 

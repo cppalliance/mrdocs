@@ -1,0 +1,45 @@
+= Reference
+:mrdocs:
+
+[#index]
+== Global index
+
+=== Functions
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#refs[`refs`] 
+| References into the tagfile MrDocs writes for a library with an inline namespace, read back from the file the output&hyphen;tagfile fixture generates&period;
+|===
+
+
+[#refs]
+== refs
+
+References into the tagfile MrDocs writes for a library with an inline namespace, read back from the file the output&hyphen;tagfile fixture generates&period;
+
+=== Synopsis
+
+Declared in `&lt;refs&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+void
+refs();
+----
+
+=== Description
+
+The library is not in the corpus, so every name is answered by the tagfile alone&period; A tagfile does not record the setting of inline&hyphen;namespace&hyphen;members it was written with, so which names it answers depends on that setting&period;
+
+A namespace that is not inline, and its members, answer in every setting&colon; https://inline.example/docs/lib/v1.html[`lib&colon;&colon;v1`], https://inline.example/docs/lib/v1/widget.html[`lib&colon;&colon;v1&colon;&colon;widget`], https://inline.example/docs/lib/v2.html[`lib&colon;&colon;v2`] and https://inline.example/docs/lib/v2/widget.html[`lib&colon;&colon;v2&colon;&colon;widget`]&period;
+
+The names spelled with the inline namespace answer in `keep` and `copy,` which have a compound for it&colon; https://inline.example/docs/lib/v3.html[`lib&colon;&colon;v3`], https://inline.example/docs/lib/v3/widget.html[`lib&colon;&colon;v3&colon;&colon;widget`], https://inline.example/docs/lib/v3/nested.html[`lib&colon;&colon;v3&colon;&colon;nested`] and https://inline.example/docs/lib/v3/nested/x.html[`lib&colon;&colon;v3&colon;&colon;nested&colon;&colon;x`]&period;
+
+The hoisted names, without the inline namespace, answer in every setting&colon; https://inline.example/docs/lib/v3/widget.html[`lib&colon;&colon;widget`] and https://inline.example/docs/lib/v3/nested/x.html[`lib&colon;&colon;x`]&period; Under `move` the tagfile lists them under the namespace around the inline namespace, and under `keep` and `copy` it lists them under both&period;
+
+The names of the nested inline namespace as the enclosing scopes see them answer in `keep` and `copy` https://inline.example/docs/lib/v3/nested.html[`lib&colon;&colon;nested`] and https://inline.example/docs/lib/v3/nested/x.html[`lib&colon;&colon;v3&colon;&colon;x`]&period;
+
+
+[.small]#Created with https://www.mrdocs.com[MrDocs]#

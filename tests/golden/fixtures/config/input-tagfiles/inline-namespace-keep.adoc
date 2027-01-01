@@ -1,0 +1,114 @@
+= Reference
+:mrdocs:
+
+[#index]
+== Global namespace
+
+=== Namespaces
+
+[cols="1"]
+|===
+| Name
+| link:#inlinelib[`inlinelib`] 
+|===
+
+
+=== Functions
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#outside[`outside`] 
+| A function of ours, in the global namespace&period;
+|===
+
+
+[#inlinelib]
+== inlinelib
+
+=== Namespaces
+
+[cols="1"]
+|===
+| Name
+| link:#inlinelib-v2[`v2`]  [.small]#[inline]#
+|===
+
+
+=== Functions
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#inlinelib-inside[`inside`] 
+| A function of ours, inside the namespace the other set documents&period;
+|===
+
+
+[#inlinelib-v2]
+== link:#inlinelib[inlinelib]::v2
+
+=== Types
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#inlinelib-v2-mine[`mine`] 
+| A class of ours, in the inline namespace the other set also documents&period;
+|===
+
+
+[#inlinelib-v2-mine]
+== link:#inlinelib[inlinelib]::link:#inlinelib-v2[v2]::mine
+
+A class of ours, in the inline namespace the other set also documents&period;
+
+=== Synopsis
+
+Declared in `&lt;inline&hyphen;namespace&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+struct mine;
+----
+
+[#inlinelib-inside]
+== link:#inlinelib[inlinelib]::inside
+
+A function of ours, inside the namespace the other set documents&period;
+
+=== Synopsis
+
+Declared in `&lt;inline&hyphen;namespace&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+void
+inside();
+----
+
+=== Description
+
+Without the inline namespace, the other set&apos;s classes need no qualifying&colon; https://inline.example/docs/classinlinelib_1_1v2_1_1gadget.html[`gadget`], https://inline.example/docs/classinlinelib_1_1v2_1_1gadget.html#a6c8a7351f4a795cb1e6be2d8114e8834[`gadget&colon;&colon;run`] and https://inline.example/docs/classinlinelib_1_1v2_1_1gadget.html#a724b575669f5562b981d7e4cf35522fa[`gadget&colon;&colon;size`], and its https://inline.example/docs/structinlinelib_1_1v2_1_1detail_1_1helper.html[`detail&colon;&colon;helper`]&period; Spelled with the inline namespace, the same class is https://inline.example/docs/classinlinelib_1_1v2_1_1gadget.html[`v2&colon;&colon;gadget`], and from the global namespace https://inline.example/docs/classinlinelib_1_1v2_1_1gadget.html[`inlinelib&colon;&colon;v2&colon;&colon;gadget`]&period; A class of ours is link:#inlinelib-v2-mine[`mine`], and link:#inlinelib-v2-mine[`v2&colon;&colon;mine`] too unless its members are moved&period;
+
+[#outside]
+== outside
+
+A function of ours, in the global namespace&period;
+
+=== Synopsis
+
+Declared in `&lt;inline&hyphen;namespace&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+void
+outside();
+----
+
+=== Description
+
+A class of another documentation set, named without the inline namespace its Doxygen tagfile puts it under&colon; https://inline.example/docs/classinlinelib_1_1v2_1_1gadget.html[`inlinelib&colon;&colon;gadget`] and its https://inline.example/docs/classinlinelib_1_1v2_1_1gadget.html#a6c8a7351f4a795cb1e6be2d8114e8834[`inlinelib&colon;&colon;gadget&colon;&colon;run`]&period; Named with it, as in https://inline.example/docs/classinlinelib_1_1v2_1_1gadget.html[`inlinelib&colon;&colon;v2&colon;&colon;gadget`], it links the same, and so does https://inline.example/docs/structinlinelib_1_1v2_1_1detail_1_1helper.html[`inlinelib&colon;&colon;detail&colon;&colon;helper`]&period; A class of ours is link:#inlinelib-v2-mine[`inlinelib&colon;&colon;mine`], and link:#inlinelib-v2-mine[`inlinelib&colon;&colon;v2&colon;&colon;mine`] unless moved&period; `inlinelib&colon;&colon;missing` stays plain text&period;
+
+
+[.small]#Created with https://www.mrdocs.com[MrDocs]#

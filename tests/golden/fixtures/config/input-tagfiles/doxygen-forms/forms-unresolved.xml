@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mrdocs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://mrdocs.com/docs/mrdocs/master/_attachments/schemas/generators/mrdocs.rng">
+<namespace>
+  <anchor>index</anchor>
+  <kind>namespace</kind>
+  <id>4ZrjxJnU1LA5xSyrWMNuXTvSYKwt</id>
+  <extraction>regular</extraction>
+  <members>
+    <namespaces>3qdKhKhuYsvERYG8cY8KoqdRtpz6</namespaces>
+  </members>
+</namespace>
+<namespace>
+  <name>lib</name>
+  <anchor>lib</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>forms.hpp</shortPath>
+        <sourcePath>forms.hpp</sourcePath>
+        <lineNumber>1</lineNumber>
+        <columnNumber>1</columnNumber>
+      </location>
+      <location>
+        <shortPath>forms-unresolved.cpp</shortPath>
+        <sourcePath>forms-unresolved.cpp</sourcePath>
+        <lineNumber>3</lineNumber>
+        <columnNumber>1</columnNumber>
+      </location>
+    </loc>
+  </loc>
+  <kind>namespace</kind>
+  <id>3qdKhKhuYsvERYG8cY8KoqdRtpz6</id>
+  <extraction>regular</extraction>
+  <parent>4ZrjxJnU1LA5xSyrWMNuXTvSYKwt</parent>
+  <members>
+    <functions>P4W683B6L1TBzLkA2m2RVEdjAzy</functions>
+  </members>
+</namespace>
+<function>
+  <name>unresolved</name>
+  <anchor>unresolved</anchor>
+  <loc>
+    <loc>
+      <location>
+        <shortPath>forms-unresolved.cpp</shortPath>
+        <sourcePath>forms-unresolved.cpp</sourcePath>
+        <lineNumber>12</lineNumber>
+        <columnNumber>1</columnNumber>
+        <documented/>
+      </location>
+    </loc>
+  </loc>
+  <kind>function</kind>
+  <id>P4W683B6L1TBzLkA2m2RVEdjAzy</id>
+  <extraction>regular</extraction>
+  <parent>3qdKhKhuYsvERYG8cY8KoqdRtpz6</parent>
+  <doc>
+    <document>
+      <paragraph>
+        <kind>paragraph</kind>
+        <children>
+          <text>
+            <kind>text</kind>
+            <literal>A scoped enumerator without its enumeration, </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>widget::red</literal>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal>. Lookup does not go into the scopes below the one it starts from, so </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>helper</literal>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal> and </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>nested</literal>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal> are not found from here, and a name nobody documents, </literal>
+          </text>
+          <reference>
+            <kind>reference</kind>
+            <literal>missing</literal>
+          </reference>
+          <text>
+            <kind>text</kind>
+            <literal>, is not either.</literal>
+          </text>
+        </children>
+      </paragraph>
+    </document>
+    <brief>
+      <kind>brief</kind>
+      <children>
+        <text>
+          <kind>text</kind>
+          <literal>Names that no lookup finds.</literal>
+        </text>
+      </children>
+    </brief>
+  </doc>
+  <returnType>
+    <named>
+      <kind>named</kind>
+      <name>
+        <identifier>
+          <kind>identifier</kind>
+          <identifier>void</identifier>
+        </identifier>
+      </name>
+      <fundamentalType>void</fundamentalType>
+    </named>
+  </returnType>
+  <funcClass>normal</funcClass>
+</function>
+</mrdocs>

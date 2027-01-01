@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<tagfile>
+  <compound kind="struct">
+    <name>lib::box</name>
+    <filename>box.html</filename>
+    <templarg>class T</templarg>
+    <class kind="struct">lib::box::inner</class>
+    <member kind="function">
+      <type>void</type>
+      <name>put</name>
+      <anchorfile>box.html</anchorfile>
+      <anchor>put-int</anchor>
+      <arglist>(int)</arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>lib::box::inner</name>
+    <filename>inner.html</filename>
+  </compound>
+</tagfile>

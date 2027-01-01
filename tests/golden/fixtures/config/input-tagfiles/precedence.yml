@@ -1,0 +1,7 @@
+generator: [xml]
+# Two tagfiles list lib::widget. The one whose path sorts first wins, so the
+# reference links to first_widget.html even though the other tagfile is
+# written first.
+input-tagfiles:
+  precedence-b.tag.xml: https://b.example/
+  precedence-a.tag.xml: https://a.example/

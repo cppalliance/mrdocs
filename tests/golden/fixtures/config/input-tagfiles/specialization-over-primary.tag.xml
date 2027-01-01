@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<tagfile>
+  <compound kind="struct">
+    <name>lib::box</name>
+    <filename>box.html</filename>
+    <templarg>typename T</templarg>
+  </compound>
+  <compound kind="struct">
+    <name>lib::box&lt; ext::ptr&lt; T &gt; &gt;</name>
+    <filename>box-ptr.html</filename>
+    <templarg>typename T</templarg>
+  </compound>
+  <compound kind="struct">
+    <name>lib::box&lt; char &gt;</name>
+    <filename>box-char.html</filename>
+  </compound>
+  <compound kind="struct">
+    <name>lib::box&lt; long &gt;</name>
+    <filename></filename>
+  </compound>
+  <compound kind="struct">
+    <name>lib::box&lt; lib::a&lt; int &gt;::b &gt;</name>
+    <filename>box-ab.html</filename>
+  </compound>
+  <compound kind="struct">
+    <name>lib::tl</name>
+    <filename>tl.html</filename>
+    <templarg>typename... Ts</templarg>
+  </compound>
+  <compound kind="struct">
+    <name>lib::tl&lt;&gt;</name>
+    <filename>tl-empty.html</filename>
+  </compound>
+  <compound kind="struct">
+    <name>lib::df</name>
+    <filename>df.html</filename>
+    <templarg>typename T</templarg>
+  </compound>
+  <compound kind="struct">
+    <name>lib::df&lt; void &gt;</name>
+    <filename>df-void.html</filename>
+  </compound>
+  <compound kind="struct">
+    <name>lib::na::box</name>
+    <filename>na-box.html</filename>
+    <templarg>typename T</templarg>
+  </compound>
+  <compound kind="struct">
+    <name>lib::tr</name>
+    <filename>tr.html</filename>
+    <templarg>typename T</templarg>
+  </compound>
+  <compound kind="struct">
+    <name>lib::tr&lt; lib::na::box&lt; int &gt;::node &gt;</name>
+    <filename>tr-node.html</filename>
+  </compound>
+</tagfile>

@@ -68,8 +68,10 @@ endforeach ()
 # schema is reflected from MrDocs's own DOM types by the script-driven `schema`
 # generator (docs/mrdocs/extensions/schema.js) and committed at
 # schemas/generators/mrdocs.rng, so no trang/Java conversion step is needed.
-# The paths are relative to the fixtures because Windows limits a command to
-# 32767 characters.
+# Only *.xml files are checked. The input tagfiles are left out because Doxygen
+# writes elements and attributes the schema does not allow; the tagfiles MrDocs
+# writes are validated against the Tagfile grammar. The paths are relative to
+# the fixtures because Windows limits a command to 32767 characters.
 if (MRDOCS_BUILD_STRICT_TESTS)
     find_package(LibXml2 REQUIRED)
 else ()
@@ -81,6 +83,8 @@ if (LibXml2_FOUND)
         CONFIGURE_DEPENDS
         ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/*.xml)
     list(FILTER XML_SOURCES EXCLUDE REGEX "\\.bad\\.xml$")
+    list(FILTER XML_SOURCES EXCLUDE REGEX
+         "^(config/input-tagfiles|snippets/options/input-tagfiles)/.*\\.tag\\.xml$")
     add_test(NAME xml-lint
              COMMAND ${LIBXML2_XMLLINT_EXECUTABLE} --dropdtd --noout
              --relaxng ${PROJECT_SOURCE_DIR}/docs/modules/ROOT/attachments/schemas/generators/mrdocs.rng ${XML_SOURCES}

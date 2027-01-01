@@ -16,12 +16,17 @@
 #include <mrdocs/Platform.hpp>
 #include <mrdocs/Dom.hpp>
 #include <mrdocs/Support/Describe/Describe.hpp>
+#include <cstdint>
 
 namespace mrdocs {
 
-/** Info variant discriminator
+/** The value that selects the `Info` variant of a symbol.
+
+    The underlying type is the smallest integer that fits the
+    enumerators, because `detail::tagfile::TagfileEntry` stores the kind
+    in one byte and stays 32 bytes wide.
 */
-enum class SymbolKind {
+enum class SymbolKind : std::uint8_t {
   /// Kind is not specified.
   None = 0,
 #define INFO(Type) Type,
@@ -39,14 +44,17 @@ MRDOCS_DESCRIBE_ENUM_END(SymbolKind)
     @return Number of `SymbolKind` values generated from SymbolNodes.inc.
 */
 consteval
-std::underlying_type_t<SymbolKind>
+int
 countSymbolKind()
 {
-    std::underlying_type_t<SymbolKind> count = 0;
+    int count = 0;
 #define INFO(Type) count++;
 #include <mrdocs/Metadata/Symbol/SymbolNodes.inc>
     return count;
 }
+
+// The count fits the one byte the underlying type of `SymbolKind` takes
+static_assert(countSymbolKind() < 256);
 
 } // mrdocs
 

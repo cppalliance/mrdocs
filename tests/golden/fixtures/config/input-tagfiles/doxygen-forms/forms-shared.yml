@@ -1,0 +1,8 @@
+generator: xml
+# The corpus and the tagfile both have a namespace lib, and an overload set
+# f that is split between them.
+input-tagfiles:
+  # Written by Doxygen 1.18.0 from forms.hpp, see forms.Doxyfile.
+  forms.tag.xml: https://forms.example/docs/
+warn-broken-ref: true
+warn-as-error: true

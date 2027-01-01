@@ -14,7 +14,7 @@
 #define MRDOCS_LIB_GENERATORS_HBS_HANDLEBARSGENERATOR_HPP
 
 #include <mrdocs/Platform.hpp>
-#include "HandlebarsCorpus.hpp"
+#include "Builder.hpp"
 #include <mrdocs/Generator.hpp>
 #include <array>
 #include <string>
@@ -246,19 +246,23 @@ public:
     escape(handlebars::OutputRef& os, std::string_view str) const;
 
 protected:
-    /** Customize the Handlebars corpus before rendering.
+    /** Return what a builder needs to render the pages of this generator.
 
-        Subclasses can override this to inject additional data
-        into the corpus (e.g. precomputed template context).
-        The default implementation does nothing.
+        The stylesheets are read from the files that the configuration names.
+        When that fails, the options have none, and the reporter gets a
+        warning.
+
+        @param config The configuration of the generator.
+        @param params The `generator-options` block of the generator.
+        @param reporter The reporter of the warning.
+        @return The options.
     */
-    virtual
-    void
-    prepareCorpus(
-        HandlebarsCorpus&,
+    BuilderOptions
+    builderOptions(
+        Config const& config,
+        dom::Object params,
         report::Reporter& reporter) const;
 
-protected:
     /** Default stylesheet path on disk; empty means no default. */
     virtual std::string defaultStylesheetSource(Config const& config) const;
 

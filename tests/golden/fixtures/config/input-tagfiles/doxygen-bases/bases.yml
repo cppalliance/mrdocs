@@ -1,0 +1,16 @@
+generator: [xml, html]
+# lib.hpp is excluded, as when a project is split, so the references find its
+# members only in lib.tag.xml, through the bases, aliases, namespace aliases
+# and using-declarations of this file. The tagfile is written by Doxygen 1.18.0
+# from lib.hpp, see lib.Doxyfile. A reference that names a member the class
+# gets from a base, through any of those names, links to the page of the
+# member in the tagfile. Doxygen does not list a namespace alias or a
+# using-declaration of another namespace, so the references that go through
+# those declarations of lib.hpp stay plain text: lib::na, lib::nb, lib::nc,
+# lib::o, lib::SE and lib::net.
+exclude:
+  - lib.hpp
+input-tagfiles:
+  lib.tag.xml: https://lib.example/
+warn-broken-ref: true
+warn-as-error: false

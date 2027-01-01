@@ -14,7 +14,7 @@
 #define MRDOCS_LIB_GENERATORS_HBS_TAGFILEWRITER_HPP
 
 #include <mrdocs/Generators/xml/XMLTags.hpp>
-#include "HandlebarsCorpus.hpp"
+#include "HandlebarsURLGenerator.hpp"
 #include <mrdocs/Metadata.hpp>
 #include <mrdocs/Support/Error/Error.hpp>
 #include <concepts>
@@ -64,7 +64,9 @@ concept SymbolKindVisitor =
     @endcode
     With `corpus` holding these declarations and `os` an output stream:
     @code{.cpp}
-    Expected<TagfileWriter> writer = TagfileWriter::create(corpus, os);
+    hbs::HandlebarsURLGenerator const urls(corpus, config, "html");
+    Expected<TagfileWriter> writer =
+        TagfileWriter::create(corpus, config, urls, os);
     writer->build();
     @endcode
     The tagfile then has a compound for each namespace and class:
@@ -83,7 +85,9 @@ class TagfileWriter
 {
     using os_ptr = std::unique_ptr<llvm::raw_fd_ostream>;
 
-    hbs::HandlebarsCorpus const& corpus_;
+    Corpus const& corpus_;
+    Config const& config_;
+    hbs::HandlebarsURLGenerator const& urlGenerator_;
     llvm::raw_ostream& os_;
     xml::XMLTags tags_;
     std::string defaultFilename_;
@@ -96,7 +100,9 @@ public:
         page to reference before the anchors. All symbols are references to
         the same file with different anchors.
 
-        @param corpus The HandlebarsCorpus to use for the writer.
+        @param corpus The corpus to write.
+        @param config The configuration of the generator.
+        @param urlGenerator The URLs of the pages.
         @param os The output stream to write the tagfile to.
         @param defaultFilename The default filename to use for a symbol if none
         is provided. Typically, the relative path to a single page output file.
@@ -106,7 +112,9 @@ public:
     static
     Expected<TagfileWriter>
     create(
-        hbs::HandlebarsCorpus const& corpus,
+        Corpus const& corpus,
+        Config const& config,
+        hbs::HandlebarsURLGenerator const& urlGenerator,
         llvm::raw_ostream& os,
         std::string_view defaultFilename);
 
@@ -116,17 +124,21 @@ public:
         when generating a tagfile for multipage output, as there's no single
         page to reference. All symbols are references to other files.
 
-        @param corpus The HandlebarsCorpus to use for the writer.
+        @param corpus The corpus to write.
+        @param config The configuration of the generator.
+        @param urlGenerator The URLs of the pages.
         @param os The output stream to write the tagfile to.
         @return An Expected object containing the TagfileWriter instance or an error.
     */
     static
     Expected<TagfileWriter>
     create(
-        hbs::HandlebarsCorpus const& corpus,
+        Corpus const& corpus,
+        Config const& config,
+        hbs::HandlebarsURLGenerator const& urlGenerator,
         llvm::raw_ostream& os)
     {
-        return create(corpus, os, {});
+        return create(corpus, config, urlGenerator, os, {});
     }
 
     /** Build the tagfile.
@@ -404,7 +416,9 @@ private:
     generateFileAndAnchor(T const& I);
 
     TagfileWriter(
-        hbs::HandlebarsCorpus const& corpus,
+        Corpus const& corpus,
+        Config const& config,
+        hbs::HandlebarsURLGenerator const& urlGenerator,
         llvm::raw_ostream& os,
         std::string_view defaultFilename) noexcept;
 };

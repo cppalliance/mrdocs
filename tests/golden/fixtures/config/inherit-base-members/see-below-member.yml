@@ -1,0 +1,4 @@
+generator: xml
+# The copy of an inherited see-below member stays see-below, and does not take
+# the extraction mode of the derived class.
+inherit-base-members: copy-all
