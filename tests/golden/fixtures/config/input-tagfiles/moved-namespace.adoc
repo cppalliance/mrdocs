@@ -106,7 +106,7 @@ paint(
 
 === Description
 
-The tagfile lists https://ext.example/v1.html[`ext&colon;&colon;v1`] and https://ext.example/widget.html[`ext&colon;&colon;v1&colon;&colon;widget`]&period; The class link:#ext-widget[`ext&colon;&colon;widget`] has its own page here&period; No tagfile lists `proj&colon;&colon;v2` or `proj&colon;&colon;v2&colon;&colon;gadget`&period; The class link:#proj-gadget[`proj&colon;&colon;gadget`] has its own page here&period;
+The tagfile lists https://ext.example/v1.html[`ext&colon;&colon;v1`^] and https://ext.example/widget.html[`ext&colon;&colon;v1&colon;&colon;widget`^]&period; The class link:#ext-widget[`ext&colon;&colon;widget`] has its own page here&period; No tagfile lists `proj&colon;&colon;v2` or `proj&colon;&colon;v2&colon;&colon;gadget`&period; The class link:#proj-gadget[`proj&colon;&colon;gadget`] has its own page here&period;
 
 === Parameters
 

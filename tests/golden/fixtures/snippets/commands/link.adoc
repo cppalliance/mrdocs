@@ -4,7 +4,7 @@
 [#logger]
 == logger
 
-A logger compatible with the https://www.slf4j.org[SLF4J specification]&period;
+A logger compatible with the https://www.slf4j.org[SLF4J specification^]&period;
 
 === Synopsis
 

@@ -16,7 +16,7 @@
 <tr><th>Name</th><th>Description</th></tr>
 </thead>
 <tbody>
-<tr><td><a href="#constrained"><code>constrained</code></a> </td><td>A partial specialization whose template parameter has a type-constraint may or may not apply, as a <code>requires</code> clause does, so a name with arguments the pattern fits links to the primary template: <a href="https://lib.example/structlib_1_1k5.html"><code>lib::k5&lt;double*&gt;</code></a>, <a href="https://lib.example/structlib_1_1k5.html#a07ab0b9c901360ec8edbd5d312eead1d"><code>lib::k5&lt;double*&gt;::prim</code></a>, <a href="https://lib.example/structlib_1_1hasher.html"><code>lib::hasher&lt;lib::opt&lt;double&gt;&gt;</code></a> and <a href="https://lib.example/structlib_1_1hasher.html#a5de464972ad07e5cdc0eb1b778091343"><code>lib::hasher&lt;lib::opt&lt;double&gt;&gt;::prim</code></a>.</td></tr>
+<tr><td><a href="#constrained"><code>constrained</code></a> </td><td>A partial specialization whose template parameter has a type-constraint may or may not apply, as a <code>requires</code> clause does, so a name with arguments the pattern fits links to the primary template: <a href="https://lib.example/structlib_1_1k5.html" target="_blank" rel="noopener"><code>lib::k5&lt;double*&gt;</code></a>, <a href="https://lib.example/structlib_1_1k5.html#a07ab0b9c901360ec8edbd5d312eead1d" target="_blank" rel="noopener"><code>lib::k5&lt;double*&gt;::prim</code></a>, <a href="https://lib.example/structlib_1_1hasher.html" target="_blank" rel="noopener"><code>lib::hasher&lt;lib::opt&lt;double&gt;&gt;</code></a> and <a href="https://lib.example/structlib_1_1hasher.html#a5de464972ad07e5cdc0eb1b778091343" target="_blank" rel="noopener"><code>lib::hasher&lt;lib::opt&lt;double&gt;&gt;::prim</code></a>.</td></tr>
 <tr><td><a href="#sig"><code>sig</code></a> </td><td>References to a library template whose specializations are selected by <code>enable_if</code> or by a type the arguments only share a shape with.</td></tr>
 </tbody>
 </table>
@@ -26,15 +26,15 @@
 <div class="header">
 <h2 id="constrained">constrained</h2>
 <div class="brief">
-<p>A partial specialization whose template parameter has a type-constraint may or may not apply, as a <code>requires</code> clause does, so a name with arguments the pattern fits links to the primary template: <a href="https://lib.example/structlib_1_1k5.html"><code>lib::k5&lt;double*&gt;</code></a>, <a href="https://lib.example/structlib_1_1k5.html#a07ab0b9c901360ec8edbd5d312eead1d"><code>lib::k5&lt;double*&gt;::prim</code></a>, <a href="https://lib.example/structlib_1_1hasher.html"><code>lib::hasher&lt;lib::opt&lt;double&gt;&gt;</code></a> and <a href="https://lib.example/structlib_1_1hasher.html#a5de464972ad07e5cdc0eb1b778091343"><code>lib::hasher&lt;lib::opt&lt;double&gt;&gt;::prim</code></a>.</p></div><!-- /brief -->
+<p>A partial specialization whose template parameter has a type-constraint may or may not apply, as a <code>requires</code> clause does, so a name with arguments the pattern fits links to the primary template: <a href="https://lib.example/structlib_1_1k5.html" target="_blank" rel="noopener"><code>lib::k5&lt;double*&gt;</code></a>, <a href="https://lib.example/structlib_1_1k5.html#a07ab0b9c901360ec8edbd5d312eead1d" target="_blank" rel="noopener"><code>lib::k5&lt;double*&gt;::prim</code></a>, <a href="https://lib.example/structlib_1_1hasher.html" target="_blank" rel="noopener"><code>lib::hasher&lt;lib::opt&lt;double&gt;&gt;</code></a> and <a href="https://lib.example/structlib_1_1hasher.html#a5de464972ad07e5cdc0eb1b778091343" target="_blank" rel="noopener"><code>lib::hasher&lt;lib::opt&lt;double&gt;&gt;::prim</code></a>.</p></div><!-- /brief -->
 </div><!-- /header -->
 <div class="synopsis">
 <h3>Synopsis</h3>
 <p>Declared in <code>&lt;uncertain-specialization.cpp&gt;</code></p>
 <pre><code class="source-code cpp">void
 constrained(
-    <a href="https://lib.example/structlib_1_1k5.html">lib::k5&lt;double*&gt;</a> a,
-    <a href="https://lib.example/structlib_1_1hasher.html">lib::hasher&lt;lib::opt&lt;double&gt;&gt;</a> b);</code></pre>
+    <a href="https://lib.example/structlib_1_1k5.html" target="_blank" rel="noopener">lib::k5&lt;double*&gt;</a> a,
+    <a href="https://lib.example/structlib_1_1hasher.html" target="_blank" rel="noopener">lib::hasher&lt;lib::opt&lt;double&gt;&gt;</a> b);</code></pre>
 </div><!-- /synopsis -->
 </div><!-- /symbol -->
 <div class="symbol">
@@ -48,12 +48,12 @@ constrained(
 <p>Declared in <code>&lt;uncertain-specialization.cpp&gt;</code></p>
 <pre><code class="source-code cpp">void
 sig(
-    <a href="https://lib.example/structlib_1_1formatter.html">lib::formatter&lt;int&gt;</a> a,
-    <a href="https://lib.example/structlib_1_1formatter_3_01_char_01const_01_5_00_01_char_01_4.html">lib::formatter&lt;char const*&gt;</a> b);</code></pre>
+    <a href="https://lib.example/structlib_1_1formatter.html" target="_blank" rel="noopener">lib::formatter&lt;int&gt;</a> a,
+    <a href="https://lib.example/structlib_1_1formatter_3_01_char_01const_01_5_00_01_char_01_4.html" target="_blank" rel="noopener">lib::formatter&lt;char const*&gt;</a> b);</code></pre>
 </div><!-- /synopsis -->
 <div class="description">
 <h3>Description</h3>
-<p>In a signature, Clang picks the specialization. MrDocs cannot tell which one a reference names, so each reference links to the primary template: <a href="https://lib.example/structlib_1_1formatter.html"><code>lib::formatter&lt;int&gt;</code></a>, <a href="https://lib.example/structlib_1_1formatter.html"><code>lib::formatter&lt;char const*&gt;</code></a> and <a href="https://lib.example/structlib_1_1formatter.html"><code>lib::formatter&lt;double&gt;</code></a>. A member of such a name is looked up in the primary template, so <a href="https://lib.example/structlib_1_1formatter.html#af15674fe22f0e164a8e6f5c0985753c7"><code>lib::formatter&lt;int&gt;::primary_only</code></a> links and <code>lib::formatter&lt;int&gt;::integral_only</code> has no link.</p>
+<p>In a signature, Clang picks the specialization. MrDocs cannot tell which one a reference names, so each reference links to the primary template: <a href="https://lib.example/structlib_1_1formatter.html" target="_blank" rel="noopener"><code>lib::formatter&lt;int&gt;</code></a>, <a href="https://lib.example/structlib_1_1formatter.html" target="_blank" rel="noopener"><code>lib::formatter&lt;char const*&gt;</code></a> and <a href="https://lib.example/structlib_1_1formatter.html" target="_blank" rel="noopener"><code>lib::formatter&lt;double&gt;</code></a>. A member of such a name is looked up in the primary template, so <a href="https://lib.example/structlib_1_1formatter.html#af15674fe22f0e164a8e6f5c0985753c7" target="_blank" rel="noopener"><code>lib::formatter&lt;int&gt;::primary_only</code></a> links and <code>lib::formatter&lt;int&gt;::integral_only</code> has no link.</p>
 </div><!-- /description -->
 </div><!-- /symbol -->
 

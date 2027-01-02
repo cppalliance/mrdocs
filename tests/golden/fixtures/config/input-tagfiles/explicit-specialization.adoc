@@ -40,8 +40,8 @@ Declared in `&lt;explicit&hyphen;specialization&period;cpp&gt;`
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
 struct mine
-    : https://lib.example/base.html[lib::base]
-    , https://lib.example/box-char.html[lib::box&lt;char&gt;]
+    : https://lib.example/base.html[lib::base^]
+    , https://lib.example/box-char.html[lib::box&lt;char&gt;^]
 ----
 
 === Description
@@ -53,9 +53,9 @@ struct mine
 [cols="1,4"]
 |===
 | Name| Description
-| `https://lib.example/base.html[lib::base]`
+| `https://lib.example/base.html[lib::base^]`
 | 
-| `https://lib.example/box-char.html[lib::box&lt;char&gt;]`
+| `https://lib.example/box-char.html[lib::box&lt;char&gt;^]`
 | 
 |===
 
@@ -114,12 +114,12 @@ Declared in `&lt;explicit&hyphen;specialization&period;cpp&gt;`
 [source,cpp,subs="verbatim,replacements,macros,-callouts"]
 ----
 void
-declared(https://lib.example/box-char-declared.html[lib::box&lt;char, int&gt;::declared] d);
+declared(https://lib.example/box-char-declared.html[lib::box&lt;char, int&gt;::declared^] d);
 ----
 
 === Description
 
-The headers declare `lib&colon;&colon;box&lt;char, int&gt;&colon;&colon;declared` and the project does not extract it&period; The tagfile lists it, and both the signature and the reference https://lib.example/box-char-declared.html[`lib&colon;&colon;box&lt;char, int&gt;&colon;&colon;declared`] link to its page&period;
+The headers declare `lib&colon;&colon;box&lt;char, int&gt;&colon;&colon;declared` and the project does not extract it&period; The tagfile lists it, and both the signature and the reference https://lib.example/box-char-declared.html[`lib&colon;&colon;box&lt;char, int&gt;&colon;&colon;declared`^] link to its page&period;
 
 [#refs]
 == refs
@@ -138,7 +138,7 @@ refs();
 
 === Description
 
-A reference names the specialization when it writes every argument, as in `lib&colon;&colon;box&lt;char, int&gt;`&colon; https://lib.example/box-char.html[`lib&colon;&colon;box&lt;char, int&gt;`] and https://lib.example/box-char.html#so[`lib&colon;&colon;box&lt;char, int&gt;&colon;&colon;spec&lowbar;only`]&period; The tagfile lists no default for `U`, so `lib&colon;&colon;box&lt;char&gt;` is matched on the argument it has, and the specialization is the only one that starts with `char`&colon; https://lib.example/box-char.html[`lib&colon;&colon;box&lt;char&gt;`]&period;
+A reference names the specialization when it writes every argument, as in `lib&colon;&colon;box&lt;char, int&gt;`&colon; https://lib.example/box-char.html[`lib&colon;&colon;box&lt;char, int&gt;`^] and https://lib.example/box-char.html#so[`lib&colon;&colon;box&lt;char, int&gt;&colon;&colon;spec&lowbar;only`^]&period; The tagfile lists no default for `U`, so `lib&colon;&colon;box&lt;char&gt;` is matched on the argument it has, and the specialization is the only one that starts with `char`&colon; https://lib.example/box-char.html[`lib&colon;&colon;box&lt;char&gt;`^]&period;
 
 [#sig]
 == sig
@@ -153,8 +153,8 @@ Declared in `&lt;explicit&hyphen;specialization&period;cpp&gt;`
 ----
 void
 sig(
-    https://lib.example/box-char.html[lib::box&lt;char&gt;] b,
-    https://lib.example/box.html[lib::box&lt;double&gt;] d);
+    https://lib.example/box-char.html[lib::box&lt;char&gt;^] b,
+    https://lib.example/box.html[lib::box&lt;double&gt;^] d);
 ----
 
 === Description

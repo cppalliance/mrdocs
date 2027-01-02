@@ -256,7 +256,7 @@ less(
 
 [NOTE]
 ====
-This function is a https://en.cppreference.com/w/cpp/language/friend[hidden friend] of link:#base[base], declared only inside that class: it can be found only through argument-dependent lookup.
+This function is a https://en.cppreference.com/w/cpp/language/friend[hidden friend^] of link:#base[base], declared only inside that class: it can be found only through argument-dependent lookup.
 ====
 
 === Parameters
@@ -289,7 +289,7 @@ less(
 
 [NOTE]
 ====
-This function is a https://en.cppreference.com/w/cpp/language/friend[hidden friend] of link:#value[value], declared inside an implementation-defined base class: it can be found only through argument-dependent lookup.
+This function is a https://en.cppreference.com/w/cpp/language/friend[hidden friend^] of link:#value[value], declared inside an implementation-defined base class: it can be found only through argument-dependent lookup.
 ====
 
 === Parameters
@@ -322,7 +322,7 @@ less(
 
 [NOTE]
 ====
-This function is a https://en.cppreference.com/w/cpp/language/friend[hidden friend] of link:#wrapped[wrapped], declared inside its base class link:#base[base]: it can be found only through argument-dependent lookup.
+This function is a https://en.cppreference.com/w/cpp/language/friend[hidden friend^] of link:#wrapped[wrapped], declared inside its base class link:#base[base]: it can be found only through argument-dependent lookup.
 ====
 
 === Parameters
@@ -422,7 +422,7 @@ operator&equals;&equals;(
 
 [NOTE]
 ====
-This function is a https://en.cppreference.com/w/cpp/language/friend[hidden friend] of link:#point[point], declared only inside that class: it can be found only through argument-dependent lookup.
+This function is a https://en.cppreference.com/w/cpp/language/friend[hidden friend^] of link:#point[point], declared only inside that class: it can be found only through argument-dependent lookup.
 ====
 
 === Return Value

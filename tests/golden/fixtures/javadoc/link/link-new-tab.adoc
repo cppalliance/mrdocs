@@ -1,0 +1,39 @@
+= Reference
+:mrdocs:
+
+[#index]
+== Global index
+
+=== Functions
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#f[`f`] 
+| Links to other sites open in a new tab, and the other links do not&period;
+|===
+
+
+[#f]
+== f
+
+Links to other sites open in a new tab, and the other links do not&period;
+
+=== Synopsis
+
+Declared in `&lt;link&hyphen;new&hyphen;tab&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+void
+f();
+----
+
+=== Description
+
+Other sites&colon; https://site.example/a[secure^], http://site.example/a[plain^] and link://site.example/a[without a scheme^]&period;
+
+Our own pages, even with `&sol;&sol;` inside the link&colon; xref:./page.html?next=https://site.example/a[query], link:#part//one[section], link:/docs//page.html[path] and xref:../docs//page.html[relative]&period;
+
+
+[.small]#Created with https://www.mrdocs.com[MrDocs]#

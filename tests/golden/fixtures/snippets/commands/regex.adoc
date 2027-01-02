@@ -64,7 +64,7 @@ compile(char const* pattern);
 
 [NOTE]
 ====
-This function is defined as an https://en.cppreference.com/cpp/algorithm/ranges#Algorithm_function_objects[Algorithm Function Object (AFO)].
+This function is defined as an https://en.cppreference.com/cpp/algorithm/ranges#Algorithm_function_objects[Algorithm Function Object (AFO)^].
 ====
 
 === Return Value

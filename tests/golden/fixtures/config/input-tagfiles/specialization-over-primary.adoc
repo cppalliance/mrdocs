@@ -355,7 +355,7 @@ defaulted();
 
 === Description
 
-The reference https://ext.example/df-void.html[`lib&colon;&colon;df&lt;&gt;`] and https://ext.example/df-void.html[`lib&colon;&colon;df&lt;void&gt;`] link to the page of the tagfile&period;
+The reference https://ext.example/df-void.html[`lib&colon;&colon;df&lt;&gt;`^] and https://ext.example/df-void.html[`lib&colon;&colon;df&lt;void&gt;`^] link to the page of the tagfile&period;
 
 [#empty_list]
 == empty&lowbar;list
@@ -374,7 +374,7 @@ empty&lowbar;list();
 
 === Description
 
-The reference https://ext.example/tl-empty.html[`lib&colon;&colon;tl&lt;&gt;`] links to the page of the tagfile&period;
+The reference https://ext.example/tl-empty.html[`lib&colon;&colon;tl&lt;&gt;`^] links to the page of the tagfile&period;
 
 [#inherited_node]
 == inherited&lowbar;node
@@ -481,7 +481,7 @@ of&lowbar;member();
 
 === Description
 
-The reference https://ext.example/box-ab.html[`lib&colon;&colon;box&lt;lib&colon;&colon;a&lt;int&gt;&colon;&colon;b&gt;`] links to the page of the tagfile&period; No header declares the specialization, so the signature links to the primary template of the project&period;
+The reference https://ext.example/box-ab.html[`lib&colon;&colon;box&lt;lib&colon;&colon;a&lt;int&gt;&colon;&colon;b&gt;`^] links to the page of the tagfile&period; No header declares the specialization, so the signature links to the primary template of the project&period;
 
 === Return Value
 
@@ -504,7 +504,7 @@ of&lowbar;pointer();
 
 === Description
 
-The reference https://ext.example/box-ptr.html[`lib&colon;&colon;box&lt;ext&colon;&colon;ptr&lt;int&gt;&gt;`] links to the page of the tagfile&period; No header declares the specialization, so the signature links to the primary template of the project&period;
+The reference https://ext.example/box-ptr.html[`lib&colon;&colon;box&lt;ext&colon;&colon;ptr&lt;int&gt;&gt;`^] links to the page of the tagfile&period; No header declares the specialization, so the signature links to the primary template of the project&period;
 
 === Return Value
 

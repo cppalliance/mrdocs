@@ -1,5 +1,9 @@
+{{!
+    A link opens in a new tab when it leads to another site, such as
+    `https://geom.example/circle.html`, or when the caller passes `blank`.
+}}
 {{#if (eq href (@root.mrdocs.corpus.getUrl @root.symbol))~}}
     {{{> @partial-block }}}
 {{~else~}}
-    <a href="{{{relativize href}}}"{{#if blank}} target="_blank" rel="noopener"{{/if}}>{{> @partial-block }}</a>
+    <a href="{{{relativize href}}}"{{#if (or blank (starts_with href "https://") (starts_with href "http://") (starts_with href "//"))}} target="_blank" rel="noopener"{{/if}}>{{> @partial-block }}</a>
 {{~/if~}}
