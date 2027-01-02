@@ -11,6 +11,9 @@
     an xref. Any other path from the server root is a link as written. A
     path that starts with a dot is an xref, and any other href, as a URL
     with a scheme, is passed along.
+
+    A link opens in a new tab when it leads to another site, such as
+    `https://geom.example/circle.html`, or when the caller passes `blank`.
 }}
 {{#if (eq href (@root.mrdocs.corpus.getUrl @root.symbol))~}}
     {{{> @partial-block }}}
@@ -20,10 +23,10 @@
     {{~#if (ends_with (first (partition href "#")) ".adoc")~}}
         xref:{{{remove_prefix href "/"}}}[{{> @partial-block }}]
     {{~else~}}
-        link:{{{href}}}[{{> @partial-block }}{{#if blank}}^{{/if}}]
+        link:{{{href}}}[{{> @partial-block }}{{#if (or blank (starts_with href "//"))}}^{{/if}}]
     {{~/if~}}
 {{~else if (starts_with href ".")~}}
     xref:{{{href}}}[{{> @partial-block }}]
 {{~else~}}
-    {{{href}}}[{{> @partial-block }}{{#if blank}}^{{/if}}]
+    {{{href}}}[{{> @partial-block }}{{#if (or blank (starts_with href "https://") (starts_with href "http://"))}}^{{/if}}]
 {{~/if~}}

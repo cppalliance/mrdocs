@@ -126,7 +126,7 @@ operator&equals;&equals;(
 
 [NOTE]
 ====
-This function is a https://en.cppreference.com/w/cpp/language/friend[hidden friend] of link:#temperature[temperature], declared inside an implementation-defined base class: it can be found only through argument-dependent lookup.
+This function is a https://en.cppreference.com/w/cpp/language/friend[hidden friend^] of link:#temperature[temperature], declared inside an implementation-defined base class: it can be found only through argument-dependent lookup.
 ====
 
 === Return Value

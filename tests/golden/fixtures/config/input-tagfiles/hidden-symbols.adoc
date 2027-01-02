@@ -2,7 +2,7 @@
 :mrdocs:
 
 [#ext-widget]
-== https://ext.example/ext.html[ext]::widget
+== https://ext.example/ext.html[ext^]::widget
 
 A widget&period;
 
@@ -25,7 +25,7 @@ struct widget;
 |===
 
 [#ext-color]
-== https://ext.example/ext.html[ext]::color
+== https://ext.example/ext.html[ext^]::color
 
 The colors of a widget&period;
 
@@ -67,7 +67,7 @@ paint(
 
 === Description
 
-The namespace https://ext.example/ext.html[`ext`] has no page here, and the tagfile documents it&period; The enumerator link:#ext-color[`ext&colon;&colon;color&colon;&colon;red`] is on the page of its enum&period; The class link:#ext-widget[`ext&colon;&colon;widget`] has its own page&period; The namespace `proj` has no page here, and no tagfile lists it&period;
+The namespace https://ext.example/ext.html[`ext`^] has no page here, and the tagfile documents it&period; The enumerator link:#ext-color[`ext&colon;&colon;color&colon;&colon;red`] is on the page of its enum&period; The class link:#ext-widget[`ext&colon;&colon;widget`] has its own page&period; The namespace `proj` has no page here, and no tagfile lists it&period;
 
 === Parameters
 

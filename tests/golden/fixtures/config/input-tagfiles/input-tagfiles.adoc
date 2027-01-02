@@ -68,7 +68,7 @@ struct local;
 
 === Description
 
-From in here the names need no qualifying, exactly as they would not for a symbol of this corpus&colon; https://example.org/docs/other/socket.html[`socket`], and its https://example.org/docs/other/socket/close.html[`socket&colon;&colon;close`]&period; Written with a leading `&colon;&colon;`, though, `&colon;&colon;socket` names a socket in the global namespace, which no set documents, so it stays plain text&period;
+From in here the names need no qualifying, exactly as they would not for a symbol of this corpus&colon; https://example.org/docs/other/socket.html[`socket`^], and its https://example.org/docs/other/socket/close.html[`socket&colon;&colon;close`^]&period; Written with a leading `&colon;&colon;`, though, `&colon;&colon;socket` names a socket in the global namespace, which no set documents, so it stays plain text&period;
 
 [#adapter]
 == adapter
@@ -86,7 +86,7 @@ struct adapter;
 
 === Description
 
-It adapts an https://ns.example/docs/ns/response_factory.html[`ns&colon;&colon;response&lowbar;factory`], from a set MrDocs documented, and calls its https://ns.example/docs/ns/response_factory/make.html[`ns&colon;&colon;response&lowbar;factory&colon;&colon;make()`]&semi; that set also documents https://ns.example/docs/ns/outer/config/apply.html[`ns&colon;&colon;outer&colon;&colon;config&colon;&colon;apply`]&period;
+It adapts an https://ns.example/docs/ns/response_factory.html[`ns&colon;&colon;response&lowbar;factory`^], from a set MrDocs documented, and calls its https://ns.example/docs/ns/response_factory/make.html[`ns&colon;&colon;response&lowbar;factory&colon;&colon;make()`^]&semi; that set also documents https://ns.example/docs/ns/outer/config/apply.html[`ns&colon;&colon;outer&colon;&colon;config&colon;&colon;apply`^]&period;
 
 [#binding]
 == binding
@@ -104,7 +104,7 @@ struct binding;
 
 === Description
 
-It opens a https://clib.example/docs/clib_8h.html#a6bc4e9227ebb014ae5e60a552774af4c[`clib&lowbar;handle`] with https://clib.example/docs/clib_8h.html#ad0fa8bcde9da4ee71c4f72c808493a25[`clib&lowbar;open`] and reports https://clib.example/docs/clib_8h.html#aa0599f25e97a49c0cafb589f3d80403f[`clib&lowbar;errno`], all three in the global namespace of a set Doxygen documented&period;
+It opens a https://clib.example/docs/clib_8h.html#a6bc4e9227ebb014ae5e60a552774af4c[`clib&lowbar;handle`^] with https://clib.example/docs/clib_8h.html#ad0fa8bcde9da4ee71c4f72c808493a25[`clib&lowbar;open`^] and reports https://clib.example/docs/clib_8h.html#aa0599f25e97a49c0cafb589f3d80403f[`clib&lowbar;errno`^], all three in the global namespace of a set Doxygen documented&period;
 
 [#outline]
 == outline
@@ -122,11 +122,11 @@ struct outline;
 
 === Description
 
-Its outline is a https://geom.example/docs/classgeom_1_1circle.html[`geom&colon;&colon;circle`], from a set Doxygen documented, and it reports that circle&apos;s https://geom.example/docs/classgeom_1_1circle.html#aaf7d048e35f1058e63a3c50086b5b35c[`geom&colon;&colon;circle&colon;&colon;area`]&semi; https://geom.example/docs/structgeom_1_1box.html[`geom&colon;&colon;box`], https://geom.example/docs/namespacegeom.html#aaaf1b9ae47d530152a0380e337c5e2ff[`geom&colon;&colon;pi`] and https://geom.example/docs/namespacegeom.html#ab1bb1819938e7e7575623165481eb85a[`geom&colon;&colon;fill`] live in the same set, and so do its enumerators, named through the enumeration, as in https://geom.example/docs/namespacegeom.html#ab1bb1819938e7e7575623165481eb85aaec03f91ae56e478455e3786e91559194[`geom&colon;&colon;fill&colon;&colon;solid`] and https://geom.example/docs/namespacegeom.html#ab1bb1819938e7e7575623165481eb85aaff362afb00fa83da92fd95b38424a556[`geom&colon;&colon;fill&colon;&colon;hollow`]&period; Written with a leading `&colon;&colon;`, https://example.org/docs/other/socket.html[`&colon;&colon;other&colon;&colon;socket`] names the class it always did&period;
+Its outline is a https://geom.example/docs/classgeom_1_1circle.html[`geom&colon;&colon;circle`^], from a set Doxygen documented, and it reports that circle&apos;s https://geom.example/docs/classgeom_1_1circle.html#aaf7d048e35f1058e63a3c50086b5b35c[`geom&colon;&colon;circle&colon;&colon;area`^]&semi; https://geom.example/docs/structgeom_1_1box.html[`geom&colon;&colon;box`^], https://geom.example/docs/namespacegeom.html#aaaf1b9ae47d530152a0380e337c5e2ff[`geom&colon;&colon;pi`^] and https://geom.example/docs/namespacegeom.html#ab1bb1819938e7e7575623165481eb85a[`geom&colon;&colon;fill`^] live in the same set, and so do its enumerators, named through the enumeration, as in https://geom.example/docs/namespacegeom.html#ab1bb1819938e7e7575623165481eb85aaec03f91ae56e478455e3786e91559194[`geom&colon;&colon;fill&colon;&colon;solid`^] and https://geom.example/docs/namespacegeom.html#ab1bb1819938e7e7575623165481eb85aaff362afb00fa83da92fd95b38424a556[`geom&colon;&colon;fill&colon;&colon;hollow`^]&period; Written with a leading `&colon;&colon;`, https://example.org/docs/other/socket.html[`&colon;&colon;other&colon;&colon;socket`^] names the class it always did&period;
 
-An enumeration declared without `class` puts its enumerators in the enclosing namespace, where Doxygen lists them beside it&colon; https://geom.example/docs/namespacegeom.html#a359ccb62da44367b283523ee95e1ab08[`geom&colon;&colon;color`], https://geom.example/docs/namespacegeom.html#a359ccb62da44367b283523ee95e1ab08a9a1316bad0fb3f959a05266f3ccc8e43[`geom&colon;&colon;red`] and https://geom.example/docs/namespacegeom.html#a359ccb62da44367b283523ee95e1ab08ae90922572a6178b8c4bfec9f756af4ac[`geom&colon;&colon;green`]&period; Named through the enumeration, https://geom.example/docs/namespacegeom.html#a359ccb62da44367b283523ee95e1ab08a9a1316bad0fb3f959a05266f3ccc8e43[`geom&colon;&colon;color&colon;&colon;red`] links to the same enumerator, as it would in the corpus, although Doxygen lists an unscoped enumerator only under the namespace&period;
+An enumeration declared without `class` puts its enumerators in the enclosing namespace, where Doxygen lists them beside it&colon; https://geom.example/docs/namespacegeom.html#a359ccb62da44367b283523ee95e1ab08[`geom&colon;&colon;color`^], https://geom.example/docs/namespacegeom.html#a359ccb62da44367b283523ee95e1ab08a9a1316bad0fb3f959a05266f3ccc8e43[`geom&colon;&colon;red`^] and https://geom.example/docs/namespacegeom.html#a359ccb62da44367b283523ee95e1ab08ae90922572a6178b8c4bfec9f756af4ac[`geom&colon;&colon;green`^]&period; Named through the enumeration, https://geom.example/docs/namespacegeom.html#a359ccb62da44367b283523ee95e1ab08a9a1316bad0fb3f959a05266f3ccc8e43[`geom&colon;&colon;color&colon;&colon;red`^] links to the same enumerator, as it would in the corpus, although Doxygen lists an unscoped enumerator only under the namespace&period;
 
-With a parameter list or template arguments, a name links just the same&colon; https://geom.example/docs/classgeom_1_1circle.html#aaf7d048e35f1058e63a3c50086b5b35c[`geom&colon;&colon;circle&colon;&colon;area()`], https://geom.example/docs/structgeom_1_1box.html[`geom&colon;&colon;box&lt;3&gt;`] and https://geom.example/docs/structgeom_1_1box.html#a6e4ee73e4f34c52b03baedf302df2a4b[`geom&colon;&colon;box&lt;3&gt;&colon;&colon;volume()`]&period;
+With a parameter list or template arguments, a name links just the same&colon; https://geom.example/docs/classgeom_1_1circle.html#aaf7d048e35f1058e63a3c50086b5b35c[`geom&colon;&colon;circle&colon;&colon;area()`^], https://geom.example/docs/structgeom_1_1box.html[`geom&colon;&colon;box&lt;3&gt;`^] and https://geom.example/docs/structgeom_1_1box.html#a6e4ee73e4f34c52b03baedf302df2a4b[`geom&colon;&colon;box&lt;3&gt;&colon;&colon;volume()`^]&period;
 
 [#wrapper]
 == wrapper
@@ -144,11 +144,11 @@ struct wrapper;
 
 === Description
 
-Wraps an https://example.org/docs/other/socket.html[`other&colon;&colon;socket`], which another documentation set covers, and is closed with https://example.org/docs/other/socket/close.html[`other&colon;&colon;socket&colon;&colon;close`]&period; One is opened by https://example.org/docs/other.html#a1b2c3[`other&colon;&colon;connect`], which that set documents on the page of the namespace holding it, while https://example.org/docs/elsewhere.html[`elsewhere`] is a namespace of it with a page of its own&period;
+Wraps an https://example.org/docs/other/socket.html[`other&colon;&colon;socket`^], which another documentation set covers, and is closed with https://example.org/docs/other/socket/close.html[`other&colon;&colon;socket&colon;&colon;close`^]&period; One is opened by https://example.org/docs/other.html#a1b2c3[`other&colon;&colon;connect`^], which that set documents on the page of the namespace holding it, while https://example.org/docs/elsewhere.html[`elsewhere`^] is a namespace of it with a page of its own&period;
 
-Written as a call, https://example.org/docs/other.html#a1b2c3[`other&colon;&colon;connect()`] links just the same, while link:#other[`other`] names the namespace this corpus documents, not that set&apos;s&period;
+Written as a call, https://example.org/docs/other.html#a1b2c3[`other&colon;&colon;connect()`^] links just the same, while link:#other[`other`] names the namespace this corpus documents, not that set&apos;s&period;
 
-Its bytes are read with the subscript operator, which that set lists with its parameter list&colon; https://example.org/docs/other/socket/operator_subs.html[`other&colon;&colon;socket&colon;&colon;operator&lsqb;&rsqb;`]
+Its bytes are read with the subscript operator, which that set lists with its parameter list&colon; https://example.org/docs/other/socket/operator_subs.html[`other&colon;&colon;socket&colon;&colon;operator&lsqb;&rsqb;`^]
 
 `socket` stays plain text, and so does `other&colon;&colon;missing`&period;
 
@@ -181,7 +181,7 @@ open(link:#wrapper[wrapper]& w);
 [cols="1,4"]
 |===
 | Name| Thrown on
-| https://example.org/docs/other/socket_error.html[`other&colon;&colon;socket&lowbar;error`]
+| https://example.org/docs/other/socket_error.html[`other&colon;&colon;socket&lowbar;error`^]
 | The connection cannot be made&period;
 |===
 

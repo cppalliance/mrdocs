@@ -18,10 +18,10 @@ paint();
 
 === Description
 
-The namespace https://lib.example/lib.html[`lib`] has no page here, and the tagfile lists it&period; The inline namespace https://lib.example/v2.html[`lib&colon;&colon;v2`] has no page here, and the tagfile lists it&period; The enumerator link:#lib-color[`lib&colon;&colon;color&colon;&colon;red`] is on the page of its enum&period;
+The namespace https://lib.example/lib.html[`lib`^] has no page here, and the tagfile lists it&period; The inline namespace https://lib.example/v2.html[`lib&colon;&colon;v2`^] has no page here, and the tagfile lists it&period; The enumerator link:#lib-color[`lib&colon;&colon;color&colon;&colon;red`] is on the page of its enum&period;
 
 [#lib-widget]
-== https://lib.example/lib.html[lib]::widget
+== https://lib.example/lib.html[lib^]::widget
 
 === Synopsis
 
@@ -33,7 +33,7 @@ struct widget;
 ----
 
 [#lib-color]
-== https://lib.example/lib.html[lib]::color
+== https://lib.example/lib.html[lib^]::color
 
 The colors of a widget&period;
 
