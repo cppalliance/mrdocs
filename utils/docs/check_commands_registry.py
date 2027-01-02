@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Check that the commands registry stays in sync with the source.
+"""Check the commands registry and the Doxygen page against the source.
 
-Four checks:
+Six checks:
 
   1. Every node type declared in BlockNodes.inc, BlockCommandNodes.inc,
      or InlineNodes.inc has a registry entry (or is marked `planned`).
@@ -9,7 +9,7 @@ Four checks:
      `INFO(Paragraph)` in a block file, `EmphInline` for `INFO(Emph)` in
      the inline file.
   2. Every parser-dispatched command name from the C++ source appears
-     in some entry's `syntaxes` list.
+     in some entry's `syntaxes` list, except those in `EXEMPT_COMMANDS`.
   3. Every entry carries the fields commands-registry-extension.js
      renders: a `description`, a `partial` of the form
      `commands/<slug>.adoc`, and at least one syntax.
@@ -19,6 +19,13 @@ Four checks:
      golden test generates. The extension includes both through the
      `example$snippets/` mount (docs/extensions/repo-snippets-extension.js),
      so there is no separate copy under docs/modules/ROOT/examples/.
+  5. Every syntax that begins with `@<word>` names a command the parser
+     dispatches (the reverse of check 2). Only the opening command is
+     looked up, so `@code ... @endcode` is checked as `code`.
+  6. The command tables of the Doxygen compatibility page agree with the
+     parser, except for the commands in `EXEMPT_COMMANDS`. The row
+     format and the rules are described in the comment at the top of
+     the page.
 
 Runs in the utility-tests CI step. Reads source files only; does not
 need mrdocs built.
@@ -96,6 +103,41 @@ def collect_declared_types(root):
 # 2. Parse source files for parser-dispatched command strings
 # ---------------------------------------------------------------------------
 
+# Commands that ExtractDocComment.cpp handles without naming them, so the
+# source scans below cannot see them. Walking Clang's `CommandTraits` at
+# script time would require building Clang. Add a command here only after
+# tracing the code that handles it: one that the parser ignores would pass
+# checks 5 and 6.
+KIND_HANDLED_COMMANDS = {
+    # `ParamCommandComment`: `visitNode` calls `visitParam`.
+    "param",
+    # `TParamCommandComment`: `visitNode` calls `visitTParam`.
+    "tparam",
+    # `VerbatimBlockComment`: the last branch of `visitVerbatimBlock` turns
+    # a verbatim block without a special name into a code block.
+    "verbatim",
+    # Output-format verbatim commands: `visitVerbatimBlock` strips the
+    # `only` suffix to get the code block language.
+    "htmlonly",
+    "xmlonly",
+    "latexonly",
+    "docbookonly",
+    "manonly",
+    "rtfonly",
+    # `InlineCommandComment`: the default branch of `visitInlineCommand`
+    # maps Clang's render kind to a style.
+    "b",
+    "c",
+    "p",
+}
+
+# Dispatched commands that have neither a registry entry (check 2) nor a
+# `Supported` page row (check 6). The parser dispatches `@n` but emits only a
+# newline text that merges into a space, so the page lists it as
+# `Not supported`.
+EXEMPT_COMMANDS = {"n"}
+
+
 def extract_kci_commands(path):
     """Extract KCI_xxx command names from ExtractDocComment.cpp."""
     cmds = set()
@@ -111,9 +153,9 @@ def extract_runtime_commands(path):
 
     Two places to look:
 
-    1. The customFlagCommands[] array (today: `functionobject`, `functor`).
-       Reading entries from the array body means adding a new flag command
-       to the array picks it up here too.
+    1. The hand-written entries of the customFlagCommands[] array (today:
+       the `functor` alias). The other entries come from FlagCommands.inc,
+       which extract_flag_commands reads.
 
     2. Inline `name == "xxx"` comparisons. In ExtractDocComment.cpp this
        hits the admonition checks (`name == "tip"`, `"important"`,
@@ -137,6 +179,15 @@ def extract_runtime_commands(path):
         cmds.add(m.group(1))
 
     return cmds
+
+
+def extract_flag_commands(path):
+    """Extract the command names from FlagCommands.inc.
+
+    The parser spells each `INFO(PascalName)` entry in lowercase, so
+    `FunctionObject` is `@functionobject`.
+    """
+    return {name.lower() for name in parse_inc_file(path)}
 
 
 def extract_krules_syntaxes(path):
@@ -184,6 +235,9 @@ def collect_dispatched_commands(root):
     parse_inlines_path = os.path.join(
         root, "src/mrdocs/Metadata/Finalizers/DocComment/parseInlines.hpp"
     )
+    flag_inc_path = os.path.join(
+        root, "include/mrdocs/Metadata/DocComment/FlagCommands.inc"
+    )
 
     commands = set()
 
@@ -193,23 +247,11 @@ def collect_dispatched_commands(root):
     # Runtime string checks (customFlagCommands plus inline name == "..." tests).
     commands.update(extract_runtime_commands(extract_path))
 
-    # Render-kind commands (`@b`, `@strong`, `@c`, `@p`): the default branch
-    # in visitInlineCommand routes them by Clang's render kind, so there is
-    # no `KCI_` constant or string literal to grep. Hard-coded here because
-    # walking CommandTraits at script time would require building Clang.
-    commands.update({"b", "strong", "c", "p"})
+    # Flag commands (`@functionobject`, `@seebelow`, ...).
+    commands.update(extract_flag_commands(flag_inc_path))
 
-    # Clang aliases without their own KCI_ identifier: `@sa` aliases `@see`
-    # and `@arg` aliases `@li`. Clang routes both to the aliased command's
-    # KCI_ constant, so the dispatch never mentions them by name. Hard-coded
-    # for the same reason as above. (`@related` has its own `KCI_related`
-    # constant; extract_kci_commands finds it without help.)
-    commands.update({"sa", "arg"})
-
-    # Output-format verbatim commands: visitVerbatimBlock strips the
-    # `only` suffix to get the code block language, so no literal names them.
-    commands.update({"htmlonly", "xmlonly", "latexonly",
-                     "docbookonly", "manonly", "rtfonly"})
+    # Commands routed by comment kind or render kind rather than by name.
+    commands.update(KIND_HANDLED_COMMANDS)
 
     # kRules carries the inline delimiters (Markdown plus HTML opening tags
     # like `<em>`, `<strong>`, `<br>`). The Markdown ones (`*`, `**`, `~~`,
@@ -258,6 +300,12 @@ def registry_node_types(entries):
     return {e["node_type"] for e in entries if e.get("node_type")}
 
 
+# The opening `@word` of a syntax or of a page spelling. The formula
+# spellings `@f$`, `@f[`, `@f{` and `@f(` begin with `@f` but name no
+# command, so they do not match.
+OPENING_COMMAND_RE = re.compile(r"@(?!f[$\[{(])(\w+)")
+
+
 def syntax_to_command_name(syntax):
     """Reduce a registry syntax string to a key comparable with the dispatch.
 
@@ -274,7 +322,7 @@ def syntax_to_command_name(syntax):
     if s.startswith("@"):
         # The first word after `@` is the command; a `[{.lang}]` suffix
         # or a closing `@endcode` does not change it.
-        m = re.match(r"@(\w+)", s)
+        m = OPENING_COMMAND_RE.match(s)
         return m.group(1) if m else s
 
     m = re.match(r"<(\w+)", s)
@@ -286,7 +334,7 @@ def syntax_to_command_name(syntax):
 
 
 # ---------------------------------------------------------------------------
-# 4. The four checks
+# 4. The registry checks
 # ---------------------------------------------------------------------------
 
 def check_node_types_covered(declared_types, entries):
@@ -320,12 +368,7 @@ def check_commands_covered(dispatched_commands, html_commands, entries):
 
     errors = []
 
-    for cmd in sorted(dispatched_commands):
-        # `@n` is parser-dispatched but only emits a newline inside a
-        # TextInline; it has no documentation entry, like the `Text` node
-        # type itself.
-        if cmd == "n":
-            continue
+    for cmd in sorted(dispatched_commands - EXEMPT_COMMANDS):
         if cmd not in registry_cmds:
             errors.append(
                 f"  Parser-dispatched command '@{cmd}' not found in registry syntaxes"
@@ -420,6 +463,182 @@ def check_examples_exist(entries, root):
     return errors
 
 
+def check_syntaxes_dispatched(dispatched_commands, entries):
+    """Check 5: every `@word` registry syntax names a dispatched command.
+
+    The reverse of check 2: the registry must not document a command that
+    the parser ignores.
+    """
+    errors = []
+    for e in entries:
+        for s in e.get("syntaxes", []):
+            cmd = syntax_to_command_name(s)
+            if s.strip().startswith("@") and cmd not in dispatched_commands:
+                errors.append(
+                    f"  Syntax '{s}' of entry '{e.get('heading', '?')}' names "
+                    f"command '@{cmd}', which the parser does not dispatch"
+                )
+    return errors
+
+
+# ---------------------------------------------------------------------------
+# 5. The Doxygen compatibility page
+# ---------------------------------------------------------------------------
+
+PAGE_PATH = "docs/modules/ROOT/pages/commands/doxygen.adoc"
+
+# A row is one cell per line: spellings, status, effect, link.
+PAGE_ROW_CELLS = 4
+
+# The statuses that say the parser handles the command.
+SUPPORTED_STATUSES = ("Supported", "MrDocs only")
+PAGE_STATUSES = SUPPORTED_STATUSES + ("Different idiom", "Not supported")
+
+
+def page_tables(text):
+    """Return (line number, cells, stray lines) for each table of the page.
+
+    A table runs between two `|===` lines. Its first line is the header
+    row, written on one line, and is skipped. Every other line that starts
+    with `|` is one cell, kept with its line number. Any other non-blank
+    line is a stray (a wrapped cell), kept with its line number.
+    """
+    tables = []
+    in_table = False
+    header_pending = False
+    for number, line in enumerate(text.splitlines(), start=1):
+        if line.startswith("|==="):
+            in_table = not in_table
+            header_pending = in_table
+            if in_table:
+                tables.append((number, [], []))
+        elif in_table and line.startswith("|") and header_pending:
+            header_pending = False
+        elif in_table and line.startswith("|"):
+            tables[-1][1].append((number, line[1:].strip()))
+        elif in_table and line.strip():
+            tables[-1][2].append((number, line.strip()))
+    return tables
+
+
+def table_rows(start, cells, strays):
+    """Return (rows, errors) for one table; a malformed table has no rows."""
+    errors = [
+        f"  {PAGE_PATH}:{number}: line inside a table does not start with "
+        f"'|' (a cell must sit on one line): {text}"
+        for number, text in strays
+    ]
+    if len(cells) % PAGE_ROW_CELLS:
+        errors.append(
+            f"  {PAGE_PATH}:{start}: the table has {len(cells)} cells, not "
+            f"a multiple of {PAGE_ROW_CELLS}: a row has the wrong number "
+            f"of cells"
+        )
+    rows = []
+    if not errors:
+        rows = [
+            (cells[i][0], [c for _, c in cells[i:i + PAGE_ROW_CELLS]])
+            for i in range(0, len(cells), PAGE_ROW_CELLS)
+        ]
+    return rows, errors
+
+
+def page_rows(text):
+    """Return (rows, errors): each row is (line number, four cells)."""
+    rows = []
+    errors = []
+    for start, cells, strays in page_tables(text):
+        table, table_errors = table_rows(start, cells, strays)
+        rows.extend(table)
+        errors.extend(table_errors)
+    return rows, errors
+
+
+def row_commands(first_cell):
+    """Return the command names looked up in a row's first cell."""
+    spans = re.findall(r"`\+?([^`]+)`", first_cell)
+    matches = map(OPENING_COMMAND_RE.match, spans)
+    return [m.group(1) for m in matches if m]
+
+
+def page_row_errors(dispatched, required, row):
+    """Return the problems with one table row."""
+    number, (first, status, _effect, _link) = row
+    errors = []
+    if status not in PAGE_STATUSES:
+        errors.append(
+            f"  {PAGE_PATH}:{number}: unknown status '{status}' (expected "
+            f"one of: {', '.join(PAGE_STATUSES)})"
+        )
+    else:
+        errors.extend(
+            status_errors(dispatched, required, number, first, status))
+    return errors
+
+
+def status_errors(dispatched, required, number, first, status):
+    """Return the commands of a row whose status contradicts the parser."""
+    supported = status in SUPPORTED_STATUSES
+    errors = []
+    for cmd in row_commands(first):
+        if supported and cmd not in dispatched:
+            errors.append(
+                f"  {PAGE_PATH}:{number}: row marked '{status}' names "
+                f"'@{cmd}', which the parser does not dispatch"
+            )
+        elif not supported and cmd in required:
+            errors.append(
+                f"  {PAGE_PATH}:{number}: row marked '{status}' names "
+                f"'@{cmd}', which the parser dispatches"
+            )
+    return errors
+
+
+def page_supported_commands(rows):
+    """Return every command named by a `Supported` or `MrDocs only` row."""
+    return {
+        cmd
+        for _, (first, status, _, _) in rows
+        if status in SUPPORTED_STATUSES
+        for cmd in row_commands(first)
+    }
+
+
+def page_coverage_errors(required, rows):
+    """Return one error per required command without a supporting row."""
+    supported = page_supported_commands(rows)
+    return [
+        f"  Parser-dispatched command '@{cmd}' has no Supported or "
+        f"MrDocs only row in {PAGE_PATH}"
+        for cmd in sorted(required - supported)
+    ]
+
+
+def page_mismatches(dispatched, text):
+    """Return (errors, row count) for the text of the page."""
+    required = dispatched - EXEMPT_COMMANDS
+    rows, errors = page_rows(text)
+    malformed = bool(errors)
+    for row in rows:
+        errors.extend(page_row_errors(dispatched, required, row))
+    if not malformed:
+        # A malformed table hides its rows, so coverage would only repeat
+        # the damage as a list of missing commands.
+        errors.extend(page_coverage_errors(required, rows))
+    return errors, len(rows)
+
+
+def check_page_matches_parser(dispatched, root):
+    """Check 6: the page's command tables agree with the parser."""
+    path = os.path.join(root, PAGE_PATH)
+    if os.path.isfile(path):
+        with open(path, encoding="utf-8") as f:
+            result = page_mismatches(dispatched, f.read())
+    else:
+        result = ([f"  {PAGE_PATH} does not exist"], 0)
+    return result
+
+
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
@@ -464,6 +683,20 @@ def main():
     errs = check_examples_exist(entries, root)
     all_errors.extend(errs)
     print(f"  {'FAIL' if errs else 'OK'} ({len(entries)} entries, {len(errs)} missing)")
+    for e in errs:
+        print(e)
+
+    print("Check 5: registry syntaxes name parser-dispatched commands...")
+    errs = check_syntaxes_dispatched(dispatched_commands, entries)
+    all_errors.extend(errs)
+    print(f"  {'FAIL' if errs else 'OK'} ({len(entries)} entries, {len(errs)} undispatched)")
+    for e in errs:
+        print(e)
+
+    print("Check 6: Doxygen page rows match the parser-dispatched commands...")
+    errs, row_count = check_page_matches_parser(dispatched_commands, root)
+    all_errors.extend(errs)
+    print(f"  {'FAIL' if errs else 'OK'} ({row_count} rows, {len(errs)} mismatches)")
     for e in errs:
         print(e)
 

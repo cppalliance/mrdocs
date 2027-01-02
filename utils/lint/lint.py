@@ -141,6 +141,7 @@ GUARDS = [
           inputs=("include/mrdocs/Metadata/DocComment/*.inc",
                   "src/mrdocs/AST/ExtractDocComment.cpp",
                   "src/mrdocs/Metadata/Finalizers/DocComment/parseInlines.hpp",
+                  "docs/modules/ROOT/pages/commands/doxygen.adoc",
                   "tests/golden/fixtures/snippets/commands/*",
                   "utils/docs/check_commands_registry.py", LINT),
           outputs=("docs/modules/ROOT/partials/commands-registry.json",)),
