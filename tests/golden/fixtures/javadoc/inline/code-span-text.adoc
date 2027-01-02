@@ -1,0 +1,37 @@
+= Reference
+:mrdocs:
+
+[#index]
+== Global index
+
+=== Functions
+
+[cols="1,4"]
+|===
+| Name| Description
+| link:#f[`f`] 
+| Show code spans as written, with no Markdown applied inside&period;
+|===
+
+
+[#f]
+== f
+
+Show code spans as written, with no Markdown applied inside&period;
+
+=== Synopsis
+
+Declared in `&lt;code&hyphen;span&hyphen;text&period;cpp&gt;`
+
+[source,cpp,subs="verbatim,replacements,macros,-callouts"]
+----
+void
+f();
+----
+
+=== Description
+
+Not emphasis&colon; `x &ast;y&ast; z`&period; Not strong&colon; `x &ast;&ast;y&ast;&ast; z`&period; Not a link&colon; `&lsqb;t&rsqb;(u)`&period; A backslash, kept&colon; `a &bsol;&ast; b`&period; An unmatched bracket, kept unmatched&colon; `&lsqb;pos, pos &plus; len)`&period; Spaces after brackets, kept&colon; `a&lsqb; i &rsqb; &equals;&equals; b&lsqb; i &rsqb;`&period; Not emphasis in HTML code&colon; `x &ast;y&ast; z`&period; Not emphasis in HTML code with markup&colon; `_x &ast;y&ast; z_`&period; Not emphasis after the c command&colon; `&ast;p&ast;`
+
+
+[.small]#Created with https://www.mrdocs.com[MrDocs]#
