@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check that the commands registry stays in sync with the source.
 
-Four checks:
+Five checks:
 
   1. Every node type declared in BlockNodes.inc, BlockCommandNodes.inc,
      or InlineNodes.inc has a registry entry (or is marked `planned`).
@@ -19,6 +19,9 @@ Four checks:
      golden test generates. The extension includes both through the
      `example$snippets/` mount (docs/extensions/repo-snippets-extension.js),
      so there is no separate copy under docs/modules/ROOT/examples/.
+  5. Every syntax that begins with `@<word>` names a command the parser
+     dispatches (the reverse of check 2). Only the opening command is
+     looked up, so `@code ... @endcode` is checked as `code`.
 
 Runs in the utility-tests CI step. Reads source files only; does not
 need mrdocs built.
@@ -96,6 +99,35 @@ def collect_declared_types(root):
 # 2. Parse source files for parser-dispatched command strings
 # ---------------------------------------------------------------------------
 
+# Commands that ExtractDocComment.cpp handles without naming them, so the
+# source scans below cannot see them. Walking Clang's `CommandTraits` at
+# script time would require building Clang. Add a command here only after
+# tracing the code that handles it: one that the parser ignores would pass
+# check 5.
+KIND_HANDLED_COMMANDS = {
+    # `ParamCommandComment`: `visitNode` calls `visitParam`.
+    "param",
+    # `TParamCommandComment`: `visitNode` calls `visitTParam`.
+    "tparam",
+    # `VerbatimBlockComment`: the last branch of `visitVerbatimBlock` turns
+    # a verbatim block without a special name into a code block.
+    "verbatim",
+    # Output-format verbatim commands: `visitVerbatimBlock` strips the
+    # `only` suffix to get the code block language.
+    "htmlonly",
+    "xmlonly",
+    "latexonly",
+    "docbookonly",
+    "manonly",
+    "rtfonly",
+    # `InlineCommandComment`: the default branch of `visitInlineCommand`
+    # maps Clang's render kind to a style.
+    "b",
+    "c",
+    "p",
+}
+
+
 def extract_kci_commands(path):
     """Extract KCI_xxx command names from ExtractDocComment.cpp."""
     cmds = set()
@@ -111,9 +143,9 @@ def extract_runtime_commands(path):
 
     Two places to look:
 
-    1. The customFlagCommands[] array (today: `functionobject`, `functor`).
-       Reading entries from the array body means adding a new flag command
-       to the array picks it up here too.
+    1. The hand-written entries of the customFlagCommands[] array (today:
+       the `functor` alias). The other entries come from FlagCommands.inc,
+       which extract_flag_commands reads.
 
     2. Inline `name == "xxx"` comparisons. In ExtractDocComment.cpp this
        hits the admonition checks (`name == "tip"`, `"important"`,
@@ -137,6 +169,15 @@ def extract_runtime_commands(path):
         cmds.add(m.group(1))
 
     return cmds
+
+
+def extract_flag_commands(path):
+    """Extract the command names from FlagCommands.inc.
+
+    The parser spells each `INFO(PascalName)` entry in lowercase, so
+    `FunctionObject` is `@functionobject`.
+    """
+    return {name.lower() for name in parse_inc_file(path)}
 
 
 def extract_krules_syntaxes(path):
@@ -184,6 +225,9 @@ def collect_dispatched_commands(root):
     parse_inlines_path = os.path.join(
         root, "src/mrdocs/Metadata/Finalizers/DocComment/parseInlines.hpp"
     )
+    flag_inc_path = os.path.join(
+        root, "include/mrdocs/Metadata/DocComment/FlagCommands.inc"
+    )
 
     commands = set()
 
@@ -193,23 +237,11 @@ def collect_dispatched_commands(root):
     # Runtime string checks (customFlagCommands plus inline name == "..." tests).
     commands.update(extract_runtime_commands(extract_path))
 
-    # Render-kind commands (`@b`, `@strong`, `@c`, `@p`): the default branch
-    # in visitInlineCommand routes them by Clang's render kind, so there is
-    # no `KCI_` constant or string literal to grep. Hard-coded here because
-    # walking CommandTraits at script time would require building Clang.
-    commands.update({"b", "strong", "c", "p"})
+    # Flag commands (`@functionobject`, `@seebelow`, ...).
+    commands.update(extract_flag_commands(flag_inc_path))
 
-    # Clang aliases without their own KCI_ identifier: `@sa` aliases `@see`
-    # and `@arg` aliases `@li`. Clang routes both to the aliased command's
-    # KCI_ constant, so the dispatch never mentions them by name. Hard-coded
-    # for the same reason as above. (`@related` has its own `KCI_related`
-    # constant; extract_kci_commands finds it without help.)
-    commands.update({"sa", "arg"})
-
-    # Output-format verbatim commands: visitVerbatimBlock strips the
-    # `only` suffix to get the code block language, so no literal names them.
-    commands.update({"htmlonly", "xmlonly", "latexonly",
-                     "docbookonly", "manonly", "rtfonly"})
+    # Commands routed by comment kind or render kind rather than by name.
+    commands.update(KIND_HANDLED_COMMANDS)
 
     # kRules carries the inline delimiters (Markdown plus HTML opening tags
     # like `<em>`, `<strong>`, `<br>`). The Markdown ones (`*`, `**`, `~~`,
@@ -286,7 +318,7 @@ def syntax_to_command_name(syntax):
 
 
 # ---------------------------------------------------------------------------
-# 4. The four checks
+# 4. The five checks
 # ---------------------------------------------------------------------------
 
 def check_node_types_covered(declared_types, entries):
@@ -420,6 +452,24 @@ def check_examples_exist(entries, root):
     return errors
 
 
+def check_syntaxes_dispatched(dispatched_commands, entries):
+    """Check 5: every `@word` registry syntax names a dispatched command.
+
+    The reverse of check 2: the registry must not document a command that
+    the parser ignores.
+    """
+    errors = []
+    for e in entries:
+        for s in e.get("syntaxes", []):
+            cmd = syntax_to_command_name(s)
+            if s.strip().startswith("@") and cmd not in dispatched_commands:
+                errors.append(
+                    f"  Syntax '{s}' of entry '{e.get('heading', '?')}' names "
+                    f"command '@{cmd}', which the parser does not dispatch"
+                )
+    return errors
+
+
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
@@ -464,6 +514,13 @@ def main():
     errs = check_examples_exist(entries, root)
     all_errors.extend(errs)
     print(f"  {'FAIL' if errs else 'OK'} ({len(entries)} entries, {len(errs)} missing)")
+    for e in errs:
+        print(e)
+
+    print("Check 5: registry syntaxes name parser-dispatched commands...")
+    errs = check_syntaxes_dispatched(dispatched_commands, entries)
+    all_errors.extend(errs)
+    print(f"  {'FAIL' if errs else 'OK'} ({len(entries)} entries, {len(errs)} undispatched)")
     for e in errs:
         print(e)
 

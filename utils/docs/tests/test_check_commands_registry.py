@@ -34,6 +34,7 @@ import check_commands_registry as checker  # noqa: E402
 BLOCK_INC = "include/mrdocs/Metadata/DocComment/Block/BlockNodes.inc"
 BLOCK_CMD_INC = "include/mrdocs/Metadata/DocComment/Block/BlockCommandNodes.inc"
 INLINE_INC = "include/mrdocs/Metadata/DocComment/Inline/InlineNodes.inc"
+FLAG_INC = "include/mrdocs/Metadata/DocComment/FlagCommands.inc"
 EXTRACT = "src/mrdocs/AST/ExtractDocComment.cpp"
 PARSE_INLINES = "src/mrdocs/Metadata/Finalizers/DocComment/parseInlines.hpp"
 REGISTRY = "docs/modules/ROOT/partials/commands-registry.json"
@@ -58,8 +59,8 @@ bool f() { return name == "a"; }
 
 # Commands the checker adds without reading the source.
 BUILTIN_SYNTAXES = [
-    "@b", "@strong", "@c", "@p", "@sa", "@arg", "@htmlonly", "@xmlonly",
-    "@latexonly", "@docbookonly", "@manonly", "@rtfonly",
+    "@param", "@tparam", "@verbatim", "@b", "@c", "@p", "@htmlonly",
+    "@xmlonly", "@latexonly", "@docbookonly", "@manonly", "@rtfonly",
 ]
 
 
@@ -83,7 +84,8 @@ def good_registry():
         "block_commands": {
             "text": [
                 entry("ParagraphBlock", "Paragraph", "paragraph",
-                      ["@brief", "@tip", "@functor"] + BUILTIN_SYNTAXES),
+                      ["@brief", "@tip", "@functor", "@seebelow"]
+                      + BUILTIN_SYNTAXES),
             ],
         },
         "inline_commands": {
@@ -102,6 +104,7 @@ class RegistryCheckTest(unittest.TestCase):
         self.write(BLOCK_INC, "INFO(Paragraph)\n")
         self.write(BLOCK_CMD_INC, "")
         self.write(INLINE_INC, "INFO(Emph)\nINFO(Text)\n")
+        self.write(FLAG_INC, "INFO(SeeBelow)\n")
         self.write(EXTRACT, EXTRACT_CPP)
         self.write(PARSE_INLINES, PARSE_INLINES_HPP)
         self.registry = good_registry()
@@ -246,6 +249,31 @@ class RegistryCheckTest(unittest.TestCase):
         errors = checker.check_examples_exist(self.entries(), str(self.root))
         self.assertEqual(len(errors), 1)
         self.assertIn("not of the form `commands/<slug>`", errors[0])
+
+    def test_check2_flag_command_missing(self):
+        self.write(FLAG_INC, "INFO(SeeBelow)\nINFO(FunctionObject)\n")
+        dispatched, html = checker.collect_dispatched_commands(
+            str(self.root))
+        errors = checker.check_commands_covered(
+            dispatched, html, self.entries())
+        self.assertEqual(
+            errors,
+            ["  Parser-dispatched command '@functionobject' not found in "
+             "registry syntaxes"])
+
+    def test_check5_documented_command_not_dispatched(self):
+        syntaxes = self.registry["block_commands"]["text"][0]["syntaxes"]
+        syntaxes.append("@link <name> ... @endlink")
+        self.save_registry()
+        dispatched, _ = checker.collect_dispatched_commands(str(self.root))
+        errors = checker.check_syntaxes_dispatched(dispatched, self.entries())
+        self.assertEqual(
+            errors,
+            ["  Syntax '@link <name> ... @endlink' of entry 'Paragraph' names "
+             "command '@link', which the parser does not dispatch"])
+        code, out = self.run_main()
+        self.assertEqual(code, 1)
+        self.assertIn("FAILED: 1 issue(s) found", out)
 
 
 if __name__ == "__main__":

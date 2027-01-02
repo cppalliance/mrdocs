@@ -145,6 +145,7 @@ docs/modules/ROOT/pages/extensions/corpus-transforms.adoc:94: JavaScript block o
 
 `docs/modules/ROOT/partials/commands-registry.json` documents every command of the doc-comment parser.
 It has an entry for each node type declared in the `.inc` files under `include/mrdocs/Metadata/DocComment`, and for each command the parser dispatches.
+It documents no command that the parser ignores.
 An entry names its node by the AST class, so `INFO(Paragraph)` in a block file is `ParagraphBlock`.
 
 Every entry has a description, a syntax and a partial, and every entry not marked `planned` has examples that resolve to golden fixtures.
@@ -160,11 +161,13 @@ Check 1: declared node types have a registry entry...
   FAIL (35 types, 1 gaps)
   Declared node type 'CalloutBlock' has no registry entry
 Check 2: parser-dispatched commands appear in the registry...
-  OK (59 commands, 0 gaps)
+  OK (64 commands, 0 gaps)
 Check 3: entries carry the fields the extension renders...
   OK (38 entries, 0 missing)
 Check 4: example fixtures exist (source and golden output)...
   OK (38 entries, 0 missing)
+Check 5: registry syntaxes name parser-dispatched commands...
+  OK (38 entries, 0 undispatched)
 
 FAILED: 1 issue(s) found
 ----
@@ -178,7 +181,7 @@ An entry for a node the parser does not produce yet carries `"planned": true` an
 .Guard
 [NOTE]
 ====
-`utils/docs/check_commands_registry.py` runs as the `commands-registry` guard of `lint.py` and reads source files only. It runs four checks, lists every issue each one finds, then ends with `PASSED: all checks passed` or a line like `FAILED: 1 issue(s) found`. Its unit tests are in `utils/docs/tests/`.
+`utils/docs/check_commands_registry.py` runs as the `commands-registry` guard of `lint.py` and reads source files only. It runs five checks, lists every issue each one finds, then ends with `PASSED: all checks passed` or a line like `FAILED: 1 issue(s) found`. Its unit tests are in `utils/docs/tests/`.
 ====
 
 [#documented]
